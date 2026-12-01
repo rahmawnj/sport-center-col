@@ -427,7 +427,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                     <p class="section-kicker">Mulai dari yang kamu butuhkan</p>
                     <h2 id="pilih-layanan-title" class="section-title">Mau <span>olahraga seperti apa?</span></h2>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3" :class="{ 'xl:grid-cols-4': featuredFacilities.some((item) => item.can_walk_in) }">
                     <a href="#kelas" class="group rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(0,20,40,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,20,40,0.14)]">
                         <span class="grid size-11 place-items-center rounded-xl bg-sky-100 text-sky-700"><i class="fa-solid fa-calendar-days"></i></span>
                         <p class="mt-4 text-xs font-black uppercase tracking-wider text-sky-700">Kelas terjadwal</p>
@@ -442,7 +442,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <p class="mt-2 text-sm leading-6 text-slate-600">Pilih paket keanggotaan berdasarkan fasilitas dan lama berlakunya.</p>
                         <span class="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-lime-900">Lihat membership <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i></span>
                     </a>
-                    <a href="/walk-in" class="group rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(0,20,40,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,20,40,0.14)]">
+                    <a v-if="featuredFacilities.some((item) => item.can_walk_in)" href="/walk-in" class="group rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(0,20,40,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,20,40,0.14)]">
                         <span class="grid size-11 place-items-center rounded-xl bg-amber-100 text-amber-700"><i class="fa-solid fa-stopwatch"></i></span>
                         <p class="mt-4 text-xs font-black uppercase tracking-wider text-amber-700">Walk-in fleksibel</p>
                         <h3 class="mt-1 text-lg font-extrabold text-[#001428]">Datang dan pilih durasi</h3>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\Device;
 use App\Models\Facility;
 use App\Models\FacilityUsageSession;
 use App\Models\Transaction;
@@ -169,7 +170,7 @@ class PublicWalkInController extends Controller
                 'transaction_id' => $transaction->id,
                 'facility_id' => $facility->id,
                 'court_id' => $court?->id,
-                'device_id' => null,
+                'device_id' => $court ? Device::forCourt($court->id)?->id : null,
                 'start_time' => $start,
                 'end_time' => $end,
                 'duration_minutes' => (int) $data['duration_minutes'],
@@ -335,11 +336,13 @@ class PublicWalkInController extends Controller
             return true;
         }
 
+        $turnaround = max(0, (int) $facility->turnaround_minutes);
+
         return FacilityUsageSession::query()
             ->where('court_id', $courtId)
             ->whereIn('status', ['pending', 'active'])
-            ->where('start_time', '<', $end)
-            ->where('end_time', '>', $start)
+            ->where('start_time', '<', $end->copy()->addMinutes($turnaround))
+            ->where('end_time', '>', $start->copy()->subMinutes($turnaround))
             ->when($lock, fn ($query) => $query->lockForUpdate())
             ->exists();
     }
