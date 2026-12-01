@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Court = { id: number; name: string; price_adjustment: number };
 type PricingRule = { day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; min_duration_minutes: number };
 type Facility = { id: number; name: string; slug: string; courts: Court[]; has_pricing: boolean; pricing_rules: PricingRule[] };
 type Quote = {
+    server_now: string;
     start_time: string;
     end_time: string;
     total: number;
@@ -20,26 +21,42 @@ const props = defineProps<{
     facilities: Facility[];
     initialFacilityId: number | null;
     currentUser: { name: string; email: string } | null;
+    serverNow: string;
 }>();
 
-const todayDate = new Date();
-const dateValue = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
-const today = dateValue(todayDate);
-const maxDate = dateValue(new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + 7));
-const roundedMinutes = Math.ceil((todayDate.getHours() * 60 + todayDate.getMinutes() + 1) / 30) * 30;
-const initialTime = String(Math.floor(roundedMinutes / 60) % 24).padStart(2, '0') + ':' + String(roundedMinutes % 60).padStart(2, '0');
+const serverClock = ref({ serverMs: new Date(props.serverNow).getTime(), clientMs: Date.now() });
+const clockTick = ref(0);
+let clockTimer: ReturnType<typeof setInterval> | undefined;
+onMounted(() => {
+    clockTimer = setInterval(() => { clockTick.value++; }, 1000);
+});
+onUnmounted(() => {
+    if (clockTimer) clearInterval(clockTimer);
+});
+const liveNow = computed(() => {
+    void clockTick.value;
+    return new Date(serverClock.value.serverMs + Date.now() - serverClock.value.clientMs);
+});
+const dateValue = (value: Date) => value.getFullYear() + '-' + String(value.getMonth() + 1).padStart(2, '0') + '-' + String(value.getDate()).padStart(2, '0');
+const liveDate = computed(() => dateValue(liveNow.value));
+const clockLabel = computed(() => new Intl.DateTimeFormat('id-ID', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+}).format(liveNow.value));
+const liveDateLabel = computed(() => new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+}).format(liveNow.value));
+const minuteKey = computed(() => {
+    const value = liveNow.value;
+    return dateValue(value) + '-' + value.getHours() + '-' + value.getMinutes();
+});
 
 const facility = ref<Facility | null>(props.facilities.find((item) => item.id === props.initialFacilityId) ?? null);
-const date = ref(today);
-const startTime = ref(initialTime);
-const duration = ref(60);
 const minimumDuration = computed(() => {
     if (!facility.value) return 60;
-    const selectedDate = new Date(date.value + 'T12:00:00');
+    const value = liveNow.value;
     const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    const day = dayNames[selectedDate.getDay()];
-    const [hours, minutes] = startTime.value.split(':').map(Number);
-    const minuteOfDay = hours * 60 + minutes;
+    const day = dayNames[value.getDay()];
+    const minuteOfDay = value.getHours() * 60 + value.getMinutes();
     const matchingRules = facility.value.pricing_rules
         .filter((rule) => rule.day_of_week === day)
         .filter((rule) => {
@@ -50,11 +67,10 @@ const minimumDuration = computed(() => {
         .sort((a, b) => (a.pricing_type === 'promo' ? 0 : 1) - (b.pricing_type === 'promo' ? 0 : 1));
     return matchingRules[0]?.min_duration_minutes ?? 60;
 });
+const duration = ref(minimumDuration.value);
 const durationOptions = computed(() => {
     const options: number[] = [];
-    for (let minutes = minimumDuration.value; minutes <= 1440; minutes += 30) {
-        options.push(minutes);
-    }
+    for (let minutes = minimumDuration.value; minutes <= 1440; minutes += 30) options.push(minutes);
     return options;
 });
 const quote = ref<Quote | null>(null);
@@ -63,13 +79,12 @@ const quoteError = ref('');
 const selectedCourtId = ref<number | null>(null);
 const paymentMethod = ref<'bank_transfer' | 'cash'>('bank_transfer');
 const termsAccepted = ref(false);
+let quoteRequest = 0;
 
 const form = useForm({
     facility_id: facility.value?.id ?? null,
     court_id: null as number | null,
-    date: today,
-    start_time: initialTime,
-    duration_minutes: 60,
+    duration_minutes: duration.value,
     guest_name: props.currentUser?.name ?? '',
     guest_email: props.currentUser?.email ?? '',
     guest_phone: '',
@@ -80,19 +95,22 @@ const form = useForm({
 const availableCourts = computed(() => quote.value?.courts.filter((court) => court.is_available) ?? []);
 const selectedCourt = computed(() => availableCourts.value.find((court) => court.id === selectedCourtId.value) ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
+
 watch(minimumDuration, (value) => {
-    duration.value = value;
-}, { immediate: true });
-watch([date, startTime, duration], () => {
-    quote.value = null;
-    selectedCourtId.value = null;
-    quoteError.value = '';
+    if (duration.value < value) duration.value = value;
 });
+watch([() => facility.value?.id, duration, minuteKey], () => {
+    if (facility.value) void checkPrice();
+    else {
+        quote.value = null;
+        quoteError.value = '';
+    }
+}, { immediate: true });
 
 const canSubmit = computed(() => !!facility.value && !!quote.value
     && (!quote.value.requires_court || !!selectedCourt.value)
     && !!form.guest_name.trim() && !!form.guest_email.trim() && form.guest_email.includes('@')
-    && !!form.guest_phone.trim() && termsAccepted.value && !form.processing);
+    && !!form.guest_phone.trim() && termsAccepted.value && !form.processing && !loading.value);
 
 function selectFacility(item: Facility) {
     facility.value = item;
@@ -102,37 +120,42 @@ function selectFacility(item: Facility) {
 }
 
 async function checkPrice() {
-    quote.value = null;
-    selectedCourtId.value = null;
-    quoteError.value = '';
-    if (!facility.value) {
-        quoteError.value = 'Pilih fasilitas Walk-in terlebih dahulu.';
-        return;
-    }
+    if (!facility.value) return;
+    const requestId = ++quoteRequest;
+    const previousCourtId = selectedCourtId.value;
     loading.value = true;
+    quoteError.value = '';
     try {
         const params = new URLSearchParams({
             facility_id: String(facility.value.id),
-            date: date.value,
-            start_time: startTime.value,
             duration_minutes: String(duration.value),
         });
         const response = await fetch('/walk-in/availability?' + params.toString(), {
             headers: { Accept: 'application/json' },
         });
         const data = await response.json();
+        if (requestId !== quoteRequest) return;
         if (!response.ok) {
             const errors = data.errors ? Object.values(data.errors).flat() : [];
             throw new Error(String(errors[0] ?? data.message ?? 'Tarif atau ketersediaan tidak dapat dihitung.'));
         }
+        if (data.server_now) {
+            serverClock.value = { serverMs: new Date(data.server_now).getTime(), clientMs: Date.now() };
+        }
         quote.value = data;
+        selectedCourtId.value = data.courts?.some((court: Quote['courts'][number]) => court.id === previousCourtId && court.is_available)
+            ? previousCourtId
+            : null;
         if (data.requires_court && !data.courts.some((court: Quote['courts'][number]) => court.is_available)) {
             quoteError.value = 'Tidak ada lapangan yang tersedia pada rentang waktu tersebut.';
         }
     } catch (error) {
-        quoteError.value = error instanceof Error ? error.message : 'Gagal memeriksa tarif Walk-in.';
+        if (requestId === quoteRequest) {
+            quote.value = null;
+            quoteError.value = error instanceof Error ? error.message : 'Gagal menghitung tarif Walk-in.';
+        }
     } finally {
-        loading.value = false;
+        if (requestId === quoteRequest) loading.value = false;
     }
 }
 
@@ -140,8 +163,6 @@ function submit() {
     if (!canSubmit.value || !facility.value) return;
     form.facility_id = facility.value.id;
     form.court_id = selectedCourt.value?.id ?? null;
-    form.date = date.value;
-    form.start_time = startTime.value;
     form.duration_minutes = duration.value;
     form.payment_method = paymentMethod.value;
     form.terms_accepted = termsAccepted.value;
@@ -166,7 +187,7 @@ function durationLabel(value: number) {
                 <header class="rounded-3xl bg-[#001428] px-6 py-8 text-white sm:px-9">
                     <p class="text-xs font-bold uppercase tracking-[.2em] text-[#a4da01]">Akses fleksibel</p>
                     <h1 class="mt-3 text-3xl font-black sm:text-4xl">Beli Walk-in</h1>
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Tentukan kapan mulai dan berapa lama ingin menggunakan fasilitas. Tarif dihitung sesuai jam penggunaan, termasuk tarif promo yang berlaku.</p>
+                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Mulai langsung sekarang. Pilih durasi, dan total biaya akan dihitung otomatis sesuai perubahan tarif selama penggunaan.</p>
                 </header>
 
                 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,.8fr)]">
@@ -186,24 +207,21 @@ function durationLabel(value: number) {
                         </div>
 
                         <div class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">2. Tentukan waktu penggunaan</h2>
-                            <div class="mt-4 grid gap-4 sm:grid-cols-3">
-                                <label class="block text-sm font-semibold">Tanggal
-                                    <input v-model="date" type="date" :min="today" :max="maxDate" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal" />
-                                </label>
-                                <label class="block text-sm font-semibold">Jam mulai
-                                    <input v-model="startTime" type="time" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal" />
-                                </label>
-                                <label class="block text-sm font-semibold">Durasi
-                                    <select v-model.number="duration" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal">
+                            <h2 class="text-lg font-extrabold">2. Mulai sekarang dan pilih durasi</h2>
+                            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                                <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                                    <span class="block text-xs font-semibold text-slate-500">Jam mulai otomatis</span>
+                                    <strong class="mt-1 block text-2xl font-black tabular-nums text-[#001428]">{{ clockLabel }}</strong>
+                                    <span class="mt-1 block text-xs capitalize text-slate-500">{{ liveDateLabel }}</span>
+                                </div>
+                                <label class="block text-sm font-semibold">Durasi penggunaan
+                                    <select v-model.number="duration" :disabled="!facility || !facility.has_pricing" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal disabled:bg-slate-100">
                                         <option v-for="minutes in durationOptions" :key="minutes" :value="minutes">{{ durationLabel(minutes) }}</option>
                                     </select>
                                 </label>
                             </div>
-                            <p class="mt-2 text-xs text-slate-500">Pilihan durasi bertambah setiap 30 menit. Minimum saat ini {{ durationLabel(minimumDuration) }} mengikuti tarif pada jam mulai.</p>
-                            <button type="button" :disabled="loading || !facility || !facility.has_pricing || duration < 1 || duration > 1440"
-                                class="mt-4 min-h-12 rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50"
-                                @click="checkPrice">{{ loading ? 'Memeriksa tarif...' : 'Periksa tarif & ketersediaan' }}</button>
+                            <p class="mt-2 text-xs text-slate-500">Jam mulai mengikuti waktu server dan diperbarui setiap detik. Harga serta ketersediaan dihitung otomatis, lalu diperbarui setiap pergantian menit. Minimum durasi {{ durationLabel(minimumDuration) }}.</p>
+                            <p v-if="loading" class="mt-3 text-xs font-medium text-slate-500">Memperbarui perhitungan tarif...</p>
                             <p v-if="quoteError" role="alert" class="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ quoteError }}</p>
                         </div>
 
@@ -256,8 +274,8 @@ function durationLabel(value: number) {
                         <h2 class="text-lg font-extrabold">Ringkasan pembelian</h2>
                         <div class="mt-4 space-y-3 text-sm">
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ facility?.name ?? 'Belum dipilih' }}</span></div>
-                            <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ date }}</span></div>
-                            <div class="flex justify-between gap-4"><span class="text-slate-500">Waktu</span><span class="font-semibold">{{ quote ? quote.start_time + '–' + quote.end_time : startTime }}</span></div>
+                            <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ liveDate }}</span></div>
+                            <div class="flex justify-between gap-4"><span class="text-slate-500">Waktu</span><span class="font-semibold">{{ quote ? quote.start_time + '–' + quote.end_time : clockLabel }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
                             <div v-if="selectedCourt" class="flex justify-between gap-4"><span class="text-slate-500">Lapangan</span><span class="font-semibold">{{ selectedCourt.name }}</span></div>
                         </div>

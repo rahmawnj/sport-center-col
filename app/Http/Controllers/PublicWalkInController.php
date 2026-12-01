@@ -54,6 +54,7 @@ class PublicWalkInController extends Controller
 
         return Inertia::render('walk-in/Index', [
             'facilities' => $facilities,
+            'serverNow' => now()->toIso8601String(),
             'initialFacilityId' => $request->integer('facility') ?: null,
             'currentUser' => $request->user() ? [
                 'name' => $request->user()->name,
@@ -66,18 +67,14 @@ class PublicWalkInController extends Controller
     {
         $data = $request->validate([
             'facility_id' => ['required', 'integer', 'exists:facilities,id'],
-            'date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(7)->toDateString()],
-            'start_time' => ['required', 'date_format:H:i'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
         ]);
 
         $facility = Facility::query()->with('courts')->findOrFail($data['facility_id']);
         abort_unless($facility->status === 'active' && $facility->has_walk_in, 422, 'Walk-in untuk fasilitas ini tidak tersedia.');
 
-        $start = Carbon::parse($data['date'].' '.$data['start_time']);
-        if ($start->isToday() && $start->lessThanOrEqualTo(now())) {
-            throw ValidationException::withMessages(['start_time' => 'Jam mulai harus setelah waktu sekarang.']);
-        }
+        // Walk-in selalu dimulai berdasarkan waktu server, dibulatkan ke awal menit.
+        $start = now()->startOfMinute();
 
         $pricing = $this->calculatePrice($facility, $start, (int) $data['duration_minutes']);
         $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
@@ -93,6 +90,7 @@ class PublicWalkInController extends Controller
         })->values();
 
         return response()->json([
+            'server_now' => now()->toIso8601String(),
             'start_time' => $start->format('H:i'),
             'end_time' => $end->format('H:i'),
             'duration_minutes' => (int) $data['duration_minutes'],
@@ -111,8 +109,6 @@ class PublicWalkInController extends Controller
         $data = $request->validate([
             'facility_id' => ['required', 'integer', 'exists:facilities,id'],
             'court_id' => ['nullable', 'integer', 'exists:courts,id'],
-            'date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(7)->toDateString()],
-            'start_time' => ['required', 'date_format:H:i'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
             'guest_name' => [$user ? 'nullable' : 'required', 'string', 'max:255'],
             'guest_email' => [$user ? 'nullable' : 'required', 'email', 'max:255'],
@@ -124,10 +120,8 @@ class PublicWalkInController extends Controller
         $facility = Facility::query()->with('courts')->findOrFail($data['facility_id']);
         abort_unless($facility->status === 'active' && $facility->has_walk_in, 422, 'Walk-in untuk fasilitas ini tidak tersedia.');
 
-        $start = Carbon::parse($data['date'].' '.$data['start_time']);
-        if ($start->isToday() && $start->lessThanOrEqualTo(now())) {
-            throw ValidationException::withMessages(['start_time' => 'Jam mulai harus setelah waktu sekarang.']);
-        }
+        // Waktu mulai ditentukan server saat transaksi dibuat, bukan dari input browser.
+        $start = now()->startOfMinute();
 
         $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
         $hasCourts = $facility->courts()->where('status', 'available')->exists();
@@ -221,9 +215,12 @@ class PublicWalkInController extends Controller
 
     private function calculatePrice(Facility $facility, Carbon $start, int $durationMinutes): array
     {
-        $day = strtolower($start->englishDayOfWeek);
+        $days = collect([0, 1])
+            ->map(fn (int $offset) => strtolower($start->copy()->addDays($offset)->englishDayOfWeek))
+            ->unique()
+            ->values();
         $rules = $facility->walkInPricingRules()
-            ->where('day_of_week', $day)
+            ->whereIn('day_of_week', $days)
             ->where('is_active', true)
             ->get();
 
@@ -310,7 +307,11 @@ class PublicWalkInController extends Controller
         $minuteOfDay = ($minute->hour * 60) + $minute->minute;
 
         return $rules
-            ->filter(function ($rule) use ($minuteOfDay) {
+            ->filter(function ($rule) use ($minuteOfDay, $minute) {
+                if ($rule->day_of_week !== strtolower($minute->englishDayOfWeek)) {
+                    return false;
+                }
+
                 if (! $rule->start_time || ! $rule->end_time) {
                     return false;
                 }
