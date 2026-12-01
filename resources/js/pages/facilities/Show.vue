@@ -146,6 +146,7 @@ function submitWalkInPricing() {
         onSuccess: () => {
             editingWalkInPricing.value = null;
             walkInPricingForm.reset();
+            walkInPricingForm.clearErrors();
         },
     };
     if (editingWalkInPricing.value) {
@@ -167,6 +168,7 @@ function editWalkInPricing(rule: WalkInPricingRule) {
 function cancelEditWalkInPricing() {
     editingWalkInPricing.value = null;
     walkInPricingForm.reset();
+    walkInPricingForm.clearErrors();
 }
 function deleteWalkInPricing(rule: WalkInPricingRule) {
     if (confirm('Hapus pengaturan tarif hari ini?')) router.delete('/walk-in/pricing-rules/' + rule.id, { preserveScroll: true });
@@ -857,77 +859,93 @@ function promoRange(rule: PricingRule) {
         <section v-if="props.facility.has_walk_in && activeTab === 'walk_in'" class="space-y-6">
             <div>
                 <h2 class="text-lg font-semibold">Pengaturan Walk-in</h2>
-                <p class="text-sm text-muted-foreground">Atur tarif normal dan promo untuk setiap hari. Jam dan harga transaksi mengikuti tanggal serta durasi penggunaan yang dipilih.</p>
+                <p class="text-sm text-muted-foreground">Atur harga berdasarkan hari dan rentang waktu. Harga regular dan promo memiliki jam berlaku masing-masing.</p>
             </div>
 
-            <div class="max-w-4xl space-y-4 rounded-2xl border bg-card p-4">
-                <div>
-                    <h3 class="font-semibold">{{ editingWalkInPricing ? 'Edit tarif Walk-in' : 'Tambah tarif Walk-in' }}</h3>
-                    <p class="text-sm text-muted-foreground">Setiap hari hanya memiliki satu konfigurasi. Isi jam dan harga untuk kedua jenis tarif. Rentang jam Regular Price dan Promo Price tidak boleh bertumpuk.</p>
-                </div>
-                <form class="space-y-4" @submit.prevent="submitWalkInPricing">
-                    <div class="grid gap-3 sm:grid-cols-2">
-                        <div class="space-y-1">
-                            <Label for="walk-in-day">Hari</Label>
-                            <select id="walk-in-day" v-model="walkInPricingForm.day_of_week" class="h-10 w-full rounded-md border bg-background px-3 text-sm">
-                                <option v-for="day in bookingDays" :key="day.value" :value="day.value" :disabled="props.facility.walk_in_pricing_rules.some((rule) => rule.day_of_week === day.value && rule.id !== editingWalkInPricing?.id)">
-                                    {{ day.label }}
-                                </option>
-                            </select>
-                            <p v-if="walkInPricingForm.errors.day_of_week" class="text-xs text-destructive">{{ walkInPricingForm.errors.day_of_week }}</p>
-                        </div>
+            <div class="space-y-5 rounded-2xl border bg-card p-4 md:p-5">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <h3 class="font-semibold">{{ editingWalkInPricing ? 'Edit konfigurasi harga' : 'Tambah konfigurasi harga' }}</h3>
+                        <p class="text-sm text-muted-foreground">Satu konfigurasi untuk setiap hari. Jam promo tidak boleh bertumpuk dengan jam regular.</p>
                     </div>
-                    <div class="rounded-xl border p-3">
-                        <div class="mb-3">
-                            <h4 class="font-semibold">Regular Price</h4>
-                            <p class="text-xs text-muted-foreground">Tarif normal per jam.</p>
-                        </div>
-                        <div class="grid gap-3 sm:grid-cols-3">
-                            <div class="space-y-1">
-                                <Label for="walk-in-regular-start">Jam mulai</Label>
-                                <Input id="walk-in-regular-start" v-model="walkInPricingForm.regular_start_time" type="time" required />
-                                <p v-if="walkInPricingForm.errors.regular_start_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.regular_start_time }}</p>
+                    <span class="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{{ editingWalkInPricing ? 'Mode edit' : 'Harga per hari' }}</span>
+                </div>
+
+                <form class="space-y-5" @submit.prevent="submitWalkInPricing">
+                    <div class="max-w-sm space-y-1.5">
+                        <Label for="walk-in-day">Hari berlaku</Label>
+                        <select id="walk-in-day" v-model="walkInPricingForm.day_of_week" class="h-10 w-full rounded-md border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" :disabled="walkInPricingForm.processing">
+                            <option v-for="day in bookingDays" :key="day.value" :value="day.value" :disabled="props.facility.walk_in_pricing_rules.some((rule) => rule.day_of_week === day.value && rule.id !== editingWalkInPricing?.id)">
+                                {{ day.label }}{{ props.facility.walk_in_pricing_rules.some((rule) => rule.day_of_week === day.value && rule.id !== editingWalkInPricing?.id) ? ' · Sudah diatur' : '' }}
+                            </option>
+                        </select>
+                        <p v-if="walkInPricingForm.errors.day_of_week" class="text-xs text-destructive">{{ walkInPricingForm.errors.day_of_week }}</p>
+                    </div>
+
+                    <div class="grid gap-4 xl:grid-cols-2">
+                        <div class="space-y-4 rounded-xl border p-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="space-y-1">
+                                    <h4 class="font-semibold">Regular Price</h4>
+                                    <p class="text-xs text-muted-foreground">Harga normal di luar periode promo.</p>
+                                </div>
+                                <span class="rounded-md bg-muted px-2 py-1 text-xs font-medium">Harga reguler</span>
                             </div>
-                            <div class="space-y-1">
-                                <Label for="walk-in-regular-end">Jam selesai</Label>
-                                <Input id="walk-in-regular-end" v-model="walkInPricingForm.regular_end_time" type="time" required />
-                                <p v-if="walkInPricingForm.errors.regular_end_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.regular_end_time }}</p>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div class="space-y-1.5">
+                                    <Label for="walk-in-regular-start">Jam mulai</Label>
+                                    <Input id="walk-in-regular-start" v-model="walkInPricingForm.regular_start_time" type="time" required :disabled="walkInPricingForm.processing" />
+                                    <p v-if="walkInPricingForm.errors.regular_start_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.regular_start_time }}</p>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <Label for="walk-in-regular-end">Jam selesai</Label>
+                                    <Input id="walk-in-regular-end" v-model="walkInPricingForm.regular_end_time" type="time" required :disabled="walkInPricingForm.processing" />
+                                    <p v-if="walkInPricingForm.errors.regular_end_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.regular_end_time }}</p>
+                                </div>
                             </div>
-                            <div class="space-y-1">
+                            <div class="space-y-1.5">
                                 <Label for="walk-in-regular-price">Harga per jam (Rp)</Label>
-                                <Input id="walk-in-regular-price" v-model="walkInPricingForm.regular_price" type="number" min="0" step="1000" required />
+                                <Input id="walk-in-regular-price" v-model="walkInPricingForm.regular_price" type="number" min="0" step="1000" inputmode="numeric" placeholder="Contoh: 150000" required :disabled="walkInPricingForm.processing" />
                                 <p v-if="walkInPricingForm.errors.regular_price" class="text-xs text-destructive">{{ walkInPricingForm.errors.regular_price }}</p>
                             </div>
                         </div>
-                    </div>
-                    <div class="rounded-xl border p-3">
-                        <div class="mb-3">
-                            <h4 class="font-semibold">Promo Price</h4>
-                            <p class="text-xs text-muted-foreground">Tarif promo per jam pada rentang waktu promo.</p>
-                        </div>
-                        <div class="grid gap-3 sm:grid-cols-3">
-                            <div class="space-y-1">
-                                <Label for="walk-in-promo-start">Jam mulai promo</Label>
-                                <Input id="walk-in-promo-start" v-model="walkInPricingForm.promo_start_time" type="time" required />
-                                <p v-if="walkInPricingForm.errors.promo_start_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.promo_start_time }}</p>
+
+                        <div class="space-y-4 rounded-xl border p-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="space-y-1">
+                                    <h4 class="font-semibold">Promo Price</h4>
+                                    <p class="text-xs text-muted-foreground">Harga khusus pada periode promo yang ditentukan.</p>
+                                </div>
+                                <span class="rounded-md bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">Harga promo</span>
                             </div>
-                            <div class="space-y-1">
-                                <Label for="walk-in-promo-end">Jam selesai promo</Label>
-                                <Input id="walk-in-promo-end" v-model="walkInPricingForm.promo_end_time" type="time" required />
-                                <p v-if="walkInPricingForm.errors.promo_end_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.promo_end_time }}</p>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div class="space-y-1.5">
+                                    <Label for="walk-in-promo-start">Jam mulai promo</Label>
+                                    <Input id="walk-in-promo-start" v-model="walkInPricingForm.promo_start_time" type="time" required :disabled="walkInPricingForm.processing" />
+                                    <p v-if="walkInPricingForm.errors.promo_start_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.promo_start_time }}</p>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <Label for="walk-in-promo-end">Jam selesai promo</Label>
+                                    <Input id="walk-in-promo-end" v-model="walkInPricingForm.promo_end_time" type="time" required :disabled="walkInPricingForm.processing" />
+                                    <p v-if="walkInPricingForm.errors.promo_end_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.promo_end_time }}</p>
+                                </div>
                             </div>
-                            <div class="space-y-1">
+                            <div class="space-y-1.5">
                                 <Label for="walk-in-promo-price">Harga promo per jam (Rp)</Label>
-                                <Input id="walk-in-promo-price" v-model="walkInPricingForm.promo_price" type="number" min="0" step="1000" required />
+                                <Input id="walk-in-promo-price" v-model="walkInPricingForm.promo_price" type="number" min="0" step="1000" inputmode="numeric" placeholder="Contoh: 120000" required :disabled="walkInPricingForm.processing" />
                                 <p v-if="walkInPricingForm.errors.promo_price" class="text-xs text-destructive">{{ walkInPricingForm.errors.promo_price }}</p>
                             </div>
                         </div>
                     </div>
-                    <p v-if="walkInPricingForm.hasErrors" class="text-sm text-destructive">Periksa kembali isian tarif. Jam promo harus diisi lengkap dan tidak boleh bertumpuk dengan jam regular.</p>
-                    <div class="flex flex-wrap justify-end gap-2">
-                        <Button v-if="editingWalkInPricing" type="button" variant="outline" @click="cancelEditWalkInPricing">Batal edit</Button>
+
+                    <div class="rounded-lg bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">
+                        Harga dihitung per jam. Pastikan rentang waktu regular dan promo tidak saling bertumpuk.
+                    </div>
+                    <p v-if="walkInPricingForm.hasErrors" class="text-sm text-destructive">Masih ada isian yang perlu diperbaiki. Periksa pesan validasi pada setiap kolom.</p>
+                    <div class="flex flex-wrap justify-end gap-2 border-t pt-4">
+                        <Button v-if="editingWalkInPricing" type="button" variant="outline" @click="cancelEditWalkInPricing" :disabled="walkInPricingForm.processing">Batal edit</Button>
                         <Button type="submit" :disabled="walkInPricingForm.processing">
-                            {{ walkInPricingForm.processing ? 'Menyimpan...' : editingWalkInPricing ? 'Simpan perubahan' : 'Simpan tarif' }}
+                            {{ walkInPricingForm.processing ? 'Menyimpan...' : editingWalkInPricing ? 'Simpan perubahan' : 'Simpan konfigurasi' }}
                         </Button>
                     </div>
                 </form>
