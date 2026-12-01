@@ -82,8 +82,7 @@ type Package = {
     pricing_rules: PricingRule[];
     trainer_addons: TrainerAddon[];
 };
-type WalkInUnit = { id: number; name: string; code: string | null; status: 'active' | 'maintenance' | 'inactive' };
-type WalkInPricingRule = { id: number; day_type: 'weekday' | 'weekend' | 'all'; date_start: string | null; date_end: string | null; start_time: string | null; end_time: string | null; price: number; priority: number };
+type WalkInPricingRule = { id: number; court_id: number | null; court_name: string | null; day_type: 'weekday' | 'weekend' | 'all'; date_start: string | null; date_end: string | null; start_time: string | null; end_time: string | null; price: number; priority: number };
 type BookingDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 type BookingTimeSlot = { id: number; day: BookingDay; start_time: string; end_time: string; price: number; is_active: boolean };
 type Props = {
@@ -120,8 +119,8 @@ const facilityTabs = computed(() => [
     ...(props.facility.has_session ? [{ value: 'session', label: 'Sesi Kelas' }] : []),
 ]);
 
-const walkInUnitForm = useForm({ name: '', code: '', status: 'active' as WalkInUnit['status'] });
 const walkInPricingForm = useForm({
+    court_id: '' as string,
     day_type: 'all' as WalkInPricingRule['day_type'],
     date_start: '',
     date_end: '',
@@ -130,20 +129,14 @@ const walkInPricingForm = useForm({
     price: '0',
     priority: '0',
 });
-function submitWalkInUnit() {
-    walkInUnitForm.post(`/facilities/${props.facility.id}/walk-in/units`, {
-        preserveScroll: true,
-        onSuccess: () => walkInUnitForm.reset('name', 'code'),
-    });
-}
 function submitWalkInPricing() {
-    walkInPricingForm.post(`/facilities/${props.facility.id}/walk-in/pricing-rules`, {
+    walkInPricingForm.transform((data) => ({
+        ...data,
+        court_id: data.court_id || null,
+    })).post(`/facilities/${props.facility.id}/walk-in/pricing-rules`, {
         preserveScroll: true,
         onSuccess: () => walkInPricingForm.reset('date_start', 'date_end', 'start_time', 'end_time', 'price', 'priority'),
     });
-}
-function deleteWalkInUnit(unit: WalkInUnit) {
-    if (confirm(`Hapus unit "${unit.name}"?`)) router.delete(`/walk-in/units/${unit.id}`, { preserveScroll: true });
 }
 function deleteWalkInPricing(rule: WalkInPricingRule) {
     if (confirm('Hapus aturan tarif ini?')) router.delete(`/walk-in/pricing-rules/${rule.id}`, { preserveScroll: true });
@@ -834,101 +827,75 @@ function promoRange(rule: PricingRule) {
         <section v-if="props.facility.has_walk_in && activeTab === 'walk_in'" class="space-y-6">
             <div>
                 <h2 class="text-lg font-semibold">Pengaturan Walk-in</h2>
-                <p class="text-sm text-muted-foreground">Kelola unit yang bisa digunakan langsung dan tarif per jam berdasarkan periode waktu.</p>
+                <p class="text-sm text-muted-foreground">Atur tarif penggunaan langsung berdasarkan lapangan, hari, tanggal, dan rentang waktu.</p>
             </div>
 
-            <div class="grid gap-5 xl:grid-cols-2">
-                <div class="space-y-3 rounded-2xl border bg-card p-4">
-                    <div>
-                        <h3 class="font-semibold">Unit fasilitas</h3>
-                        <p class="text-sm text-muted-foreground">Contoh: Meja Billiard 1, Lapangan 1, atau Area Skate.</p>
-                    </div>
-                    <form class="grid gap-3 sm:grid-cols-2" @submit.prevent="submitWalkInUnit">
-                        <div class="space-y-1">
-                            <Label for="walk-in-unit-name">Nama unit</Label>
-                            <Input id="walk-in-unit-name" v-model="walkInUnitForm.name" placeholder="Contoh: Meja Billiard 1" />
-                            <p v-if="walkInUnitForm.errors.name" class="text-xs text-destructive">{{ walkInUnitForm.errors.name }}</p>
-                        </div>
-                        <div class="space-y-1">
-                            <Label for="walk-in-unit-code">Kode (opsional)</Label>
-                            <Input id="walk-in-unit-code" v-model="walkInUnitForm.code" placeholder="Contoh: MB-01" />
-                        </div>
-                        <div class="sm:col-span-2">
-                            <Button size="sm" type="submit" :disabled="walkInUnitForm.processing || !walkInUnitForm.name.trim()">Tambah unit</Button>
-                        </div>
-                    </form>
-                    <div v-if="props.facility.walk_in_units.length" class="divide-y rounded-xl border">
-                        <div v-for="unit in props.facility.walk_in_units" :key="unit.id" class="flex items-center justify-between gap-3 p-3">
-                            <div class="min-w-0">
-                                <p class="font-medium">{{ unit.name }}</p>
-                                <p class="text-xs text-muted-foreground">{{ unit.code || 'Tanpa kode' }} · {{ unit.status === 'active' ? 'Aktif' : unit.status === 'maintenance' ? 'Maintenance' : 'Nonaktif' }}</p>
-                            </div>
-                            <Button size="icon" variant="ghost" type="button" aria-label="Hapus unit" @click="deleteWalkInUnit(unit)"><Trash2 class="size-4" /></Button>
-                        </div>
-                    </div>
-                    <p v-else class="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">Belum ada unit Walk-in.</p>
+            <div class="max-w-3xl space-y-4 rounded-2xl border bg-card p-4">
+                <div>
+                    <h3 class="font-semibold">Tambah tarif Walk-in</h3>
+                    <p class="text-sm text-muted-foreground">Pilih lapangan tertentu atau terapkan tarif ke semua lapangan. Harga dihitung per jam dan dapat diprorata per menit.</p>
                 </div>
-
-                <div class="space-y-3 rounded-2xl border bg-card p-4">
-                    <div>
-                        <h3 class="font-semibold">Tarif Walk-in</h3>
-                        <p class="text-sm text-muted-foreground">Harga diisi per jam. Aturan ini menjadi acuan perhitungan prorata per menit saat transaksi Walk-in dibuat.</p>
+                <form class="grid gap-3 sm:grid-cols-2" @submit.prevent="submitWalkInPricing">
+                    <div class="space-y-1 sm:col-span-2">
+                        <Label for="walk-in-court">Lapangan</Label>
+                        <select id="walk-in-court" v-model="walkInPricingForm.court_id" class="h-10 w-full rounded-md border bg-background px-3 text-sm">
+                            <option value="">Semua lapangan</option>
+                            <option v-for="court in props.facility.courts" :key="court.id" :value="String(court.id)">{{ court.name }}</option>
+                        </select>
+                        <p v-if="walkInPricingForm.errors.court_id" class="text-xs text-destructive">{{ walkInPricingForm.errors.court_id }}</p>
                     </div>
-                    <form class="grid gap-3 sm:grid-cols-2" @submit.prevent="submitWalkInPricing">
-                        <div class="space-y-1">
-                            <Label for="walk-in-day-type">Hari berlaku</Label>
-                            <select id="walk-in-day-type" v-model="walkInPricingForm.day_type" class="h-10 w-full rounded-md border bg-background px-3 text-sm">
-                                <option value="all">Setiap hari</option>
-                                <option value="weekday">Senin–Jumat</option>
-                                <option value="weekend">Sabtu–Minggu</option>
-                            </select>
-                        </div>
-                        <div class="space-y-1">
-                            <Label for="walk-in-price">Harga per jam (Rp)</Label>
-                            <Input id="walk-in-price" v-model="walkInPricingForm.price" type="number" min="0" step="1000" />
-                            <p v-if="walkInPricingForm.errors.price" class="text-xs text-destructive">{{ walkInPricingForm.errors.price }}</p>
-                        </div>
-                        <div class="space-y-1">
-                            <Label for="walk-in-start">Mulai berlaku</Label>
-                            <Input id="walk-in-start" v-model="walkInPricingForm.start_time" type="time" />
-                        </div>
-                        <div class="space-y-1">
-                            <Label for="walk-in-end">Selesai berlaku</Label>
-                            <Input id="walk-in-end" v-model="walkInPricingForm.end_time" type="time" />
-                        </div>
-                        <div class="space-y-1">
-                            <Label for="walk-in-date-start">Tanggal mulai (opsional)</Label>
-                            <Input id="walk-in-date-start" v-model="walkInPricingForm.date_start" type="date" />
-                        </div>
-                        <div class="space-y-1">
-                            <Label for="walk-in-date-end">Tanggal selesai (opsional)</Label>
-                            <Input id="walk-in-date-end" v-model="walkInPricingForm.date_end" type="date" />
-                        </div>
-                        <div class="space-y-1">
-                            <Label for="walk-in-priority">Prioritas</Label>
-                            <Input id="walk-in-priority" v-model="walkInPricingForm.priority" type="number" />
-                        </div>
-                        <div class="flex items-end">
-                            <Button size="sm" type="submit" class="w-full" :disabled="walkInPricingForm.processing">Tambah tarif</Button>
-                        </div>
-                    </form>
-                    <p v-if="walkInPricingForm.errors.end_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.end_time }}</p>
-                    <div v-if="props.facility.walk_in_pricing_rules.length" class="divide-y rounded-xl border">
-                        <div v-for="rule in props.facility.walk_in_pricing_rules" :key="rule.id" class="flex items-center justify-between gap-3 p-3">
-                            <div class="min-w-0">
-                                <p class="font-medium">Rp {{ Number(rule.price).toLocaleString('id-ID') }}/jam</p>
-                                <p class="text-xs text-muted-foreground">
-                                    {{ rule.day_type === 'all' ? 'Setiap hari' : rule.day_type === 'weekday' ? 'Senin–Jumat' : 'Sabtu–Minggu' }}
-                                    · {{ rule.start_time || '00:00' }}–{{ rule.end_time || '24:00' }}
-                                    · Prioritas {{ rule.priority }}
-                                </p>
-                                <p v-if="rule.date_start || rule.date_end" class="text-xs text-muted-foreground">{{ rule.date_start || 'Awal' }} s.d. {{ rule.date_end || 'Seterusnya' }}</p>
-                            </div>
-                            <Button size="icon" variant="ghost" type="button" aria-label="Hapus tarif" @click="deleteWalkInPricing(rule)"><Trash2 class="size-4" /></Button>
-                        </div>
+                    <div class="space-y-1">
+                        <Label for="walk-in-day-type">Hari berlaku</Label>
+                        <select id="walk-in-day-type" v-model="walkInPricingForm.day_type" class="h-10 w-full rounded-md border bg-background px-3 text-sm">
+                            <option value="all">Setiap hari</option>
+                            <option value="weekday">Senin–Jumat</option>
+                            <option value="weekend">Sabtu–Minggu</option>
+                        </select>
                     </div>
-                    <p v-else class="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">Belum ada tarif Walk-in.</p>
+                    <div class="space-y-1">
+                        <Label for="walk-in-price">Harga per jam (Rp)</Label>
+                        <Input id="walk-in-price" v-model="walkInPricingForm.price" type="number" min="0" step="1000" required />
+                        <p v-if="walkInPricingForm.errors.price" class="text-xs text-destructive">{{ walkInPricingForm.errors.price }}</p>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="walk-in-start">Mulai berlaku</Label>
+                        <Input id="walk-in-start" v-model="walkInPricingForm.start_time" type="time" />
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="walk-in-end">Selesai berlaku</Label>
+                        <Input id="walk-in-end" v-model="walkInPricingForm.end_time" type="time" />
+                        <p v-if="walkInPricingForm.errors.end_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.end_time }}</p>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="walk-in-date-start">Tanggal mulai (opsional)</Label>
+                        <Input id="walk-in-date-start" v-model="walkInPricingForm.date_start" type="date" />
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="walk-in-date-end">Tanggal selesai (opsional)</Label>
+                        <Input id="walk-in-date-end" v-model="walkInPricingForm.date_end" type="date" />
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="walk-in-priority">Prioritas</Label>
+                        <Input id="walk-in-priority" v-model="walkInPricingForm.priority" type="number" />
+                    </div>
+                    <div class="flex items-end">
+                        <Button size="sm" type="submit" class="w-full" :disabled="walkInPricingForm.processing">Simpan tarif</Button>
+                    </div>
+                </form>
+                <div v-if="props.facility.walk_in_pricing_rules.length" class="divide-y rounded-xl border">
+                    <div v-for="rule in props.facility.walk_in_pricing_rules" :key="rule.id" class="flex items-center justify-between gap-3 p-3">
+                        <div class="min-w-0">
+                            <p class="font-medium">{{ formatIDR(rule.price) }}/jam</p>
+                            <p class="text-xs text-muted-foreground">
+                                {{ rule.court_name || 'Semua lapangan' }} · {{ rule.day_type === 'all' ? 'Setiap hari' : rule.day_type === 'weekday' ? 'Senin–Jumat' : 'Sabtu–Minggu' }}
+                                · {{ rule.start_time || '00:00' }}–{{ rule.end_time || '24:00' }} · Prioritas {{ rule.priority }}
+                            </p>
+                            <p v-if="rule.date_start || rule.date_end" class="text-xs text-muted-foreground">{{ rule.date_start || 'Awal' }} s.d. {{ rule.date_end || 'Seterusnya' }}</p>
+                        </div>
+                        <Button size="icon" variant="ghost" type="button" aria-label="Hapus tarif" @click="deleteWalkInPricing(rule)"><Trash2 class="size-4" /></Button>
+                    </div>
                 </div>
+                <p v-else class="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">Belum ada tarif Walk-in.</p>
             </div>
         </section>
 
