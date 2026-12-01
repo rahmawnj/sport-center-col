@@ -162,7 +162,7 @@ class PublicWalkInController extends Controller
             ]);
 
             $breakdown = $pricing['breakdown'];
-            if ($courtAdjustment > 0) {
+            if ($courtAdjustment != 0.0) {
                 $breakdown[] = ['label' => 'Penyesuaian lapangan', 'amount' => $courtAdjustment];
             }
 
