@@ -1,0 +1,353 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Booking;
+use App\Models\Facility;
+use App\Models\FacilityUsageSession;
+use App\Models\Transaction;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class PublicWalkInController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $facilities = Facility::query()
+            ->where('status', 'active')
+            ->where('has_walk_in', true)
+            ->with([
+                'courts' => fn ($query) => $query->where('status', 'available')->orderBy('name'),
+                'walkInPricingRules' => fn ($query) => $query->where('is_active', true)
+                    ->orderByRaw("CASE pricing_type WHEN 'promo' THEN 1 WHEN 'regular' THEN 2 ELSE 3 END")
+                    ->orderBy('start_time'),
+            ])
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Facility $facility) => [
+                'id' => $facility->id,
+                'name' => $facility->name,
+                'slug' => $facility->slug,
+                'courts' => $facility->courts->map(fn ($court) => [
+                    'id' => $court->id,
+                    'name' => $court->name,
+                    'price_adjustment' => (float) $court->price_adjustment,
+                ])->values(),
+                'has_pricing' => $facility->walkInPricingRules->contains(fn ($rule) => in_array($rule->pricing_type, ['regular', 'promo'], true)),
+            ])->values();
+
+        return Inertia::render('walk-in/Index', [
+            'facilities' => $facilities,
+            'initialFacilityId' => $request->integer('facility') ?: null,
+            'currentUser' => $request->user() ? [
+                'name' => $request->user()->name,
+                'email' => $request->user()->email,
+            ] : null,
+        ]);
+    }
+
+    public function availability(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'facility_id' => ['required', 'integer', 'exists:facilities,id'],
+            'date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(7)->toDateString()],
+            'start_time' => ['required', 'date_format:H:i'],
+            'duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
+        ]);
+
+        $facility = Facility::query()->with('courts')->findOrFail($data['facility_id']);
+        abort_unless($facility->status === 'active' && $facility->has_walk_in, 422, 'Walk-in untuk fasilitas ini tidak tersedia.');
+
+        $start = Carbon::parse($data['date'].' '.$data['start_time']);
+        if ($start->isToday() && $start->lessThanOrEqualTo(now())) {
+            throw ValidationException::withMessages(['start_time' => 'Jam mulai harus setelah waktu sekarang.']);
+        }
+
+        $pricing = $this->calculatePrice($facility, $start, (int) $data['duration_minutes']);
+        $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
+        $courts = $facility->courts->where('status', 'available')->map(function ($court) use ($start, $end, $facility) {
+            $available = ! $this->courtHasConflict($facility, (int) $court->id, $start, $end);
+
+            return [
+                'id' => $court->id,
+                'name' => $court->name,
+                'price_adjustment' => (float) $court->price_adjustment,
+                'is_available' => $available,
+            ];
+        })->values();
+
+        return response()->json([
+            'start_time' => $start->format('H:i'),
+            'end_time' => $end->format('H:i'),
+            'duration_minutes' => (int) $data['duration_minutes'],
+            'subtotal' => $pricing['subtotal'],
+            'total' => $pricing['total'],
+            'breakdown' => $pricing['breakdown'],
+            'min_duration_minutes' => $pricing['min_duration_minutes'],
+            'courts' => $courts,
+            'requires_court' => $courts->isNotEmpty(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'facility_id' => ['required', 'integer', 'exists:facilities,id'],
+            'court_id' => ['nullable', 'integer', 'exists:courts,id'],
+            'date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(7)->toDateString()],
+            'start_time' => ['required', 'date_format:H:i'],
+            'duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
+            'guest_name' => [$user ? 'nullable' : 'required', 'string', 'max:255'],
+            'guest_email' => [$user ? 'nullable' : 'required', 'email', 'max:255'],
+            'guest_phone' => ['required', 'string', 'max:50'],
+            'payment_method' => ['required', 'in:cash,bank_transfer'],
+            'terms_accepted' => ['required', 'accepted'],
+        ]);
+
+        $facility = Facility::query()->with('courts')->findOrFail($data['facility_id']);
+        abort_unless($facility->status === 'active' && $facility->has_walk_in, 422, 'Walk-in untuk fasilitas ini tidak tersedia.');
+
+        $start = Carbon::parse($data['date'].' '.$data['start_time']);
+        if ($start->isToday() && $start->lessThanOrEqualTo(now())) {
+            throw ValidationException::withMessages(['start_time' => 'Jam mulai harus setelah waktu sekarang.']);
+        }
+
+        $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
+        $hasCourts = $facility->courts()->where('status', 'available')->exists();
+        $court = null;
+
+        if ($hasCourts) {
+            if (empty($data['court_id'])) {
+                throw ValidationException::withMessages(['court_id' => 'Pilih lapangan yang tersedia.']);
+            }
+
+            $court = $facility->courts()->whereKey($data['court_id'])->where('status', 'available')->first();
+            if (! $court) {
+                throw ValidationException::withMessages(['court_id' => 'Lapangan tidak tersedia untuk fasilitas ini.']);
+            }
+        } elseif (! empty($data['court_id'])) {
+            throw ValidationException::withMessages(['court_id' => 'Fasilitas ini tidak menggunakan pilihan lapangan.']);
+        }
+
+        $pricing = $this->calculatePrice($facility, $start, (int) $data['duration_minutes']);
+        $courtAdjustment = (float) ($court?->price_adjustment ?? 0);
+        $total = max(0, (int) round($pricing['total'] + $courtAdjustment));
+        $session = DB::transaction(function () use ($request, $user, $data, $facility, $court, $start, $end, $pricing, $courtAdjustment, $total) {
+            if ($court && $this->courtHasConflict($facility, (int) $court->id, $start, $end, true)) {
+                throw ValidationException::withMessages(['court_id' => 'Lapangan baru saja digunakan atau dibooking. Silakan pilih jadwal atau lapangan lain.']);
+            }
+
+            $transaction = Transaction::query()->create([
+                'transactionable_type' => 'walk_in',
+                'booking_source' => 'website',
+                'input_by' => null,
+                'input_by_automatic' => true,
+                'handled_by' => null,
+                'handled_by_automatic' => true,
+                'user_id' => $user?->id,
+                'guest_name' => $user?->name ?? $data['guest_name'],
+                'guest_email' => $user?->email ?? $data['guest_email'],
+                'guest_phone' => $data['guest_phone'],
+                'total_amount' => $total,
+                'payment_method' => $data['payment_method'],
+                'payment_status' => 'unpaid',
+            ]);
+
+            $breakdown = $pricing['breakdown'];
+            if ($courtAdjustment > 0) {
+                $breakdown[] = ['label' => 'Penyesuaian lapangan', 'amount' => $courtAdjustment];
+            }
+
+            return FacilityUsageSession::query()->create([
+                'transaction_id' => $transaction->id,
+                'facility_id' => $facility->id,
+                'court_id' => $court?->id,
+                'device_id' => null,
+                'start_time' => $start,
+                'end_time' => $end,
+                'duration_minutes' => (int) $data['duration_minutes'],
+                'subtotal' => $total,
+                'pricing_breakdown' => $breakdown,
+                'status' => 'pending',
+            ]);
+        });
+
+        return redirect()->route('walk-in.receipt', ['transaction' => $session->transaction_id]);
+    }
+
+    public function receipt(Transaction $transaction): Response
+    {
+        abort_unless($transaction->transactionable_type === 'walk_in', 404);
+        $session = FacilityUsageSession::query()->with(['facility:id,name', 'court:id,name'])->where('transaction_id', $transaction->id)->firstOrFail();
+        $transaction->load('user:id,name,email');
+
+        return Inertia::render('walk-in/Receipt', [
+            'receiptUrl' => route('walk-in.receipt', ['transaction' => $transaction->id]),
+            'receipt' => [
+                'invoice' => $transaction->invoice_number,
+                'customer_name' => $transaction->user?->name ?? $transaction->guest_name,
+                'customer_email' => $transaction->user?->email ?? $transaction->guest_email,
+                'customer_phone' => $transaction->guest_phone,
+                'facility' => $session->facility?->name ?? 'Olahraga',
+                'court' => $session->court?->name,
+                'date' => $session->start_time?->format('d M Y'),
+                'start_time' => $session->start_time?->format('H:i'),
+                'end_time' => $session->end_time?->format('H:i'),
+                'duration_minutes' => (int) $session->duration_minutes,
+                'total' => (float) $transaction->total_amount,
+                'payment_method' => $transaction->payment_method,
+                'payment_status' => $transaction->payment_status,
+                'breakdown' => $session->pricing_breakdown ?? [],
+            ],
+        ]);
+    }
+
+    private function calculatePrice(Facility $facility, Carbon $start, int $durationMinutes): array
+    {
+        $day = strtolower($start->englishDayOfWeek);
+        $rules = $facility->walkInPricingRules()
+            ->where('day_of_week', $day)
+            ->where('is_active', true)
+            ->get();
+
+        $regularAndPromo = $rules->whereIn('pricing_type', ['regular', 'promo']);
+        if ($regularAndPromo->isEmpty()) {
+            throw ValidationException::withMessages(['start_time' => 'Tarif Walk-in belum tersedia untuk hari tersebut.']);
+        }
+
+        $firstMinute = $start->copy();
+        $startRule = $this->ruleForMinute($regularAndPromo, $firstMinute);
+        if (! $startRule) {
+            throw ValidationException::withMessages(['start_time' => 'Jam mulai berada di luar jam tarif Walk-in.']);
+        }
+
+        $minimum = (int) ($startRule->min_duration_minutes ?? 1);
+        if ($durationMinutes < $minimum) {
+            throw ValidationException::withMessages(['duration_minutes' => 'Durasi minimum untuk tarif ini adalah '.$minimum.' menit.']);
+        }
+
+        $subtotal = 0.0;
+        $segments = [];
+        for ($offset = 0; $offset < $durationMinutes; $offset++) {
+            $minute = $start->copy()->addMinutes($offset);
+            $rule = $this->ruleForMinute($regularAndPromo, $minute);
+            if (! $rule) {
+                throw ValidationException::withMessages(['duration_minutes' => 'Durasi melewati jam tarif yang tersedia. Kurangi durasi atau ubah jam mulai.']);
+            }
+
+            $minutePrice = (float) $rule->price / 60;
+            $subtotal += $minutePrice;
+
+            $label = ucfirst($rule->pricing_type === 'promo' ? 'Promo' : 'Regular').' · '.substr((string) $rule->start_time, 0, 5).'-'.substr((string) $rule->end_time, 0, 5);
+            $lastIndex = count($segments) - 1;
+            if ($lastIndex >= 0 && $segments[$lastIndex]['label'] === $label) {
+                $segments[$lastIndex]['minutes']++;
+                $segments[$lastIndex]['amount'] += $minutePrice;
+            } else {
+                $segments[] = ['label' => $label, 'minutes' => 1, 'amount' => $minutePrice];
+            }
+        }
+
+        $discountRule = $rules->first(function ($rule) use ($durationMinutes) {
+            if ($rule->pricing_type !== 'duration_promo') {
+                return false;
+            }
+
+            $threshold = (int) ($rule->duration_threshold_minutes ?? 0);
+            $maximum = $rule->max_duration_minutes !== null ? (int) $rule->max_duration_minutes : null;
+
+            return $threshold > 0
+                && $durationMinutes >= $threshold
+                && ($maximum === null || $durationMinutes <= $maximum);
+        });
+
+        $discount = 0.0;
+        if ($discountRule) {
+            $discount = $discountRule->discount_type === 'percentage'
+                ? $subtotal * ((float) $discountRule->discount_value / 100)
+                : (float) $discountRule->discount_value;
+            $discount = min($subtotal, max(0, $discount));
+        }
+
+        $final = max(0, $subtotal - $discount);
+        $breakdown = $segments;
+        if ($discount > 0) {
+            $breakdown[] = [
+                'label' => $discountRule->discount_type === 'percentage'
+                    ? 'Promo durasi ('.$discountRule->discount_value.'%)'
+                    : 'Promo durasi',
+                'amount' => -$discount,
+            ];
+        }
+
+        return [
+            'subtotal' => round($subtotal, 2),
+            'total' => round($final, 2),
+            'breakdown' => $breakdown,
+            'min_duration_minutes' => $minimum,
+        ];
+    }
+
+    private function ruleForMinute($rules, Carbon $minute)
+    {
+        $minuteOfDay = ($minute->hour * 60) + $minute->minute;
+
+        return $rules
+            ->filter(function ($rule) use ($minuteOfDay) {
+                if (! $rule->start_time || ! $rule->end_time) {
+                    return false;
+                }
+
+                $start = $this->toMinutes((string) $rule->start_time);
+                $end = $this->toMinutes((string) $rule->end_time);
+
+                return $minuteOfDay >= $start && $minuteOfDay < $end;
+            })
+            ->sortBy(fn ($rule) => $rule->pricing_type === 'promo' ? 0 : 1)
+            ->first();
+    }
+
+    private function courtHasConflict(Facility $facility, int $courtId, Carbon $start, Carbon $end, bool $lock = false): bool
+    {
+        $bookings = Booking::query()
+            ->where('court_id', $courtId)
+            ->whereDate('date', $start->toDateString())
+            ->whereNotIn('status', ['cancelled'])
+            ->when($lock, fn ($query) => $query->lockForUpdate())
+            ->get(['start_time', 'end_time'])
+            ->contains(function (Booking $booking) use ($start, $end, $facility) {
+                $bookingStart = Carbon::parse($start->toDateString().' '.(string) $booking->start_time);
+                $bookingEnd = Carbon::parse($start->toDateString().' '.(string) $booking->end_time);
+                $turnaround = max(0, (int) $facility->turnaround_minutes);
+
+                return $start->lt($bookingEnd->copy()->addMinutes($turnaround))
+                    && $end->copy()->addMinutes($turnaround)->gt($bookingStart);
+            });
+
+        if ($bookings) {
+            return true;
+        }
+
+        return FacilityUsageSession::query()
+            ->where('court_id', $courtId)
+            ->whereIn('status', ['pending', 'active'])
+            ->where('start_time', '<', $end)
+            ->where('end_time', '>', $start)
+            ->when($lock, fn ($query) => $query->lockForUpdate())
+            ->exists();
+    }
+
+    private function toMinutes(string $time): int
+    {
+        [$hours, $minutes] = array_pad(explode(':', $time), 2, '0');
+
+        return ((int) $hours * 60) + (int) $minutes;
+    }
+}
