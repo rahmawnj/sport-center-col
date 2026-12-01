@@ -10,7 +10,7 @@ class FacilityUnit extends Model
 {
     protected $fillable = ['facility_id', 'name', 'code', 'status'];
 
-    public function usageSessions(): \\Illuminate\\Database\\Eloquent\\Relations\\HasMany
+    public function usageSessions(): HasMany
     {
         return $this->hasMany(FacilityUsageSession::class);
     }
