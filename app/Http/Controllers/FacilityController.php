@@ -77,6 +77,7 @@ class FacilityController extends Controller
                 'slug' => $facility->slug,
                 'is_bookable_online' => (bool) $facility->is_bookable_online,
                 'has_booking' => (bool) $facility->has_booking,
+                'has_walk_in' => (bool) $facility->has_walk_in,
                 'has_session' => (bool) $facility->has_session,
                 'has_membership' => (bool) $facility->has_membership,
                 'turnaround_minutes' => $facility->turnaround_minutes,
