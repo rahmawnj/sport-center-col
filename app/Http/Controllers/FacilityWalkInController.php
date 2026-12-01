@@ -64,9 +64,9 @@ class FacilityWalkInController extends Controller
             'regular_start_time' => ['required', 'date_format:H:i'],
             'regular_end_time' => ['required', 'date_format:H:i', 'after:regular_start_time'],
             'regular_price' => ['required', 'numeric', 'min:0'],
-            'promo_start_time' => ['nullable', 'required_with:promo_end_time,promo_price', 'date_format:H:i'],
-            'promo_end_time' => ['nullable', 'required_with:promo_start_time,promo_price', 'date_format:H:i', 'after:promo_start_time'],
-            'promo_price' => ['nullable', 'required_with:promo_start_time,promo_end_time', 'numeric', 'min:0'],
+            'promo_start_time' => ['required', 'date_format:H:i'],
+            'promo_end_time' => ['required', 'date_format:H:i', 'after:promo_start_time'],
+            'promo_price' => ['required', 'numeric', 'min:0'],
         ]);
 
         $validator->after(function ($validator) use ($request) {
