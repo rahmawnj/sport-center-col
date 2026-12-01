@@ -137,9 +137,9 @@ function submitWalkInPricing() {
         regular_start_time: walkInPricingForm.regular_start_time,
         regular_end_time: walkInPricingForm.regular_end_time,
         regular_price: walkInPricingForm.regular_price,
-        promo_start_time: walkInPricingForm.promo_start_time || null,
-        promo_end_time: walkInPricingForm.promo_end_time || null,
-        promo_price: walkInPricingForm.promo_price || null,
+        promo_start_time: walkInPricingForm.promo_start_time,
+        promo_end_time: walkInPricingForm.promo_end_time,
+        promo_price: walkInPricingForm.promo_price,
     };
     const options = {
         preserveScroll: true,
@@ -863,7 +863,7 @@ function promoRange(rule: PricingRule) {
             <div class="max-w-4xl space-y-4 rounded-2xl border bg-card p-4">
                 <div>
                     <h3 class="font-semibold">{{ editingWalkInPricing ? 'Edit tarif Walk-in' : 'Tambah tarif Walk-in' }}</h3>
-                    <p class="text-sm text-muted-foreground">Setiap hari hanya memiliki satu konfigurasi. Promo bersifat opsional. Rentang jam Regular Price dan Promo Price tidak boleh bertumpuk.</p>
+                    <p class="text-sm text-muted-foreground">Setiap hari hanya memiliki satu konfigurasi. Isi jam dan harga untuk kedua jenis tarif. Rentang jam Regular Price dan Promo Price tidak boleh bertumpuk.</p>
                 </div>
                 <form class="space-y-4" @submit.prevent="submitWalkInPricing">
                     <div class="grid gap-3 sm:grid-cols-2">
@@ -903,22 +903,22 @@ function promoRange(rule: PricingRule) {
                     <div class="rounded-xl border p-3">
                         <div class="mb-3">
                             <h4 class="font-semibold">Promo Price</h4>
-                            <p class="text-xs text-muted-foreground">Isi jika ada tarif promo. Kosongkan ketiganya jika tidak ada promo pada hari ini.</p>
+                            <p class="text-xs text-muted-foreground">Tarif promo per jam pada rentang waktu promo.</p>
                         </div>
                         <div class="grid gap-3 sm:grid-cols-3">
                             <div class="space-y-1">
                                 <Label for="walk-in-promo-start">Jam mulai promo</Label>
-                                <Input id="walk-in-promo-start" v-model="walkInPricingForm.promo_start_time" type="time" />
+                                <Input id="walk-in-promo-start" v-model="walkInPricingForm.promo_start_time" type="time" required />
                                 <p v-if="walkInPricingForm.errors.promo_start_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.promo_start_time }}</p>
                             </div>
                             <div class="space-y-1">
                                 <Label for="walk-in-promo-end">Jam selesai promo</Label>
-                                <Input id="walk-in-promo-end" v-model="walkInPricingForm.promo_end_time" type="time" />
+                                <Input id="walk-in-promo-end" v-model="walkInPricingForm.promo_end_time" type="time" required />
                                 <p v-if="walkInPricingForm.errors.promo_end_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.promo_end_time }}</p>
                             </div>
                             <div class="space-y-1">
                                 <Label for="walk-in-promo-price">Harga promo per jam (Rp)</Label>
-                                <Input id="walk-in-promo-price" v-model="walkInPricingForm.promo_price" type="number" min="0" step="1000" />
+                                <Input id="walk-in-promo-price" v-model="walkInPricingForm.promo_price" type="number" min="0" step="1000" required />
                                 <p v-if="walkInPricingForm.errors.promo_price" class="text-xs text-destructive">{{ walkInPricingForm.errors.promo_price }}</p>
                             </div>
                         </div>
