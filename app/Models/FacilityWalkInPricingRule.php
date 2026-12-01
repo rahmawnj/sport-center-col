@@ -16,6 +16,7 @@ class FacilityWalkInPricingRule extends Model
         'price',
         'min_duration_minutes',
     ];
+
     protected function casts(): array
     {
         return [
