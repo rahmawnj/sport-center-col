@@ -15,6 +15,7 @@ class FacilityWalkInPricingRule extends Model
         'end_time',
         'price',
         'min_duration_minutes',
+        'duration_threshold_minutes',
         'max_duration_minutes',
         'discount_type',
         'discount_value',
@@ -26,6 +27,7 @@ class FacilityWalkInPricingRule extends Model
         return [
             'price' => 'decimal:2',
             'min_duration_minutes' => 'integer',
+            'duration_threshold_minutes' => 'integer',
             'max_duration_minutes' => 'integer',
             'discount_value' => 'decimal:2',
             'is_active' => 'boolean',
