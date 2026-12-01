@@ -113,6 +113,7 @@ const activeTab = ref('general');
 const facilityTabs = computed(() => [
     { value: 'general', label: 'General' },
     ...(props.facility.has_booking ? [{ value: 'booking', label: 'Booking' }] : []),
+    ...(props.facility.has_walk_in ? [{ value: 'walk_in', label: 'Walk-in' }] : []),
     ...(props.facility.has_membership ? [{ value: 'membership', label: 'Membership' }] : []),
     ...(props.facility.has_session ? [{ value: 'session', label: 'Sesi Kelas' }] : []),
 ]);
@@ -798,6 +799,34 @@ function promoRange(rule: PricingRule) {
         
 
 
+
+        <section v-if="props.facility.has_walk_in && activeTab === 'walk_in'" class="space-y-4">
+            <div>
+                <h2 class="text-lg font-semibold">Pengaturan Walk-in</h2>
+                <p class="text-sm text-muted-foreground">
+                    Atur penggunaan fasilitas secara langsung tanpa reservasi slot tetap.
+                </p>
+            </div>
+
+            <div class="rounded-2xl border bg-card p-5 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <Clock class="size-5" />
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-semibold">Tarif berdasarkan durasi penggunaan</h3>
+                        <p class="mt-1 text-sm text-muted-foreground">
+                            Pengaturan tarif Walk-in akan menggunakan waktu mulai dan durasi aktual.
+                            Tarif dapat mengikuti pergantian periode harga, misalnya harga promo dan
+                            harga normal dalam satu sesi penggunaan.
+                        </p>
+                        <p class="mt-3 text-xs text-muted-foreground">
+                            Konfigurasi tarif dan unit Walk-in belum tersedia pada tahap ini.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <section v-if="props.facility.has_membership && activeTab === 'membership'" class="space-y-5">
             <div class="border-b pb-3">
