@@ -181,9 +181,9 @@ function editWalkInPricing(rule: WalkInPricingRule) {
     editingWalkInPricing.value = rule;
     walkInPricingForm.day_of_week = rule.day_of_week;
     walkInPricingForm.pricing_type = rule.pricing_type;
-    walkInPricingForm.start_time = rule.start_time;
-    walkInPricingForm.end_time = rule.end_time;
-    walkInPricingForm.price = rule.price === null ? '' : String(rule.price);
+    walkInPricingForm.start_time = rule.start_time ?? '07:00';
+    walkInPricingForm.end_time = rule.end_time ?? '16:00';
+    walkInPricingForm.price = rule.price === null ? '50000' : String(rule.price);
     walkInPricingForm.min_duration_minutes = String(rule.min_duration_minutes);
     walkInPricingForm.max_duration_minutes = rule.max_duration_minutes === null ? '' : String(rule.max_duration_minutes);
     walkInPricingForm.discount_type = rule.discount_type ?? 'percentage';
