@@ -58,7 +58,7 @@ class FacilityController extends Controller
     public function show(Facility $facility): Response
     {
         $facility->load([
-            'walkInPricingRules' => fn ($query) => $query->orderByRaw("CASE day_of_week WHEN 'monday' THEN 1 WHEN 'tuesday' THEN 2 WHEN 'wednesday' THEN 3 WHEN 'thursday' THEN 4 WHEN 'friday' THEN 5 WHEN 'saturday' THEN 6 WHEN 'sunday' THEN 7 END"),
+            'walkInPricingRules' => fn ($query) => $query->orderByRaw("CASE day_of_week WHEN 'monday' THEN 1 WHEN 'tuesday' THEN 2 WHEN 'wednesday' THEN 3 WHEN 'thursday' THEN 4 WHEN 'friday' THEN 5 WHEN 'saturday' THEN 6 WHEN 'sunday' THEN 7 END")->orderByRaw("CASE pricing_type WHEN 'promo' THEN 1 ELSE 2 END")->orderBy('start_time'),
             'courts' => fn ($query) => $query->orderBy('name'),
             'packages' => fn ($query) => $query->orderBy('name'),
             'packages.pricingRules',
@@ -161,12 +161,11 @@ class FacilityController extends Controller
                 'walk_in_pricing_rules' => $facility->walkInPricingRules->map(fn ($rule) => [
                     'id' => $rule->id,
                     'day_of_week' => $rule->day_of_week,
-                    'regular_start_time' => $rule->regular_start_time ? substr((string) $rule->regular_start_time, 0, 5) : null,
-                    'regular_end_time' => $rule->regular_end_time ? substr((string) $rule->regular_end_time, 0, 5) : null,
-                    'regular_price' => (float) $rule->regular_price,
-                    'promo_start_time' => $rule->promo_start_time ? substr((string) $rule->promo_start_time, 0, 5) : null,
-                    'promo_end_time' => $rule->promo_end_time ? substr((string) $rule->promo_end_time, 0, 5) : null,
-                    'promo_price' => $rule->promo_price !== null ? (float) $rule->promo_price : null,
+                    'pricing_type' => $rule->pricing_type,
+                    'start_time' => substr((string) $rule->start_time, 0, 5),
+                    'end_time' => substr((string) $rule->end_time, 0, 5),
+                    'price' => (float) $rule->price,
+                    'min_duration_minutes' => (int) $rule->min_duration_minutes,
                 ])->values(),
                 'booking_time_slots' => BookingTimeSlot::query()
                     ->where('facility_id', $facility->id)
