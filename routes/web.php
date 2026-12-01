@@ -126,9 +126,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('facilities', [FacilityController::class, 'store'])->name('facilities.store');
         Route::get('facilities/{facility}', [FacilityController::class, 'show'])->name('facilities.show');
         Route::patch('facilities/{facility}/capabilities', [FacilityController::class, 'updateCapabilities'])->name('facilities.capabilities.update');
-        Route::post('facilities/{facility}/walk-in/units', [FacilityWalkInController::class, 'storeUnit'])->name('facilities.walk-in.units.store');
-        Route::put('walk-in/units/{unit}', [FacilityWalkInController::class, 'updateUnit'])->name('walk-in.units.update');
-        Route::delete('walk-in/units/{unit}', [FacilityWalkInController::class, 'destroyUnit'])->name('walk-in.units.destroy');
         Route::post('facilities/{facility}/walk-in/pricing-rules', [FacilityWalkInController::class, 'storePricingRule'])->name('facilities.walk-in.pricing-rules.store');
         Route::put('walk-in/pricing-rules/{rule}', [FacilityWalkInController::class, 'updatePricingRule'])->name('walk-in.pricing-rules.update');
         Route::delete('walk-in/pricing-rules/{rule}', [FacilityWalkInController::class, 'destroyPricingRule'])->name('walk-in.pricing-rules.destroy');
