@@ -58,8 +58,7 @@ class FacilityController extends Controller
     public function show(Facility $facility): Response
     {
         $facility->load([
-            'units' => fn ($query) => $query->orderBy('name'),
-            'walkInPricingRules' => fn ($query) => $query->orderByDesc('priority')->orderBy('start_time'),
+            'walkInPricingRules' => fn ($query) => $query->with('court:id,name')->orderByDesc('priority')->orderBy('start_time'),
             'courts' => fn ($query) => $query->orderBy('name'),
             'packages' => fn ($query) => $query->orderBy('name'),
             'packages.pricingRules',
@@ -159,14 +158,10 @@ class FacilityController extends Controller
                         ])->values(),
                     ])->values(),
                 ])->values(),
-                'walk_in_units' => $facility->units->map(fn ($unit) => [
-                    'id' => $unit->id,
-                    'name' => $unit->name,
-                    'code' => $unit->code,
-                    'status' => $unit->status,
-                ])->values(),
                 'walk_in_pricing_rules' => $facility->walkInPricingRules->map(fn ($rule) => [
                     'id' => $rule->id,
+                    'court_id' => $rule->court_id,
+                    'court_name' => $rule->court?->name,
                     'day_type' => $rule->day_type,
                     'date_start' => $rule->date_start?->toDateString(),
                     'date_end' => $rule->date_end?->toDateString(),
