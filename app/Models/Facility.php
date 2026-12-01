@@ -32,6 +32,16 @@ class Facility extends Model
         ];
     }
 
+    public function units(): HasMany
+    {
+        return $this->hasMany(FacilityUnit::class);
+    }
+
+    public function walkInPricingRules(): HasMany
+    {
+        return $this->hasMany(FacilityWalkInPricingRule::class);
+    }
+
     public function courts(): HasMany
     {
         return $this->hasMany(Court::class);
