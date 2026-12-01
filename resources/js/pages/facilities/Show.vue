@@ -104,7 +104,8 @@ type Props = {
         trainers: Trainer[];
         classes: { id:number; facility_id:number; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:{ id:number; trainer_id:number|null; trainer:string|null; date:string; start_time:string; end_time:string; capacity:number|null; effective_capacity:number; registered_count:number; price:number; status:string; participants:{id:number;name:string;status:string}[] }[] }[];
         devices: Device[];
-        booking_time_slots: BookingTimeSlot[];\n        walk_in_units: WalkInUnit[];\n        walk_in_pricing_rules: WalkInPricingRule[];
+        booking_time_slots: BookingTimeSlot[];
+        walk_in_pricing_rules: WalkInPricingRule[];
     };
 };
 
