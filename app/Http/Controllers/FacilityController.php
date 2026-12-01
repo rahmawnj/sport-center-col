@@ -57,7 +57,9 @@ class FacilityController extends Controller
 
     public function show(Facility $facility): Response
     {
-        $facility->load([\n            'units' => fn ($query) => $query->orderBy('name'),\n            'walkInPricingRules' => fn ($query) => $query->orderByDesc('priority')->orderBy('start_time'),
+        $facility->load([
+            'units' => fn ($query) => $query->orderBy('name'),
+            'walkInPricingRules' => fn ($query) => $query->orderByDesc('priority')->orderBy('start_time'),
             'courts' => fn ($query) => $query->orderBy('name'),
             'packages' => fn ($query) => $query->orderBy('name'),
             'packages.pricingRules',
