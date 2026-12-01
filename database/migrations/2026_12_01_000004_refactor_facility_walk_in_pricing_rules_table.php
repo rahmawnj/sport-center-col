@@ -59,5 +59,16 @@ return new class extends Migration
             'facility_walk_in_pricing_rules_legacy',
             'facility_walk_in_pricing_rules',
         );
+
+        Schema::table('facility_walk_in_pricing_rules', function (Blueprint $table) {
+            $table->foreign('facility_id', 'facility_walk_in_pricing_rules_facility_id_foreign')
+                ->references('id')
+                ->on('facilities')
+                ->cascadeOnDelete();
+            $table->foreign('court_id', 'facility_walk_in_pricing_rules_court_id_foreign')
+                ->references('id')
+                ->on('courts')
+                ->nullOnDelete();
+        });
     }
 };
