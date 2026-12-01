@@ -57,7 +57,7 @@ class FacilityController extends Controller
 
     public function show(Facility $facility): Response
     {
-        $facility->load([
+        $facility->load([\n            'units' => fn ($query) => $query->orderBy('name'),\n            'walkInPricingRules' => fn ($query) => $query->orderByDesc('priority')->orderBy('start_time'),
             'courts' => fn ($query) => $query->orderBy('name'),
             'packages' => fn ($query) => $query->orderBy('name'),
             'packages.pricingRules',
@@ -156,6 +156,22 @@ class FacilityController extends Controller
                             'status' => $participant->status,
                         ])->values(),
                     ])->values(),
+                ])->values(),
+                'walk_in_units' => $facility->units->map(fn ($unit) => [
+                    'id' => $unit->id,
+                    'name' => $unit->name,
+                    'code' => $unit->code,
+                    'status' => $unit->status,
+                ])->values(),
+                'walk_in_pricing_rules' => $facility->walkInPricingRules->map(fn ($rule) => [
+                    'id' => $rule->id,
+                    'day_type' => $rule->day_type,
+                    'date_start' => $rule->date_start?->toDateString(),
+                    'date_end' => $rule->date_end?->toDateString(),
+                    'start_time' => $rule->start_time ? substr((string) $rule->start_time, 0, 5) : null,
+                    'end_time' => $rule->end_time ? substr((string) $rule->end_time, 0, 5) : null,
+                    'price' => (float) $rule->price,
+                    'priority' => $rule->priority,
                 ])->values(),
                 'booking_time_slots' => BookingTimeSlot::query()
                     ->where('facility_id', $facility->id)
