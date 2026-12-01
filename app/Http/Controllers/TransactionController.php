@@ -827,6 +827,26 @@ class TransactionController extends Controller
                     ['label' => 'Status peserta', 'value' => ucfirst((string) $classParticipant->status)],
                 ];
             }
+        } elseif ($transaction->transactionable_type === 'walk_in') {
+            $session = FacilityUsageSession::query()
+                ->with(['facility:id,name', 'court:id,name'])
+                ->where('transaction_id', $transaction->id)
+                ->first();
+
+            if ($session) {
+                $itemName = 'Walk-in';
+                $details = [
+                    ['label' => 'Jenis pesanan', 'value' => 'Penggunaan fasilitas Walk-in'],
+                    ['label' => 'Fasilitas', 'value' => $session->facility?->name ?? '—'],
+                    ['label' => 'Lapangan', 'value' => $session->court?->name ?? 'Tidak ditentukan'],
+                    ['label' => 'Tanggal penggunaan', 'value' => $session->start_time?->translatedFormat('l, d F Y')],
+                    ['label' => 'Waktu penggunaan', 'value' => $session->start_time && $session->end_time
+                        ? $session->start_time->format('H:i').' - '.$session->end_time->format('H:i')
+                        : '—'],
+                    ['label' => 'Durasi', 'value' => (string) $session->duration_minutes.' menit'],
+                    ['label' => 'Status sesi', 'value' => ucfirst((string) $session->status)],
+                ];
+            }
         } elseif ($transaction->transactionable_type === 'entry') {
             $itemName = 'Tiket Masuk';
             $details = [
@@ -844,6 +864,7 @@ class TransactionController extends Controller
                     'trainer_package' => 'Paket personal trainer',
                     'class' => 'Pendaftaran kelas',
                     'entry' => 'Tiket masuk',
+                    'walk_in' => 'Walk-in',
                     default => ucfirst(str_replace('_', ' ', (string) $transaction->transactionable_type)),
                 }],
                 ['label' => 'Informasi pesanan', 'value' => 'Data item pesanan tidak ditemukan untuk transaksi ini.'],
