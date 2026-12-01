@@ -216,7 +216,7 @@ function durationLabel(value: number) {
                                     <span class="mt-1 block text-xs capitalize text-slate-500">{{ liveDateLabel }}</span>
                                 </div>
                                 <label class="block text-sm font-semibold">Durasi penggunaan
-                                    <select v-model.number="duration" :disabled="!facility" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal disabled:bg-slate-100">
+                                    <select v-model.number="duration" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal">
                                         <option v-for="minutes in durationOptions" :key="minutes" :value="minutes">{{ durationLabel(minutes) }}</option>
                                     </select>
                                 </label>
