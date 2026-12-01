@@ -55,7 +55,13 @@ const form = useForm({
 const availableCourts = computed(() => quote.value?.courts.filter((court) => court.is_available) ?? []);
 const selectedCourt = computed(() => availableCourts.value.find((court) => court.id === selectedCourtId.value) ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
-watch([date, startTime, duration], () => {\n    quote.value = null;\n    selectedCourtId.value = null;\n    quoteError.value = '';\n});\n\nconst canSubmit = computed(() => !!facility.value && !!quote.value
+watch([date, startTime, duration], () => {
+    quote.value = null;
+    selectedCourtId.value = null;
+    quoteError.value = '';
+});
+
+const canSubmit = computed(() => !!facility.value && !!quote.value
     && (!quote.value.requires_court || !!selectedCourt.value)
     && !!form.guest_name.trim() && !!form.guest_email.trim() && form.guest_email.includes('@')
     && !!form.guest_phone.trim() && termsAccepted.value && !form.processing);
