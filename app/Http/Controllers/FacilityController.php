@@ -162,10 +162,14 @@ class FacilityController extends Controller
                     'id' => $rule->id,
                     'day_of_week' => $rule->day_of_week,
                     'pricing_type' => $rule->pricing_type,
-                    'start_time' => substr((string) $rule->start_time, 0, 5),
-                    'end_time' => substr((string) $rule->end_time, 0, 5),
-                    'price' => (float) $rule->price,
+                    'start_time' => $rule->start_time ? substr((string) $rule->start_time, 0, 5) : null,
+                    'end_time' => $rule->end_time ? substr((string) $rule->end_time, 0, 5) : null,
+                    'price' => $rule->price !== null ? (float) $rule->price : null,
                     'min_duration_minutes' => (int) $rule->min_duration_minutes,
+                    'max_duration_minutes' => $rule->max_duration_minutes !== null ? (int) $rule->max_duration_minutes : null,
+                    'discount_type' => $rule->discount_type,
+                    'discount_value' => $rule->discount_value !== null ? (float) $rule->discount_value : null,
+                    'is_active' => (bool) $rule->is_active,
                 ])->values(),
                 'booking_time_slots' => BookingTimeSlot::query()
                     ->where('facility_id', $facility->id)
