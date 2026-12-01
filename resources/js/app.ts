@@ -24,6 +24,8 @@ createInertiaApp({
                 return null;
             case name.startsWith('book/'):
                 return null;
+            case name.startsWith('walk-in/'):
+                return null;
             case name.startsWith('verify/'):
                 return null;
             case name.startsWith('auth/'):
