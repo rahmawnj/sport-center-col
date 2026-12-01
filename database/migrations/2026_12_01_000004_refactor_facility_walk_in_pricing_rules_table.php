@@ -58,7 +58,16 @@ return new class extends Migration
                         ->update($values);
                 } else {
                     DB::table('facility_walk_in_pricing_rules')->insert($values + [
+                        // Keep legacy non-null fields populated until they are dropped below.
                         'facility_id' => $rule->facility_id,
+                        'court_id' => null,
+                        'day_type' => 'all',
+                        'date_start' => null,
+                        'date_end' => null,
+                        'start_time' => $rule->start_time,
+                        'end_time' => $rule->end_time,
+                        'price' => $rule->price,
+                        'priority' => 0,
                         'created_at' => $rule->created_at,
                         'updated_at' => $rule->updated_at,
                     ]);
