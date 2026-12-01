@@ -701,7 +701,7 @@ function formatDate(value: Date) {
                     </div>
                     <div v-if="activeServices.length" class="space-y-2 border-t pt-4">
                         <div class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Jenis transaksi</div>
-                        <div class="grid gap-2 sm:grid-cols-3">
+                        <div class="grid gap-2 sm:grid-cols-4">
                             <button v-for="service in activeServices" :key="service.value" type="button"
                                 class="group flex min-h-16 items-center gap-3 rounded-xl border p-3 text-left transition-all"
                                 :class="activeService === service.value ? 'border-primary bg-primary/[0.07] shadow-sm ring-1 ring-primary/30' : 'border-border bg-background hover:border-primary/50 hover:bg-muted/40'"
@@ -714,7 +714,7 @@ function formatDate(value: Date) {
                                 </span>
                                 <span class="min-w-0">
                                     <span class="block text-sm font-semibold">{{ service.label }}</span>
-                                    <span class="block text-[11px] text-muted-foreground">{{ service.value === 'booking' ? 'Lapangan / meja' : service.value === 'session' ? 'Tiket atau kelas' : 'Paket member' }}</span>
+                                    <span class="block text-[11px] text-muted-foreground">{{ service.value === 'booking' ? 'Lapangan / meja' : service.value === 'session' ? 'Tiket atau kelas' : service.value === 'walk_in' ? 'Penggunaan langsung' : 'Paket member' }}</span>
                                 </span>
                                 <Check v-if="activeService === service.value" class="ml-auto size-4 shrink-0 text-primary" />
                             </button>
@@ -1098,6 +1098,32 @@ function formatDate(value: Date) {
                     </template>
                     <div class="flex justify-between border-t pt-2 font-semibold"><span>Total</span><span :class="form.is_free ? 'text-emerald-600' : ''">{{ formatIDR(checkoutTotal) }}</span></div>
                     <Button class="w-full" :disabled="form.processing || !canSubmit" @click="submit">{{ form.processing ? 'Menyimpan...' : 'Simpan transaksi' }}</Button>
+                </div>
+
+                <div v-else-if="isWalkIn" class="space-y-4 pt-4">
+                    <div>
+                        <div class="font-semibold">{{ activeFacility?.name }} · Walk-in</div>
+                        <div class="text-xs text-muted-foreground">{{ walkInQuote ? `${walkInQuote.start_time}–${walkInQuote.end_time} · ${walkInDuration} menit` : 'Menunggu kalkulasi tarif' }}</div>
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="cashier-walkin-customer" class="text-xs">Nama pelanggan (opsional)</Label>
+                        <Input id="cashier-walkin-customer" v-model="form.customer_name" placeholder="Umum / Walk-in" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label class="text-xs">Metode pembayaran</Label>
+                        <FormSelect v-model="form.payment_method" :options="methodOptions" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label class="text-xs">Status pembayaran</Label>
+                        <FormSelect v-model="form.payment_status" :options="statusOptions" />
+                    </div>
+                    <div class="flex justify-between border-t pt-2 font-semibold">
+                        <span>Total</span>
+                        <span class="text-primary">{{ formatIDR(walkInQuote ? walkInQuote.total + (walkInQuote.courts.find((court) => court.id === courtId)?.price_adjustment ?? 0) : 0) }}</span>
+                    </div>
+                    <Button class="w-full" :disabled="form.processing || !canSubmit" @click="submit">
+                        {{ form.processing ? 'Menyimpan...' : 'Simpan transaksi Walk-in' }}
+                    </Button>
                 </div>
 
                 <div v-else-if="activeService === 'booking'" class="space-y-4 pt-4">
