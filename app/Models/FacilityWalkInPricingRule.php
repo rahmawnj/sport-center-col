@@ -8,27 +8,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class FacilityWalkInPricingRule extends Model
 {
     protected $fillable = [
-        'facility_id', 'court_id', 'day_type', 'date_start', 'date_end',
-        'start_time', 'end_time', 'price', 'priority',
+        'facility_id',
+        'day_of_week',
+        'regular_start_time',
+        'regular_end_time',
+        'regular_price',
+        'promo_start_time',
+        'promo_end_time',
+        'promo_price',
     ];
 
     protected function casts(): array
     {
         return [
-            'date_start' => 'date',
-            'date_end' => 'date',
-            'price' => 'decimal:2',
-            'priority' => 'integer',
+            'regular_price' => 'decimal:2',
+            'promo_price' => 'decimal:2',
         ];
     }
 
     public function facility(): BelongsTo
     {
         return $this->belongsTo(Facility::class);
-    }
-
-    public function court(): BelongsTo
-    {
-        return $this->belongsTo(Court::class);
     }
 }
