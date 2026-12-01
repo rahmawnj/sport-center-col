@@ -122,6 +122,7 @@ const facilityTabs = computed(() => [
 ]);
 
 const editingWalkInPricing = ref<WalkInPricingRule | null>(null);
+const showWalkInPricingForm = ref(false);
 const walkInPricingForm = useForm({
     day_of_week: 'monday' as WalkInDay,
     regular_start_time: '07:00',
@@ -131,6 +132,13 @@ const walkInPricingForm = useForm({
     promo_end_time: '',
     promo_price: '',
 });
+function openCreateWalkInPricing(day: WalkInDay) {
+    editingWalkInPricing.value = null;
+    walkInPricingForm.reset();
+    walkInPricingForm.clearErrors();
+    walkInPricingForm.day_of_week = day;
+    showWalkInPricingForm.value = true;
+}
 function submitWalkInPricing() {
     const payload = {
         day_of_week: walkInPricingForm.day_of_week,
@@ -144,6 +152,7 @@ function submitWalkInPricing() {
     const options = {
         preserveScroll: true,
         onSuccess: () => {
+            showWalkInPricingForm.value = false;
             editingWalkInPricing.value = null;
             walkInPricingForm.reset();
             walkInPricingForm.clearErrors();
@@ -164,8 +173,11 @@ function editWalkInPricing(rule: WalkInPricingRule) {
     walkInPricingForm.promo_start_time = rule.promo_start_time || '';
     walkInPricingForm.promo_end_time = rule.promo_end_time || '';
     walkInPricingForm.promo_price = rule.promo_price === null ? '' : String(rule.promo_price);
+    walkInPricingForm.clearErrors();
+    showWalkInPricingForm.value = true;
 }
 function cancelEditWalkInPricing() {
+    showWalkInPricingForm.value = false;
     editingWalkInPricing.value = null;
     walkInPricingForm.reset();
     walkInPricingForm.clearErrors();
@@ -190,6 +202,10 @@ const bookingDays: { value: BookingDay; label: string }[] = [
     { value: 'friday', label: 'Jumat' }, { value: 'saturday', label: 'Sabtu' },
     { value: 'sunday', label: 'Minggu' },
 ];
+const walkInPricingByDay = computed(() => bookingDays.map((day) => ({
+    ...day,
+    rule: props.facility.walk_in_pricing_rules.find((rule) => rule.day_of_week === day.value) ?? null,
+})));
 const bookingSlotsByDay = computed(() => bookingDays.map((day) => ({
     ...day,
     slots: props.facility.booking_time_slots
@@ -852,40 +868,75 @@ function promoRange(rule: PricingRule) {
 
 
 
-        <section v-if="props.facility.has_walk_in && activeTab === 'walk_in'" class="space-y-6">
+        <section v-if="props.facility.has_walk_in && activeTab === 'walk_in'" class="space-y-4">
             <div>
                 <h2 class="text-lg font-semibold">Pengaturan Walk-in</h2>
-                <p class="text-sm text-muted-foreground">Atur harga berdasarkan hari dan rentang waktu. Harga regular dan promo memiliki jam berlaku masing-masing.</p>
+                <p class="text-sm text-muted-foreground">Atur harga regular dan promo untuk setiap hari. Setiap hari memiliki konfigurasi sendiri.</p>
             </div>
-
-            <div class="space-y-5 rounded-2xl border bg-card p-4 md:p-5">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div class="space-y-1">
-                        <h3 class="font-semibold">{{ editingWalkInPricing ? 'Edit konfigurasi harga' : 'Tambah konfigurasi harga' }}</h3>
-                        <p class="text-sm text-muted-foreground">Satu konfigurasi untuk setiap hari. Jam promo tidak boleh bertumpuk dengan jam regular.</p>
-                    </div>
-                    <span class="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{{ editingWalkInPricing ? 'Mode edit' : 'Harga per hari' }}</span>
-                </div>
-
-                <form class="space-y-5" @submit.prevent="submitWalkInPricing">
-                    <div class="max-w-sm space-y-1.5">
-                        <Label for="walk-in-day">Hari berlaku</Label>
-                        <select id="walk-in-day" v-model="walkInPricingForm.day_of_week" class="h-10 w-full rounded-md border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" :disabled="walkInPricingForm.processing">
-                            <option v-for="day in bookingDays" :key="day.value" :value="day.value" :disabled="props.facility.walk_in_pricing_rules.some((rule) => rule.day_of_week === day.value && rule.id !== editingWalkInPricing?.id)">
-                                {{ day.label }}{{ props.facility.walk_in_pricing_rules.some((rule) => rule.day_of_week === day.value && rule.id !== editingWalkInPricing?.id) ? ' · Sudah diatur' : '' }}
-                            </option>
-                        </select>
-                        <p v-if="walkInPricingForm.errors.day_of_week" class="text-xs text-destructive">{{ walkInPricingForm.errors.day_of_week }}</p>
-                    </div>
-
-                    <div class="grid gap-4 xl:grid-cols-2">
-                        <div class="space-y-4 rounded-xl border p-4">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="space-y-1">
-                                    <h4 class="font-semibold">Regular Price</h4>
-                                    <p class="text-xs text-muted-foreground">Harga normal di luar periode promo.</p>
+            <div class="overflow-hidden rounded-2xl border bg-card">
+                <div v-for="(day, index) in walkInPricingByDay" :key="day.value" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" :class="index !== walkInPricingByDay.length - 1 ? 'border-b' : ''">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-semibold">{{ day.label }}</h3>
+                            <span v-if="day.rule" class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">Sudah diatur</span>
+                            <span v-else class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Belum diatur</span>
+                        </div>
+                        <div v-if="day.rule" class="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+                            <div class="rounded-lg bg-muted/40 px-3 py-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-medium text-muted-foreground">Regular Price</span>
+                                    <span class="font-semibold">{{ formatIDR(day.rule.regular_price) }}/jam</span>
                                 </div>
-                                <span class="rounded-md bg-muted px-2 py-1 text-xs font-medium">Harga reguler</span>
+                                <p class="mt-1 text-xs text-muted-foreground">{{ day.rule.regular_start_time }}–{{ day.rule.regular_end_time }}</p>
+                            </div>
+                            <div class="rounded-lg bg-muted/40 px-3 py-2">
+                                <template v-if="day.rule.promo_price !== null && day.rule.promo_start_time && day.rule.promo_end_time">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-medium text-muted-foreground">Promo Price</span>
+                                        <span class="font-semibold">{{ formatIDR(day.rule.promo_price) }}/jam</span>
+                                    </div>
+                                    <p class="mt-1 text-xs text-muted-foreground">{{ day.rule.promo_start_time }}–{{ day.rule.promo_end_time }}</p>
+                                </template>
+                                <p v-else class="text-xs text-muted-foreground">Promo belum diatur.</p>
+                            </div>
+                        </div>
+                        <p v-else class="mt-1 text-xs text-muted-foreground">Belum ada tarif untuk hari ini.</p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-2">
+                        <Button v-if="!day.rule" size="sm" variant="outline" type="button" @click="openCreateWalkInPricing(day.value)">
+                            <Plus class="mr-1.5 size-4" />Tambah
+                        </Button>
+                        <template v-else>
+                            <Button size="icon" variant="ghost" type="button" aria-label="Edit tarif" @click="editWalkInPricing(day.rule)">
+                                <Pencil class="size-4" />
+                            </Button>
+                            <Button size="icon" variant="ghost" type="button" aria-label="Hapus tarif" @click="deleteWalkInPricing(day.rule)">
+                                <Trash2 class="size-4" />
+                            </Button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div v-if="showWalkInPricingForm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="cancelEditWalkInPricing">
+            <div class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border bg-background shadow-2xl">
+                <div class="flex items-start justify-between border-b p-5">
+                    <div>
+                        <p class="text-sm font-medium text-primary">Pengaturan Walk-in · {{ bookingDays.find((day) => day.value === walkInPricingForm.day_of_week)?.label }}</p>
+                        <h3 class="mt-1 text-xl font-semibold">{{ editingWalkInPricing ? 'Edit tarif' : 'Tambah tarif' }}</h3>
+                        <p class="mt-1 text-sm text-muted-foreground">Isi jam dan harga regular serta promo.</p>
+                    </div>
+                    <Button variant="ghost" size="icon" type="button" @click="cancelEditWalkInPricing" :disabled="walkInPricingForm.processing">
+                        <X class="size-4" />
+                    </Button>
+                </div>
+                <form class="space-y-5 p-5" @submit.prevent="submitWalkInPricing">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div class="space-y-4 rounded-xl border p-4">
+                            <div>
+                                <h4 class="font-semibold">Regular Price</h4>
+                                <p class="text-xs text-muted-foreground">Harga normal di luar periode promo.</p>
                             </div>
                             <div class="grid gap-3 sm:grid-cols-2">
                                 <div class="space-y-1.5">
@@ -905,14 +956,10 @@ function promoRange(rule: PricingRule) {
                                 <p v-if="walkInPricingForm.errors.regular_price" class="text-xs text-destructive">{{ walkInPricingForm.errors.regular_price }}</p>
                             </div>
                         </div>
-
                         <div class="space-y-4 rounded-xl border p-4">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="space-y-1">
-                                    <h4 class="font-semibold">Promo Price</h4>
-                                    <p class="text-xs text-muted-foreground">Harga khusus pada periode promo yang ditentukan.</p>
-                                </div>
-                                <span class="rounded-md bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">Harga promo</span>
+                            <div>
+                                <h4 class="font-semibold">Promo Price</h4>
+                                <p class="text-xs text-muted-foreground">Harga khusus pada periode promo.</p>
                             </div>
                             <div class="grid gap-3 sm:grid-cols-2">
                                 <div class="space-y-1.5">
@@ -933,54 +980,18 @@ function promoRange(rule: PricingRule) {
                             </div>
                         </div>
                     </div>
-
-                    <div class="rounded-lg bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">
-                        Harga dihitung per jam. Pastikan rentang waktu regular dan promo tidak saling bertumpuk.
-                    </div>
+                    <div class="rounded-lg bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">Harga dihitung per jam. Rentang waktu regular dan promo tidak boleh saling bertumpuk.</div>
+                    <p v-if="walkInPricingForm.errors.day_of_week" class="text-sm text-destructive">{{ walkInPricingForm.errors.day_of_week }}</p>
                     <p v-if="walkInPricingForm.hasErrors" class="text-sm text-destructive">Masih ada isian yang perlu diperbaiki. Periksa pesan validasi pada setiap kolom.</p>
-                    <div class="flex flex-wrap justify-end gap-2 border-t pt-4">
-                        <Button v-if="editingWalkInPricing" type="button" variant="outline" @click="cancelEditWalkInPricing" :disabled="walkInPricingForm.processing">Batal edit</Button>
+                    <div class="flex justify-end gap-2 border-t pt-4">
+                        <Button type="button" variant="ghost" @click="cancelEditWalkInPricing" :disabled="walkInPricingForm.processing">Batal</Button>
                         <Button type="submit" :disabled="walkInPricingForm.processing">
-                            {{ walkInPricingForm.processing ? 'Menyimpan...' : editingWalkInPricing ? 'Simpan perubahan' : 'Simpan konfigurasi' }}
+                            {{ walkInPricingForm.processing ? 'Menyimpan...' : editingWalkInPricing ? 'Simpan perubahan' : 'Simpan tarif' }}
                         </Button>
                     </div>
                 </form>
             </div>
-            <div class="space-y-3">
-                <h3 class="font-semibold">Tarif per hari</h3>
-                <div v-if="props.facility.walk_in_pricing_rules.length" class="grid gap-3 md:grid-cols-2">
-                    <div v-for="rule in props.facility.walk_in_pricing_rules" :key="rule.id" class="rounded-xl border bg-card p-4">
-                        <div class="mb-3 flex items-center justify-between gap-2">
-                            <h4 class="font-semibold">{{ bookingDays.find((day) => day.value === rule.day_of_week)?.label || rule.day_of_week }}</h4>
-                            <div class="flex items-center gap-1">
-                                <Button size="icon" variant="ghost" type="button" aria-label="Edit tarif" @click="editWalkInPricing(rule)"><Pencil class="size-4" /></Button>
-                                <Button size="icon" variant="ghost" type="button" aria-label="Hapus tarif" @click="deleteWalkInPricing(rule)"><Trash2 class="size-4" /></Button>
-                            </div>
-                        </div>
-                        <div class="space-y-2 text-sm">
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <p class="font-medium">Regular Price</p>
-                                    <p class="text-xs text-muted-foreground">{{ rule.regular_start_time }}–{{ rule.regular_end_time }}</p>
-                                </div>
-                                <p class="font-semibold">{{ formatIDR(rule.regular_price) }}/jam</p>
-                            </div>
-                            <div class="border-t pt-2">
-                                <div v-if="rule.promo_price !== null && rule.promo_start_time && rule.promo_end_time" class="flex items-start justify-between gap-3">
-                                    <div>
-                                        <p class="font-medium">Promo Price</p>
-                                        <p class="text-xs text-muted-foreground">{{ rule.promo_start_time }}–{{ rule.promo_end_time }}</p>
-                                    </div>
-                                    <p class="font-semibold">{{ formatIDR(rule.promo_price) }}/jam</p>
-                                </div>
-                                <p v-else class="text-xs text-muted-foreground">Tidak ada promo.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <p v-else class="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">Belum ada tarif Walk-in. Tambahkan konfigurasi untuk setiap hari operasional.</p>
-            </div>
-        </section>
+        </div>
 
         <section v-if="props.facility.has_membership && activeTab === 'membership'" class="space-y-5">
             <div class="border-b pb-3">
