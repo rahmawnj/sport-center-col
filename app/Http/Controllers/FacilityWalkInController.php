@@ -77,7 +77,7 @@ class FacilityWalkInController extends Controller
             'date_start' => ['nullable', 'date'],
             'date_end' => ['nullable', 'date', 'after_or_equal:date_start'],
             'start_time' => ['nullable', 'date_format:H:i', 'required_with:end_time'],
-            'end_time' => ['nullable', 'date_format:H:i', 'after:start_time'],
+            'end_time' => ['nullable', 'date_format:H:i', 'required_with:start_time', 'after:start_time'],
             'price' => ['required', 'numeric', 'min:0'],
             'priority' => ['nullable', 'integer'],
         ]);
