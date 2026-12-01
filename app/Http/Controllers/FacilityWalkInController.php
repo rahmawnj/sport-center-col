@@ -14,15 +14,7 @@ class FacilityWalkInController extends Controller
     public function storePricingRule(Request $request, Facility $facility): RedirectResponse
     {
         abort_unless($facility->has_walk_in, 422, 'Fitur Walk-in belum diaktifkan.');
-
-        $data = $this->validatedPricing($request);
-        abort_if(
-            $facility->walkInPricingRules()->where('day_of_week', $data['day_of_week'])->exists(),
-            422,
-            'Tarif untuk hari tersebut sudah tersedia. Gunakan tombol edit untuk mengubahnya.',
-        );
-
-        $facility->walkInPricingRules()->create($data);
+        $facility->walkInPricingRules()->create($this->validatedPricing($request, $facility));
 
         return back()->with('success', 'Tarif Walk-in berhasil ditambahkan.');
     }
@@ -30,18 +22,7 @@ class FacilityWalkInController extends Controller
     public function updatePricingRule(Request $request, FacilityWalkInPricingRule $rule): RedirectResponse
     {
         abort_unless($rule->facility->has_walk_in, 422);
-
-        $data = $this->validatedPricing($request);
-        abort_if(
-            $rule->facility->walkInPricingRules()
-                ->where('day_of_week', $data['day_of_week'])
-                ->where('id', '!=', $rule->id)
-                ->exists(),
-            422,
-            'Tarif untuk hari tersebut sudah tersedia.',
-        );
-
-        $rule->update($data);
+        $rule->update($this->validatedPricing($request, $rule->facility, $rule));
 
         return back()->with('success', 'Tarif Walk-in berhasil diperbarui.');
     }
@@ -54,33 +35,38 @@ class FacilityWalkInController extends Controller
         return back()->with('success', 'Tarif Walk-in berhasil dihapus.');
     }
 
-    private function validatedPricing(Request $request): array
+    private function validatedPricing(Request $request, Facility $facility, ?FacilityWalkInPricingRule $currentRule = null): array
     {
         $validator = Validator::make($request->all(), [
-            'day_of_week' => [
-                'required',
-                Rule::in(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']),
-            ],
-            'regular_start_time' => ['required', 'date_format:H:i'],
-            'regular_end_time' => ['required', 'date_format:H:i', 'after:regular_start_time'],
-            'regular_price' => ['required', 'numeric', 'min:0'],
-            'promo_start_time' => ['required', 'date_format:H:i'],
-            'promo_end_time' => ['required', 'date_format:H:i', 'after:promo_start_time'],
-            'promo_price' => ['required', 'numeric', 'min:0'],
+            'day_of_week' => ['required', Rule::in(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'])],
+            'pricing_type' => ['required', Rule::in(['regular', 'promo'])],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'min_duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
         ]);
 
-        $validator->after(function ($validator) use ($request) {
-            $promoStart = $request->input('promo_start_time');
-            $promoEnd = $request->input('promo_end_time');
-            $regularStart = $request->input('regular_start_time');
-            $regularEnd = $request->input('regular_end_time');
+        $validator->after(function ($validator) use ($request, $facility, $currentRule) {
+            $start = $request->input('start_time');
+            $end = $request->input('end_time');
+            $day = $request->input('day_of_week');
+            $type = $request->input('pricing_type');
 
-            if ($promoStart && $promoEnd && $regularStart && $regularEnd
-                && $promoStart < $regularEnd && $regularStart < $promoEnd) {
-                $validator->errors()->add(
-                    'promo_start_time',
-                    'Jam promo tidak boleh bertumpuk dengan jam regular price.',
-                );
+            if (! $start || ! $end || ! $day || ! $type) {
+                return;
+            }
+
+            // Regular and Promo may overlap. Overlap within the same type is ambiguous.
+            $overlap = $facility->walkInPricingRules()
+                ->where('day_of_week', $day)
+                ->where('pricing_type', $type)
+                ->when($currentRule, fn ($query) => $query->where('id', '!=', $currentRule->id))
+                ->where('start_time', '<', $end)
+                ->where('end_time', '>', $start)
+                ->exists();
+
+            if ($overlap) {
+                $validator->errors()->add('start_time', 'Rentang jam bertumpuk dengan tarif sejenis lain pada hari yang sama.');
             }
         });
 
