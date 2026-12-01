@@ -78,7 +78,7 @@ class FacilityWalkInController extends Controller
                         }))
                         ->where(function ($query) use ($threshold) {
                             $query->whereNull('max_duration_minutes')
-                                ->orWhere('max_duration_minutes', '>', $threshold);
+                                ->orWhere('max_duration_minutes', '>=', $threshold);
                         })
                         ->exists();
 

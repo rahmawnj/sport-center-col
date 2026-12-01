@@ -58,7 +58,7 @@ class FacilityController extends Controller
     public function show(Facility $facility): Response
     {
         $facility->load([
-            'walkInPricingRules' => fn ($query) => $query->orderByRaw("CASE day_of_week WHEN 'monday' THEN 1 WHEN 'tuesday' THEN 2 WHEN 'wednesday' THEN 3 WHEN 'thursday' THEN 4 WHEN 'friday' THEN 5 WHEN 'saturday' THEN 6 WHEN 'sunday' THEN 7 END")->orderByRaw("CASE pricing_type WHEN 'regular' THEN 1 WHEN 'promo' THEN 2 ELSE 3 END")->orderBy('start_time'),
+            'walkInPricingRules' => fn ($query) => $query->orderByRaw("CASE day_of_week WHEN 'monday' THEN 1 WHEN 'tuesday' THEN 2 WHEN 'wednesday' THEN 3 WHEN 'thursday' THEN 4 WHEN 'friday' THEN 5 WHEN 'saturday' THEN 6 WHEN 'sunday' THEN 7 END")->orderByRaw("CASE pricing_type WHEN 'promo' THEN 1 WHEN 'regular' THEN 2 ELSE 3 END")->orderBy('start_time'),
             'courts' => fn ($query) => $query->orderBy('name'),
             'packages' => fn ($query) => $query->orderBy('name'),
             'packages.pricingRules',

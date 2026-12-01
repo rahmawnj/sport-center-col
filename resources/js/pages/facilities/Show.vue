@@ -224,7 +224,11 @@ const bookingDays: { value: BookingDay; label: string }[] = [
 ];
 const walkInPricingByDay = computed(() => bookingDays.map((day) => ({
     ...day,
-    rules: props.facility.walk_in_pricing_rules.filter((rule) => rule.day_of_week === day.value).sort((a, b) => (a.pricing_type === 'duration_promo' ? 1 : 0) - (b.pricing_type === 'duration_promo' ? 1 : 0) || (a.start_time ?? '').localeCompare(b.start_time ?? '')),
+    rules: props.facility.walk_in_pricing_rules.filter((rule) => rule.day_of_week === day.value).sort((a, b) => {
+        const priority = (type: WalkInPricingRule['pricing_type']) => type === 'promo' ? 0 : type === 'regular' ? 1 : 2;
+        return priority(a.pricing_type) - priority(b.pricing_type)
+            || (a.start_time ?? '').localeCompare(b.start_time ?? '');
+    }),
 })));
 const bookingSlotsByDay = computed(() => bookingDays.map((day) => ({
     ...day,
@@ -973,6 +977,7 @@ function promoRange(rule: PricingRule) {
                                 <Label for="walk-in-min-duration">Minimum durasi tarif (menit)</Label>
                                 <Input id="walk-in-min-duration" v-model="walkInPricingForm.min_duration_minutes" type="number" min="1" max="10080" step="1" required :disabled="walkInPricingForm.processing" />
                                 <p v-if="walkInPricingForm.errors.min_duration_minutes" class="text-xs text-destructive">{{ walkInPricingForm.errors.min_duration_minutes }}</p>
+                                <p class="text-xs text-muted-foreground">Batas minimum berlaku untuk tarif ini saja. Nilai awal 60 menit.</p>
                             </div>
                         </template>
                         <template v-else>
