@@ -10,19 +10,17 @@ class FacilityWalkInPricingRule extends Model
     protected $fillable = [
         'facility_id',
         'day_of_week',
-        'regular_start_time',
-        'regular_end_time',
-        'regular_price',
-        'promo_start_time',
-        'promo_end_time',
-        'promo_price',
+        'pricing_type',
+        'start_time',
+        'end_time',
+        'price',
+        'min_duration_minutes',
     ];
-
     protected function casts(): array
     {
         return [
-            'regular_price' => 'decimal:2',
-            'promo_price' => 'decimal:2',
+            'price' => 'decimal:2',
+            'min_duration_minutes' => 'integer',
         ];
     }
 
