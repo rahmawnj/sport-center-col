@@ -10,6 +10,7 @@ use App\Models\Transaction;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -213,7 +214,7 @@ class PublicWalkInController extends Controller
         ]);
     }
 
-    private function calculatePrice(Facility $facility, Carbon $start, int $durationMinutes): array
+    private function calculatePrice(Facility $facility, CarbonInterface $start, int $durationMinutes): array
     {
         $days = collect([0, 1])
             ->map(fn (int $offset) => strtolower($start->copy()->addDays($offset)->englishDayOfWeek))
@@ -302,7 +303,7 @@ class PublicWalkInController extends Controller
         ];
     }
 
-    private function ruleForMinute($rules, Carbon $minute)
+    private function ruleForMinute($rules, CarbonInterface $minute)
     {
         $minuteOfDay = ($minute->hour * 60) + $minute->minute;
 
@@ -325,7 +326,7 @@ class PublicWalkInController extends Controller
             ->first();
     }
 
-    private function courtHasConflict(Facility $facility, int $courtId, Carbon $start, Carbon $end, bool $lock = false): bool
+    private function courtHasConflict(Facility $facility, int $courtId, CarbonInterface $start, CarbonInterface $end, bool $lock = false): bool
     {
         $bookings = Booking::query()
             ->where('court_id', $courtId)
