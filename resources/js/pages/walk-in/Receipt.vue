@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { Head } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import PublicLayout from '@/layouts/PublicLayout.vue';
+
+type Receipt = {
+    invoice: string; customer_name: string; customer_email: string | null; customer_phone: string | null;
+    facility: string; court: string | null; date: string; start_time: string; end_time: string;
+    duration_minutes: number; total: number; payment_method: string; payment_status: string;
+    breakdown: { label: string; minutes?: number; amount: number }[];
+};
+const props = defineProps<{ receipt: Receipt; receiptUrl: string }>();
+const copied = ref(false);
+const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
+const duration = (minutes: number) => Math.floor(minutes / 60) + ' jam' + (minutes % 60 ? ' ' + (minutes % 60) + ' menit' : '');
+async function copyLink() {
+    try {
+        await navigator.clipboard.writeText(props.receiptUrl);
+        copied.value = true;
+    } catch {
+        copied.value = false;
+    }
+}
+</script>
+
+<template>
+    <Head :title="'Nota ' + receipt.invoice" />
+    <PublicLayout>
+        <main class="min-h-screen bg-slate-50 px-4 py-12 text-slate-900">
+            <article class="mx-auto max-w-2xl overflow-hidden rounded-3xl bg-white shadow-xl">
+                <header class="bg-[#001428] px-7 py-8 text-white">
+                    <p class="text-xs font-bold uppercase tracking-[.2em] text-[#a4da01]">Walk-in berhasil dibuat</p>
+                    <h1 class="mt-2 text-3xl font-black">Nota pembelian</h1>
+                    <p class="mt-3 text-sm text-slate-300">{{ receipt.invoice }}</p>
+                </header>
+                <div class="space-y-6 p-6 sm:p-8">
+                    <div class="flex items-center justify-between gap-4 rounded-2xl bg-lime-50 p-4">
+                        <div><p class="text-xs text-slate-500">Total pembayaran</p><strong class="mt-1 block text-2xl font-black text-[#001428]">{{ money(receipt.total) }}</strong></div>
+                        <span class="rounded-full bg-amber-100 px-3 py-2 text-xs font-bold text-amber-800">{{ receipt.payment_status === 'unpaid' ? 'Belum dibayar' : receipt.payment_status }}</span>
+                    </div>
+                    <section>
+                        <h2 class="font-extrabold">Detail penggunaan</h2>
+                        <dl class="mt-3 grid grid-cols-2 gap-4 text-sm">
+                            <div><dt class="text-slate-500">Fasilitas</dt><dd class="mt-1 font-semibold">{{ receipt.facility }}</dd></div>
+                            <div><dt class="text-slate-500">Lapangan</dt><dd class="mt-1 font-semibold">{{ receipt.court || 'Tidak ditentukan' }}</dd></div>
+                            <div><dt class="text-slate-500">Tanggal</dt><dd class="mt-1 font-semibold">{{ receipt.date }}</dd></div>
+                            <div><dt class="text-slate-500">Jam</dt><dd class="mt-1 font-semibold">{{ receipt.start_time }}–{{ receipt.end_time }}</dd></div>
+                            <div><dt class="text-slate-500">Durasi</dt><dd class="mt-1 font-semibold">{{ duration(receipt.duration_minutes) }}</dd></div>
+                            <div><dt class="text-slate-500">Pembayaran</dt><dd class="mt-1 font-semibold">{{ receipt.payment_method === 'cash' ? 'Bayar di tempat' : 'Transfer bank' }}</dd></div>
+                        </dl>
+                    </section>
+                    <section class="border-t border-dashed border-slate-200 pt-5">
+                        <h2 class="font-extrabold">Rincian tarif</h2>
+                        <div v-for="(item, index) in receipt.breakdown" :key="index" class="mt-3 flex justify-between gap-4 text-sm">
+                            <span class="text-slate-600">{{ item.label }}<small v-if="item.minutes" class="block text-xs text-slate-400">{{ item.minutes }} menit</small></span>
+                            <strong :class="item.amount < 0 ? 'text-emerald-700' : ''">{{ money(item.amount) }}</strong>
+                        </div>
+                    </section>
+                    <section class="border-t border-slate-100 pt-5 text-sm">
+                        <h2 class="font-extrabold">Pemesan</h2>
+                        <p class="mt-2">{{ receipt.customer_name }}</p>
+                        <p class="mt-1 text-slate-500">{{ receipt.customer_email || '—' }} · {{ receipt.customer_phone || '—' }}</p>
+                    </section>
+                    <p class="rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">Pembelian tersimpan, tetapi belum dianggap lunas. Selesaikan pembayaran dan konfirmasi kepada pengelola sebelum menggunakan fasilitas.</p>
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <button type="button" class="flex-1 rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold" @click="copyLink">{{ copied ? 'Tautan disalin' : 'Salin tautan nota' }}</button>
+                        <a href="/" class="flex-1 rounded-xl bg-[#a4da01] px-5 py-3 text-center text-sm font-extrabold text-[#001428]">Kembali ke beranda</a>
+                    </div>
+                </div>
+            </article>
+        </main>
+    </PublicLayout>
+</template>

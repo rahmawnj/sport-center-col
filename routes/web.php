@@ -16,6 +16,7 @@ use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\MembershipPackageController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\PublicBookingController;
+use App\Http\Controllers\PublicWalkInController;
 use App\Http\Controllers\PublicHomeController;
 use App\Http\Controllers\PublicMembershipController;
 use App\Http\Controllers\PublicMembershipRegistrationController;
@@ -43,6 +44,11 @@ Route::post('membership/register/switch-account', function (Request $request) {
     return redirect()->route('login');
 })->name('membership.register.switch-account');
 Route::get('membership/{package}', [PublicMembershipController::class, 'show'])->whereNumber('package')->name('membership.show');
+
+Route::get('walk-in', [PublicWalkInController::class, 'index'])->name('walk-in.index');
+Route::get('walk-in/availability', [PublicWalkInController::class, 'availability'])->name('walk-in.availability');
+Route::post('walk-in', [PublicWalkInController::class, 'store'])->name('walk-in.store');
+Route::get('walk-in/receipt/{transaction}', [PublicWalkInController::class, 'receipt'])->whereNumber('transaction')->name('walk-in.receipt');
 
 Route::get('book', [PublicBookingController::class, 'index'])->name('booking.index');
 Route::get('book/availability', [PublicBookingController::class, 'availability'])->name('booking.availability');

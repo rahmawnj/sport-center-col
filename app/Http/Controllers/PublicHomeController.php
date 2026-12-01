@@ -59,10 +59,15 @@ class PublicHomeController extends Controller
         $facilities = Facility::query()
             ->where('status', 'active')
             ->withCount(['courts' => fn ($query) => $query->where('status', 'available')])
-            ->with(['packages' => fn ($query) => $query
-                ->where('type', '!=', 'membership')
-                ->with(['pricingRules' => fn ($rules) => $rules->orderBy('price')])
-                ->orderBy('name')])
+            ->with([
+                'packages' => fn ($query) => $query
+                    ->where('type', '!=', 'membership')
+                    ->with(['pricingRules' => fn ($rules) => $rules->orderBy('price')])
+                    ->orderBy('name'),
+                'walkInPricingRules' => fn ($query) => $query->where('is_active', true)
+                    ->whereIn('pricing_type', ['regular', 'promo'])
+                    ->orderBy('price'),
+            ])
             ->orderBy('name')
             ->get()
             ->map(fn (Facility $facility) => [
@@ -71,6 +76,8 @@ class PublicHomeController extends Controller
                 'image' => $facility->image ? Storage::disk('public')->url($facility->image) : null,
                 'slug' => $facility->slug,
                 'can_book' => (bool) ($facility->has_booking && $facility->is_bookable_online),
+                'can_walk_in' => (bool) $facility->has_walk_in,
+                'walk_in_lowest_price' => $facility->walkInPricingRules->isNotEmpty() ? (float) $facility->walkInPricingRules->min('price') : null,
                 'available_courts' => $facility->courts_count,
                 'packages' => $facility->packages->map(fn ($package) => [
                     'id' => $package->id,

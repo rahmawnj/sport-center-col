@@ -10,6 +10,7 @@ use App\Models\MemberProfile;
 use App\Models\Role;
 use App\Models\Device;
 use App\Models\Facility;
+use App\Models\FacilityUsageSession;
 use App\Models\Package;
 use App\Models\PackagePricingRule;
 use App\Models\SessionParticipant;
@@ -95,6 +96,7 @@ class TransactionController extends Controller
             'booking' => 'Booking Lapangan',
             'class' => 'Kelas',
             'entry' => 'Tiket Masuk',
+            'walk_in' => 'Walk-in',
             default => ucfirst(str_replace('_', ' ', (string) $type)),
         };
     }
@@ -133,6 +135,17 @@ class TransactionController extends Controller
                 $booking?->date?->format('d/m/Y'),
                 $booking?->trainerAddon?->trainer?->name ? 'Coach: '.$booking->trainerAddon->trainer->name : null,
             ])) ?: 'Detail booking belum tersedia';
+        }
+
+        if ($transaction->transactionable_type === 'walk_in') {
+            $session = FacilityUsageSession::query()->with(['facility:id,name', 'court:id,name'])->where('transaction_id', $transaction->id)->first();
+
+            return implode(' · ', array_filter([
+                $session?->facility?->name,
+                $session?->court?->name,
+                $session?->start_time?->format('d/m/Y H:i'),
+                $session?->end_time?->format('H:i'),
+            ])) ?: 'Detail Walk-in belum tersedia';
         }
 
         if ($transaction->transactionable_type === 'class') {
