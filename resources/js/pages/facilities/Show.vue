@@ -872,7 +872,7 @@ function promoRange(rule: PricingRule) {
                 <div class="space-y-3 rounded-2xl border bg-card p-4">
                     <div>
                         <h3 class="font-semibold">Tarif Walk-in</h3>
-                        <p class="text-sm text-muted-foreground">Harga diisi per jam. Jika sesi melewati pergantian tarif, sistem menghitung prorata per menit.</p>
+                        <p class="text-sm text-muted-foreground">Harga diisi per jam. Aturan ini menjadi acuan perhitungan prorata per menit saat transaksi Walk-in dibuat.</p>
                     </div>
                     <form class="grid gap-3 sm:grid-cols-2" @submit.prevent="submitWalkInPricing">
                         <div class="space-y-1">
