@@ -310,20 +310,30 @@ const info = computed(() => [
         value: props.facility.has_session ? 'Tersedia' : 'Tidak tersedia',
         disabled: false,
     },
-    {
-        key: 'status',
-        label: 'Status Olahraga',
-        enabled: props.facility.status === 'active',
-        value: props.facility.status === 'active'
-            ? 'Aktif'
-            : props.facility.status === 'maintenance'
-              ? 'Maintenance'
-              : 'Nonaktif',
-        disabled: false,
-    },
 ]);
 
 const updatingCapability = ref<string | null>(null);
+const facilityStatusOptions = [
+    { value: 'active', label: 'Aktif' },
+    { value: 'maintenance', label: 'Maintenance' },
+    { value: 'inactive', label: 'Nonaktif' },
+];
+
+function updateFacilityStatus(status: string) {
+    if (status === props.facility.status || updatingCapability.value) return;
+
+    updatingCapability.value = 'status';
+    router.patch(
+        `/facilities/${props.facility.id}/capabilities`,
+        { capability: 'status', status },
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                updatingCapability.value = null;
+            },
+        },
+    );
+}
 
 function toggleCapability(item: (typeof info.value)[number]) {
     if (item.disabled || updatingCapability.value) return;
@@ -663,18 +673,18 @@ function promoRange(rule: PricingRule) {
         <PageHeader
             eyebrow="Detail olahraga"
             :title="props.facility.name"
-            :description="`/${props.facility.slug}`"
+            :description="`/${props.facility.slug}"
         >
-            <span
-                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
-                :class="statusMeta[props.facility.status].badge"
-            >
-                <span
-                    class="size-1.5 rounded-full"
-                    :class="statusMeta[props.facility.status].dot"
+            <div class="flex w-full items-center gap-2 sm:w-40">
+                <span class="shrink-0 text-sm text-muted-foreground sm:hidden">Status</span>
+                <FormSelect
+                    :model-value="props.facility.status"
+                    @update:model-value="updateFacilityStatus"
+                    :options="facilityStatusOptions"
+                    :disabled="updatingCapability === 'status'"
+                    aria-label="Status olahraga"
                 />
-                {{ statusMeta[props.facility.status].label }}
-            </span>
+            </div>
         </PageHeader>
 
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
