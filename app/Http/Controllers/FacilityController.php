@@ -35,6 +35,7 @@ class FacilityController extends Controller
                 'is_bookable_online' => (bool) $facility->is_bookable_online,
                 'has_membership' => (bool) $facility->has_membership,
                 'has_booking' => (bool) $facility->has_booking,
+                'has_walk_in' => (bool) $facility->has_walk_in,
                 'has_session' => (bool) $facility->has_session,
                 'turnaround_minutes' => $facility->turnaround_minutes,
                 'status' => $facility->status,
@@ -188,6 +189,7 @@ class FacilityController extends Controller
         $data['is_bookable_online'] = (bool) ($data['is_bookable_online'] ?? false);
         $data['has_membership'] = (bool) ($data['has_membership'] ?? false);
         $data['has_booking'] = (bool) ($data['has_booking'] ?? false);
+        $data['has_walk_in'] = (bool) ($data['has_walk_in'] ?? false);
         $data['has_session'] = (bool) ($data['has_session'] ?? false);
 
         Facility::create($data);
@@ -201,8 +203,9 @@ class FacilityController extends Controller
         $data['slug'] = $this->uniqueSlug($data['name'], $facility->id);
         $data['is_bookable_online'] = (bool) ($data['is_bookable_online'] ?? false);
         $data['has_membership'] = (bool) ($data['has_membership'] ?? false);
-        $data['has_booking'] = (bool) ($data['has_booking'] ?? false);
-        $data['has_session'] = (bool) ($data['has_session'] ?? false);
+        $data['has_booking'] = (bool) ($data['has_booking'] ?? $facility->has_booking);
+        $data['has_walk_in'] = (bool) ($data['has_walk_in'] ?? $facility->has_walk_in);
+        $data['has_session'] = (bool) ($data['has_session'] ?? $facility->has_session);
 
         $facility->update($data);
 
@@ -212,7 +215,7 @@ class FacilityController extends Controller
     public function updateCapabilities(Request $request, Facility $facility): RedirectResponse
     {
         $data = $request->validate([
-            'capability' => ['required', Rule::in(['has_booking', 'has_membership', 'has_session', 'status'])],
+            'capability' => ['required', Rule::in(['has_booking', 'has_walk_in', 'has_membership', 'has_session', 'status'])],
             'enabled' => ['required', 'boolean'],
         ]);
 
@@ -252,6 +255,7 @@ class FacilityController extends Controller
             'is_bookable_online' => ['boolean'],
             'has_membership' => ['boolean'],
             'has_booking' => ['boolean'],
+            'has_walk_in' => ['sometimes', 'boolean'],
             'has_session' => ['boolean'],
             'turnaround_minutes' => ['required', 'integer', 'min:0', 'max:120'],
         ];
