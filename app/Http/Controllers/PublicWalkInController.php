@@ -41,6 +41,15 @@ class PublicWalkInController extends Controller
                     'price_adjustment' => (float) $court->price_adjustment,
                 ])->values(),
                 'has_pricing' => $facility->walkInPricingRules->contains(fn ($rule) => in_array($rule->pricing_type, ['regular', 'promo'], true)),
+                'pricing_rules' => $facility->walkInPricingRules
+                    ->whereIn('pricing_type', ['regular', 'promo'])
+                    ->map(fn ($rule) => [
+                        'day_of_week' => $rule->day_of_week,
+                        'start_time' => substr((string) $rule->start_time, 0, 5),
+                        'end_time' => substr((string) $rule->end_time, 0, 5),
+                        'pricing_type' => $rule->pricing_type,
+                        'min_duration_minutes' => (int) ($rule->min_duration_minutes ?? 60),
+                    ])->values(),
             ])->values();
 
         return Inertia::render('walk-in/Index', [

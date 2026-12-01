@@ -4,7 +4,8 @@ import { computed, ref, watch } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Court = { id: number; name: string; price_adjustment: number };
-type Facility = { id: number; name: string; slug: string; courts: Court[]; has_pricing: boolean };
+type PricingRule = { day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; min_duration_minutes: number };
+type Facility = { id: number; name: string; slug: string; courts: Court[]; has_pricing: boolean; pricing_rules: PricingRule[] };
 type Quote = {
     start_time: string;
     end_time: string;
@@ -25,13 +26,37 @@ const todayDate = new Date();
 const dateValue = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
 const today = dateValue(todayDate);
 const maxDate = dateValue(new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + 7));
-const roundedMinutes = Math.ceil((todayDate.getHours() * 60 + todayDate.getMinutes() + 30) / 15) * 15;
+const roundedMinutes = Math.ceil((todayDate.getHours() * 60 + todayDate.getMinutes() + 1) / 30) * 30;
 const initialTime = String(Math.floor(roundedMinutes / 60) % 24).padStart(2, '0') + ':' + String(roundedMinutes % 60).padStart(2, '0');
 
 const facility = ref<Facility | null>(props.facilities.find((item) => item.id === props.initialFacilityId) ?? null);
 const date = ref(today);
 const startTime = ref(initialTime);
 const duration = ref(60);
+const minimumDuration = computed(() => {
+    if (!facility.value) return 60;
+    const selectedDate = new Date(date.value + 'T12:00:00');
+    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const day = dayNames[selectedDate.getDay()];
+    const [hours, minutes] = startTime.value.split(':').map(Number);
+    const minuteOfDay = hours * 60 + minutes;
+    const matchingRules = facility.value.pricing_rules
+        .filter((rule) => rule.day_of_week === day)
+        .filter((rule) => {
+            const [startHour, startMinute] = rule.start_time.split(':').map(Number);
+            const [endHour, endMinute] = rule.end_time.split(':').map(Number);
+            return minuteOfDay >= startHour * 60 + startMinute && minuteOfDay < endHour * 60 + endMinute;
+        })
+        .sort((a, b) => (a.pricing_type === 'promo' ? 0 : 1) - (b.pricing_type === 'promo' ? 0 : 1));
+    return matchingRules[0]?.min_duration_minutes ?? 60;
+});
+const durationOptions = computed(() => {
+    const options: number[] = [];
+    for (let minutes = minimumDuration.value; minutes <= 1440; minutes += 30) {
+        options.push(minutes);
+    }
+    return options;
+});
 const quote = ref<Quote | null>(null);
 const loading = ref(false);
 const quoteError = ref('');
@@ -55,6 +80,9 @@ const form = useForm({
 const availableCourts = computed(() => quote.value?.courts.filter((court) => court.is_available) ?? []);
 const selectedCourt = computed(() => availableCourts.value.find((court) => court.id === selectedCourtId.value) ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
+watch(minimumDuration, (value) => {
+    duration.value = value;
+}, { immediate: true });
 watch([date, startTime, duration], () => {
     quote.value = null;
     selectedCourtId.value = null;
@@ -166,11 +194,13 @@ function durationLabel(value: number) {
                                 <label class="block text-sm font-semibold">Jam mulai
                                     <input v-model="startTime" type="time" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal" />
                                 </label>
-                                <label class="block text-sm font-semibold">Durasi (menit)
-                                    <input v-model.number="duration" type="number" min="1" max="1440" step="1" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal" />
+                                <label class="block text-sm font-semibold">Durasi
+                                    <select v-model.number="duration" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal">
+                                        <option v-for="minutes in durationOptions" :key="minutes" :value="minutes">{{ durationLabel(minutes) }}</option>
+                                    </select>
                                 </label>
                             </div>
-                            <p class="mt-2 text-xs text-slate-500">Contoh: 90 menit berarti 1 jam 30 menit. Durasi minimum mengikuti tarif pada jam mulai.</p>
+                            <p class="mt-2 text-xs text-slate-500">Pilihan durasi bertambah setiap 30 menit. Minimum saat ini {{ durationLabel(minimumDuration) }} mengikuti tarif pada jam mulai.</p>
                             <button type="button" :disabled="loading || !facility || !facility.has_pricing || duration < 1 || duration > 1440"
                                 class="mt-4 min-h-12 rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50"
                                 @click="checkPrice">{{ loading ? 'Memeriksa tarif...' : 'Periksa tarif & ketersediaan' }}</button>
