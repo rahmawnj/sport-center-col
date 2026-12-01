@@ -32,6 +32,7 @@ type Facility = {
     has_booking: boolean;
     has_session: boolean;
     has_membership: boolean;
+    has_walk_in: boolean;
     packages: SellPackage[];
 };
 type Member = { id: number; name: string };
@@ -96,7 +97,10 @@ const selected = ref<SellPackage | null>(null);
 const ruleId = ref<string>('');
 const memberId = ref<string>('');
 const membershipMemberType = ref<'existing' | 'new'>('existing');
-const activeService = ref<'booking' | 'session' | 'membership'>(props.facilities[0]?.has_booking ? 'booking' : props.facilities[0]?.has_session ? 'session' : 'membership');
+const activeService = ref<'booking' | 'session' | 'membership' | 'walk_in'>(props.facilities[0]?.has_booking ? 'booking' : props.facilities[0]?.has_session ? 'session' : props.facilities[0]?.has_walk_in ? 'walk_in' : 'membership');
+const walkInDuration = ref(60);
+const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; courts: { id: number; name: string; price_adjustment: number; is_available: boolean }[]; requires_court: boolean } | null>(null);
+const loadingWalkInQuote = ref(false);
 const classDate = ref(today);
 const classScheduleId = ref<number | null>(null);
 const selectedClassId = ref<number | null>(null);
@@ -135,6 +139,11 @@ const form = useForm({
     new_member_password: '',
     class_schedule_id: null as number | null,
     participants: [] as string[],
+    guest_name: '',
+    guest_phone: '',
+    duration_minutes: 60,
+    source: 'cashier',
+    terms_accepted: true,
 });
 
 const methodOptions = [
@@ -156,12 +165,14 @@ const activeFacility = computed(
     () => props.facilities.find((item) => item.id === facilityId.value) ?? null,
 );
 const isClassFacility = computed(() => Boolean(activeFacility.value?.has_session));
+const isWalkIn = computed(() => activeService.value === 'walk_in');
 const activeServices = computed(() => {
     if (!activeFacility.value) return [];
     return [
         ...(activeFacility.value.has_booking ? [{ value: 'booking' as const, label: 'Booking' }] : []),
         ...(activeFacility.value.has_session ? [{ value: 'session' as const, label: 'Sesi' }] : []),
         ...(activeFacility.value.has_membership ? [{ value: 'membership' as const, label: 'Membership' }] : []),
+        ...(activeFacility.value.has_walk_in ? [{ value: 'walk_in' as const, label: 'Walk-in' }] : []),
     ];
 });
 const visiblePackages = computed(() => {
@@ -275,6 +286,7 @@ const checkoutTotal = computed(() => form.is_free ? 0 : total.value);
 const isEntryPackage = computed(() => selected.value?.type === 'entry');
 const isClassRegistration = computed(() => activeService.value === 'session' && isClassFacility.value && !isEntryPackage.value);
 const canSubmit = computed(() => {
+    if (isWalkIn.value) return !!walkInQuote.value && (!walkInQuote.value.requires_court || !!courtId.value) && !loadingWalkInQuote.value;
     if (isBooking.value) return !!date.value && selectedSlots.value.length > 0 && !!courtId.value;
     if (isClassRegistration.value) return !!classScheduleId.value && !!classDate.value && classRemaining.value >= 1;
     if (!selected.value) return false;
@@ -297,7 +309,7 @@ const canSubmit = computed(() => {
 
 watch(facilityId, () => {
     const facility = activeFacility.value;
-    activeService.value = facility?.has_booking ? 'booking' : facility?.has_session ? 'session' : 'membership';
+    activeService.value = facility?.has_booking ? 'booking' : facility?.has_session ? 'session' : facility?.has_walk_in ? 'walk_in' : 'membership';
     selected.value = null;
     date.value = today
     slots.value = [];
@@ -344,7 +356,8 @@ watch(activeService, () => {
     form.membership_start_date = '';
     classScheduleId.value = null;
     selectedClassId.value = null;
-    classDate.value = today
+    classDate.value = today;
+    walkInQuote.value = null;
 });
 
 function chooseClass(id: number) {
@@ -389,6 +402,21 @@ watch(memberId, (value) => {
     if (member) {
         form.customer_name = member.name;
     }
+});
+
+watch([facilityId, walkInDuration, activeService], () => {
+    walkInQuote.value = null;
+    courtId.value = null;
+    if (!isWalkIn.value || !activeFacility.value) return;
+    loadingWalkInQuote.value = true;
+    fetch(`/walk-in/availability?facility_id=${facilityId.value}&duration_minutes=${walkInDuration.value}`, { headers: { Accept: 'application/json' } })
+        .then((response) => {
+            if (!response.ok) throw new Error(`Gagal menghitung Walk-in (${response.status})`);
+            return response.json();
+        })
+        .then((data) => { walkInQuote.value = data; })
+        .catch((error: unknown) => { console.error('[KASIR] Gagal memuat tarif Walk-in:', error); walkInQuote.value = null; })
+        .finally(() => { loadingWalkInQuote.value = false; });
 });
 
 watch(date, () => {
@@ -518,6 +546,19 @@ function chooseCourt(id: number) {
 }
 
 function submit() {
+    if (isWalkIn.value) {
+        form.package_id = null;
+        form.facility_id = facilityId.value;
+        form.class_schedule_id = null;
+        form.court_id = walkInQuote.value?.requires_court ? courtId.value : null;
+        form.duration_minutes = walkInDuration.value;
+        form.guest_name = form.customer_name.trim();
+        form.guest_phone = '';
+        form.payment_status = form.payment_status === 'paid' ? 'paid' : 'pending';
+        form.terms_accepted = true;
+        form.post('/walk-in', { onError: (errors) => console.error('[KASIR] Walk-in gagal disimpan:', errors) });
+        return;
+    }
     if (isBooking.value) {
         form.package_id = null;
         form.facility_id = facilityId.value;
@@ -682,7 +723,7 @@ function formatDate(value: Date) {
                 </section>
 
                 <div
-                    v-if="visiblePackages.length"
+                    v-if="!isWalkIn && visiblePackages.length"
                     class="grid gap-3 sm:grid-cols-2"
                 >
                     <button
@@ -729,6 +770,61 @@ function formatDate(value: Date) {
                 <p v-else-if="activeService === 'membership'" class="text-sm text-muted-foreground">
                     Belum ada paket untuk layanan ini.
                 </p>
+
+                <section v-if="isWalkIn" class="space-y-4 rounded-2xl border bg-card p-4 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <Clock class="size-4 text-primary" />
+                        <h2 class="font-semibold">Penggunaan fasilitas Walk-in</h2>
+                    </div>
+                    <div class="grid gap-2 sm:max-w-xs">
+                        <Label for="cashier-walkin-duration">Durasi penggunaan (menit)</Label>
+                        <Input id="cashier-walkin-duration" v-model.number="walkInDuration" type="number" min="1" max="1440" step="5" />
+                    </div>
+                    <div v-if="loadingWalkInQuote" class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Loader2 class="size-4 animate-spin" /> Menghitung tarif dan ketersediaan...
+                    </div>
+                    <template v-else-if="walkInQuote">
+                        <div class="grid gap-2 sm:grid-cols-2">
+                            <div class="rounded-xl bg-muted/40 p-3">
+                                <div class="text-xs text-muted-foreground">Jam mulai</div>
+                                <div class="font-semibold">{{ walkInQuote.start_time }}</div>
+                            </div>
+                            <div class="rounded-xl bg-muted/40 p-3">
+                                <div class="text-xs text-muted-foreground">Jam selesai</div>
+                                <div class="font-semibold">{{ walkInQuote.end_time }}</div>
+                            </div>
+                        </div>
+                        <div v-if="walkInQuote.requires_court" class="space-y-2">
+                            <Label>Pilih lapangan</Label>
+                            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                <button v-for="court in walkInQuote.courts" :key="court.id" type="button"
+                                    :disabled="!court.is_available"
+                                    class="rounded-lg border px-3 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                                    :class="courtId === court.id ? 'border-primary bg-primary/10 ring-1 ring-primary' : 'hover:border-primary'"
+                                    @click="courtId = court.id">
+                                    <span class="block font-medium">{{ court.name }}</span>
+                                    <span v-if="!court.is_available" class="text-xs text-muted-foreground">Tidak tersedia</span>
+                                    <span v-else-if="court.price_adjustment" class="text-xs text-muted-foreground">Penyesuaian {{ formatIDR(court.price_adjustment) }}</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="space-y-1 rounded-xl bg-muted/40 p-3 text-sm">
+                            <div v-for="(line, index) in walkInQuote.breakdown" :key="index" class="flex justify-between gap-3">
+                                <span class="text-muted-foreground">{{ line.label }}</span>
+                                <span>{{ formatIDR(line.amount) }}</span>
+                            </div>
+                            <div v-if="walkInQuote.courts.find((court) => court.id === courtId)?.price_adjustment" class="flex justify-between gap-3">
+                                <span class="text-muted-foreground">Penyesuaian lapangan</span>
+                                <span>{{ formatIDR(walkInQuote.courts.find((court) => court.id === courtId)?.price_adjustment ?? 0) }}</span>
+                            </div>
+                            <div class="flex justify-between border-t pt-2 font-semibold">
+                                <span>Total</span>
+                                <span class="text-primary">{{ formatIDR(walkInQuote.total + (walkInQuote.courts.find((court) => court.id === courtId)?.price_adjustment ?? 0)) }}</span>
+                            </div>
+                        </div>
+                    </template>
+                    <p v-else class="text-sm text-muted-foreground">Tarif Walk-in belum tersedia atau durasi tidak memenuhi aturan tarif.</p>
+                </section>
 
                 <div v-if="isClassRegistration" class="space-y-4 rounded-2xl border bg-card p-4">
                     <div class="space-y-2">
@@ -788,7 +884,7 @@ function formatDate(value: Date) {
 
                 <!-- Booking without package: choose date, multiple time slots and court -->
                 <div
-                    v-if="isBooking || (selected && isSession)"
+                    v-if="!isWalkIn && (isBooking || (selected && isSession))"
                     class="space-y-4 rounded-2xl border bg-card p-4 shadow-sm"
                 >
                     <div class="flex items-center gap-2">

@@ -116,6 +116,8 @@ class PublicWalkInController extends Controller
             'guest_phone' => ['nullable', 'string', 'max:50'],
             'payment_method' => ['required', 'in:cash,bank_transfer'],
             'terms_accepted' => ['required', 'accepted'],
+            'source' => ['nullable', 'in:cashier'],
+            'payment_status' => ['nullable', 'in:paid,pending'],
         ]);
 
         $facility = Facility::query()->with('courts')->findOrFail($data['facility_id']);
@@ -144,16 +146,17 @@ class PublicWalkInController extends Controller
         $pricing = $this->calculatePrice($facility, $start, (int) $data['duration_minutes']);
         $courtAdjustment = (float) ($court?->price_adjustment ?? 0);
         $total = max(0, (int) round($pricing['total'] + $courtAdjustment));
-        $session = DB::transaction(function () use ($request, $user, $data, $facility, $court, $start, $end, $pricing, $courtAdjustment, $total) {
+        $isCashier = ($data['source'] ?? null) === 'cashier' && $user?->role?->name === 'Superadmin';
+        $session = DB::transaction(function () use ($request, $user, $data, $facility, $court, $start, $end, $pricing, $courtAdjustment, $total, $isCashier) {
             if ($court && $this->courtHasConflict($facility, (int) $court->id, $start, $end, true)) {
                 throw ValidationException::withMessages(['court_id' => 'Lapangan baru saja digunakan atau dibooking. Silakan pilih jadwal atau lapangan lain.']);
             }
 
             $transaction = Transaction::query()->create([
                 'transactionable_type' => 'walk_in',
-                'booking_source' => 'website',
-                'input_by' => null,
-                'input_by_automatic' => true,
+                'booking_source' => $isCashier ? 'cashier' : 'website',
+                'input_by' => $isCashier ? $user?->id : null,
+                'input_by_automatic' => ! $isCashier,
                 'handled_by' => null,
                 'handled_by_automatic' => true,
                 'user_id' => $user?->id,
@@ -162,7 +165,9 @@ class PublicWalkInController extends Controller
                 'guest_phone' => $data['guest_phone'] ?: null,
                 'total_amount' => $total,
                 'payment_method' => $data['payment_method'],
-                'payment_status' => 'unpaid',
+                'payment_status' => $isCashier && ($data['payment_status'] ?? 'paid') === 'paid' ? 'fully_paid' : 'unpaid',
+                'payment_review_status' => $isCashier && ($data['payment_status'] ?? 'paid') === 'paid' ? 'accepted' : ($isCashier ? 'pending' : null),
+                'paid_amount' => $isCashier && ($data['payment_status'] ?? 'paid') === 'paid' ? $total : 0,
             ]);
 
             $breakdown = $pricing['breakdown'];
@@ -184,7 +189,9 @@ class PublicWalkInController extends Controller
             ]);
         });
 
-        return redirect()->route('walk-in.receipt', ['transaction' => $session->transaction_id]);
+        return $isCashier
+            ? redirect()->route('transactions.index')->with('success', 'Transaksi Walk-in berhasil disimpan.')
+            : redirect()->route('walk-in.receipt', ['transaction' => $session->transaction_id]);
     }
 
     public function receipt(Transaction $transaction): Response

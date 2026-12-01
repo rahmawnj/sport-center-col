@@ -199,6 +199,7 @@ class TransactionController extends Controller
                 'turnaround_minutes' => max(0, (int) $facility->turnaround_minutes),
                 'has_session' => (bool) $facility->has_session,
                 'has_membership' => (bool) $facility->has_membership,
+                'has_walk_in' => (bool) $facility->has_walk_in,
                 'packages' => $facility->packages
                     ->filter(fn (Package $package) => match ($package->type) {
                         'membership' => (bool) $facility->has_membership,
