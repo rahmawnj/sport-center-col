@@ -799,10 +799,6 @@ function promoRange(rule: PricingRule) {
                     <h2 class="font-semibold">Master Jam Booking</h2>
                     <span class="text-sm text-muted-foreground">({{ props.facility.booking_time_slots.length }})</span>
                 </div>
-                <Button size="sm" @click="openBookingSlotCreate">
-                    <Plus class="mr-2 size-4" />
-                    Tambah jam
-                </Button>
             </div>
             <p class="text-sm text-muted-foreground">
                 Jam operasional untuk booking online dan kasir. Jeda antar-slot mengikuti pengaturan fasilitas ({{ props.facility.turnaround_minutes }} menit).
