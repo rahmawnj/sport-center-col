@@ -329,13 +329,17 @@ class PublicWalkInController extends Controller
     {
         $bookings = Booking::query()
             ->where('court_id', $courtId)
-            ->whereDate('date', $start->toDateString())
+            ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
             ->whereNotIn('status', ['cancelled'])
             ->when($lock, fn ($query) => $query->lockForUpdate())
-            ->get(['start_time', 'end_time'])
+            ->get(['date', 'start_time', 'end_time'])
             ->contains(function (Booking $booking) use ($start, $end, $facility) {
-                $bookingStart = Carbon::parse($start->toDateString().' '.(string) $booking->start_time);
-                $bookingEnd = Carbon::parse($start->toDateString().' '.(string) $booking->end_time);
+                $bookingDate = Carbon::parse($booking->date)->toDateString();
+                $bookingStart = Carbon::parse($bookingDate.' '.(string) $booking->start_time);
+                $bookingEnd = Carbon::parse($bookingDate.' '.(string) $booking->end_time);
+                if ($bookingEnd->lessThanOrEqualTo($bookingStart)) {
+                    $bookingEnd->addDay();
+                }
                 $turnaround = max(0, (int) $facility->turnaround_minutes);
 
                 return $start->lt($bookingEnd->copy()->addMinutes($turnaround))

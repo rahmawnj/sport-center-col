@@ -71,7 +71,8 @@ const duration = ref(minimumDuration.value);
 const durationOptions = computed(() => {
     const options: number[] = [];
     for (let minutes = minimumDuration.value; minutes <= 1440; minutes += 30) options.push(minutes);
-    return options;
+    if (duration.value >= minimumDuration.value && !options.includes(duration.value)) options.push(duration.value);
+    return options.sort((a, b) => a - b);
 });
 const quote = ref<Quote | null>(null);
 const loading = ref(false);
