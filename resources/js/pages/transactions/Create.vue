@@ -405,6 +405,7 @@ watch(memberId, (value) => {
 });
 
 watch([facilityId, walkInDuration, activeService], () => {
+    if (typeof window === 'undefined') return;
     walkInQuote.value = null;
     courtId.value = null;
     if (!isWalkIn.value || !activeFacility.value) return;
@@ -417,7 +418,7 @@ watch([facilityId, walkInDuration, activeService], () => {
         .then((data) => { walkInQuote.value = data; })
         .catch((error: unknown) => { console.error('[KASIR] Gagal memuat tarif Walk-in:', error); walkInQuote.value = null; })
         .finally(() => { loadingWalkInQuote.value = false; });
-});
+}, { immediate: true });
 
 watch(date, () => {
     // This watcher also runs during Inertia SSR. Relative fetch URLs only work
