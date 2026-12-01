@@ -216,16 +216,14 @@ class FacilityController extends Controller
     {
         $data = $request->validate([
             'capability' => ['required', Rule::in(['has_booking', 'has_walk_in', 'has_membership', 'has_session', 'status'])],
-            'enabled' => ['required', 'boolean'],
+            'enabled' => ['required_unless:capability,status', 'boolean'],
+            'status' => ['required_if:capability,status', Rule::in(['active', 'maintenance', 'inactive'])],
         ]);
 
-        $enabled = (bool) $data['enabled'];
-
         if ($data['capability'] === 'status') {
-            $facility->update(['status' => $enabled ? 'active' : 'inactive']);
+            $facility->update(['status' => $data['status']]);
         } else {
-            $facility->update([$data['capability'] => $enabled]);
-
+            $facility->update([$data['capability'] => (bool) $data['enabled']]);
         }
 
         return back()->with('success', 'Status olahraga berhasil diperbarui.');
