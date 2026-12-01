@@ -76,11 +76,18 @@ return new class extends Migration
             ->groupBy(fn ($rule) => $rule->facility_id.'|'.$rule->day_of_week);
 
         foreach ($rules as $group) {
-            $regular = $group->firstWhere('pricing_type', 'regular');
-            $promo = $group->firstWhere('pricing_type', 'promo');
-            if (! $regular || ! $promo) {
-                continue;
+            $regularRules = $group->where('pricing_type', 'regular');
+            $promoRules = $group->where('pricing_type', 'promo');
+
+            if ($regularRules->count() !== 1 || $promoRules->count() !== 1) {
+                throw new RuntimeException(
+                    'Walk-in pricing rules cannot be rolled back without losing data. '
+                    .'Each day must have exactly one Regular and one Promo rule.',
+                );
             }
+
+            $regular = $regularRules->first();
+            $promo = $promoRules->first();
 
             DB::table('facility_walk_in_pricing_rules_old')->insert([
                 'facility_id' => $regular->facility_id,
