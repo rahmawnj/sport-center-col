@@ -91,6 +91,7 @@ type Props = {
         slug: string;
         is_bookable_online: boolean;
         has_booking: boolean;
+        has_walk_in: boolean;
         has_session: boolean;
         has_membership: boolean;
         trainer_packages: TrainerPackage[];
@@ -286,6 +287,13 @@ const info = computed(() => [
         label: 'Booking',
         enabled: props.facility.has_booking,
         value: props.facility.has_booking ? 'Tersedia' : 'Tidak tersedia',
+        disabled: false,
+    },
+    {
+        key: 'has_walk_in',
+        label: 'Walk-in',
+        enabled: props.facility.has_walk_in,
+        value: props.facility.has_walk_in ? 'Tersedia' : 'Tidak tersedia',
         disabled: false,
     },
     {
