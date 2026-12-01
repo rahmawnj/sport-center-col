@@ -8,9 +8,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class FacilityUsageSession extends Model
 {
     protected $fillable = [
-        'transaction_id', 'facility_id', 'facility_unit_id', 'court_id', 'device_id',
-        'start_time', 'end_time', 'duration_minutes', 'subtotal', 'pricing_breakdown',
-        'started_at', 'finished_at', 'status',
+        'transaction_id',
+        'facility_id',
+        'court_id',
+        'device_id',
+        'start_time',
+        'end_time',
+        'duration_minutes',
+        'subtotal',
+        'pricing_breakdown',
+        'started_at',
+        'finished_at',
+        'status',
     ];
 
     protected function casts(): array
@@ -26,8 +35,23 @@ class FacilityUsageSession extends Model
         ];
     }
 
-    public function unit(): BelongsTo
+    public function transaction(): BelongsTo
     {
-        return $this->belongsTo(FacilityUnit::class, 'facility_unit_id');
+        return $this->belongsTo(Transaction::class);
+    }
+
+    public function facility(): BelongsTo
+    {
+        return $this->belongsTo(Facility::class);
+    }
+
+    public function court(): BelongsTo
+    {
+        return $this->belongsTo(Court::class);
+    }
+
+    public function device(): BelongsTo
+    {
+        return $this->belongsTo(Device::class);
     }
 }

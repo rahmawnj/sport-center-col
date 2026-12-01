@@ -58,7 +58,7 @@ class FacilityController extends Controller
     public function show(Facility $facility): Response
     {
         $facility->load([
-            'walkInPricingRules' => fn ($query) => $query->orderByRaw("CASE day_of_week WHEN 'monday' THEN 1 WHEN 'tuesday' THEN 2 WHEN 'wednesday' THEN 3 WHEN 'thursday' THEN 4 WHEN 'friday' THEN 5 WHEN 'saturday' THEN 6 WHEN 'sunday' THEN 7 END")->orderByRaw("CASE pricing_type WHEN 'promo' THEN 1 ELSE 2 END")->orderBy('start_time'),
+            'walkInPricingRules' => fn ($query) => $query->orderByRaw("CASE day_of_week WHEN 'monday' THEN 1 WHEN 'tuesday' THEN 2 WHEN 'wednesday' THEN 3 WHEN 'thursday' THEN 4 WHEN 'friday' THEN 5 WHEN 'saturday' THEN 6 WHEN 'sunday' THEN 7 END")->orderByRaw("CASE pricing_type WHEN 'regular' THEN 1 WHEN 'promo' THEN 2 ELSE 3 END")->orderBy('start_time'),
             'courts' => fn ($query) => $query->orderBy('name'),
             'packages' => fn ($query) => $query->orderBy('name'),
             'packages.pricingRules',
@@ -165,7 +165,8 @@ class FacilityController extends Controller
                     'start_time' => $rule->start_time ? substr((string) $rule->start_time, 0, 5) : null,
                     'end_time' => $rule->end_time ? substr((string) $rule->end_time, 0, 5) : null,
                     'price' => $rule->price !== null ? (float) $rule->price : null,
-                    'min_duration_minutes' => (int) $rule->min_duration_minutes,
+                    'min_duration_minutes' => $rule->min_duration_minutes !== null ? (int) $rule->min_duration_minutes : null,
+                    'duration_threshold_minutes' => $rule->duration_threshold_minutes !== null ? (int) $rule->duration_threshold_minutes : null,
                     'max_duration_minutes' => $rule->max_duration_minutes !== null ? (int) $rule->max_duration_minutes : null,
                     'discount_type' => $rule->discount_type,
                     'discount_value' => $rule->discount_value !== null ? (float) $rule->discount_value : null,

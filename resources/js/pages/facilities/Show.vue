@@ -83,7 +83,7 @@ type Package = {
     trainer_addons: TrainerAddon[];
 };
 type WalkInDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
-type WalkInPricingRule = { id: number; day_of_week: WalkInDay; pricing_type: 'regular' | 'promo' | 'duration_promo'; start_time: string | null; end_time: string | null; price: number | null; min_duration_minutes: number; max_duration_minutes: number | null; discount_type: 'percentage' | 'fixed' | null; discount_value: number | null; is_active: boolean };
+type WalkInPricingRule = { id: number; day_of_week: WalkInDay; pricing_type: 'regular' | 'promo' | 'duration_promo'; start_time: string | null; end_time: string | null; price: number | null; min_duration_minutes: number | null; duration_threshold_minutes: number | null; max_duration_minutes: number | null; discount_type: 'percentage' | 'fixed' | null; discount_value: number | null; is_active: boolean };
 type BookingDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 type BookingTimeSlot = { id: number; day: BookingDay; start_time: string; end_time: string; price: number; is_active: boolean };
 type Props = {
@@ -130,6 +130,7 @@ const walkInPricingForm = useForm({
     end_time: '16:00',
     price: '50000',
     min_duration_minutes: '60',
+    duration_threshold_minutes: '301',
     max_duration_minutes: '',
     discount_type: 'percentage' as 'percentage' | 'fixed',
     discount_value: '20',
@@ -145,6 +146,7 @@ function openCreateWalkInPricing(day: WalkInDay) {
     walkInPricingForm.end_time = '16:00';
     walkInPricingForm.price = '50000';
     walkInPricingForm.min_duration_minutes = '60';
+    walkInPricingForm.duration_threshold_minutes = '301';
     walkInPricingForm.max_duration_minutes = '';
     walkInPricingForm.discount_type = 'percentage';
     walkInPricingForm.discount_value = '20';
@@ -159,7 +161,8 @@ function submitWalkInPricing() {
         start_time: isDurationPromo ? null : walkInPricingForm.start_time,
         end_time: isDurationPromo ? null : walkInPricingForm.end_time,
         price: isDurationPromo ? null : walkInPricingForm.price,
-        min_duration_minutes: walkInPricingForm.min_duration_minutes,
+        min_duration_minutes: isDurationPromo ? null : walkInPricingForm.min_duration_minutes,
+        duration_threshold_minutes: isDurationPromo ? walkInPricingForm.duration_threshold_minutes : null,
         max_duration_minutes: isDurationPromo ? (walkInPricingForm.max_duration_minutes || null) : null,
         discount_type: isDurationPromo ? walkInPricingForm.discount_type : null,
         discount_value: isDurationPromo ? walkInPricingForm.discount_value : null,
@@ -184,7 +187,8 @@ function editWalkInPricing(rule: WalkInPricingRule) {
     walkInPricingForm.start_time = rule.start_time ?? '07:00';
     walkInPricingForm.end_time = rule.end_time ?? '16:00';
     walkInPricingForm.price = rule.price === null ? '50000' : String(rule.price);
-    walkInPricingForm.min_duration_minutes = String(rule.min_duration_minutes);
+    walkInPricingForm.min_duration_minutes = rule.min_duration_minutes === null ? '60' : String(rule.min_duration_minutes);
+    walkInPricingForm.duration_threshold_minutes = rule.duration_threshold_minutes === null ? '301' : String(rule.duration_threshold_minutes);
     walkInPricingForm.max_duration_minutes = rule.max_duration_minutes === null ? '' : String(rule.max_duration_minutes);
     walkInPricingForm.discount_type = rule.discount_type ?? 'percentage';
     walkInPricingForm.discount_value = rule.discount_value === null ? '20' : String(rule.discount_value);
@@ -909,7 +913,7 @@ function promoRange(rule: PricingRule) {
                                     </div>
                                     <template v-if="rule.pricing_type === 'duration_promo'">
                                         <p class="mt-2 font-semibold">Diskon {{ rule.discount_type === 'percentage' ? (rule.discount_value + '%') : formatIDR(rule.discount_value ?? 0) }}</p>
-                                        <p class="mt-1 text-xs text-muted-foreground">Durasi {{ rule.min_duration_minutes }}{{ rule.max_duration_minutes ? '–' + rule.max_duration_minutes : '+' }} menit</p>
+                                        <p class="mt-1 text-xs text-muted-foreground">Durasi {{ rule.duration_threshold_minutes }}{{ rule.max_duration_minutes ? '–' + rule.max_duration_minutes : '+' }} menit</p>
                                     </template>
                                     <template v-else>
                                         <p class="mt-2 font-semibold">{{ formatIDR(rule.price ?? 0) }}/jam</p>
@@ -973,9 +977,10 @@ function promoRange(rule: PricingRule) {
                         </template>
                         <template v-else>
                             <div class="space-y-1.5">
-                                <Label for="walk-in-min-duration">Minimal durasi promo (menit)</Label>
-                                <Input id="walk-in-min-duration" v-model="walkInPricingForm.min_duration_minutes" type="number" min="1" max="10080" step="1" required :disabled="walkInPricingForm.processing" />
-                                <p v-if="walkInPricingForm.errors.min_duration_minutes" class="text-xs text-destructive">{{ walkInPricingForm.errors.min_duration_minutes }}</p>
+                                <Label for="walk-in-duration-threshold">Minimal durasi untuk promo (menit)</Label>
+                                <Input id="walk-in-duration-threshold" v-model="walkInPricingForm.duration_threshold_minutes" type="number" min="1" max="10080" step="1" required :disabled="walkInPricingForm.processing" />
+                                <p v-if="walkInPricingForm.errors.duration_threshold_minutes" class="text-xs text-destructive">{{ walkInPricingForm.errors.duration_threshold_minutes }}</p>
+                                <p class="text-xs text-muted-foreground">Contoh: 301 menit berarti promo berlaku setelah melewati 5 jam.</p>
                             </div>
                             <div class="space-y-1.5">
                                 <Label for="walk-in-max-duration">Maksimal durasi (menit, opsional)</Label>
