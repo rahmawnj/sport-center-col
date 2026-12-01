@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Models;
+namespace App\\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;
 
 class FacilityWalkInPricingRule extends Model
 {
@@ -15,6 +15,10 @@ class FacilityWalkInPricingRule extends Model
         'end_time',
         'price',
         'min_duration_minutes',
+        'max_duration_minutes',
+        'discount_type',
+        'discount_value',
+        'is_active',
     ];
 
     protected function casts(): array
@@ -22,6 +26,9 @@ class FacilityWalkInPricingRule extends Model
         return [
             'price' => 'decimal:2',
             'min_duration_minutes' => 'integer',
+            'max_duration_minutes' => 'integer',
+            'discount_value' => 'decimal:2',
+            'is_active' => 'boolean',
         ];
     }
 
