@@ -8,6 +8,13 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Release the legacy constraint names before creating the replacement
+        // table, because MySQL requires foreign-key constraint names to be unique.
+        Schema::table('facility_walk_in_pricing_rules', function (Blueprint $table) {
+            $table->dropForeign('facility_walk_in_pricing_rules_facility_id_foreign');
+            $table->dropForeign('facility_walk_in_pricing_rules_court_id_foreign');
+        });
+
         // Keep the previous court/date-based rules intact as an archive.
         // Their meaning cannot be converted safely into day-based regular
         // and promo periods without knowing which legacy rules were intended
