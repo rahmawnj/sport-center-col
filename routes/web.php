@@ -8,6 +8,7 @@ use App\Http\Controllers\CourtController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\FacilityController;
+use App\Http\Controllers\FacilityWalkInController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\Settings\ProfileController;
