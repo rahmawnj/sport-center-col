@@ -188,7 +188,7 @@ function durationLabel(value: number) {
                 <header class="rounded-3xl bg-[#001428] px-6 py-8 text-white sm:px-9">
                     <p class="text-xs font-bold uppercase tracking-[.2em] text-[#a4da01]">Akses fleksibel</p>
                     <h1 class="mt-3 text-3xl font-black sm:text-4xl">Beli Walk-in</h1>
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Mulai langsung sekarang. Pilih durasi, dan total biaya akan dihitung otomatis sesuai perubahan tarif selama penggunaan.</p>
+                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Mulai langsung sekarang. Pilih fasilitas dan lapangan, lalu tentukan durasi. Total biaya dihitung otomatis sesuai tarif selama penggunaan.</p>
                 </header>
 
                 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,.8fr)]">
@@ -207,8 +207,22 @@ function durationLabel(value: number) {
                             <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada fasilitas yang membuka layanan Walk-in.</p>
                         </div>
 
+                        <div v-if="quote?.requires_court" class="border-t border-slate-100 pt-5">
+                            <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '2' : '' }}. Pilih lapangan</h2>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                                <button v-for="court in quote.courts" :key="court.id" type="button" :disabled="!court.is_available"
+                                    class="rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                                    :class="selectedCourtId === court.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200'"
+                                    @click="selectedCourtId = court.id">
+                                    <span class="block font-bold">{{ court.name }}</span>
+                                    <span class="mt-1 block text-xs" :class="court.is_available ? 'text-emerald-700' : 'text-slate-400'">{{ court.is_available ? 'Tersedia' : 'Tidak tersedia' }}</span>
+                                    <span v-if="court.price_adjustment" class="mt-1 block text-xs text-slate-500">Penyesuaian {{ money(court.price_adjustment) }}</span>
+                                </button>
+                            </div>
+                        </div>
+
                         <div class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">2. Mulai sekarang dan pilih durasi</h2>
+                            <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '3' : '2' }}. Mulai sekarang dan pilih durasi</h2>
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                 <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                                     <span class="block text-xs font-semibold text-slate-500">Jam mulai otomatis</span>
@@ -239,21 +253,7 @@ function durationLabel(value: number) {
                                 <p v-else-if="!loading && !quoteError" class="mt-2 text-sm text-slate-500">Pilih durasi untuk menghitung estimasi harga.</p>
                                 <p v-if="quoteError" role="alert" class="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ quoteError }}</p>
                             </div>
-                            <p v-else class="mt-3 text-xs text-slate-500">Pilih fasilitas terlebih dahulu agar harga untuk durasi yang dipilih bisa dihitung.</p>
-                        </div>
-
-                        <div v-if="quote?.requires_court" class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">3. Pilih lapangan</h2>
-                            <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                                <button v-for="court in quote.courts" :key="court.id" type="button" :disabled="!court.is_available"
-                                    class="rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
-                                    :class="selectedCourtId === court.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200'"
-                                    @click="selectedCourtId = court.id">
-                                    <span class="block font-bold">{{ court.name }}</span>
-                                    <span class="mt-1 block text-xs" :class="court.is_available ? 'text-emerald-700' : 'text-slate-400'">{{ court.is_available ? 'Tersedia' : 'Tidak tersedia' }}</span>
-                                    <span v-if="court.price_adjustment" class="mt-1 block text-xs text-slate-500">Penyesuaian {{ money(court.price_adjustment) }}</span>
-                                </button>
-                            </div>
+                            <p v-else class="mt-3 text-xs text-slate-500">Pilih fasilitas terlebih dahulu agar lapangan dan tarif yang tersedia dapat ditampilkan.</p>
                         </div>
 
                         <div class="border-t border-slate-100 pt-5">
@@ -305,7 +305,7 @@ function durationLabel(value: number) {
                             <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian lapangan</span><span class="font-semibold">{{ money(selectedCourt?.price_adjustment ?? 0) }}</span></div>
                             <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-bold">Total</span><strong class="text-2xl font-black text-[#001428]">{{ money(total) }}</strong></div>
                         </div>
-                        <p v-else class="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-500">Pilih fasilitas, waktu, dan durasi, lalu periksa tarif untuk melihat total pembayaran.</p>
+                        <p v-else class="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-500">Pilih fasilitas, lapangan, dan durasi untuk melihat total pembayaran.</p>
 
                         <label class="mt-5 flex items-start gap-3 text-xs leading-5 text-slate-600">
                             <input v-model="termsAccepted" type="checkbox" class="mt-1 rounded border-slate-300 text-lime-600 focus:ring-lime-500" />
