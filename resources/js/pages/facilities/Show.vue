@@ -83,7 +83,7 @@ type Package = {
     trainer_addons: TrainerAddon[];
 };
 type WalkInDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
-type WalkInPricingRule = { id: number; day_of_week: WalkInDay; pricing_type: 'regular' | 'promo'; start_time: string; end_time: string; price: number; min_duration_minutes: number };
+type WalkInPricingRule = { id: number; day_of_week: WalkInDay; pricing_type: 'regular' | 'promo' | 'duration_promo'; start_time: string | null; end_time: string | null; price: number | null; min_duration_minutes: number; max_duration_minutes: number | null; discount_type: 'percentage' | 'fixed' | null; discount_value: number | null; is_active: boolean };
 type BookingDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 type BookingTimeSlot = { id: number; day: BookingDay; start_time: string; end_time: string; price: number; is_active: boolean };
 type Props = {
@@ -125,11 +125,15 @@ const editingWalkInPricing = ref<WalkInPricingRule | null>(null);
 const showWalkInPricingForm = ref(false);
 const walkInPricingForm = useForm({
     day_of_week: 'monday' as WalkInDay,
-    pricing_type: 'regular' as 'regular' | 'promo',
+    pricing_type: 'regular' as 'regular' | 'promo' | 'duration_promo',
     start_time: '07:00',
     end_time: '16:00',
     price: '50000',
     min_duration_minutes: '60',
+    max_duration_minutes: '',
+    discount_type: 'percentage' as 'percentage' | 'fixed',
+    discount_value: '20',
+    is_active: true,
 });
 function openCreateWalkInPricing(day: WalkInDay) {
     editingWalkInPricing.value = null;
@@ -141,16 +145,25 @@ function openCreateWalkInPricing(day: WalkInDay) {
     walkInPricingForm.end_time = '16:00';
     walkInPricingForm.price = '50000';
     walkInPricingForm.min_duration_minutes = '60';
+    walkInPricingForm.max_duration_minutes = '';
+    walkInPricingForm.discount_type = 'percentage';
+    walkInPricingForm.discount_value = '20';
+    walkInPricingForm.is_active = true;
     showWalkInPricingForm.value = true;
 }
 function submitWalkInPricing() {
+    const isDurationPromo = walkInPricingForm.pricing_type === 'duration_promo';
     const payload = {
         day_of_week: walkInPricingForm.day_of_week,
         pricing_type: walkInPricingForm.pricing_type,
-        start_time: walkInPricingForm.start_time,
-        end_time: walkInPricingForm.end_time,
-        price: walkInPricingForm.price,
+        start_time: isDurationPromo ? null : walkInPricingForm.start_time,
+        end_time: isDurationPromo ? null : walkInPricingForm.end_time,
+        price: isDurationPromo ? null : walkInPricingForm.price,
         min_duration_minutes: walkInPricingForm.min_duration_minutes,
+        max_duration_minutes: isDurationPromo ? (walkInPricingForm.max_duration_minutes || null) : null,
+        discount_type: isDurationPromo ? walkInPricingForm.discount_type : null,
+        discount_value: isDurationPromo ? walkInPricingForm.discount_value : null,
+        is_active: walkInPricingForm.is_active,
     };
     const options = { preserveScroll: true, onSuccess: () => {
         showWalkInPricingForm.value = false;
@@ -170,8 +183,12 @@ function editWalkInPricing(rule: WalkInPricingRule) {
     walkInPricingForm.pricing_type = rule.pricing_type;
     walkInPricingForm.start_time = rule.start_time;
     walkInPricingForm.end_time = rule.end_time;
-    walkInPricingForm.price = String(rule.price);
+    walkInPricingForm.price = rule.price === null ? '' : String(rule.price);
     walkInPricingForm.min_duration_minutes = String(rule.min_duration_minutes);
+    walkInPricingForm.max_duration_minutes = rule.max_duration_minutes === null ? '' : String(rule.max_duration_minutes);
+    walkInPricingForm.discount_type = rule.discount_type ?? 'percentage';
+    walkInPricingForm.discount_value = rule.discount_value === null ? '20' : String(rule.discount_value);
+    walkInPricingForm.is_active = rule.is_active;
     walkInPricingForm.clearErrors();
     showWalkInPricingForm.value = true;
 }
@@ -203,7 +220,7 @@ const bookingDays: { value: BookingDay; label: string }[] = [
 ];
 const walkInPricingByDay = computed(() => bookingDays.map((day) => ({
     ...day,
-    rules: props.facility.walk_in_pricing_rules.filter((rule) => rule.day_of_week === day.value).sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    rules: props.facility.walk_in_pricing_rules.filter((rule) => rule.day_of_week === day.value).sort((a, b) => (a.pricing_type === 'duration_promo' ? 1 : 0) - (b.pricing_type === 'duration_promo' ? 1 : 0) || (a.start_time ?? '').localeCompare(b.start_time ?? '')),
 })));
 const bookingSlotsByDay = computed(() => bookingDays.map((day) => ({
     ...day,
@@ -886,11 +903,18 @@ function promoRange(rule: PricingRule) {
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2">
-                                        <span class="rounded-md px-2 py-0.5 text-xs font-semibold" :class="rule.pricing_type === 'promo' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400' : 'bg-muted text-foreground'">{{ rule.pricing_type === 'promo' ? 'Promo Price' : 'Regular Price' }}</span>
-                                        <span class="text-xs text-muted-foreground">{{ rule.start_time }}–{{ rule.end_time }}</span>
+                                        <span class="rounded-md px-2 py-0.5 text-xs font-semibold" :class="rule.pricing_type === 'duration_promo' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : rule.pricing_type === 'promo' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400' : 'bg-muted text-foreground'">{{ rule.pricing_type === 'duration_promo' ? 'Duration Promo' : rule.pricing_type === 'promo' ? 'Promo Price' : 'Regular Price' }}</span>
+                                        <span v-if="rule.pricing_type !== 'duration_promo'" class="text-xs text-muted-foreground">{{ rule.start_time }}–{{ rule.end_time }}</span>
+                                        <span v-else class="text-xs text-muted-foreground">{{ rule.is_active ? 'Aktif' : 'Nonaktif' }}</span>
                                     </div>
-                                    <p class="mt-2 font-semibold">{{ formatIDR(rule.price) }}/jam</p>
-                                    <p class="mt-1 text-xs text-muted-foreground">Minimum durasi {{ rule.min_duration_minutes }} menit</p>
+                                    <template v-if="rule.pricing_type === 'duration_promo'">
+                                        <p class="mt-2 font-semibold">Diskon {{ rule.discount_type === 'percentage' ? (rule.discount_value + '%') : formatIDR(rule.discount_value ?? 0) }}</p>
+                                        <p class="mt-1 text-xs text-muted-foreground">Durasi {{ rule.min_duration_minutes }}{{ rule.max_duration_minutes ? '–' + rule.max_duration_minutes : '+' }} menit</p>
+                                    </template>
+                                    <template v-else>
+                                        <p class="mt-2 font-semibold">{{ formatIDR(rule.price ?? 0) }}/jam</p>
+                                        <p class="mt-1 text-xs text-muted-foreground">Minimum durasi {{ rule.min_duration_minutes }} menit</p>
+                                    </template>
                                 </div>
                                 <div class="flex shrink-0 items-center">
                                     <Button size="icon" variant="ghost" type="button" aria-label="Edit tarif" @click="editWalkInPricing(rule)"><Pencil class="size-4" /></Button>
@@ -921,31 +945,63 @@ function promoRange(rule: PricingRule) {
                             <select id="walk-in-pricing-type" v-model="walkInPricingForm.pricing_type" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" :disabled="walkInPricingForm.processing">
                                 <option value="regular">Regular Price</option>
                                 <option value="promo">Promo Price</option>
+                                <option value="duration_promo">Promo Durasi</option>
                             </select>
                             <p v-if="walkInPricingForm.errors.pricing_type" class="text-xs text-destructive">{{ walkInPricingForm.errors.pricing_type }}</p>
                         </div>
-                        <div class="space-y-1.5">
-                            <Label for="walk-in-start">Jam mulai</Label>
-                            <Input id="walk-in-start" v-model="walkInPricingForm.start_time" type="time" required :disabled="walkInPricingForm.processing" />
-                            <p v-if="walkInPricingForm.errors.start_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.start_time }}</p>
-                        </div>
-                        <div class="space-y-1.5">
-                            <Label for="walk-in-end">Jam selesai</Label>
-                            <Input id="walk-in-end" v-model="walkInPricingForm.end_time" type="time" required :disabled="walkInPricingForm.processing" />
-                            <p v-if="walkInPricingForm.errors.end_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.end_time }}</p>
-                        </div>
-                        <div class="space-y-1.5">
-                            <Label for="walk-in-price">Harga per jam (Rp)</Label>
-                            <Input id="walk-in-price" v-model="walkInPricingForm.price" type="number" min="0" step="1000" inputmode="numeric" placeholder="Contoh: 150000" required :disabled="walkInPricingForm.processing" />
-                            <p v-if="walkInPricingForm.errors.price" class="text-xs text-destructive">{{ walkInPricingForm.errors.price }}</p>
-                        </div>
-                        <div class="space-y-1.5">
-                            <Label for="walk-in-min-duration">Minimum durasi (menit)</Label>
-                            <Input id="walk-in-min-duration" v-model="walkInPricingForm.min_duration_minutes" type="number" min="1" max="1440" step="1" required :disabled="walkInPricingForm.processing" />
-                            <p v-if="walkInPricingForm.errors.min_duration_minutes" class="text-xs text-destructive">{{ walkInPricingForm.errors.min_duration_minutes }}</p>
-                        </div>
+                        <template v-if="walkInPricingForm.pricing_type !== 'duration_promo'">
+                            <div class="space-y-1.5">
+                                <Label for="walk-in-start">Jam mulai</Label>
+                                <Input id="walk-in-start" v-model="walkInPricingForm.start_time" type="time" required :disabled="walkInPricingForm.processing" />
+                                <p v-if="walkInPricingForm.errors.start_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.start_time }}</p>
+                            </div>
+                            <div class="space-y-1.5">
+                                <Label for="walk-in-end">Jam selesai</Label>
+                                <Input id="walk-in-end" v-model="walkInPricingForm.end_time" type="time" required :disabled="walkInPricingForm.processing" />
+                                <p v-if="walkInPricingForm.errors.end_time" class="text-xs text-destructive">{{ walkInPricingForm.errors.end_time }}</p>
+                            </div>
+                            <div class="space-y-1.5">
+                                <Label for="walk-in-price">Harga per jam (Rp)</Label>
+                                <Input id="walk-in-price" v-model="walkInPricingForm.price" type="number" min="0" step="1000" inputmode="numeric" placeholder="Contoh: 150000" required :disabled="walkInPricingForm.processing" />
+                                <p v-if="walkInPricingForm.errors.price" class="text-xs text-destructive">{{ walkInPricingForm.errors.price }}</p>
+                            </div>
+                            <div class="space-y-1.5">
+                                <Label for="walk-in-min-duration">Minimum durasi tarif (menit)</Label>
+                                <Input id="walk-in-min-duration" v-model="walkInPricingForm.min_duration_minutes" type="number" min="1" max="10080" step="1" required :disabled="walkInPricingForm.processing" />
+                                <p v-if="walkInPricingForm.errors.min_duration_minutes" class="text-xs text-destructive">{{ walkInPricingForm.errors.min_duration_minutes }}</p>
+                            </div>
+                        </template>
+                        <template v-else>
+                            <div class="space-y-1.5">
+                                <Label for="walk-in-min-duration">Minimal durasi promo (menit)</Label>
+                                <Input id="walk-in-min-duration" v-model="walkInPricingForm.min_duration_minutes" type="number" min="1" max="10080" step="1" required :disabled="walkInPricingForm.processing" />
+                                <p v-if="walkInPricingForm.errors.min_duration_minutes" class="text-xs text-destructive">{{ walkInPricingForm.errors.min_duration_minutes }}</p>
+                            </div>
+                            <div class="space-y-1.5">
+                                <Label for="walk-in-max-duration">Maksimal durasi (menit, opsional)</Label>
+                                <Input id="walk-in-max-duration" v-model="walkInPricingForm.max_duration_minutes" type="number" min="1" max="10080" step="1" placeholder="Kosongkan jika tanpa batas" :disabled="walkInPricingForm.processing" />
+                                <p v-if="walkInPricingForm.errors.max_duration_minutes" class="text-xs text-destructive">{{ walkInPricingForm.errors.max_duration_minutes }}</p>
+                            </div>
+                            <div class="space-y-1.5">
+                                <Label for="walk-in-discount-type">Jenis diskon</Label>
+                                <select id="walk-in-discount-type" v-model="walkInPricingForm.discount_type" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" :disabled="walkInPricingForm.processing">
+                                    <option value="percentage">Persentase (%)</option>
+                                    <option value="fixed">Potongan nominal (Rp)</option>
+                                </select>
+                                <p v-if="walkInPricingForm.errors.discount_type" class="text-xs text-destructive">{{ walkInPricingForm.errors.discount_type }}</p>
+                            </div>
+                            <div class="space-y-1.5">
+                                <Label for="walk-in-discount-value">Nilai diskon</Label>
+                                <Input id="walk-in-discount-value" v-model="walkInPricingForm.discount_value" type="number" min="0.01" :max="walkInPricingForm.discount_type === 'percentage' ? 100 : undefined" step="0.01" required :disabled="walkInPricingForm.processing" />
+                                <p v-if="walkInPricingForm.errors.discount_value" class="text-xs text-destructive">{{ walkInPricingForm.errors.discount_value }}</p>
+                            </div>
+                            <label class="flex items-center gap-2 text-sm sm:col-span-2">
+                                <input v-model="walkInPricingForm.is_active" type="checkbox" class="size-4 accent-primary" />
+                                Promo durasi aktif
+                            </label>
+                        </template>
                     </div>
-                    <div class="rounded-lg bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">Tarif Promo boleh bertumpuk dengan Regular. Jika keduanya aktif pada jam yang sama, Promo dipilih. Dua tarif dengan jenis sama tidak boleh bertumpuk.</div>
+                    <div class="rounded-lg bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">{{ walkInPricingForm.pricing_type === 'duration_promo' ? 'Promo durasi berlaku pada hari yang dipilih ketika durasi sewa memenuhi batas. Aturan diskon tersimpan, tetapi belum otomatis diterapkan ke transaksi.' : 'Tarif Promo boleh bertumpuk dengan Regular. Jika keduanya aktif pada jam yang sama, Promo dipilih. Dua tarif dengan jenis sama tidak boleh bertumpuk.' }}</div>
                     <p v-if="walkInPricingForm.errors.day_of_week" class="text-sm text-destructive">{{ walkInPricingForm.errors.day_of_week }}</p>
                     <p v-if="walkInPricingForm.hasErrors" class="text-sm text-destructive">Masih ada isian yang perlu diperbaiki. Periksa pesan validasi pada setiap kolom.</p>
                     <div class="flex justify-end gap-2 border-t pt-4">
