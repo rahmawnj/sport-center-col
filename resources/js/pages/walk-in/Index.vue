@@ -208,7 +208,7 @@ function durationLabel(value: number) {
                         </div>
 
                         <div v-if="quote?.requires_court" class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '2' : '' }}. Pilih lapangan</h2>
+                            <h2 class="text-lg font-extrabold">2. Pilih lapangan</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="court in quote.courts" :key="court.id" type="button" :disabled="!court.is_available"
                                     class="rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
