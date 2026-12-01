@@ -216,12 +216,12 @@ function durationLabel(value: number) {
                                     <span class="mt-1 block text-xs capitalize text-slate-500">{{ liveDateLabel }}</span>
                                 </div>
                                 <label class="block text-sm font-semibold">Durasi penggunaan
-                                    <select v-model.number="duration" :disabled="!facility || !facility.has_pricing" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal disabled:bg-slate-100">
+                                    <select v-model.number="duration" :disabled="!facility" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal disabled:bg-slate-100">
                                         <option v-for="minutes in durationOptions" :key="minutes" :value="minutes">{{ durationLabel(minutes) }}</option>
                                     </select>
                                 </label>
                             </div>
-                            <p class="mt-2 text-xs text-slate-500">Jam mulai mengikuti waktu server dan diperbarui setiap detik. Harga serta ketersediaan dihitung otomatis, lalu diperbarui setiap pergantian menit. Minimum durasi {{ durationLabel(minimumDuration) }}.</p>
+                            <p class="mt-2 text-xs text-slate-500">Jam mulai mengikuti waktu server dan diperbarui setiap detik. Harga serta ketersediaan dihitung otomatis, lalu diperbarui setiap pergantian menit. Minimum durasi {{ durationLabel(minimumDuration) }}. Jika tarif belum tersedia, pilihan durasi tetap bisa diubah tetapi transaksi belum dapat dibuat.</p>
                             <p v-if="loading" class="mt-3 text-xs font-medium text-slate-500">Memperbarui perhitungan tarif...</p>
                             <p v-if="quoteError" role="alert" class="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ quoteError }}</p>
                         </div>
