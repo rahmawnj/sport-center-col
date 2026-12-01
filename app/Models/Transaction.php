@@ -12,6 +12,8 @@ class Transaction extends Model
     protected $fillable = [
         'user_id',
         'guest_name',
+        'guest_email',
+        'guest_phone',
         'customer_name',
         'amount',
         'total_amount',
