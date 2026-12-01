@@ -32,6 +32,15 @@ class FacilityWalkInController extends Controller
         abort_unless($rule->facility->has_walk_in, 422);
 
         $data = $this->validatedPricing($request);
+        abort_if(
+            $rule->facility->walkInPricingRules()
+                ->where('day_of_week', $data['day_of_week'])
+                ->where('id', '!=', $rule->id)
+                ->exists(),
+            422,
+            'Tarif untuk hari tersebut sudah tersedia.',
+        );
+
         $rule->update($data);
 
         return back()->with('success', 'Tarif Walk-in berhasil diperbarui.');
