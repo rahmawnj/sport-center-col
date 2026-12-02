@@ -232,18 +232,13 @@ function durationLabel(value: number) {
                         <div class="border-t border-slate-100 pt-5">
                             <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '3' : '2' }}. Mulai sekarang dan pilih durasi</h2>
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                                <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                                    <span class="block text-xs font-semibold text-slate-500">Jam mulai otomatis</span>
-                                    <strong class="mt-1 block text-2xl font-black tabular-nums text-[#001428]">{{ clockLabel }}</strong>
-                                    <span class="mt-1 block text-xs capitalize text-slate-500">{{ liveDateLabel }}</span>
-                                </div>
                                 <label class="block text-sm font-semibold">Durasi penggunaan
                                     <select v-model.number="duration" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal">
                                         <option v-for="minutes in durationOptions" :key="minutes" :value="minutes">{{ durationLabel(minutes) }}</option>
                                     </select>
                                 </label>
                             </div>
-                            <p class="mt-2 text-xs text-slate-500">Jam mulai mengikuti waktu server dan diperbarui setiap detik. Harga serta ketersediaan dihitung otomatis, lalu diperbarui setiap pergantian menit. Minimum durasi {{ durationLabel(minimumDuration) }}. Jika tarif belum tersedia, pilihan durasi tetap bisa diubah tetapi transaksi belum dapat dibuat.</p>
+                            <p class="mt-2 text-xs text-slate-500">Harga serta ketersediaan dihitung otomatis, lalu diperbarui setiap pergantian menit. Minimum durasi {{ durationLabel(minimumDuration) }}. Jika tarif belum tersedia, pilihan durasi tetap bisa diubah tetapi transaksi belum dapat dibuat.</p>
                             <div v-if="facility" class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                                 <div class="flex items-center justify-between gap-3">
                                     <h3 class="text-sm font-extrabold text-slate-800">Kalkulasi harga</h3>
