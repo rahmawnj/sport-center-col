@@ -40,6 +40,11 @@ async function copyLink() {
                         <h2 class="font-extrabold text-slate-900">Scan QRIS untuk membayar</h2>
                         <p class="mt-1 text-sm text-slate-600">Gunakan aplikasi mobile banking atau dompet digital yang mendukung QRIS.</p>
                         <img :src="receipt.qris_url" alt="QRIS pembayaran Walk-in" class="mx-auto mt-4 w-64 max-w-full rounded-xl bg-white p-2" />
+                        <div class="mx-auto mt-4 max-w-full rounded-xl border border-lime-200 bg-white p-3 text-left">
+                            <p class="text-xs font-bold text-slate-500">Link QRIS dari Midtrans</p>
+                            <a :href="receipt.qris_url" target="_blank" rel="noopener noreferrer" class="mt-1 block break-all text-sm font-semibold text-blue-700 underline">{{ receipt.qris_url }}</a>
+                            <p class="mt-2 text-xs text-slate-500">Buka link ini di tab baru untuk melihat gambar QRIS sandbox dari Midtrans.</p>
+                        </div>
                         <p v-if="receipt.qris_expiry_at" class="mt-3 text-xs text-slate-500">Berlaku sampai {{ new Date(receipt.qris_expiry_at).toLocaleString('id-ID') }}</p>
                         <p class="mt-2 text-xs text-slate-500">Halaman ini dapat dimuat ulang setelah pembayaran. Sesi aktif otomatis setelah Midtrans mengonfirmasi pembayaran.</p>
                     </section>
