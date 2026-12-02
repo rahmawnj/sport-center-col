@@ -33,6 +33,11 @@ class Transaction extends Model
         'is_free',
         'free_reason',
         'cancelled_at',
+        'qris_url',
+        'qris_expiry_at',
+        'midtrans_transaction_id',
+        'midtrans_transaction_status',
+        'midtrans_environment',
     ];
 
     protected function casts(): array
@@ -42,6 +47,7 @@ class Transaction extends Model
             'total_amount' => 'decimal:2',
             'paid_amount' => 'decimal:2',
             'cancelled_at' => 'datetime',
+            'qris_expiry_at' => 'datetime',
             'input_by_automatic' => 'boolean',
             'handled_by_automatic' => 'boolean',
             'is_free' => 'boolean',
@@ -57,10 +63,6 @@ class Transaction extends Model
                 $transaction->payment_status = 'fully_paid';
             } elseif ($transaction->payment_status === 'pending') {
                 $transaction->payment_status = 'unpaid';
-            }
-
-            if ($transaction->payment_method === 'qris') {
-                $transaction->payment_method = 'bank_transfer';
             }
 
             if ($transaction->payment_review_status === null) {
