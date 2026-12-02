@@ -148,6 +148,29 @@ const midtransRequestUrl = computed(() => midtransAction.value === 'status'
     ? '/v2/' + encodeURIComponent(midtransOrderId.value || '{order_id}') + '/status'
     : '/v2/charge');
 
+const midtransParsedBody = computed<Record<string, unknown> | null>(() => {
+    const raw = midtransResult.value?.raw_body;
+    if (typeof raw !== 'string') return null;
+    try {
+        return JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+        return null;
+    }
+});
+const midtransQrisUrl = computed(() => {
+    const actions = midtransParsedBody.value?.actions;
+    if (!Array.isArray(actions)) return '';
+    const action = actions.find((item) => {
+        return item && typeof item === 'object' && (item as Record<string, unknown>).name === 'generate-qr-code';
+    }) as Record<string, unknown> | undefined;
+    return typeof action?.url === 'string' ? action.url : '';
+});
+
+function checkMidtransPaymentStatus() {
+    setMidtransAction('status');
+    void sendMidtransRequest();
+}
+
 function setMidtransAction(action: MidtransAction) {
     midtransAction.value = action;
     if (action === 'va' || action === 'qris') {
@@ -404,6 +427,19 @@ async function sendMidtransRequest() {
                             <div v-if="midtransError" class="rounded-lg border border-rose-400/20 bg-rose-400/10 p-3 text-sm leading-5 text-rose-200">{{ midtransError }}</div>
                             <pre class="min-h-72 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/40 p-4 text-xs leading-6 text-emerald-200"><code>{{ midtransResult?.raw_body || (midtransResult ? JSON.stringify(midtransResult, null, 2) : 'Belum ada response. Jalankan request untuk melihat hasil mentah.') }}</code></pre>
                             <div v-if="midtransResult?.response_headers" class="rounded-lg bg-white/5 p-3"><p class="mb-2 text-xs font-semibold text-slate-400">Upstream headers</p><pre class="whitespace-pre-wrap text-xs leading-5 text-slate-400">{{ JSON.stringify(midtransResult.response_headers, null, 2) }}</pre></div>
+                            <div v-if="midtransQrisUrl" class="space-y-3 rounded-xl border border-violet-300/20 bg-violet-300/[0.06] p-4">
+                                <div>
+                                    <p class="text-sm font-semibold text-violet-200">QRIS berhasil dibuat</p>
+                                    <p class="mt-1 text-xs leading-5 text-slate-400">Salin URL gambar QRIS ini ke QRIS Sandbox Simulator untuk menyelesaikan pembayaran.</p>
+                                </div>
+                                <img :src="midtransQrisUrl" alt="QRIS Midtrans Sandbox" class="mx-auto max-h-64 max-w-full rounded-lg bg-white p-2">
+                                <a :href="midtransQrisUrl" target="_blank" rel="noreferrer" class="block break-all text-xs text-cyan-200 underline">{{ midtransQrisUrl }}</a>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" class="rounded-lg bg-violet-300 px-3 py-2 text-xs font-bold text-slate-950" @click="navigator.clipboard.writeText(midtransQrisUrl)">Salin URL QRIS</button>
+                                    <a href="https://simulator.sandbox.midtrans.com/openapi/qris/index" target="_blank" rel="noreferrer" class="rounded-lg border border-violet-200/30 px-3 py-2 text-xs font-semibold text-violet-100">Buka QRIS Sandbox Simulator ↗</a>
+                                </div>
+                                <button type="button" :disabled="midtransLoading" class="w-full rounded-lg border border-emerald-300/30 px-3 py-2.5 text-xs font-bold text-emerald-200 disabled:opacity-50" @click="checkMidtransPaymentStatus">Cek status pembayaran via GET Status API</button>
+                            </div>
                             <div v-if="midtransResult?.url" class="break-all text-xs text-slate-500">{{ midtransResult.method }} {{ midtransResult.url }}</div>
                         </div>
                     </div>
