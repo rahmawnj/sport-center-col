@@ -177,8 +177,7 @@ class PublicWalkInController extends Controller
         $court = null;
 
         if ($hasCourts) {
-            if (empty($data['court_id'])) {
-                throw ValidationException::withMessages(['court_id' => 'Pilih lapangan yang tersedia.']);
+            if (empty($data['court_id'])) {                throw ValidationException::withMessages(['court_id' => 'Pilih lapangan yang tersedia.']);
             }
 
             $court = $facility->courts()->whereKey($data['court_id'])->where('status', 'available')->first();
@@ -226,8 +225,8 @@ class PublicWalkInController extends Controller
                 'facility_id' => $facility->id,
                 'court_id' => $court?->id,
                 'device_id' => $court ? Device::forCourt($court->id)?->id : null,
-                'start_time' => $start,
-                'end_time' => $end,
+                'start_time' => null,
+                'end_time' => null,
                 'duration_minutes' => (int) $data['duration_minutes'],
                 'subtotal' => $total,
                 'pricing_breakdown' => $breakdown,
@@ -357,8 +356,7 @@ class PublicWalkInController extends Controller
     }
 
     private function ruleForMinute($rules, CarbonInterface $minute)
-    {
-        $minuteOfDay = ($minute->hour * 60) + $minute->minute;
+    {        $minuteOfDay = ($minute->hour * 60) + $minute->minute;
 
         return $rules
             ->filter(function ($rule) use ($minuteOfDay, $minute) {
