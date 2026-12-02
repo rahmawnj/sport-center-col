@@ -73,8 +73,8 @@ const minimumDuration = computed(() => {
 const duration = ref(minimumDuration.value);
 const durationOptions = computed(() => {
     const options: number[] = [];
-    for (let minutes = minimumDuration.value; minutes <= 1440; minutes += 30) options.push(minutes);
-    if (duration.value >= minimumDuration.value && !options.includes(duration.value)) options.push(duration.value);
+    for (let minutes = minimumDuration.value; minutes <= 300; minutes += 30) options.push(minutes);
+    if (duration.value >= minimumDuration.value && duration.value <= 300 && !options.includes(duration.value)) options.push(duration.value);
     return options.sort((a, b) => a - b);
 });
 const quote = ref<Quote | null>(null);
@@ -101,7 +101,8 @@ const selectedCourt = computed(() => availableCourts.value.find((court) => court
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
 
 watch(minimumDuration, (value) => {
-    if (duration.value < value) duration.value = value;
+    if (duration.value < value) duration.value = Math.min(value, 300);
+    if (duration.value > 300) duration.value = 300;
 });
 watch([() => facility.value?.id, duration, minuteKey], () => {
     if (facility.value) void checkPrice();
@@ -238,7 +239,7 @@ function durationLabel(value: number) {
                                     </select>
                                 </label>
                             </div>
-                            <p class="mt-2 text-xs text-slate-500">Harga serta ketersediaan dihitung otomatis, lalu diperbarui setiap pergantian menit. Minimum durasi {{ durationLabel(minimumDuration) }}. Jika tarif belum tersedia, pilihan durasi tetap bisa diubah tetapi transaksi belum dapat dibuat.</p>
+                            <p class="mt-2 text-xs text-slate-500">Maksimal durasi 5 jam. Harga serta ketersediaan dihitung otomatis. Minimum durasi {{ durationLabel(minimumDuration) }}. Jika minimum tarif melebihi 5 jam atau tarif belum tersedia, transaksi tidak dapat dibuat.</p>
                             <div v-if="facility" class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                                 <div class="flex items-center justify-between gap-3">
                                     <h3 class="text-sm font-extrabold text-slate-800">Kalkulasi harga</h3>
@@ -248,7 +249,6 @@ function durationLabel(value: number) {
                                 <p v-if="loading && !quote" class="mt-2 text-sm text-slate-500">Sedang menghitung harga untuk durasi {{ durationLabel(duration) }}...</p>
                                 <template v-if="quote">
                                     <div class="mt-3 flex justify-between gap-3 text-sm"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
-                                    <div class="mt-2 flex justify-between gap-3 text-sm"><span class="text-slate-500">Waktu penggunaan</span><span class="font-semibold">{{ quote.start_time }}–{{ quote.end_time }}</span></div>
                                     <div v-for="(item, index) in quote.breakdown" :key="index" class="mt-2 flex justify-between gap-3 text-sm"><span class="text-slate-600">{{ item.label }}</span><span class="shrink-0 font-semibold">{{ money(item.amount) }}</span></div>
                                     <div class="mt-3 flex justify-between border-t border-slate-200 pt-3"><span class="font-bold">Estimasi total</span><strong class="text-xl font-black text-[#001428]">{{ money(quote.total) }}</strong></div>
                                     <p v-if="quote.requires_court" class="mt-2 text-xs text-slate-500">Penyesuaian harga lapangan, jika ada, dihitung setelah lapangan dipilih.</p>
@@ -295,7 +295,6 @@ function durationLabel(value: number) {
                         <div class="mt-4 space-y-3 text-sm">
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ facility?.name ?? 'Belum dipilih' }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ liveDate }}</span></div>
-                            <div class="flex justify-between gap-4"><span class="text-slate-500">Waktu</span><span class="font-semibold">{{ quote ? quote.start_time + '–' + quote.end_time : clockLabel }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
                             <div v-if="selectedCourt" class="flex justify-between gap-4"><span class="text-slate-500">Lapangan</span><span class="font-semibold">{{ selectedCourt.name }}</span></div>
                         </div>
