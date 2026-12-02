@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -235,9 +236,144 @@ class PublicWalkInController extends Controller
             ]);
         });
 
-        return $isCashier
-            ? redirect()->route('transactions.index')->with('success', 'Transaksi Walk-in berhasil disimpan.')
-            : redirect()->route('walk-in.receipt', ['transaction' => $session->transaction_id]);
+        if ($isCashier) {
+            return redirect()->route('transactions.index')->with('success', 'Transaksi Walk-in berhasil disimpan.');
+        }
+
+        if ($data['payment_method'] === 'qris') {
+            $transaction = Transaction::query()->findOrFail($session->transaction_id);
+            $production = (bool) config('services.midtrans.is_production');
+            $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
+
+            if (! is_string($serverKey) || trim($serverKey) === '') {
+                return redirect()->route('walk-in.receipt', ['transaction' => $transaction->id])
+                    ->with('payment_error', 'QRIS belum dapat dibuat. Server Key Midtrans untuk lingkungan '.($production ? 'Production' : 'Sandbox').' belum dikonfigurasi.');
+            }
+
+            $baseUrl = $production ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
+            $payload = [
+                'payment_type' => 'qris',
+                'transaction_details' => [
+                    'order_id' => $transaction->invoice_number,
+                    'gross_amount' => (int) round((float) $transaction->total_amount),
+                ],
+                'qris' => ['acquirer' => 'gopay'],
+            ];
+
+            if ($transaction->guest_name || $transaction->guest_email || $transaction->guest_phone) {
+                $payload['customer_details'] = array_filter([
+                    'first_name' => $transaction->guest_name,
+                    'email' => $transaction->guest_email,
+                    'phone' => $transaction->guest_phone,
+                ]);
+            }
+
+            try {
+                $response = Http::acceptJson()
+                    ->withBasicAuth($serverKey, '')
+                    ->timeout(25)
+                    ->post($baseUrl.'/v2/charge', $payload);
+
+                if (! $response->successful()) {
+                    report(new \RuntimeException('Midtrans QRIS charge failed: '.$response->body()));
+
+                    return redirect()->route('walk-in.receipt', ['transaction' => $transaction->id])
+                        ->with('payment_error', 'Midtrans gagal membuat QRIS. Periksa konfigurasi dan log server, lalu hubungi pengelola.');
+                }
+
+                $midtrans = $response->json();
+                $qrUrl = collect($midtrans['actions'] ?? [])
+                    ->firstWhere('name', 'generate-qr-code')['url'] ?? null;
+
+                if (! $qrUrl) {
+                    report(new \RuntimeException('Midtrans QRIS response does not contain generate-qr-code action.'));
+
+                    return redirect()->route('walk-in.receipt', ['transaction' => $transaction->id])
+                        ->with('payment_error', 'Midtrans tidak mengembalikan tautan QRIS. Silakan hubungi pengelola.');
+                }
+
+                $transaction->forceFill([
+                    'qris_url' => $qrUrl,
+                    'qris_expiry_at' => isset($midtrans['expiry_time']) ? \Illuminate\Support\Carbon::parse($midtrans['expiry_time']) : null,
+                    'midtrans_transaction_id' => $midtrans['transaction_id'] ?? null,
+                    'midtrans_transaction_status' => $midtrans['transaction_status'] ?? 'pending',
+                    'midtrans_environment' => $production ? 'production' : 'sandbox',
+                ])->save();
+            } catch (\Throwable $exception) {
+                report($exception);
+
+                return redirect()->route('walk-in.receipt', ['transaction' => $transaction->id])
+                    ->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS. Silakan coba lagi melalui pengelola.');
+            }
+        }
+
+        return redirect()->route('walk-in.receipt', ['transaction' => $session->transaction_id]);
+    }
+
+    public function midtransNotification(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'order_id' => ['required', 'string'],
+            'status_code' => ['required', 'string'],
+            'gross_amount' => ['required', 'string'],
+            'signature_key' => ['required', 'string'],
+            'transaction_id' => ['nullable', 'string'],
+            'transaction_status' => ['required', 'string'],
+        ]);
+
+        $transaction = Transaction::query()->where('invoice_number', $data['order_id'])->first();
+        if (! $transaction || $transaction->transactionable_type !== 'walk_in') {
+            return response()->json(['message' => 'Transaction not found.'], 404);
+        }
+
+        $production = $transaction->midtrans_environment === 'production';
+        $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
+        if (! is_string($serverKey) || trim($serverKey) === '') {
+            return response()->json(['message' => 'Midtrans server key is not configured.'], 500);
+        }
+
+        $expectedSignature = hash('sha512', $data['order_id'].$data['status_code'].$data['gross_amount'].$serverKey);
+        if (! hash_equals($expectedSignature, $data['signature_key'])) {
+            return response()->json(['message' => 'Invalid signature.'], 403);
+        }
+
+        DB::transaction(function () use ($transaction, $data) {
+            $locked = Transaction::query()->lockForUpdate()->findOrFail($transaction->id);
+            $locked->forceFill([
+                'midtrans_transaction_id' => $data['transaction_id'] ?? $locked->midtrans_transaction_id,
+                'midtrans_transaction_status' => $data['transaction_status'],
+            ])->save();
+
+            if (! in_array($data['transaction_status'], ['settlement', 'capture'], true)
+                || $locked->payment_review_status === 'accepted') {
+                return;
+            }
+
+            $session = FacilityUsageSession::query()
+                ->where('transaction_id', $locked->id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $session || $session->status !== 'pending') {
+                return;
+            }
+
+            $startedAt = now();
+            $locked->forceFill([
+                'payment_status' => 'fully_paid',
+                'payment_review_status' => 'accepted',
+                'paid_amount' => $locked->total_amount,
+            ])->save();
+
+            $session->forceFill([
+                'start_time' => $startedAt,
+                'end_time' => $startedAt->copy()->addMinutes((int) $session->duration_minutes),
+                'started_at' => $startedAt,
+                'status' => 'active',
+            ])->save();
+        });
+
+        return response()->json(['message' => 'Notification processed.']);
     }
 
     public function receipt(Transaction $transaction): Response
@@ -262,6 +398,9 @@ class PublicWalkInController extends Controller
                 'total' => (float) $transaction->total_amount,
                 'payment_method' => $transaction->payment_method,
                 'payment_status' => $transaction->payment_status,
+                'qris_url' => $transaction->qris_url,
+                'qris_expiry_at' => $transaction->qris_expiry_at?->toIso8601String(),
+                'payment_error' => session('payment_error'),
                 'breakdown' => $session->pricing_breakdown ?? [],
             ],
         ]);
