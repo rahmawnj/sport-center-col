@@ -25,6 +25,8 @@ type ReportRow = {
     trainer_name?: string;
     court_name?: string;
     class_name?: string;
+    duration_minutes?: number;
+    session_status?: string;
     start_date?: string | null;
     end_date?: string | null;
     membership_status?: string;
@@ -288,20 +290,22 @@ function stateClass(value?: string) {
                         <tr>
                             <th class="px-4 py-3 font-medium">Tanggal pembelian</th>
                             <th class="px-4 py-3 font-medium">Invoice</th>
-                            <th v-if="props.type !== 'booking'" class="px-4 py-3 font-medium">{{ props.type === 'class' ? 'Peserta' : 'Member' }}</th>
+                            <th v-if="props.type !== 'booking'" class="px-4 py-3 font-medium">{{ props.type === 'class' ? 'Peserta' : (props.type === 'walk_in' ? 'Pelanggan' : 'Member') }}</th>
                             <th v-else class="px-4 py-3 font-medium">Pemesan</th>
                             <th v-if="props.type === 'membership'" class="px-4 py-3 font-medium">Kode member</th>
                             <th v-if="props.type === 'membership'" class="px-4 py-3 font-medium">Paket membership</th>
-                            <th v-if="props.type === 'membership' || props.type === 'trainer' || props.type === 'booking' || props.type === 'class'" class="px-4 py-3 font-medium">Fasilitas</th>
+                            <th v-if="props.type === 'membership' || props.type === 'trainer' || props.type === 'booking' || props.type === 'class' || props.type === 'walk_in'" class="px-4 py-3 font-medium">Fasilitas</th>
                             <th v-if="props.type === 'trainer'" class="px-4 py-3 font-medium">Trainer</th>
                             <th v-if="props.type === 'trainer'" class="px-4 py-3 font-medium">Paket trainer</th>
                             <th v-if="props.type === 'booking'" class="px-4 py-3 font-medium">Lapangan</th>
                             <th v-if="props.type === 'booking'" class="px-4 py-3 font-medium">Tanggal & jam booking</th>
+                            <th v-if="props.type === 'walk_in'" class="px-4 py-3 font-medium">Lapangan</th>
+                            <th v-if="props.type === 'walk_in'" class="px-4 py-3 font-medium">Waktu & durasi</th>
                             <th v-if="props.type === 'class'" class="px-4 py-3 font-medium">Kelas</th>
                             <th v-if="props.type === 'class'" class="px-4 py-3 font-medium">Trainer</th>
                             <th v-if="props.type === 'class'" class="px-4 py-3 font-medium">Tanggal & jam kelas</th>
                             <th v-if="props.type === 'membership'" class="px-4 py-3 font-medium">Masa membership</th>
-                            <th v-if="props.type === 'membership' || props.type === 'trainer' || props.type === 'booking' || props.type === 'class'" class="px-4 py-3 font-medium">Status</th>
+                            <th v-if="props.type === 'membership' || props.type === 'trainer' || props.type === 'booking' || props.type === 'class' || props.type === 'walk_in'" class="px-4 py-3 font-medium">Status</th>
                             <th class="px-4 py-3 font-medium">Pembayaran</th>
                             <th class="px-4 py-3 font-medium">Metode</th>
                             <th class="px-4 py-3 text-right font-medium">Jumlah</th>
@@ -320,6 +324,8 @@ function stateClass(value?: string) {
                             <td v-if="props.type === 'trainer'" class="px-4 py-3">{{ row.package_name }}</td>
                             <td v-if="props.type === 'booking'" class="px-4 py-3">{{ row.court_name }}</td>
                             <td v-if="props.type === 'booking'" class="whitespace-nowrap px-4 py-3">{{ formatDate(row.booking_date) }} · {{ row.start_time }}–{{ row.end_time }}</td>
+                            <td v-if="props.type === 'walk_in'" class="px-4 py-3">{{ row.court_name || 'Tanpa lapangan' }}</td>
+                            <td v-if="props.type === 'walk_in'" class="whitespace-nowrap px-4 py-3">{{ formatDate(row.start_date) }} · {{ row.start_time }}–{{ row.end_time }} ({{ row.duration_minutes }} menit)</td>
                             <td v-if="props.type === 'class'" class="px-4 py-3">{{ row.class_name }}</td>
                             <td v-if="props.type === 'class'" class="px-4 py-3">{{ row.trainer_name }}</td>
                             <td v-if="props.type === 'class'" class="whitespace-nowrap px-4 py-3">{{ formatDate(row.session_date) }} · {{ row.start_time }}–{{ row.end_time }}</td>
@@ -328,6 +334,7 @@ function stateClass(value?: string) {
                             <td v-if="props.type === 'trainer'" class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-medium" :class="stateClass(row.purchase_status)">{{ stateLabel[row.purchase_status || ''] || row.purchase_status }}</span></td>
                             <td v-if="props.type === 'booking'" class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-medium" :class="stateClass(row.booking_status)">{{ stateLabel[row.booking_status || ''] || row.booking_status }}</span></td>
                             <td v-if="props.type === 'class'" class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-medium" :class="stateClass(row.participant_status)">{{ stateLabel[row.participant_status || ''] || row.participant_status }}</span></td>
+                            <td v-if="props.type === 'walk_in'" class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-medium" :class="stateClass(row.session_status)">{{ stateLabel[row.session_status || ''] || row.session_status }}</span></td>
                             <td class="px-4 py-3">
                                 <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium" :class="statusMeta[row.payment_status].badge">
                                     <span class="size-1.5 rounded-full" :class="statusMeta[row.payment_status].dot" />

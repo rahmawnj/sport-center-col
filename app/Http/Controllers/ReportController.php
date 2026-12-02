@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\FacilityUsageSession;
 use App\Models\MemberTrainerPackage;
 use App\Models\SessionParticipant;
 use App\Models\Transaction;
@@ -22,6 +23,7 @@ class ReportController extends Controller
         'trainer' => 'Pembelian Paket Trainer',
         'booking' => 'Pembelian Booking Lapangan',
         'class' => 'Pembelian Kelas',
+        'walk_in' => 'Walk-in',
     ];
 
     public function index(Request $request, ?string $type = null): Response
@@ -43,6 +45,7 @@ class ReportController extends Controller
                 'trainer' => $this->trainerReport($type, $from, $to),
                 'booking' => $this->bookingReport($type, $from, $to),
                 'class' => $this->classReport($type, $from, $to),
+                'walk_in' => $this->walkInReport($type, $from, $to),
             };
         } catch (Throwable $exception) {
             Log::error('Report page failed to load.', [
@@ -238,6 +241,47 @@ class ReportController extends Controller
         return $this->render($type, $rows, $summary, $from, $to);
     }
 
+    private function walkInReport(string $type, ?string $from, ?string $to): Response
+    {
+        $base = FacilityUsageSession::query()
+            ->with(['transaction.user', 'facility', 'court'])
+            ->whereHas('transaction', fn (Builder $query) => $query->where('transactionable_type', 'walk_in'))
+            ->when($from, fn (Builder $query) => $query->whereDate('facility_usage_sessions.created_at', '>=', $from))
+            ->when($to, fn (Builder $query) => $query->whereDate('facility_usage_sessions.created_at', '<=', $to));
+
+        $aggregate = DB::table('facility_usage_sessions')
+            ->join('transactions', 'transactions.id', '=', 'facility_usage_sessions.transaction_id')
+            ->where('transactions.transactionable_type', 'walk_in');
+        $this->applyJoinedDateFilter($aggregate, $from, $to, 'facility_usage_sessions.created_at');
+        $summary = [
+            'count' => (clone $aggregate)->count('facility_usage_sessions.id'),
+            'paid' => (float) (clone $aggregate)->whereIn('transactions.payment_status', ['fully_paid', 'paid'])->sum('transactions.total_amount'),
+            'pending' => (float) (clone $aggregate)->whereIn('transactions.payment_status', ['unpaid', 'dp_paid'])->sum('transactions.total_amount'),
+        ];
+
+        $rows = $base->latest('facility_usage_sessions.created_at')
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn (FacilityUsageSession $session) => [
+                'id' => $session->id,
+                'transaction_id' => $session->transaction?->id,
+                'invoice_number' => $session->transaction?->invoice_number,
+                'customer_name' => $session->transaction?->user?->name ?? $session->transaction?->guest_name ?? 'Umum',
+                'facility_name' => $session->facility?->name ?? '—',
+                'court_name' => $session->court?->name ?? 'Tanpa lapangan',
+                'start_date' => $session->start_time?->toDateString(),
+                'start_time' => $session->start_time?->format('H:i'),
+                'end_time' => $session->end_time?->format('H:i'),
+                'duration_minutes' => (int) $session->duration_minutes,
+                'session_status' => $session->status,
+                'payment_status' => $this->paymentStatus($session->transaction?->payment_status),
+                'payment_method' => $session->transaction?->payment_method,
+                'amount' => (float) ($session->transaction?->total_amount ?? $session->subtotal),
+                'created_at' => $session->created_at?->toISOString(),
+            ]);
+
+        return $this->render($type, $rows, $summary, $from, $to);
+    }
     private function render(string $type, $rows, array $summary, ?string $from, ?string $to): Response
     {
         return Inertia::render('reports/Index', [
