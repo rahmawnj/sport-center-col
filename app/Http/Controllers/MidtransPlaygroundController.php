@@ -28,12 +28,13 @@ class MidtransPlaygroundController extends Controller
         $key = config('services.midtrans.server_keys.'.$data['server_key']);
         if (! is_string($key) || trim($key) === '') {
             return response()->json([
-                'message' => 'Server Key '.$data['server_key'].' belum dikonfigurasi di .env server.',
+                'message' => ($data['server_key'] === '1' ? 'Production' : 'Sandbox').' Server Key belum dikonfigurasi di .env server.',
                 'configured' => false,
             ], 422);
         }
 
-        $production = (bool) config('services.midtrans.is_production', false);
+        // The selected credential determines the Midtrans environment in this playground.
+        $production = $data['server_key'] === '1';
         $baseUrl = $production ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
 
         if ($data['action'] === 'status') {
