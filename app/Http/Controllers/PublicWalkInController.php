@@ -53,10 +53,56 @@ class PublicWalkInController extends Controller
                     ])->values(),
             ])->values();
 
+        $requestedFacility = trim((string) $request->query('type', $request->query('facility', '')));
+        $requestedFacilityNormalized = strtolower(preg_replace('/[^a-z0-9]/i', '', $requestedFacility));
+        $facilityAliases = match ($requestedFacilityNormalized) {
+            'billiard', 'billiards', 'billiardhall' => ['biliar', 'billiard'],
+            default => [$requestedFacilityNormalized],
+        };
+
+        $initialFacility = $facilities->first(function (array $item) use ($requestedFacility, $requestedFacilityNormalized, $facilityAliases) {
+            if ($requestedFacility === '') {
+                return false;
+            }
+
+            if (ctype_digit($requestedFacility) && $item['id'] === (int) $requestedFacility) {
+                return true;
+            }
+
+            $slug = strtolower(preg_replace('/[^a-z0-9]/i', '', $item['slug']));
+            $name = strtolower(preg_replace('/[^a-z0-9]/i', '', $item['name']));
+
+            return $slug === $requestedFacilityNormalized
+                || $name === $requestedFacilityNormalized
+                || collect($facilityAliases)->contains(fn ($alias) => $alias !== '' && (str_contains($slug, $alias) || str_contains($name, $alias)));
+        });
+
+        $requestedTable = trim((string) $request->query('table', ''));
+        $initialCourt = $initialFacility && $requestedTable !== ''
+            ? collect($initialFacility['courts'])->first(function (array $court) use ($requestedTable) {
+                if (strcasecmp($court['name'], $requestedTable) === 0) {
+                    return true;
+                }
+
+                if (ctype_digit($requestedTable)) {
+                    return preg_match('/(?:^|\\D)'.preg_quote($requestedTable, '/').'$/', $court['name']) === 1;
+                }
+
+                return false;
+            })
+            : null;
+
         return Inertia::render('walk-in/Index', [
             'facilities' => $facilities,
             'serverNow' => now()->toIso8601String(),
-            'initialFacilityId' => $request->integer('facility') ?: null,
+            'initialFacilityId' => $initialFacility['id'] ?? null,
+            'initialCourtId' => $initialCourt['id'] ?? null,
+            'initialSelectionLabel' => $initialCourt
+                ? $initialFacility['name'].' · '.$initialCourt['name']
+                : null,
+            'initialSelectionWarning' => $requestedTable !== '' && ! $initialCourt
+                ? 'Meja dari QR tidak ditemukan pada fasilitas yang dipilih. Silakan pilih meja secara manual.'
+                : null,
             'currentUser' => $request->user() ? [
                 'name' => $request->user()->name,
                 'email' => $request->user()->email,

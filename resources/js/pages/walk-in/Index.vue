@@ -20,6 +20,9 @@ type Quote = {
 const props = defineProps<{
     facilities: Facility[];
     initialFacilityId: number | null;
+    initialCourtId: number | null;
+    initialSelectionLabel: string | null;
+    initialSelectionWarning: string | null;
     currentUser: { name: string; email: string } | null;
     serverNow: string;
 }>();
@@ -77,7 +80,7 @@ const durationOptions = computed(() => {
 const quote = ref<Quote | null>(null);
 const loading = ref(false);
 const quoteError = ref('');
-const selectedCourtId = ref<number | null>(null);
+const selectedCourtId = ref<number | null>(props.initialCourtId);
 const paymentMethod = ref<'bank_transfer' | 'cash'>('bank_transfer');
 const termsAccepted = ref(false);
 let quoteRequest = 0;
@@ -189,6 +192,12 @@ function durationLabel(value: number) {
                     <h1 class="mt-3 text-3xl font-black sm:text-4xl">Beli Walk-in</h1>
                     <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Mulai langsung sekarang. Pilih fasilitas dan lapangan, lalu tentukan durasi. Total biaya dihitung otomatis sesuai tarif selama penggunaan.</p>
                 </header>
+
+                <div v-if="props.initialSelectionLabel || props.initialSelectionWarning" class="mt-4 rounded-2xl border px-4 py-3 text-sm" :class="props.initialSelectionLabel ? 'border-lime-200 bg-lime-50 text-lime-900' : 'border-amber-200 bg-amber-50 text-amber-900'">
+                    <p v-if="props.initialSelectionLabel" class="font-bold">QR meja terdeteksi: {{ props.initialSelectionLabel }}</p>
+                    <p v-if="props.initialSelectionWarning">{{ props.initialSelectionWarning }}</p>
+                    <p v-if="props.initialSelectionLabel" class="mt-1 text-xs font-normal">Fasilitas dan meja sudah dipilih otomatis. Pastikan meja sesuai sebelum melanjutkan.</p>
+                </div>
 
                 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,.8fr)]">
                     <section class="space-y-6 rounded-3xl bg-white p-5 shadow-sm sm:p-7">
