@@ -81,7 +81,7 @@ const quote = ref<Quote | null>(null);
 const loading = ref(false);
 const quoteError = ref('');
 const selectedCourtId = ref<number | null>(props.initialCourtId);
-const paymentMethod = ref<'bank_transfer' | 'cash'>('bank_transfer');
+const paymentMethod = ref<'qris' | 'cash'>('qris');
 const termsAccepted = ref(false);
 let quoteRequest = 0;
 
@@ -280,8 +280,8 @@ function durationLabel(value: number) {
                         <div class="border-t border-slate-100 pt-5">
                             <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '5' : '4' }}. Metode pembayaran</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                                <button type="button" class="rounded-xl border p-4 text-left" :class="paymentMethod === 'bank_transfer' ? 'border-[#a4da01] bg-lime-50' : 'border-slate-200'" @click="paymentMethod = 'bank_transfer'">
-                                    <span class="block font-bold">Transfer bank</span><span class="mt-1 block text-xs text-slate-500">Transfer dan konfirmasi ke pengelola.</span>
+                                <button type="button" class="rounded-xl border p-4 text-left" :class="paymentMethod === 'qris' ? 'border-[#a4da01] bg-lime-50' : 'border-slate-200'" @click="paymentMethod = 'qris'">
+                                    <span class="block font-bold">Generate QRIS</span><span class="mt-1 block text-xs text-slate-500">Buat QRIS otomatis dan bayar melalui aplikasi pembayaran.</span>
                                 </button>
                                 <button type="button" class="rounded-xl border p-4 text-left" :class="paymentMethod === 'cash' ? 'border-[#a4da01] bg-lime-50' : 'border-slate-200'" @click="paymentMethod = 'cash'">
                                     <span class="block font-bold">Bayar di tempat</span><span class="mt-1 block text-xs text-slate-500">Selesaikan pembayaran langsung di kasir.</span>
