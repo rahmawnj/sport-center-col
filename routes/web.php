@@ -49,7 +49,9 @@ Route::get('membership/{package}', [PublicMembershipController::class, 'show'])-
 Route::get('walk-in', [PublicWalkInController::class, 'index'])->name('walk-in.index');
 Route::get('walk-in/availability', [PublicWalkInController::class, 'availability'])->name('walk-in.availability');
 Route::post('walk-in', [PublicWalkInController::class, 'store'])->name('walk-in.store');
-Route::post('payments/midtrans/notification', [PublicWalkInController::class, 'midtransNotification'])->name('payments.midtrans.notification');
+Route::post('payments/midtrans/notification', [PublicWalkInController::class, 'midtransNotification'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->name('payments.midtrans.notification');
 Route::get('walk-in/receipt/{transaction}', [PublicWalkInController::class, 'receipt'])->whereNumber('transaction')->name('walk-in.receipt');
 
 Route::get('book', [PublicBookingController::class, 'index'])->name('booking.index');
