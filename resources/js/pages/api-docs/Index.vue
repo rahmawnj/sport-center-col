@@ -125,7 +125,7 @@ async function copyCurl() {
 
 type MidtransAction = 'status' | 'va' | 'qris';
 const midtransAction = ref<MidtransAction>('va');
-const midtransKey = ref<'1' | '2'>('1');
+const midtransKey = ref<'1' | '2'>('2');
 const midtransOrderId = ref('ORDER-VA-TEST-001');
 const midtransPayloads: Record<'va' | 'qris', Record<string, unknown>> = {
     va: {
@@ -355,10 +355,10 @@ async function sendMidtransRequest() {
                             <label class="block text-sm">
                                 <span class="mb-2 block font-medium text-slate-300">Server Key</span>
                                 <select v-model="midtransKey" class="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm text-white outline-none focus:border-violet-300">
-                                    <option value="1">Server Key 1</option>
-                                    <option value="2">Server Key 2</option>
+                                    <option value="1">Production · Server Key P</option>
+                                    <option value="2">Sandbox · Server Key SB</option>
                                 </select>
-                                <span class="mt-1 block text-xs text-slate-500">Key dibaca dari konfigurasi backend.</span>
+                                <span class="mt-1 block text-xs text-slate-500">Pilih kredensial sekaligus environment request.</span>
                             </label>
                             <label class="block text-sm">
                                 <span class="mb-2 block font-medium text-slate-300">Order ID</span>
