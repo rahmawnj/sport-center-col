@@ -114,7 +114,7 @@ class PublicWalkInController extends Controller
     {
         $data = $request->validate([
             'facility_id' => ['required', 'integer', 'exists:facilities,id'],
-            'duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
+            'duration_minutes' => ['required', 'integer', 'min:1', 'max:300'],
         ]);
 
         $facility = Facility::query()->with('courts')->findOrFail($data['facility_id']);
