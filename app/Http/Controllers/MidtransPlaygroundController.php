@@ -14,12 +14,15 @@ class MidtransPlaygroundController extends Controller
     {
         $data = $request->validate([
             'server_key' => ['required', 'in:1,2'],
-            'action' => ['required', 'in:status,charge'],
+            'action' => ['required', 'in:status,va,qris'],
             'order_id' => ['required', 'string', 'max:100'],
-            'payload' => ['required_if:action,charge', 'array'],
-            'payload.transaction_details' => ['required_if:action,charge', 'array'],
-            'payload.transaction_details.order_id' => ['required_if:action,charge', 'string', 'max:100'],
-            'payload.transaction_details.gross_amount' => ['required_if:action,charge', 'numeric', 'gt:0'],
+            'payload' => ['required_if:action,va,qris', 'array'],
+            'payload.payment_type' => ['required_if:action,va,qris', 'string', 'in:bank_transfer,qris'],
+            'payload.transaction_details' => ['required_if:action,va,qris', 'array'],
+            'payload.transaction_details.order_id' => ['required_if:action,va,qris', 'string', 'max:100'],
+            'payload.transaction_details.gross_amount' => ['required_if:action,va,qris', 'numeric', 'gt:0'],
+            'payload.bank_transfer.bank' => ['required_if:action,va', 'string', 'in:bca,bni,bri,cimb'],
+            'payload.qris.acquirer' => ['required_if:action,qris', 'string', 'in:gopay,airpay'],
         ]);
 
         $key = config('services.midtrans.server_keys.'.$data['server_key']);
@@ -42,6 +45,13 @@ class MidtransPlaygroundController extends Controller
             $url = $baseUrl.'/v2/charge';
             $payload = $data['payload'] ?? [];
             $details = $payload['transaction_details'] ?? [];
+
+            $expectedPaymentType = $data['action'] === 'va' ? 'bank_transfer' : 'qris';
+            if (($payload['payment_type'] ?? null) !== $expectedPaymentType) {
+                throw ValidationException::withMessages([
+                    'payload.payment_type' => 'Payment type harus '.$expectedPaymentType.' untuk skenario yang dipilih.',
+                ]);
+            }
 
             if (($details['order_id'] ?? null) !== $data['order_id']) {
                 throw ValidationException::withMessages([
