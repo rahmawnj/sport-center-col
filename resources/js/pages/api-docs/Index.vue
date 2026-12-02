@@ -122,6 +122,72 @@ async function copyCurl() {
         errorMessage.value = 'Browser tidak mengizinkan clipboard. Salin perintah cURL secara manual.';
     }
 }
+
+type MidtransAction = 'status' | 'charge';
+const midtransAction = ref<MidtransAction>('status');
+const midtransKey = ref<'1' | '2'>('1');
+const midtransOrderId = ref('ORDER-TEST-001');
+const midtransPayload = ref(JSON.stringify({
+    payment_type: 'bank_transfer',
+    transaction_details: { order_id: 'ORDER-TEST-001', gross_amount: 10000 },
+    bank_transfer: { bank: 'bca' },
+}, null, 2));
+const midtransLoading = ref(false);
+const midtransResult = ref<Record<string, unknown> | null>(null);
+const midtransError = ref('');
+const midtransHttpStatus = computed(() => midtransResult.value?.http_status as number | undefined);
+
+function setMidtransAction(action: MidtransAction) {
+    midtransAction.value = action;
+    midtransResult.value = null;
+    midtransError.value = '';
+}
+
+async function sendMidtransRequest() {
+    midtransError.value = '';
+    midtransResult.value = null;
+    let parsed: Record<string, unknown> | undefined;
+
+    if (midtransAction.value === 'charge') {
+        try {
+            parsed = JSON.parse(midtransPayload.value);
+        } catch (error) {
+            midtransError.value = 'JSON payload tidak valid: ' + (error instanceof Error ? error.message : 'periksa format JSON');
+            return;
+        }
+        const details = parsed.transaction_details as Record<string, unknown> | undefined;
+        if (details) details.order_id = midtransOrderId.value;
+        else parsed.transaction_details = { order_id: midtransOrderId.value };
+    }
+
+    midtransLoading.value = true;
+    try {
+        const xsrf = document.cookie.split('; ').find((item) => item.startsWith('XSRF-TOKEN='))?.split('=').slice(1).join('=');
+        const response = await fetch('/api-docs/midtrans', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                ...(xsrf ? { 'X-XSRF-TOKEN': decodeURIComponent(xsrf) } : {}),
+            },
+            body: JSON.stringify({
+                server_key: midtransKey.value,
+                action: midtransAction.value,
+                order_id: midtransOrderId.value,
+                ...(parsed ? { payload: parsed } : {}),
+            }),
+        });
+        const body = await response.json();
+        midtransResult.value = body;
+        if (!response.ok) midtransError.value = body.message || 'Request gagal.';
+    } catch (error) {
+        midtransError.value = error instanceof Error ? error.message : 'Gagal mengirim request ke backend.';
+    } finally {
+        midtransLoading.value = false;
+    }
+}
+
 </script>
 
 <template>
@@ -249,6 +315,71 @@ async function copyCurl() {
                             <li><span class="font-mono text-amber-200">HTTP 429</span> tidak lagi berasal dari throttle Laravel endpoint ini; periksa proxy/server jika masih muncul.</li>
                             <li>Network error berarti browser tidak berhasil menjangkau endpoint.</li>
                         </ul>
+                    </div>
+                </div>
+            </section>
+
+
+            <section class="rounded-2xl border border-violet-400/20 bg-violet-400/[0.04] p-5 sm:p-6">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <div class="mb-2 inline-flex rounded-full border border-violet-300/20 bg-violet-300/10 px-2.5 py-1 text-xs font-semibold text-violet-200">MIDTRANS PLAYGROUND</div>
+                        <h2 class="text-xl font-semibold">Midtrans API tester</h2>
+                        <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-400">Kirim request dari backend ke Midtrans dan lihat HTTP status serta response body mentah. Server Key tidak pernah dikirim ke browser.</p>
+                    </div>
+                    <span class="rounded-lg bg-slate-900 px-3 py-2 text-xs text-slate-300">Backend proxy · Basic Auth</span>
+                </div>
+                <div class="mt-5 grid gap-4 lg:grid-cols-2">
+                    <div class="space-y-4">
+                        <div class="flex rounded-xl border border-white/10 bg-slate-950 p-1">
+                            <button type="button" class="flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold" :class="midtransAction === 'status' ? 'bg-violet-300 text-slate-950' : 'text-slate-400 hover:text-white'" @click="setMidtransAction('status')">GET · Check Status</button>
+                            <button type="button" class="flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold" :class="midtransAction === 'charge' ? 'bg-violet-300 text-slate-950' : 'text-slate-400 hover:text-white'" @click="setMidtransAction('charge')">POST · Charge</button>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <label class="block text-sm">
+                                <span class="mb-2 block font-medium text-slate-300">Server Key</span>
+                                <select v-model="midtransKey" class="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm text-white outline-none focus:border-violet-300">
+                                    <option value="1">Server Key 1</option>
+                                    <option value="2">Server Key 2</option>
+                                </select>
+                                <span class="mt-1 block text-xs text-slate-500">Key dibaca dari konfigurasi backend.</span>
+                            </label>
+                            <label class="block text-sm">
+                                <span class="mb-2 block font-medium text-slate-300">Order ID</span>
+                                <input v-model="midtransOrderId" type="text" maxlength="100" class="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3 font-mono text-sm text-white outline-none focus:border-violet-300" placeholder="ORDER-TEST-001">
+                            </label>
+                        </div>
+                        <div v-if="midtransAction === 'charge'">
+                            <label for="midtrans-payload" class="mb-2 block text-sm font-semibold text-slate-300">Charge request body (JSON)</label>
+                            <textarea id="midtrans-payload" v-model="midtransPayload" spellcheck="false" class="min-h-64 w-full rounded-xl border border-white/10 bg-slate-950 p-4 font-mono text-xs leading-6 text-violet-100 outline-none focus:border-violet-300"></textarea>
+                            <p class="mt-2 text-xs leading-5 text-slate-500">Order ID pada transaction_details akan disamakan otomatis dengan field Order ID di atas.</p>
+                        </div>
+                        <div v-else class="rounded-xl border border-white/10 bg-slate-950/70 p-4">
+                            <p class="text-sm font-semibold text-slate-200">Request URL</p>
+                            <code class="mt-2 block break-all text-xs text-violet-200">GET /v2/{{ encodeURIComponent(midtransOrderId || '{order_id}') }}/status</code>
+                            <p class="mt-3 text-xs leading-5 text-slate-500">Mengambil status transaksi dari Midtrans berdasarkan Order ID.</p>
+                        </div>
+                        <button type="button" :disabled="midtransLoading || !midtransOrderId.trim()" class="w-full rounded-xl bg-violet-300 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-violet-200 disabled:cursor-not-allowed disabled:opacity-50" @click="sendMidtransRequest">
+                            {{ midtransLoading ? 'Menghubungi Midtrans…' : 'Kirim request ke Midtrans' }}
+                        </button>
+                        <p class="text-xs leading-5 text-amber-200/80">Gunakan Sandbox untuk pengujian. Charge membuat transaksi pembayaran di environment yang dipilih. Jangan gunakan order pelanggan tanpa izin.</p>
+                    </div>
+                    <div class="min-w-0 rounded-xl border border-white/10 bg-slate-950/80">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+                            <div><p class="text-sm font-semibold">Raw Midtrans response</p><p class="mt-1 text-xs text-slate-500">Body asli dari upstream Midtrans</p></div>
+                            <span v-if="midtransHttpStatus" class="rounded-lg px-3 py-1.5 font-mono text-xs font-bold" :class="midtransHttpStatus >= 200 && midtransHttpStatus < 300 ? 'bg-emerald-400/10 text-emerald-300' : 'bg-rose-400/10 text-rose-300'">HTTP {{ midtransHttpStatus }}</span>
+                            <span v-else class="rounded-lg bg-white/5 px-3 py-1.5 text-xs text-slate-500">Belum ada response</span>
+                        </div>
+                        <div class="space-y-3 p-4">
+                            <div v-if="midtransResult" class="grid grid-cols-2 gap-2 text-xs">
+                                <div class="rounded-lg bg-white/5 p-3"><span class="block text-slate-500">Environment</span><strong class="mt-1 block text-slate-200">{{ midtransResult.environment || '—' }}</strong></div>
+                                <div class="rounded-lg bg-white/5 p-3"><span class="block text-slate-500">Elapsed</span><strong class="mt-1 block text-slate-200">{{ midtransResult.elapsed_ms ?? '—' }} ms</strong></div>
+                            </div>
+                            <div v-if="midtransError" class="rounded-lg border border-rose-400/20 bg-rose-400/10 p-3 text-sm leading-5 text-rose-200">{{ midtransError }}</div>
+                            <pre class="min-h-72 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/40 p-4 text-xs leading-6 text-emerald-200"><code>{{ midtransResult?.raw_body || (midtransResult ? JSON.stringify(midtransResult, null, 2) : 'Belum ada response. Jalankan request untuk melihat hasil mentah.') }}</code></pre>
+                            <div v-if="midtransResult?.response_headers" class="rounded-lg bg-white/5 p-3"><p class="mb-2 text-xs font-semibold text-slate-400">Upstream headers</p><pre class="whitespace-pre-wrap text-xs leading-5 text-slate-400">{{ JSON.stringify(midtransResult.response_headers, null, 2) }}</pre></div>
+                            <div v-if="midtransResult?.url" class="break-all text-xs text-slate-500">{{ midtransResult.method }} {{ midtransResult.url }}</div>
+                        </div>
                     </div>
                 </div>
             </section>

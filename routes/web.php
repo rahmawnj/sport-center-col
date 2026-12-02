@@ -13,6 +13,7 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\MembershipController;
+use App\Http\Controllers\MidtransPlaygroundController;
 use App\Http\Controllers\MembershipPackageController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\PublicBookingController;
@@ -194,6 +195,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('trainer-packages/{memberTrainerPackage}/use-session', [TrainerPackageController::class, 'useSession'])->name('trainer-packages.use-session');
 
         Route::get('api-docs', fn () => Inertia::render('api-docs/Index'))->name('api-docs');
+        Route::post('api-docs/midtrans', MidtransPlaygroundController::class)->middleware('throttle:20,1')->name('api-docs.midtrans');
 
         Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
         Route::get('transactions/create', [TransactionController::class, 'create'])->name('transactions.create');

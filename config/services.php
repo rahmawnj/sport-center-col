@@ -28,6 +28,14 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'midtrans' => [
+        'server_keys' => [
+            '1' => env('MIDTRANS_SERVER_KEY_1'),
+            '2' => env('MIDTRANS_SERVER_KEY_2'),
+        ],
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
