@@ -191,7 +191,7 @@ function durationLabel(value: number) {
                 <header class="rounded-3xl bg-[#001428] px-6 py-8 text-white sm:px-9">
                     <p class="text-xs font-bold uppercase tracking-[.2em] text-[#a4da01]">Akses fleksibel</p>
                     <h1 class="mt-3 text-3xl font-black sm:text-4xl">Beli Walk-in</h1>
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Mulai langsung sekarang. Pilih fasilitas dan lapangan, lalu tentukan durasi. Total biaya dihitung otomatis sesuai tarif selama penggunaan.</p>
+                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Pilih fasilitas dan lapangan, lalu tentukan durasi. Total biaya dihitung otomatis berdasarkan tarif yang berlaku.</p>
                 </header>
 
                 <div v-if="props.initialSelectionLabel || props.initialSelectionWarning" class="mt-4 rounded-2xl border px-4 py-3 text-sm" :class="props.initialSelectionLabel ? 'border-lime-200 bg-lime-50 text-lime-900' : 'border-amber-200 bg-amber-50 text-amber-900'">
@@ -231,7 +231,7 @@ function durationLabel(value: number) {
                         </div>
 
                         <div class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '3' : '2' }}. Mulai sekarang dan pilih durasi</h2>
+                            <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '3' : '2' }}. Pilih durasi</h2>
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                 <label class="block text-sm font-semibold">Durasi penggunaan
                                     <select v-model.number="duration" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal">
