@@ -171,6 +171,15 @@ function checkMidtransPaymentStatus() {
     void sendMidtransRequest();
 }
 
+async function copyMidtransQrisUrl() {
+    if (!midtransQrisUrl.value) return;
+    try {
+        await navigator.clipboard.writeText(midtransQrisUrl.value);
+    } catch {
+        midtransError.value = 'Browser tidak mengizinkan clipboard. Salin URL QRIS secara manual.';
+    }
+}
+
 function setMidtransAction(action: MidtransAction) {
     midtransAction.value = action;
     if (action === 'va' || action === 'qris') {
@@ -435,7 +444,7 @@ async function sendMidtransRequest() {
                                 <img :src="midtransQrisUrl" alt="QRIS Midtrans Sandbox" class="mx-auto max-h-64 max-w-full rounded-lg bg-white p-2">
                                 <a :href="midtransQrisUrl" target="_blank" rel="noreferrer" class="block break-all text-xs text-cyan-200 underline">{{ midtransQrisUrl }}</a>
                                 <div class="flex flex-wrap gap-2">
-                                    <button type="button" class="rounded-lg bg-violet-300 px-3 py-2 text-xs font-bold text-slate-950" @click="navigator.clipboard.writeText(midtransQrisUrl)">Salin URL QRIS</button>
+                                    <button type="button" class="rounded-lg bg-violet-300 px-3 py-2 text-xs font-bold text-slate-950" @click="copyMidtransQrisUrl">Salin URL QRIS</button>
                                     <a href="https://simulator.sandbox.midtrans.com/openapi/qris/index" target="_blank" rel="noreferrer" class="rounded-lg border border-violet-200/30 px-3 py-2 text-xs font-semibold text-violet-100">Buka QRIS Sandbox Simulator ↗</a>
                                 </div>
                                 <button type="button" :disabled="midtransLoading" class="w-full rounded-lg border border-emerald-300/30 px-3 py-2.5 text-xs font-bold text-emerald-200 disabled:opacity-50" @click="checkMidtransPaymentStatus">Cek status pembayaran via GET Status API</button>
