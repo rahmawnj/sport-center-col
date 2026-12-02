@@ -30,8 +30,8 @@ return [
 
     'midtrans' => [
         'server_keys' => [
-            '1' => env('MIDTRANS_SERVER_KEY_1'),
-            '2' => env('MIDTRANS_SERVER_KEY_2'),
+            '1' => env('MIDTRANS_SERVER_KEY_P', env('MIDTRANS_SERVER_KEY_1')),
+            '2' => env('MIDTRANS_SERVER_KEY_SB', env('MIDTRANS_SERVER_KEY_2')),
         ],
         'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
     ],
