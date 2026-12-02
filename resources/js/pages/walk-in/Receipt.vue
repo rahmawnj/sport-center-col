@@ -5,7 +5,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Receipt = {
     invoice: string; customer_name: string; customer_email: string | null; customer_phone: string | null;
-    facility: string; court: string | null; date: string; start_time: string; end_time: string;
+    facility: string; court: string | null; date: string | null; start_time: string | null; end_time: string | null;
     duration_minutes: number; total: number; payment_method: string; payment_status: string;
     breakdown: { label: string; minutes?: number; amount: number }[];
 };
@@ -43,8 +43,8 @@ async function copyLink() {
                         <dl class="mt-3 grid grid-cols-2 gap-4 text-sm">
                             <div><dt class="text-slate-500">Fasilitas</dt><dd class="mt-1 font-semibold">{{ receipt.facility }}</dd></div>
                             <div><dt class="text-slate-500">Lapangan</dt><dd class="mt-1 font-semibold">{{ receipt.court || 'Tidak ditentukan' }}</dd></div>
-                            <div><dt class="text-slate-500">Tanggal</dt><dd class="mt-1 font-semibold">{{ receipt.date }}</dd></div>
-                            <div><dt class="text-slate-500">Jam</dt><dd class="mt-1 font-semibold">{{ receipt.start_time }}–{{ receipt.end_time }}</dd></div>
+                            <div><dt class="text-slate-500">Tanggal</dt><dd class="mt-1 font-semibold">{{ receipt.date || 'Menunggu pembayaran' }}</dd></div>
+                            <div><dt class="text-slate-500">Jam mulai</dt><dd class="mt-1 font-semibold">{{ receipt.start_time && receipt.end_time ? receipt.start_time + '–' + receipt.end_time : 'Menunggu pembayaran' }}</dd></div>
                             <div><dt class="text-slate-500">Durasi</dt><dd class="mt-1 font-semibold">{{ duration(receipt.duration_minutes) }}</dd></div>
                             <div><dt class="text-slate-500">Pembayaran</dt><dd class="mt-1 font-semibold">{{ receipt.payment_method === 'cash' ? 'Bayar di tempat' : 'Transfer bank' }}</dd></div>
                         </dl>
