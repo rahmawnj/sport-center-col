@@ -19,9 +19,9 @@ class Trainer extends Model
         return $this->belongsTo(User::class)->withTrashed();
     }
 
-    public function facilities(): BelongsToMany
+    public function sports(): BelongsToMany
     {
-        return $this->belongsToMany(Facility::class)->withTimestamps();
+        return $this->belongsToMany(Sport::class, 'sport_trainer', 'trainer_id', 'sport_id')->withTimestamps();
     }
 
     public function addonPackages(): BelongsToMany
