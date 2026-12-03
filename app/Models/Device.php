@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Device extends Model
 {
     protected $fillable = [
-        'facility_id',
+        'sport_id',
         'court_id',
         'name',
         'type',
@@ -17,9 +17,9 @@ class Device extends Model
         'status',
     ];
 
-    public function facility(): BelongsTo
+    public function sport(): BelongsTo
     {
-        return $this->belongsTo(Facility::class);
+        return $this->belongsTo(Sport::class);
     }
 
     public function court(): BelongsTo
@@ -40,10 +40,10 @@ class Device extends Model
     /**
      * Single device that serves the whole sport (no room attached).
      */
-    public static function forFacility(?int $facilityId): ?self
+    public static function forSport(?int $sportId): ?self
     {
-        return $facilityId
-            ? static::query()->where('facility_id', $facilityId)->whereNull('court_id')->first()
+        return $sportId
+            ? static::query()->where('sport_id', $facilityId)->whereNull('court_id')->first()
             : null;
     }
 }
