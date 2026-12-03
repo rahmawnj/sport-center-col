@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 
 type ExampleKey = 'member' | 'qrcode' | 'face';
@@ -34,6 +34,11 @@ const responseHeaders = ref('');
 const elapsed = ref<number | null>(null);
 const errorMessage = ref('');
 const copied = ref(false);
+const appOrigin = ref('');
+
+onMounted(() => {
+    appOrigin.value = window.location.origin;
+});
 
 const decision = computed(() => {
     try {
@@ -53,7 +58,7 @@ const parsedPayload = computed(() => {
 });
 
 const curlCommand = computed(() => [
-    "curl -X POST '" + window.location.origin + "/api/device/access' \\",
+    "curl -X POST '" + appOrigin.value + "/api/device/access' \\",
     "  -H 'Accept: application/json' \\",
     "  -H 'Content-Type: application/json' \\",
     "  -d '" + payload.value.replace(/'/g, "'\\''") + "'",
