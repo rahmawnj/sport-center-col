@@ -395,11 +395,27 @@ async function sendMidtransRequest() {
                 </div>
                 <div class="mt-5 grid gap-4 lg:grid-cols-2">
                     <div class="space-y-4">
-                        <div class="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-slate-950 p-1 sm:grid-cols-4">
-                            <button type="button" class="rounded-lg px-2 py-2.5 text-xs font-semibold sm:text-sm" :class="midtransAction === 'status' ? 'bg-violet-300 text-slate-950' : 'text-slate-400 hover:text-white'" @click="setMidtransAction('status')">GET · Status</button>
-                            <button type="button" class="rounded-lg px-2 py-2.5 text-xs font-semibold sm:text-sm" :class="midtransAction === 'va' ? 'bg-violet-300 text-slate-950' : 'text-slate-400 hover:text-white'" @click="setMidtransAction('va')">POST · VA</button>
-                            <button type="button" class="rounded-lg px-2 py-2.5 text-xs font-semibold sm:text-sm" :class="midtransAction === 'qris' ? 'bg-violet-300 text-slate-950' : 'text-slate-400 hover:text-white'" @click="setMidtransAction('qris')">POST · QRIS</button>
-                            <button type="button" class="rounded-lg px-2 py-2.5 text-xs font-semibold sm:text-sm" :class="midtransAction === 'notify_status' ? 'bg-emerald-300 text-slate-950' : 'text-slate-400 hover:text-white'" @click="setMidtransAction('notify_status')">POST · Simulasi sukses</button>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <button type="button" class="rounded-xl border p-4 text-left transition" :class="midtransAction === 'status' ? 'border-violet-300/60 bg-violet-300/10' : 'border-white/10 bg-slate-950/70 hover:border-violet-300/40'" @click="setMidtransAction('status')">
+                                <span class="text-xs font-bold text-violet-200">GET</span>
+                                <span class="mt-1 block text-sm font-semibold text-white">Cek status transaksi</span>
+                                <span class="mt-1 block text-xs leading-5 text-slate-400">Ambil status transaksi berdasarkan Order ID.</span>
+                            </button>
+                            <button type="button" class="rounded-xl border p-4 text-left transition" :class="midtransAction === 'va' ? 'border-violet-300/60 bg-violet-300/10' : 'border-white/10 bg-slate-950/70 hover:border-violet-300/40'" @click="setMidtransAction('va')">
+                                <span class="text-xs font-bold text-violet-200">POST</span>
+                                <span class="mt-1 block text-sm font-semibold text-white">Buat Virtual Account</span>
+                                <span class="mt-1 block text-xs leading-5 text-slate-400">Kirim Charge API dengan metode bank transfer.</span>
+                            </button>
+                            <button type="button" class="rounded-xl border p-4 text-left transition" :class="midtransAction === 'qris' ? 'border-violet-300/60 bg-violet-300/10' : 'border-white/10 bg-slate-950/70 hover:border-violet-300/40'" @click="setMidtransAction('qris')">
+                                <span class="text-xs font-bold text-violet-200">POST</span>
+                                <span class="mt-1 block text-sm font-semibold text-white">Buat pembayaran QRIS</span>
+                                <span class="mt-1 block text-xs leading-5 text-slate-400">Kirim Charge API untuk menghasilkan QRIS.</span>
+                            </button>
+                            <button type="button" class="rounded-xl border p-4 text-left transition" :class="midtransAction === 'notify_status' ? 'border-emerald-300/60 bg-emerald-300/[0.08]' : 'border-white/10 bg-slate-950/70 hover:border-emerald-300/40'" @click="setMidtransAction('notify_status')">
+                                <span class="text-xs font-bold text-emerald-200">SIMULATOR</span>
+                                <span class="mt-1 block text-sm font-semibold text-white">Simulasi callback pembayaran</span>
+                                <span class="mt-1 block text-xs leading-5 text-slate-400">Uji settlement, capture, pending, expire, cancel, atau deny.</span>
+                            </button>
                         </div>
                         <div class="grid gap-3 sm:grid-cols-2">
                             <label class="block text-sm">
