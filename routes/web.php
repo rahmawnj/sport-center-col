@@ -111,6 +111,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('schedules/{schedule}', [TrainerSessionController::class, 'showTrainer'])->name('schedules.show');
         Route::post('schedules/{schedule}/confirm', [TrainerSessionController::class, 'confirmTrainer'])->name('schedules.confirm');
         Route::get('dashboard', [TrainerDashboardController::class, 'index'])->name('dashboard');
+        Route::get('income', [TrainerDashboardController::class, 'income'])->name('income');
         Route::get('members', [TrainerDashboardController::class, 'members'])->name('members');
         Route::get('members/{memberTrainerPackage}', [TrainerDashboardController::class, 'memberShow'])->name('members.show');
         Route::get('profile', [TrainerDashboardController::class, 'profile'])->name('profile');
