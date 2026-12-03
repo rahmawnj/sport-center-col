@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Transaction;
+
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class MidtransPlaygroundController extends Controller
@@ -42,7 +45,7 @@ class MidtransPlaygroundController extends Controller
                 return response()->json(['message' => 'Simulasi notification hanya diizinkan menggunakan Sandbox Server Key.'], 422);
             }
 
-            $transaction = \\App\\Models\\Transaction::query()
+            $transaction = Transaction::query()
                 ->where('invoice_number', $data['order_id'])
                 ->where('transactionable_type', 'walk_in')
                 ->first();
@@ -65,7 +68,7 @@ class MidtransPlaygroundController extends Controller
                 'order_id' => $transaction->invoice_number,
                 'status_code' => $statusCode,
                 'gross_amount' => $grossAmount,
-                'transaction_id' => 'SIMULATED-'.strtoupper(\\Illuminate\\Support\\Str::random(12)),
+                'transaction_id' => 'SIMULATED-'.strtoupper(Str::random(12)),
                 'transaction_status' => 'settlement',
                 'signature_key' => hash('sha512', $transaction->invoice_number.$statusCode.$grossAmount.$key),
             ];
