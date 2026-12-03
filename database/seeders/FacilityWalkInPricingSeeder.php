@@ -1,10 +1,10 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\\Seeders;
 
-use App\Models\Facility;
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
+use App\\Models\\Sport;
+use Illuminate\\Database\\Seeder;
+use Illuminate\\Support\\Facades\\DB;
 use RuntimeException;
 
 class FacilityWalkInPricingSeeder extends Seeder
@@ -92,31 +92,31 @@ class FacilityWalkInPricingSeeder extends Seeder
         ];
 
         DB::transaction(function () use ($days, $pricing): void {
-            $facilities = Facility::query()
+            $sports = Sport::query()
                 ->whereIn('slug', array_keys($pricing))
                 ->get()
                 ->keyBy('slug');
 
-            $missing = array_values(array_diff(array_keys($pricing), $facilities->keys()->all()));
+            $missing = array_values(array_diff(array_keys($pricing), $sports->keys()->all()));
 
             if ($missing !== []) {
                 throw new RuntimeException(
-                    'Fasilitas Walk-in belum ditemukan. Jalankan BookingLandingPageSeeder terlebih dahulu: '
+                    'Data olahraga Walk-in belum ditemukan. Jalankan BookingLandingPageSeeder terlebih dahulu: '
                     .implode(', ', $missing)
                 );
             }
 
             foreach ($pricing as $slug => $types) {
-                $facility = $facilities[$slug];
+                $sport = $sports[$slug];
 
-                $facility->forceFill(['has_walk_in' => true])->save();
+                $sport->forceFill(['has_walk_in' => true])->save();
 
                 foreach ($days as $day) {
                     $isWeekend = in_array($day, ['saturday', 'sunday'], true);
 
                     foreach ($types as $type => $periods) {
                         foreach ($periods as $period) {
-                            $facility->walkInPricingRules()->updateOrCreate(
+                            $sport->walkInPricingRules()->updateOrCreate(
                                 [
                                     'day_of_week' => $day,
                                     'pricing_type' => $type,
