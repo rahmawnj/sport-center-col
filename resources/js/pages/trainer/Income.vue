@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import { CalendarDays, Wallet, TrendingUp, Dumbbell, RotateCcw, CalendarRange } from '@lucide/vue';
+import { Wallet, RotateCcw, CalendarRange } from '@lucide/vue';
 import TrainerDashboardLayout from '@/layouts/trainer/TrainerDashboardLayout.vue';
 
 defineOptions({ layout: TrainerDashboardLayout });
@@ -135,24 +135,6 @@ const date = (value: string) => new Date(value + 'T00:00:00').toLocaleDateString
             <h1 class="mt-2 text-2xl font-bold text-slate-900">Pendapatan</h1>
             <p class="mt-1 max-w-2xl text-sm text-slate-500">Rincian bagian pendapatanmu dari setiap sesi latihan yang telah diselesaikan dan ditandai berhasil oleh admin.</p>
         </header>
-
-        <section class="grid gap-4 sm:grid-cols-3">
-            <article class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
-                <div class="flex items-center justify-between"><p class="text-sm font-medium text-slate-500">Total pendapatan</p><Wallet class="size-5 text-emerald-700" /></div>
-                <p class="mt-3 text-2xl font-bold text-emerald-700">{{ money(props.summary.total_income) }}</p>
-                <p class="mt-1 text-xs text-slate-500">Akumulasi sesuai periode filter</p>
-            </article>
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div class="flex items-center justify-between"><p class="text-sm font-medium text-slate-500">Sesi berhasil</p><Dumbbell class="size-5 text-lime-700" /></div>
-                <p class="mt-3 text-3xl font-bold text-slate-900">{{ props.summary.completed_sessions }}</p>
-                <p class="mt-1 text-xs text-slate-500">Sesi yang masuk perhitungan pendapatan</p>
-            </article>
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div class="flex items-center justify-between"><p class="text-sm font-medium text-slate-500">Rata-rata per sesi</p><TrendingUp class="size-5 text-lime-700" /></div>
-                <p class="mt-3 text-2xl font-bold text-slate-900">{{ money(props.summary.average_per_session) }}</p>
-                <p class="mt-1 text-xs text-slate-500">Rata-rata bagian trainer tiap sesi</p>
-            </article>
-        </section>
 
         <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3">
