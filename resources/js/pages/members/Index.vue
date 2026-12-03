@@ -35,6 +35,7 @@ type Member = {
     email: string;
     image_profile_url: string | null;
     member_code: string | null;
+    face_photo_path: string | null;
     qr_code: string | null;
     phone: string;
     date_of_birth: string | null;
@@ -197,6 +198,7 @@ function initials(value: string) {
                         <tr>
                             <th class="px-4 py-3 font-medium">Member</th>
                             <th class="px-4 py-3 font-medium">Kode</th>
+                            <th class="px-4 py-3 font-medium">Registrasi wajah</th>
                             <th class="px-4 py-3 font-medium">No. HP</th>
                             <th class="px-4 py-3 font-medium">Gender</th>
                             <th class="px-4 py-3 font-medium">Tgl lahir</th>
@@ -259,6 +261,10 @@ function initials(value: string) {
                                 >
                                     QR: {{ row.qr_code }}
                                 </div>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span v-if="row.face_photo_path" class="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700">Terdaftar</span>
+                                <span v-else class="inline-flex items-center rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700">Belum ada wajah</span>
                             </td>
                             <td class="px-4 py-3 text-muted-foreground">
                                 {{ row.phone || '—' }}
@@ -332,7 +338,7 @@ function initials(value: string) {
                         </tr>
                         <tr v-if="!props.members.data.length">
                             <td
-                                colspan="7"
+                                colspan="8"
                                 class="px-4 py-12 text-center text-muted-foreground"
                             >
                                 <Users
