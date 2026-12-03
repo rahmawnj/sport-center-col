@@ -124,6 +124,63 @@ class TrainerDashboardController extends Controller
         ]);
     }
 
+
+    public function income(Request $request): Response
+    {
+        $trainer = $this->trainerFor($request);
+        $validated = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+        $from = $validated['from'] ?? null;
+        $to = $validated['to'] ?? null;
+
+        $query = TrainerSessionSchedule::query()
+            ->with([
+                'memberTrainerPackage.user:id,name',
+                'memberTrainerPackage.trainerPackage:id,name,price,trainer_share_percentage',
+                'memberTrainerPackage.facility:id,name',
+            ])
+            ->where('status', 'completed')
+            ->whereHas('memberTrainerPackage', fn ($builder) => $builder->where('trainer_id', $trainer->id))
+            ->when($from, fn ($builder) => $builder->whereDate('session_date', '>=', $from))
+            ->when($to, fn ($builder) => $builder->whereDate('session_date', '<=', $to))
+            ->orderByDesc('session_date')
+            ->orderByDesc('start_time');
+
+        $allCompleted = (clone $query)->get();
+        $items = $allCompleted->map(function ($schedule) {
+            $package = $schedule->memberTrainerPackage;
+            $trainerPackage = $package?->trainerPackage;
+            $totalSessions = max(1, (int) ($package?->total_sessions ?? 0));
+            $price = (float) ($trainerPackage?->price ?? 0);
+            $percentage = (float) ($package?->trainer_share_percentage ?? $trainerPackage?->trainer_share_percentage ?? 0);
+            $perSession = ($price * $percentage / 100) / $totalSessions;
+
+            return [
+                'id' => $schedule->id,
+                'date' => $schedule->session_date?->toDateString(),
+                'start_time' => substr((string) $schedule->start_time, 0, 5),
+                'end_time' => substr((string) $schedule->end_time, 0, 5),
+                'member' => $package?->user?->name ?? 'Member',
+                'package' => $trainerPackage?->name ?? 'Paket trainer',
+                'facility' => $package?->facility?->name,
+                'share_percentage' => $percentage,
+                'earned_amount' => round($perSession, 2),
+            ];
+        });
+
+        return Inertia::render('trainer/Income', [
+            'items' => $items->take(15)->values(),
+            'summary' => [
+                'total_income' => round($items->sum('earned_amount'), 2),
+                'completed_sessions' => $items->count(),
+                'average_per_session' => $items->isNotEmpty() ? round($items->avg('earned_amount'), 2) : 0,
+            ],
+            'filters' => ['from' => $from, 'to' => $to],
+        ]);
+    }
+
     public function schedules(Request $request): Response
     {
         $trainer = $this->trainerFor($request);
