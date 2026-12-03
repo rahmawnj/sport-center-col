@@ -123,7 +123,7 @@ async function copyCurl() {
     }
 }
 
-type MidtransAction = 'status' | 'va' | 'qris';
+type MidtransAction = 'status' | 'va' | 'qris' | 'notify_success';
 const midtransAction = ref<MidtransAction>('va');
 const midtransKey = ref<'1' | '2'>('2');
 const midtransOrderId = ref('ORDER-VA-TEST-001');
@@ -146,7 +146,7 @@ const midtransError = ref('');
 const midtransHttpStatus = computed(() => midtransResult.value?.http_status as number | undefined);
 const midtransRequestUrl = computed(() => midtransAction.value === 'status'
     ? '/v2/' + encodeURIComponent(midtransOrderId.value || '{order_id}') + '/status'
-    : '/v2/charge');
+    : midtransAction.value === 'notify_success' ? 'POST /payments/midtrans/notification (simulasi internal)' : '/v2/charge');
 
 const midtransParsedBody = computed<Record<string, unknown> | null>(() => {
     const raw = midtransResult.value?.raw_body;
@@ -195,7 +195,7 @@ async function sendMidtransRequest() {
     midtransResult.value = null;
     let parsed: Record<string, unknown> | undefined;
 
-    if (midtransAction.value !== 'status') {
+    if (midtransAction.value === 'va' || midtransAction.value === 'qris') {
         try {
             parsed = JSON.parse(midtransPayload.value);
         } catch (error) {
@@ -378,10 +378,11 @@ async function sendMidtransRequest() {
                 </div>
                 <div class="mt-5 grid gap-4 lg:grid-cols-2">
                     <div class="space-y-4">
-                        <div class="grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-slate-950 p-1">
+                        <div class="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-slate-950 p-1 sm:grid-cols-4">
                             <button type="button" class="rounded-lg px-2 py-2.5 text-xs font-semibold sm:text-sm" :class="midtransAction === 'status' ? 'bg-violet-300 text-slate-950' : 'text-slate-400 hover:text-white'" @click="setMidtransAction('status')">GET · Status</button>
                             <button type="button" class="rounded-lg px-2 py-2.5 text-xs font-semibold sm:text-sm" :class="midtransAction === 'va' ? 'bg-violet-300 text-slate-950' : 'text-slate-400 hover:text-white'" @click="setMidtransAction('va')">POST · VA</button>
                             <button type="button" class="rounded-lg px-2 py-2.5 text-xs font-semibold sm:text-sm" :class="midtransAction === 'qris' ? 'bg-violet-300 text-slate-950' : 'text-slate-400 hover:text-white'" @click="setMidtransAction('qris')">POST · QRIS</button>
+                            <button type="button" class="rounded-lg px-2 py-2.5 text-xs font-semibold sm:text-sm" :class="midtransAction === 'notify_success' ? 'bg-emerald-300 text-slate-950' : 'text-slate-400 hover:text-white'" @click="setMidtransAction('notify_success')">POST · Simulasi sukses</button>
                         </div>
                         <div class="grid gap-3 sm:grid-cols-2">
                             <label class="block text-sm">
@@ -400,9 +401,14 @@ async function sendMidtransRequest() {
                         <div class="rounded-xl border border-white/10 bg-slate-950/70 p-4">
                             <p class="text-sm font-semibold text-slate-200">Request URL</p>
                             <code class="mt-2 block break-all text-xs text-violet-200">{{ midtransAction === 'status' ? 'GET' : 'POST' }} {{ midtransRequestUrl }}</code>
-                            <p class="mt-2 text-xs leading-5 text-slate-500">{{ midtransAction === 'status' ? 'Mengambil status transaksi berdasarkan Order ID.' : 'VA dan QRIS sama-sama menggunakan endpoint Charge API, tetapi payload payment_type berbeda.' }}</p>
+                            <p class="mt-2 text-xs leading-5 text-slate-500">{{ midtransAction === 'status' ? 'Mengambil status transaksi berdasarkan Order ID.' : midtransAction === 'notify_success' ? 'Server akan membuat signature valid memakai Sandbox Server Key, lalu mengirim notification settlement ke callback aplikasi.' : 'VA dan QRIS sama-sama menggunakan endpoint Charge API, tetapi payload payment_type berbeda.' }}</p>
                         </div>
-                        <div v-if="midtransAction !== 'status'">
+                        <div v-if="midtransAction === 'notify_success'" class="rounded-xl border border-emerald-300/20 bg-emerald-300/[0.06] p-4 text-xs leading-5 text-slate-300">
+                            <p class="font-semibold text-emerald-200">Simulasikan Midtrans mengirim pembayaran sukses</p>
+                            <p class="mt-2">Masukkan Invoice Walk-in QRIS yang masih pending. Nominal transaksi akan dibaca langsung dari database, signature dibuat di backend menggunakan Sandbox Server Key, lalu callback pembayaran aplikasi dipanggil.</p>
+                            <p class="mt-2 text-amber-200">Hanya untuk transaksi QRIS Sandbox. Sesi Walk-in akan aktif jika callback menerima notification settlement.</p>
+                        </div>
+                        <div v-else-if="midtransAction !== 'status'">
                             <label for="midtrans-payload" class="mb-2 block text-sm font-semibold text-slate-300">{{ midtransAction === 'va' ? 'Virtual Account request body (JSON)' : 'QRIS request body (JSON)' }}</label>
                             <textarea id="midtrans-payload" v-model="midtransPayload" spellcheck="false" class="min-h-64 w-full rounded-xl border border-white/10 bg-slate-950 p-4 font-mono text-xs leading-6 text-violet-100 outline-none focus:border-violet-300"></textarea>
                             <p class="mt-2 text-xs leading-5 text-slate-500">Order ID pada transaction_details akan disamakan otomatis dengan field Order ID di atas.</p>
@@ -418,9 +424,9 @@ async function sendMidtransRequest() {
                             <p class="mt-2 text-slate-500">Production menggunakan https://api.midtrans.com/v2/charge. URL yang benar-benar dipakai akan tampil pada hasil response.</p>
                         </div>
                         <button type="button" :disabled="midtransLoading || !midtransOrderId.trim()" class="w-full rounded-xl bg-violet-300 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-violet-200 disabled:cursor-not-allowed disabled:opacity-50" @click="sendMidtransRequest">
-                            {{ midtransLoading ? 'Menghubungi Midtrans…' : 'Kirim request ke Midtrans' }}
+                            {{ midtransLoading ? 'Memproses request…' : midtransAction === 'notify_success' ? 'Kirim simulasi payment sukses' : 'Kirim request ke Midtrans' }}
                         </button>
-                        <p class="text-xs leading-5 text-amber-200/80">Gunakan Sandbox untuk pengujian. VA/QRIS membuat transaksi pembayaran di environment yang dipilih. Jangan gunakan order pelanggan tanpa izin.</p>
+                        <p class="text-xs leading-5 text-amber-200/80">{{ midtransAction === 'notify_success' ? 'Mode simulasi: tidak memanggil server Midtrans. Aplikasi berpura-pura menerima webhook settlement yang ditandatangani secara valid. Jangan gunakan pada transaksi pelanggan.' : 'Gunakan Sandbox untuk pengujian. VA/QRIS membuat transaksi pembayaran di environment yang dipilih. Jangan gunakan order pelanggan tanpa izin.' }}</p>
                     </div>
                     <div class="min-w-0 rounded-xl border border-white/10 bg-slate-950/80">
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
