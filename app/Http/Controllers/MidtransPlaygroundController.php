@@ -14,7 +14,7 @@ class MidtransPlaygroundController extends Controller
     {
         $data = $request->validate([
             'server_key' => ['required', 'in:1,2'],
-            'action' => ['required', 'in:status,va,qris'],
+            'action' => ['required', 'in:status,va,qris,notify_success'],
             'order_id' => ['required', 'string', 'max:100'],
             'payload' => ['required_if:action,va,qris', 'array'],
             'payload.payment_type' => ['required_if:action,va,qris', 'string', 'in:bank_transfer,qris'],
@@ -36,6 +36,52 @@ class MidtransPlaygroundController extends Controller
         // The selected credential determines the Midtrans environment in this playground.
         $production = $data['server_key'] === '1';
         $baseUrl = $production ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
+
+        if ($data['action'] === 'notify_success') {
+            if ($production) {
+                return response()->json(['message' => 'Simulasi notification hanya diizinkan menggunakan Sandbox Server Key.'], 422);
+            }
+
+            $transaction = \\App\\Models\\Transaction::query()
+                ->where('invoice_number', $data['order_id'])
+                ->where('transactionable_type', 'walk_in')
+                ->first();
+
+            if (! $transaction || $transaction->payment_method !== 'qris') {
+                return response()->json(['message' => 'Invoice Walk-in QRIS tidak ditemukan. Gunakan invoice dari transaksi Walk-in QRIS yang dibuat di aplikasi.'], 404);
+            }
+
+            if ($transaction->midtrans_environment !== 'sandbox') {
+                return response()->json(['message' => 'Transaksi ini bukan transaksi Sandbox. Simulasi ditolak.'], 422);
+            }
+
+            if ($transaction->payment_review_status === 'accepted') {
+                return response()->json(['message' => 'Pembayaran transaksi ini sudah diterima.'], 409);
+            }
+
+            $grossAmount = number_format((float) $transaction->total_amount, 2, '.', '');
+            $statusCode = '200';
+            $notification = [
+                'order_id' => $transaction->invoice_number,
+                'status_code' => $statusCode,
+                'gross_amount' => $grossAmount,
+                'transaction_id' => 'SIMULATED-'.strtoupper(\\Illuminate\\Support\\Str::random(12)),
+                'transaction_status' => 'settlement',
+                'signature_key' => hash('sha512', $transaction->invoice_number.$statusCode.$grossAmount.$key),
+            ];
+
+            $startedAt = microtime(true);
+            $response = Http::acceptJson()->timeout(15)->post(route('payments.midtrans.notification'), $notification);
+
+            return response()->json([
+                'environment' => 'sandbox',
+                'simulated_as' => 'Midtrans payment notification',
+                'notification_payload' => $notification,
+                'callback_http_status' => $response->status(),
+                'callback_response' => $response->json() ?? $response->body(),
+                'elapsed_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+            ], $response->status());
+        }
 
         if ($data['action'] === 'status') {
             $method = 'GET';
