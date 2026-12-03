@@ -22,7 +22,7 @@ function reportAdmin(): User
 it('shows all four purchase report pages and removes the old package report', function () {
     $admin = reportAdmin();
 
-    foreach (['membership', 'trainer', 'booking', 'class'] as $type) {
+    foreach (['membership', 'trainer', 'booking', 'class', 'walkin'] as $type) {
         $this->actingAs($admin)
             ->get("/reports/{$type}")
             ->assertOk();
