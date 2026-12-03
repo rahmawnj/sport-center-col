@@ -142,11 +142,25 @@ class MidtransPlaygroundController extends Controller
                 ->timeout(30);
 
             $response = $method === 'GET' ? $client->get($url) : $client->post($url, $payload);
+            $originalOrderId = $data['order_id'];
+            $retriedAfterOrderIdConflict = false;
+
+            // Midtrans returns 406 when an Order ID has already been used.
+            // In Sandbox only, retry once with a fresh ID so the playground remains usable.
+            if ($response->status() === 406 && ! $production && $method === 'POST') {
+                $newOrderId = substr($originalOrderId, 0, 78).'-R'.strtoupper(Str::random(12));
+                $payload['transaction_details']['order_id'] = $newOrderId;
+                $response = $client->post($url, $payload);
+                $retriedAfterOrderIdConflict = true;
+            }
 
             return response()->json([
                 'environment' => $production ? 'production' : 'sandbox',
                 'method' => $method,
                 'url' => $url,
+                'original_order_id' => $originalOrderId,
+                'effective_order_id' => $payload['transaction_details']['order_id'] ?? $originalOrderId,
+                'retried_after_order_id_conflict' => $retriedAfterOrderIdConflict,
                 'http_status' => $response->status(),
                 'elapsed_ms' => (int) round((microtime(true) - $startedAt) * 1000),
                 'response_headers' => [
