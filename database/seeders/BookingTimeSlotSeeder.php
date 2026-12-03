@@ -17,18 +17,18 @@ class BookingTimeSlotSeeder extends Seeder
     {
         // Turn off old master slots left behind for facilities that no longer use booking.
         BookingTimeSlot::query()
-            ->whereHas('facility', fn ($query) => $query->where('has_booking', false))
+            ->whereHas('sport', fn ($query) => $query->where('has_booking', false))
             ->update(['is_active' => false]);
 
-        Facility::query()
+        Sport::query()
             ->where('has_booking', true)
-            ->each(function (Facility $facility): void {
-                $basePrice = $this->basePriceFor($facility->name);
-                $turnaround = max(0, (int) $facility->turnaround_minutes);
+            ->each(function (Sport $sport): void {
+                $basePrice = $this->basePriceFor($sport->name);
+                $turnaround = max(0, (int) $sport->turnaround_minutes);
 
                 // Remove only legacy rows migrated without a price.
                 BookingTimeSlot::query()
-                    ->where('facility_id', $facility->id)
+                    ->where('sport_id', $sport->id)
                     ->where('price', 0)
                     ->delete();
 
