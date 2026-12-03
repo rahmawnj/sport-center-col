@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, onMounted } from '@inertiajs/vue3';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Selection = {
@@ -25,6 +25,25 @@ const form = useForm({
     password: '',
     password_confirmation: '',
     terms_accepted: false,
+});
+
+onMounted(() => {
+    const key = 'sport-center-membership-selection-v1';
+    const selection = {
+        purchase_type: props.selection.purchase_type,
+        package_id: props.selection.package?.id ?? null,
+        trainer_package_id: props.selection.trainer_package?.id ?? null,
+        trainer_id: props.selection.trainer?.id ?? null,
+        payment_method: props.selection.payment_method,
+    };
+
+    // setItem otomatis mengganti pilihan lama dengan pilihan terbaru.
+    localStorage.setItem(key, JSON.stringify(selection));
+
+    // Query sudah diamankan di localStorage dan session server, jadi URL bisa dirapikan.
+    if (window.location.search) {
+        window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
 });
 
 const currency = (amount: number) => new Intl.NumberFormat('id-ID', {
