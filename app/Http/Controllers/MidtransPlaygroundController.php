@@ -102,7 +102,7 @@ class MidtransPlaygroundController extends Controller
                     'application_callback' => $callbackBody,
                 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
                 'elapsed_ms' => (int) round((microtime(true) - $startedAt) * 1000),
-            ], $response->status());
+            ], $callbackResponse->getStatusCode());
         }
 
         if ($data['action'] === 'status') {
