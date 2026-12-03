@@ -89,6 +89,14 @@ return new class extends Migration
 
     public function down(): void
     {
+        // Fresh installs already use the new schema; this migration was a no-op there.
+        if (
+            ! Schema::hasColumn('booking_time_slots', 'day_type')
+            && ! $this->hasIndex(self::CURRENT_INDEX)
+        ) {
+            return;
+        }
+
         if (! Schema::hasColumn('booking_time_slots', 'day_type')) {
             Schema::table('booking_time_slots', function (Blueprint $table): void {
                 $table->enum('day_type', ['all', 'weekday', 'weekend'])
