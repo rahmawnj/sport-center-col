@@ -51,4 +51,9 @@ class Sport extends Model
     {
         return $this->hasMany(SportClass::class, 'sport_id');
     }
+
+    public function walkInPricingRules(): HasMany
+    {
+        return $this->hasMany(FacilityWalkInPricingRule::class, 'sport_id');
+    }
 }
