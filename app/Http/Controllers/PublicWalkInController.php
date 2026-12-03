@@ -322,7 +322,7 @@ class PublicWalkInController extends Controller
         ]);
 
         $transaction = Transaction::query()->where('invoice_number', $data['order_id'])->first();
-        if (! $transaction || $transaction->transactionable_type !== 'walk_in') {
+        if (! $transaction || ! in_array($transaction->transactionable_type, ['walk_in', 'membership', 'trainer_package'], true)) {
             return response()->json(['message' => 'Transaction not found.'], 404);
         }
 
@@ -349,28 +349,40 @@ class PublicWalkInController extends Controller
                 return;
             }
 
-            $session = FacilityUsageSession::query()
-                ->where('transaction_id', $locked->id)
-                ->lockForUpdate()
-                ->first();
-
-            if (! $session || $session->status !== 'pending') {
-                return;
-            }
-
-            $startedAt = now();
             $locked->forceFill([
                 'payment_status' => 'fully_paid',
                 'payment_review_status' => 'accepted',
                 'paid_amount' => $locked->total_amount,
             ])->save();
 
-            $session->forceFill([
-                'start_time' => $startedAt,
-                'end_time' => $startedAt->copy()->addMinutes((int) $session->duration_minutes),
-                'started_at' => $startedAt,
-                'status' => 'active',
-            ])->save();
+            if ($locked->transactionable_type === 'walk_in') {
+                $session = FacilityUsageSession::query()
+                    ->where('transaction_id', $locked->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($session && $session->status === 'pending') {
+                    $startedAt = now();
+                    $session->forceFill([
+                        'start_time' => $startedAt,
+                        'end_time' => $startedAt->copy()->addMinutes((int) $session->duration_minutes),
+                        'started_at' => $startedAt,
+                        'status' => 'active',
+                    ])->save();
+                }
+
+                return;
+            }
+
+            \App\Models\UserMembership::query()
+                ->where('transaction_id', $locked->id)
+                ->where('status', 'pending')
+                ->update(['status' => 'active']);
+
+            \App\Models\MemberTrainerPackage::query()
+                ->where('transaction_id', $locked->id)
+                ->where('status', 'pending')
+                ->update(['status' => 'active']);
         });
 
         return response()->json(['message' => 'Notification processed.']);
