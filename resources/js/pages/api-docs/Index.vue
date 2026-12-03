@@ -127,16 +127,21 @@ type MidtransAction = 'status' | 'va' | 'qris' | 'notify_status';
 const midtransTransactionStatus = ref<'pending' | 'settlement' | 'capture' | 'expire' | 'cancel' | 'deny'>('settlement');
 const midtransAction = ref<MidtransAction>('va');
 const midtransKey = ref<'1' | '2'>('2');
-const midtransOrderId = ref('ORDER-VA-TEST-001');
+function createMidtransPlaygroundOrderId(action: 'va' | 'qris') {
+    const suffix = Date.now().toString(36).toUpperCase();
+    return `ORDER-${action.toUpperCase()}-TEST-${suffix}`;
+}
+
+const midtransOrderId = ref(createMidtransPlaygroundOrderId('va'));
 const midtransPayloads: Record<'va' | 'qris', Record<string, unknown>> = {
     va: {
         payment_type: 'bank_transfer',
-        transaction_details: { order_id: 'ORDER-VA-TEST-001', gross_amount: 10000 },
+        transaction_details: { order_id: '', gross_amount: 10000 },
         bank_transfer: { bank: 'bca' },
     },
     qris: {
         payment_type: 'qris',
-        transaction_details: { order_id: 'ORDER-QRIS-TEST-001', gross_amount: 10000 },
+        transaction_details: { order_id: '', gross_amount: 10000 },
         qris: { acquirer: 'gopay' },
     },
 };
@@ -184,8 +189,10 @@ async function copyMidtransQrisUrl() {
 function setMidtransAction(action: MidtransAction) {
     midtransAction.value = action;
     if (action === 'va' || action === 'qris') {
-        midtransOrderId.value = action === 'va' ? 'ORDER-VA-TEST-001' : 'ORDER-QRIS-TEST-001';
-        midtransPayload.value = JSON.stringify(midtransPayloads[action], null, 2);
+        midtransOrderId.value = createMidtransPlaygroundOrderId(action);
+        const payload = structuredClone(midtransPayloads[action]);
+        (payload.transaction_details as Record<string, unknown>).order_id = midtransOrderId.value;
+        midtransPayload.value = JSON.stringify(payload, null, 2);
     }
     midtransResult.value = null;
     midtransError.value = '';
@@ -197,6 +204,10 @@ async function sendMidtransRequest() {
     let parsed: Record<string, unknown> | undefined;
 
     if (midtransAction.value === 'va' || midtransAction.value === 'qris') {
+        // Sample IDs must be unique: Midtrans rejects a previously used order_id with HTTP 406.
+        if (/^ORDER-(VA|QRIS)-TEST-/i.test(midtransOrderId.value)) {
+            midtransOrderId.value = createMidtransPlaygroundOrderId(midtransAction.value);
+        }
         try {
             parsed = JSON.parse(midtransPayload.value);
         } catch (error) {
@@ -223,12 +234,17 @@ async function sendMidtransRequest() {
                 server_key: midtransKey.value,
                 action: midtransAction.value,
                 order_id: midtransOrderId.value,
+                ...(midtransAction.value === 'notify_status' ? { transaction_status: midtransTransactionStatus.value } : {}),
                 ...(parsed ? { payload: parsed } : {}),
             }),
         });
         const body = await response.json();
         midtransResult.value = body;
-        if (!response.ok) midtransError.value = body.message || 'Request gagal.';
+        if (!response.ok) {
+            midtransError.value = response.status === 406
+                ? 'Midtrans menolak Order ID karena sudah pernah digunakan. Gunakan Order ID baru. Untuk contoh bawaan playground, ID baru dibuat otomatis setiap kali mengirim request.'
+                : body.message || body.status_message || 'Request gagal.';
+        }
     } catch (error) {
         midtransError.value = error instanceof Error ? error.message : 'Gagal mengirim request ke backend.';
     } finally {
