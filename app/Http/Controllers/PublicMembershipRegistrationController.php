@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 use Throwable;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -103,7 +104,7 @@ class PublicMembershipRegistrationController extends Controller
                     'specialty' => $trainer->specialty,
                 ] : null,
                 'total' => (float) ($package?->price ?? 0) + (float) ($trainerPackage?->price ?? 0),
-                'payment_method' => $request->input('payment_method') === 'cash' ? 'cash' : 'bank_transfer',
+                'payment_method' => 'qris',
             ],
             'currentUser' => $request->user()?->role?->name === 'Member' && $request->user()->memberProfile()->exists() ? [
                 'name' => $request->user()->name,
@@ -148,7 +149,7 @@ class PublicMembershipRegistrationController extends Controller
             'trainer_id' => ['nullable', 'required_with:trainer_package_id', 'integer', 'exists:trainers,id'],
             'purchase_type' => ['nullable', Rule::in(['membership', 'trainer'])],
             'terms_accepted' => ['required', 'accepted'],
-            'payment_method' => ['required', Rule::in(['bank_transfer', 'cash'])],
+            'payment_method' => ['nullable', Rule::in(['qris'])],
         ];
 
         if (! $isExistingMember) {
@@ -239,7 +240,7 @@ class PublicMembershipRegistrationController extends Controller
                 'handled_by_automatic' => true,
                 'guest_name' => $user->name,
                 'total_amount' => (float) ($package?->price ?? 0) + (float) ($trainerPackage?->price ?? 0),
-                'payment_method' => $data['payment_method'],
+                'payment_method' => 'qris',
                 'payment_status' => 'unpaid',
             ]);
 
@@ -287,6 +288,58 @@ class PublicMembershipRegistrationController extends Controller
         }
 
         $request->session()->forget('membership_registration_selection');
+
+        $production = (bool) config('services.midtrans.is_production');
+        $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
+        if (! is_string($serverKey) || trim($serverKey) === '') {
+            return redirect()->route('member.payments.show', $transaction->id)
+                ->with('payment_error', 'QRIS belum dapat dibuat. Server Key Midtrans belum dikonfigurasi.');
+        }
+
+        $baseUrl = $production ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
+        $payload = [
+            'payment_type' => 'qris',
+            'transaction_details' => [
+                'order_id' => $transaction->invoice_number,
+                'gross_amount' => (int) round((float) $transaction->total_amount),
+            ],
+            'qris' => ['acquirer' => 'gopay'],
+            'customer_details' => array_filter([
+                'first_name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->memberProfile?->phone,
+            ]),
+        ];
+
+        try {
+            $response = Http::acceptJson()->withBasicAuth($serverKey, '')->timeout(25)
+                ->post($baseUrl.'/v2/charge', $payload);
+            if (! $response->successful()) {
+                Log::error('Midtrans QRIS membership charge failed.', ['transaction_id' => $transaction->id, 'response' => $response->body()]);
+                return redirect()->route('member.payments.show', $transaction->id)
+                    ->with('payment_error', 'Midtrans gagal membuat QRIS. Silakan coba lagi atau hubungi pengelola.');
+            }
+
+            $midtrans = $response->json();
+            $qrUrl = collect($midtrans['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
+            if (! $qrUrl) {
+                Log::error('Midtrans QRIS response missing QR URL.', ['transaction_id' => $transaction->id, 'response' => $midtrans]);
+                return redirect()->route('member.payments.show', $transaction->id)
+                    ->with('payment_error', 'Midtrans tidak mengembalikan tautan QRIS.');
+            }
+
+            $transaction->forceFill([
+                'qris_url' => $qrUrl,
+                'qris_expiry_at' => isset($midtrans['expiry_time']) ? \Illuminate\Support\Carbon::parse($midtrans['expiry_time']) : null,
+                'midtrans_transaction_id' => $midtrans['transaction_id'] ?? null,
+                'midtrans_transaction_status' => $midtrans['transaction_status'] ?? 'pending',
+                'midtrans_environment' => $production ? 'production' : 'sandbox',
+            ])->save();
+        } catch (Throwable $exception) {
+            Log::error('Midtrans QRIS membership connection failed.', ['transaction_id' => $transaction->id, 'message' => $exception->getMessage()]);
+            return redirect()->route('member.payments.show', $transaction->id)
+                ->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS.');
+        }
 
         return redirect()->route('member.payments.show', $transaction->id)
             ->with('success', $package
