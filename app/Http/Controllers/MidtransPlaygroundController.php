@@ -80,22 +80,19 @@ class MidtransPlaygroundController extends Controller
             ];
 
             $startedAt = microtime(true);
-            try {
-                $response = Http::acceptJson()->timeout(15)->post(route('payments.midtrans.notification'), $notification);
-            } catch (ConnectionException $exception) {
-                return response()->json([
-                    'message' => 'Tidak dapat menghubungi callback aplikasi.',
-                    'error' => $exception->getMessage(),
-                    'elapsed_ms' => (int) round((microtime(true) - $startedAt) * 1000),
-                ], 502);
-            }
 
-            $callbackBody = $response->json() ?? $response->body();
+            // Invoke the application's notification handler in-process.
+            // An HTTP request to 127.0.0.1 is unreliable when PHP and the web
+            // server run in different containers/hosts and is unnecessary here.
+            $callbackResponse = app(PublicWalkInController::class)
+                ->midtransNotification(new Request($notification));
+
+            $callbackBody = $callbackResponse->getData(true);
             return response()->json([
                 'environment' => 'sandbox',
-                'method' => 'POST',
+                'method' => 'INTERNAL',
                 'url' => route('payments.midtrans.notification'),
-                'http_status' => $response->status(),
+                'http_status' => $callbackResponse->getStatusCode(),
                 'simulated_as' => 'Midtrans payment notification',
                 'notification_payload' => $notification,
                 'callback_response' => $callbackBody,
