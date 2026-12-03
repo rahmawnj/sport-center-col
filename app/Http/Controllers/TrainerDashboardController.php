@@ -171,7 +171,7 @@ class TrainerDashboardController extends Controller
         });
 
         return Inertia::render('trainer/Income', [
-            'items' => $items->take(15)->values(),
+            'items' => $items->values(),
             'summary' => [
                 'total_income' => round($items->sum('earned_amount'), 2),
                 'completed_sessions' => $items->count(),
