@@ -26,6 +26,24 @@ class PublicMembershipRegistrationController extends Controller
 {
     public function create(Request $request): Response
     {
+        // Simpan pilihan checkout di session agar halaman tetap bisa dimuat
+        // setelah query string dibersihkan dari address bar.
+        $selectionKeys = ['package_id', 'trainer_package_id', 'trainer_id', 'payment_method', 'purchase_type'];
+        $incomingSelection = $request->only($selectionKeys);
+        if (collect($incomingSelection)->contains(fn ($value) => $value !== null && $value !== '')) {
+            $request->session()->put('membership_registration_selection', array_merge(
+                $request->session()->get('membership_registration_selection', []),
+                array_filter($incomingSelection, fn ($value) => $value !== null && $value !== ''),
+            ));
+        }
+
+        $storedSelection = $request->session()->get('membership_registration_selection', []);
+        foreach ($selectionKeys as $key) {
+            if (! $request->filled($key) && array_key_exists($key, $storedSelection)) {
+                $request->merge([$key => $storedSelection[$key]]);
+            }
+        }
+
         $isTrainerOnly = $request->input('purchase_type') === 'trainer';
         $package = null;
         $trainerPackage = null;
@@ -267,6 +285,8 @@ class PublicMembershipRegistrationController extends Controller
             Auth::login($user);
             $request->session()->regenerate();
         }
+
+        $request->session()->forget('membership_registration_selection');
 
         return redirect()->route('member.payments.show', $transaction->id)
             ->with('success', $package
