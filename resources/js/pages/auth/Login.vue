@@ -38,11 +38,14 @@ const continuePendingMembershipCheckout = () => {
             purchase_type?: 'membership' | 'trainer';
         };
 
-        if (!selection.package_id) return;
+        if (!selection.package_id && !selection.trainer_package_id) return;
 
-        const params = new URLSearchParams({ package_id: String(selection.package_id) });
+        const params = new URLSearchParams();
+        if (selection.package_id) params.set('package_id', String(selection.package_id));
         if (selection.trainer_package_id) params.set('trainer_package_id', String(selection.trainer_package_id));
         if (selection.trainer_id) params.set('trainer_id', String(selection.trainer_id));
+        if (selection.payment_method) params.set('payment_method', selection.payment_method);
+        if (selection.purchase_type) params.set('purchase_type', selection.purchase_type);
 
         router.visit(`/membership/register?${params.toString()}`);
     } catch {
