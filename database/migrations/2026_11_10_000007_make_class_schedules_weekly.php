@@ -137,12 +137,26 @@ return new class extends Migration
                 ->cascadeOnDelete();
         });
 
+        // The class_id foreign key may be relying on class_schedules_class_day_index.
+        // Drop the FK first, replace the index with one that still starts with class_id,
+        // then restore the FK. MySQL will otherwise reject dropping the supporting index.
+        Schema::table('class_schedules', function (Blueprint $table) {
+            $table->dropForeign(['class_id']);
+        });
+
         Schema::table('class_schedules', function (Blueprint $table) {
             $table->dropIndex('class_schedules_class_day_index');
             $table->dropIndex('class_schedules_day_active_index');
             $table->dropColumn(['day', 'is_active']);
             $table->index(['session_date', 'status']);
             $table->index(['class_id', 'session_date']);
+        });
+
+        Schema::table('class_schedules', function (Blueprint $table) {
+            $table->foreign('class_id')
+                ->references('id')
+                ->on('classes')
+                ->cascadeOnDelete();
         });
     }
 };
