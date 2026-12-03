@@ -867,4 +867,15 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     .stat-number { font-size: 24px; }
     .stat-label { font-size: 15px; }
 }
+
+/* Homepage cards use spacing and shadows instead of visible outlines. */
+.dream-home .stats-panel,
+.dream-home .sport-card,
+.dream-home .trainer-card,
+.dream-home .membership-card,
+.dream-home .membership-card-featured,
+.dream-home section article[class*="rounded-2xl"][class*="bg-white"] {
+    border: 0 !important;
+}
+
 </style>
