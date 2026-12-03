@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('devices', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('facility_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('sport_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('type')->nullable();
             $table->string('serial_number')->nullable()->unique();

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('facility_usage_sessions', function (Blueprint $table) {
+        Schema::table('sport_usage_sessions', function (Blueprint $table) {
             $table->dateTime('start_time')->nullable()->change();
             $table->dateTime('end_time')->nullable()->change();
         });

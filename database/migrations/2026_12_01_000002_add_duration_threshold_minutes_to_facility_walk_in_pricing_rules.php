@@ -11,10 +11,10 @@ return new class extends Migration
         // The original Walk-in migration may already have run before this
         // field was added to its schema. Keep this safe for fresh databases too.
         if (
-            Schema::hasTable('facility_walk_in_pricing_rules')
-            && ! Schema::hasColumn('facility_walk_in_pricing_rules', 'duration_threshold_minutes')
+            Schema::hasTable('sport_walk_in_pricing_rules')
+            && ! Schema::hasColumn('sport_walk_in_pricing_rules', 'duration_threshold_minutes')
         ) {
-            Schema::table('facility_walk_in_pricing_rules', function (Blueprint $table) {
+            Schema::table('sport_walk_in_pricing_rules', function (Blueprint $table) {
                 $table->unsignedInteger('duration_threshold_minutes')->nullable()
                     ->after('min_duration_minutes');
             });
@@ -24,10 +24,10 @@ return new class extends Migration
     public function down(): void
     {
         if (
-            Schema::hasTable('facility_walk_in_pricing_rules')
-            && Schema::hasColumn('facility_walk_in_pricing_rules', 'duration_threshold_minutes')
+            Schema::hasTable('sport_walk_in_pricing_rules')
+            && Schema::hasColumn('sport_walk_in_pricing_rules', 'duration_threshold_minutes')
         ) {
-            Schema::table('facility_walk_in_pricing_rules', function (Blueprint $table) {
+            Schema::table('sport_walk_in_pricing_rules', function (Blueprint $table) {
                 $table->dropColumn('duration_threshold_minutes');
             });
         }

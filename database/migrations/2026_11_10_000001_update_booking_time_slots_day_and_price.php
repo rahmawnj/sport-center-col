@@ -13,7 +13,7 @@ return new class extends Migration
         // receive day and price from the updated create-table migration.
         if (Schema::hasColumn('booking_time_slots', 'day_type')) {
             Schema::table('booking_time_slots', function (Blueprint $table) {
-                $table->enum('day', ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'])->nullable()->after('facility_id');
+                $table->enum('day', ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'])->nullable()->after('sport_id');
                 if (! Schema::hasColumn('booking_time_slots', 'price')) {
                     $table->decimal('price', 12, 2)->default(0)->after('end_time');
                 }
@@ -31,7 +31,7 @@ return new class extends Migration
 
                 foreach (array_slice($days, 1) as $day) {
                     DB::table('booking_time_slots')->insert([
-                        'facility_id' => $slot->facility_id,
+                        'sport_id' => $slot->sport_id,
                         'day' => $day,
                         'start_time' => $slot->start_time,
                         'end_time' => $slot->end_time,
@@ -44,9 +44,9 @@ return new class extends Migration
             }
 
             Schema::table('booking_time_slots', function (Blueprint $table) {
-                $table->dropIndex('booking_slots_facility_day_active_start_idx');
+                $table->dropIndex('booking_slots_sport_day_active_start_idx');
                 $table->dropColumn('day_type');
-                $table->index(['facility_id', 'day', 'is_active', 'start_time'], 'booking_slots_facility_day_active_start_idx');
+                $table->index(['sport_id', 'day', 'is_active', 'start_time'], 'booking_slots_sport_day_active_start_idx');
             });
         }
     }
@@ -55,10 +55,10 @@ return new class extends Migration
     {
         if (! Schema::hasColumn('booking_time_slots', 'day_type')) {
             Schema::table('booking_time_slots', function (Blueprint $table) {
-                $table->dropIndex('booking_slots_facility_day_active_start_idx');
+                $table->dropIndex('booking_slots_sport_day_active_start_idx');
                 $table->dropColumn(['day', 'price']);
                 $table->enum('day_type', ['all', 'weekday', 'weekend'])->default('all');
-                $table->index(['facility_id', 'day_type', 'is_active', 'start_time'], 'booking_slots_facility_day_active_start_idx');
+                $table->index(['sport_id', 'day_type', 'is_active', 'start_time'], 'booking_slots_sport_day_active_start_idx');
             });
         }
     }

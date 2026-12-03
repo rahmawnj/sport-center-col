@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('facilities', function (Blueprint $table) {
+        Schema::table('sports', function (Blueprint $table) {
             $table->unsignedInteger('turnaround_minutes')->default(5)->after('is_bookable_online');
         });
     }
 
     public function down(): void
     {
-        Schema::table('facilities', function (Blueprint $table) {
+        Schema::table('sports', function (Blueprint $table) {
             $table->dropColumn('turnaround_minutes');
         });
     }

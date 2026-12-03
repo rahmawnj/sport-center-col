@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->restrictOnDelete();
             $table->foreignId('trainer_package_id')->constrained()->restrictOnDelete();
             $table->foreignId('trainer_id')->constrained()->restrictOnDelete();
-            $table->foreignId('facility_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('sport_id')->nullable()->constrained()->nullOnDelete();
             $table->date('start_date');
             $table->date('expires_at');
             $table->unsignedInteger('total_sessions');
@@ -23,7 +23,7 @@ return new class extends Migration
 
             $table->index(['user_id', 'status']);
             $table->index(['trainer_id', 'status']);
-            $table->index(['facility_id', 'status']);
+            $table->index(['sport_id', 'status']);
             $table->index('expires_at');
         });
     }

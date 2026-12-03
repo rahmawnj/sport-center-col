@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::table('devices', function (Blueprint $table) {
             $table->foreignId('court_id')
                 ->nullable()
-                ->after('facility_id')
+                ->after('sport_id')
                 ->constrained('courts')
                 ->nullOnDelete();
         });

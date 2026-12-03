@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('trainer_packages', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('facility_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('sport_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->unsignedInteger('total_sessions');
             $table->unsignedInteger('duration_days');

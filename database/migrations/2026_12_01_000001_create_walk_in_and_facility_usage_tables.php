@@ -9,17 +9,17 @@ return new class extends Migration
     public function up(): void
     {
         // This migration may be retried after a previous partial failure.
-        if (! Schema::hasColumn('facilities', 'has_walk_in')) {
-            Schema::table('facilities', function (Blueprint $table) {
+        if (! Schema::hasColumn('sports', 'has_walk_in')) {
+            Schema::table('sports', function (Blueprint $table) {
                 $table->boolean('has_walk_in')->default(false)->after('has_membership');
             });
         }
 
-        if (! Schema::hasTable('facility_usage_sessions')) {
-            Schema::create('facility_usage_sessions', function (Blueprint $table) {
+        if (! Schema::hasTable('sport_usage_sessions')) {
+            Schema::create('sport_usage_sessions', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('transaction_id')->unique()->constrained('transactions')->cascadeOnDelete();
-                $table->foreignId('facility_id')->constrained('facilities')->restrictOnDelete();
+                $table->foreignId('sport_id')->constrained('sports')->restrictOnDelete();
                 $table->foreignId('court_id')->nullable()->constrained('courts')->nullOnDelete();
                 $table->foreignId('device_id')->nullable()->constrained('devices')->nullOnDelete();
 
@@ -35,20 +35,20 @@ return new class extends Migration
                 $table->timestamps();
 
                 $table->index(
-                    ['facility_id', 'status', 'start_time', 'end_time'],
-                    'facility_usage_facility_status_window_idx'
+                    ['sport_id', 'status', 'start_time', 'end_time'],
+                    'sport_usage_sport_status_window_idx'
                 );
                 $table->index(
                     ['court_id', 'status', 'start_time', 'end_time'],
-                    'facility_usage_court_status_window_idx'
+                    'sport_usage_court_status_window_idx'
                 );
             });
         }
 
-        if (! Schema::hasTable('facility_walk_in_pricing_rules')) {
-            Schema::create('facility_walk_in_pricing_rules', function (Blueprint $table) {
+        if (! Schema::hasTable('sport_walk_in_pricing_rules')) {
+            Schema::create('sport_walk_in_pricing_rules', function (Blueprint $table) {
                 $table->id();
-                $table->foreignId('facility_id')->constrained('facilities')->cascadeOnDelete();
+                $table->foreignId('sport_id')->constrained('sports')->cascadeOnDelete();
                 $table->enum('day_of_week', [
                     'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
                 ]);
@@ -67,8 +67,8 @@ return new class extends Migration
 
                 $table->timestamps();
                 $table->index(
-                    ['facility_id', 'day_of_week', 'pricing_type'],
-                    'walk_in_rules_facility_day_type_idx'
+                    ['sport_id', 'day_of_week', 'pricing_type'],
+                    'walk_in_rules_sport_day_type_idx'
                 );
             });
         }
@@ -76,11 +76,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('facility_walk_in_pricing_rules');
-        Schema::dropIfExists('facility_usage_sessions');
+        Schema::dropIfExists('sport_walk_in_pricing_rules');
+        Schema::dropIfExists('sport_usage_sessions');
 
-        if (Schema::hasColumn('facilities', 'has_walk_in')) {
-            Schema::table('facilities', function (Blueprint $table) {
+        if (Schema::hasColumn('sports', 'has_walk_in')) {
+            Schema::table('sports', function (Blueprint $table) {
                 $table->dropColumn('has_walk_in');
             });
         }

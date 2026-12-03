@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('facilities', function (Blueprint $table) {
+        Schema::table('sports', function (Blueprint $table) {
             $table->boolean('has_booking')->default(true)->after('has_membership');
             $table->boolean('has_session')->default(true)->after('has_booking');
         });
@@ -16,7 +16,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('facilities', function (Blueprint $table) {
+        Schema::table('sports', function (Blueprint $table) {
             $table->dropColumn(['has_booking', 'has_session']);
         });
     }

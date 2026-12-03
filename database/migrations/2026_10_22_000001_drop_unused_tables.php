@@ -7,7 +7,7 @@ return new class extends Migration
 {
     /**
      * Remove tables that are not used by any routed feature.
-     * The live schema relies on the legacy facility/booking catalog plus the
+     * The live schema relies on the legacy sport/booking catalog plus the
      * transactions, trainers, and membership_packages tables.
      *
      * @var array<int, string>
@@ -20,7 +20,7 @@ return new class extends Migration
         'permissions',
 
         // Unused zone/space/pricing system.
-        'facility_zone_space',
+        'sport_zone_space',
         'pricing_rates',
         'operational_hours',
         'zone_spaces',
