@@ -9,6 +9,7 @@ import {
     House,
     Menu,
     Dumbbell,
+    Wallet,
     X,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
