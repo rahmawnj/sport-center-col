@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Package extends Model
 {
     protected $fillable = [
-        'facility_id',
+        'sport_id',
         'name',
         'type',
         'duration_minutes',
@@ -27,9 +27,9 @@ class Package extends Model
         ];
     }
 
-    public function facility(): BelongsTo
+    public function sport(): BelongsTo
     {
-        return $this->belongsTo(Facility::class);
+        return $this->belongsTo(Sport::class);
     }
 
     public function pricingRules(): HasMany
