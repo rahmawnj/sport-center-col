@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Court;
 use App\Models\Device;
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Package;
 use App\Models\PackagePricingRule;
 use App\Models\Trainer;
@@ -45,7 +45,7 @@ class BookingLandingPageSeeder extends Seeder
             ];
 
             // Remove legacy amenity rows that older seeds stored as facilities.
-            Facility::query()
+            Sport::query()
                 ->whereIn('slug', ['ac', 'free-wifi', 'loker'])
                 ->whereDoesntHave('courts')
                 ->whereDoesntHave('packages')
@@ -62,7 +62,7 @@ class BookingLandingPageSeeder extends Seeder
                 ];
 
                 // Support existing databases that do not have this optional column.
-                if (Schema::hasColumn('facilities', 'turnaround_minutes')) {
+                if (Schema::hasColumn('sports', 'turnaround_minutes')) {
                     $attributes['turnaround_minutes'] = $data['turnaround_minutes'];
                 }
 
@@ -173,7 +173,7 @@ class BookingLandingPageSeeder extends Seeder
                 // The booking wizard uses courts as bookable units.
                 foreach ($sport['spaces'] as $spaceData) {
                     Court::updateOrCreate(
-                        ['facility_id' => $facilities[$sport['slug']]->id, 'name' => $spaceData['name']],
+                        ['sport_id' => $facilities[$sport['slug']]->id, 'name' => $spaceData['name']],
                         [
                             'status' => 'available',
                             'amenities' => $amenitiesBySport[$sport['slug']] ?? [],
@@ -304,7 +304,7 @@ class BookingLandingPageSeeder extends Seeder
 
                 // Keep demo trainers connected to their sport through facility_trainer.
                 if (isset($facilities[$trainerData['facility']])) {
-                    $trainer->facilities()->syncWithoutDetaching([$facilities[$trainerData['facility']]->id]);
+                    $trainer->sports()->syncWithoutDetaching([$facilities[$trainerData['facility']]->id]);
                 }
             }
         });
