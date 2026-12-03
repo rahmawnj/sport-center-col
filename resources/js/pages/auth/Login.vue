@@ -34,6 +34,8 @@ const continuePendingMembershipCheckout = () => {
             package_id?: number;
             trainer_package_id?: number | null;
             trainer_id?: number | null;
+            payment_method?: 'bank_transfer' | 'cash';
+            purchase_type?: 'membership' | 'trainer';
         };
 
         if (!selection.package_id) return;
