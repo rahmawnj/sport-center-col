@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Court extends Model
 {
     protected $fillable = [
-        'facility_id',
+        'sport_id',
         'name',
         'amenities',
         'price_adjustment',
@@ -24,9 +24,9 @@ class Court extends Model
         ];
     }
 
-    public function facility(): BelongsTo
+    public function sport(): BelongsTo
     {
-        return $this->belongsTo(Facility::class);
+        return $this->belongsTo(Sport::class);
     }
 
     public function bookings(): HasMany
