@@ -34,6 +34,7 @@ class MemberController extends Controller
                 'email' => $user->email,
                 'image_profile_url' => $user->image_profile ? '/storage/'.ltrim($user->image_profile, '/') : null,
                 'member_code' => $user->memberProfile->member_code,
+                'face_photo_path' => $user->memberProfile->face_photo_path,
                 'qr_code' => $user->memberProfile->qr_code,
                 'phone' => $user->memberProfile->phone,
                 'date_of_birth' => $user->memberProfile->date_of_birth?->toDateString(),
