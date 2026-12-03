@@ -1,10 +1,10 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\\Seeders;
 
-use App\Models\BookingTimeSlot;
-use App\Models\Facility;
-use Illuminate\Database\Seeder;
+use App\\Models\\BookingTimeSlot;
+use App\\Models\\Sport;
+use Illuminate\\Database\\Seeder;
 
 class BookingTimeSlotSeeder extends Seeder
 {
@@ -15,7 +15,7 @@ class BookingTimeSlotSeeder extends Seeder
 
     public function run(): void
     {
-        // Turn off old master slots left behind for facilities that no longer use booking.
+        // Deactivate master slots for sports that no longer offer booking.
         BookingTimeSlot::query()
             ->whereHas('sport', fn ($query) => $query->where('has_booking', false))
             ->update(['is_active' => false]);
@@ -45,7 +45,7 @@ class BookingTimeSlotSeeder extends Seeder
                     foreach ($periods as [$start, $end, $periodMultiplier]) {
                         BookingTimeSlot::firstOrCreate(
                             [
-                                'facility_id' => $facility->id,
+                                'sport_id' => $sport->id,
                                 'day' => $day,
                                 'start_time' => $start,
                                 'end_time' => $end,
@@ -65,9 +65,9 @@ class BookingTimeSlotSeeder extends Seeder
         return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
     }
 
-    private function basePriceFor(string $facilityName): int
+    private function basePriceFor(string $sportName): int
     {
-        $name = strtolower($facilityName);
+        $name = strtolower($sportName);
 
         return match (true) {
             str_contains($name, 'badminton') => 50000,
