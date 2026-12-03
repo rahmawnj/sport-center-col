@@ -23,7 +23,7 @@ class ReportController extends Controller
         'trainer' => 'Pembelian Paket Trainer',
         'booking' => 'Pembelian Booking Lapangan',
         'class' => 'Pembelian Kelas',
-        'walk_in' => 'Walk-in',
+        'walkin' => 'Walk-in',
     ];
 
     public function index(Request $request, ?string $type = null): Response
@@ -45,7 +45,7 @@ class ReportController extends Controller
                 'trainer' => $this->trainerReport($type, $from, $to),
                 'booking' => $this->bookingReport($type, $from, $to),
                 'class' => $this->classReport($type, $from, $to),
-                'walk_in' => $this->walkInReport($type, $from, $to),
+                'walkin' => $this->walkInReport($type, $from, $to),
             };
         } catch (Throwable $exception) {
             Log::error('Report page failed to load.', [
