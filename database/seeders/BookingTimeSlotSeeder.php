@@ -1,10 +1,10 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\BookingTimeSlot;
-use App\\Models\\Sport;
-use Illuminate\\Database\\Seeder;
+use App\Models\BookingTimeSlot;
+use App\Models\Sport;
+use Illuminate\Database\Seeder;
 
 class BookingTimeSlotSeeder extends Seeder
 {
