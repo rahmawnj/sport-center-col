@@ -66,7 +66,7 @@ class BookingLandingPageSeeder extends Seeder
                     $attributes['turnaround_minutes'] = $data['turnaround_minutes'];
                 }
 
-                $facility = Facility::updateOrCreate(
+                $facility = Sport::updateOrCreate(
                     ['slug' => $data['slug']],
                     $attributes
                 );
@@ -184,14 +184,14 @@ class BookingLandingPageSeeder extends Seeder
                 // Reconcile stale court rows from older seed data per sport.
                 $expectedCourtNames = collect($sport['spaces'])->pluck('name')->all();
                 $staleCourts = Court::query()
-                    ->where('facility_id', $facilities[$sport['slug']]->id)
+                    ->where('sport_id', $facilities[$sport['slug']]->id)
                     ->whereNotIn('name', $expectedCourtNames);
                 (clone $staleCourts)->whereDoesntHave('bookings')->delete();
                 $staleCourts->whereHas('bookings')->update(['status' => 'inactive']);
 
                 foreach ($sport['packages'] as $packageData) {
                     $package = Package::updateOrCreate(
-                        ['facility_id' => $facilities[$sport['slug']]->id, 'name' => $packageData['name']],
+                        ['sport_id' => $facilities[$sport['slug']]->id, 'name' => $packageData['name']],
                         [
                             'type' => $packageData['type'],
                             'duration_minutes' => $packageData['minutes'] ?? 60,
@@ -252,7 +252,7 @@ class BookingLandingPageSeeder extends Seeder
 
                 if ($plan['per_court']) {
                     $courts = Court::query()
-                        ->where('facility_id', $facility->id)
+                        ->where('sport_id', $facility->id)
                         ->orderBy('name')
                         ->get();
 
@@ -262,7 +262,7 @@ class BookingLandingPageSeeder extends Seeder
                         Device::updateOrCreate(
                             ['device_code' => $code],
                             [
-                                'facility_id' => $facility->id,
+                                'sport_id' => $facility->id,
                                 'court_id' => $court->id,
                                 'name' => $court->name.' Controller',
                                 'type' => 'controller',
@@ -280,7 +280,7 @@ class BookingLandingPageSeeder extends Seeder
                 Device::updateOrCreate(
                     ['device_code' => $code],
                     [
-                        'facility_id' => $facility->id,
+                        'sport_id' => $facility->id,
                         'court_id' => null,
                         'name' => $facility->name.' Controller',
                         'type' => 'controller',
