@@ -1,14 +1,16 @@
 <?php
 
-namespace App\Models;
+namespace App\\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;
 
 class FacilityWalkInPricingRule extends Model
 {
+    protected $table = 'sport_walk_in_pricing_rules';
+
     protected $fillable = [
-        'facility_id',
+        'sport_id',
         'day_of_week',
         'pricing_type',
         'start_time',
@@ -34,8 +36,8 @@ class FacilityWalkInPricingRule extends Model
         ];
     }
 
-    public function facility(): BelongsTo
+    public function sport(): BelongsTo
     {
-        return $this->belongsTo(Facility::class);
+        return $this->belongsTo(Sport::class, 'sport_id');
     }
 }
