@@ -146,7 +146,7 @@ const midtransError = ref('');
 const midtransHttpStatus = computed(() => midtransResult.value?.http_status as number | undefined);
 const midtransRequestUrl = computed(() => midtransAction.value === 'status'
     ? '/v2/' + encodeURIComponent(midtransOrderId.value || '{order_id}') + '/status'
-    : midtransAction.value === 'notify_success' ? 'POST /payments/midtrans/notification (simulasi internal)' : '/v2/charge');
+    : midtransAction.value === 'notify_success' ? '/payments/midtrans/notification (simulasi internal)' : '/v2/charge');
 
 const midtransParsedBody = computed<Record<string, unknown> | null>(() => {
     const raw = midtransResult.value?.raw_body;
