@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm, onMounted } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { onMounted } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Selection = {
