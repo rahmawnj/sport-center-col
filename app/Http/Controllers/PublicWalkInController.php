@@ -123,13 +123,15 @@ class PublicWalkInController extends Controller
         $data = $request->validate([
             'sport_id' => ['required', 'integer', 'exists:sports,id'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:300'],
+            'start_mode' => ['nullable', 'in:now,scheduled'],
+            'scheduled_start_time' => ['nullable', 'date_format:H:i', 'required_if:start_mode,scheduled'],
+            'court_id' => ['nullable', 'integer', 'exists:courts,id'],
         ]);
 
         $sport = Sport::query()->with('courts')->findOrFail($data['sport_id']);
         abort_unless($sport->status === 'active' && $sport->has_walk_in, 422, 'Walk-in untuk fasilitas ini tidak tersedia.');
 
-        // Walk-in selalu dimulai berdasarkan waktu server, dibulatkan ke awal menit.
-        $start = now()->startOfMinute();
+        $start = $this->resolveWalkInStart($data['start_mode'] ?? 'now', $data['scheduled_start_time'] ?? null);
 
         $pricing = $this->calculatePrice($sport, $start, (int) $data['duration_minutes']);
         $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
@@ -155,6 +157,17 @@ class PublicWalkInController extends Controller
             'min_duration_minutes' => $pricing['min_duration_minutes'],
             'courts' => $courts,
             'requires_court' => $courts->isNotEmpty(),
+            'bookings' => ! empty($data['court_id']) ? Booking::query()
+                ->where('court_id', $data['court_id'])
+                ->whereDate('date', now()->toDateString())
+                ->whereNotIn('status', ['cancelled'])
+                ->orderBy('start_time')
+                ->get(['id', 'start_time', 'end_time', 'status'])
+                ->map(fn (Booking $booking) => [
+                    'start_time' => substr((string) $booking->start_time, 0, 5),
+                    'end_time' => substr((string) $booking->end_time, 0, 5),
+                    'status' => $booking->status,
+                ])->values() : [],
         ]);
     }
 
@@ -165,6 +178,8 @@ class PublicWalkInController extends Controller
             'sport_id' => ['required', 'integer', 'exists:sports,id'],
             'court_id' => ['nullable', 'integer', 'exists:courts,id'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:300'],
+            'start_mode' => ['required', 'in:now,scheduled'],
+            'scheduled_start_time' => ['nullable', 'date_format:H:i', 'required_if:start_mode,scheduled'],
             'guest_name' => ['nullable', 'string', 'max:255'],
             'guest_email' => ['nullable', 'email', 'max:255'],
             'guest_phone' => ['nullable', 'string', 'max:50'],
@@ -177,8 +192,8 @@ class PublicWalkInController extends Controller
         $sport = Sport::query()->with('courts')->findOrFail($data['sport_id']);
         abort_unless($sport->status === 'active' && $sport->has_walk_in, 422, 'Walk-in untuk fasilitas ini tidak tersedia.');
 
-        // Waktu mulai ditentukan server saat transaksi dibuat, bukan dari input browser.
-        $start = now()->startOfMinute();
+        // Mode Now memakai waktu server. Jadwal pilihan pengguna hanya berlaku untuk hari ini.
+        $start = $this->resolveWalkInStart($data['start_mode'], $data['scheduled_start_time'] ?? null);
 
         $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
         $hasCourts = $sport->courts()->where('status', 'available')->exists();
@@ -234,8 +249,8 @@ class PublicWalkInController extends Controller
                 'sport_id' => $sport->id,
                 'court_id' => $court?->id,
                 'device_id' => $court ? Device::forCourt($court->id)?->id : null,
-                'start_time' => null,
-                'end_time' => null,
+                'start_time' => $data['start_mode'] === 'scheduled' ? $start : null,
+                'end_time' => $data['start_mode'] === 'scheduled' ? $end : null,
                 'duration_minutes' => (int) $data['duration_minutes'],
                 'subtotal' => $total,
                 'pricing_breakdown' => $breakdown,
@@ -370,12 +385,13 @@ class PublicWalkInController extends Controller
 
                 if ($session && $session->status === 'pending') {
                     $startedAt = now();
-                    $session->forceFill([
-                        'start_time' => $startedAt,
-                        'end_time' => $startedAt->copy()->addMinutes((int) $session->duration_minutes),
-                        'started_at' => $startedAt,
-                        'status' => 'active',
-                    ])->save();
+                    $updates = ['status' => 'active'];
+                    if (! $session->start_time) {
+                        $updates['start_time'] = $startedAt;
+                        $updates['end_time'] = $startedAt->copy()->addMinutes((int) $session->duration_minutes);
+                        $updates['started_at'] = $startedAt;
+                    }
+                    $session->forceFill($updates)->save();
                 }
 
                 return;
@@ -423,6 +439,24 @@ class PublicWalkInController extends Controller
                 'breakdown' => $session->pricing_breakdown ?? [],
             ],
         ]);
+    }
+
+    private function resolveWalkInStart(string $mode, ?string $scheduledTime): Carbon
+    {
+        if ($mode === 'now') {
+            return now()->startOfMinute();
+        }
+
+        if (! $scheduledTime) {
+            throw ValidationException::withMessages(['scheduled_start_time' => 'Pilih jam mulai Walk-in.']);
+        }
+
+        $start = now()->startOfDay()->setTimeFromTimeString($scheduledTime);
+        if ($start->lessThan(now()->startOfMinute())) {
+            throw ValidationException::withMessages(['scheduled_start_time' => 'Jam mulai tidak boleh lebih awal dari waktu sekarang.']);
+        }
+
+        return $start;
     }
 
     private function calculatePrice(Sport $sport, CarbonInterface $start, int $durationMinutes): array
