@@ -9,7 +9,7 @@ type ReceiptData = {
     customerName: string | null;
     customerEmail: string | null;
     customerPhone: string | null;
-    facility: string;
+    sport: string;
     court: string;
     trainer: string | null;
     trainerAddonPrice: number;
@@ -46,7 +46,7 @@ async function shareLink() {
         try {
             await navigator.share({
                 title: `Nota booking ${props.receipt.code}`,
-                text: `Nota booking ${props.receipt.facility}`,
+                text: `Nota booking ${props.receipt.sport}`,
                 url: props.receiptUrl,
             });
             feedback.value = 'Nota siap dibagikan.';
@@ -98,7 +98,7 @@ async function shareLink() {
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                 <div class="rounded-xl bg-slate-50 p-4">
                                     <p class="text-sm text-slate-500">Olahraga</p>
-                                    <p class="mt-1 font-semibold">{{ receipt.facility }}</p>
+                                    <p class="mt-1 font-semibold">{{ receipt.sport }}</p>
                                 </div>
                                 <div v-if="receipt.trainer" class="rounded-xl bg-lime-50 p-4 sm:col-span-2">
                                     <p class="text-sm text-slate-500">Trainer add-on</p>
