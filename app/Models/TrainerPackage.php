@@ -10,7 +10,7 @@ class TrainerPackage extends Model
 {
     protected $fillable = [
         'name',
-        'facility_id',
+        'sport_id',
         'total_sessions',
         'duration_days',
         'price',
@@ -30,9 +30,9 @@ class TrainerPackage extends Model
         ];
     }
 
-    public function facility(): BelongsTo
+    public function sport(): BelongsTo
     {
-        return $this->belongsTo(Facility::class);
+        return $this->belongsTo(Sport::class);
     }
 
     public function memberPackages(): HasMany
