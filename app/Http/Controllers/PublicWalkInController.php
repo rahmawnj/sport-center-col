@@ -80,6 +80,12 @@ class PublicWalkInController extends Controller
 
         $requestedCourt = trim((string) $request->query('court', ''));
         $requestedTable = trim((string) $request->query('table', ''));
+
+        // The checkout step is only accessible with a valid sport and court
+        // resolved from the URL. Keep a valid sport selection when redirecting.
+        if ($request->routeIs('walk-in.form') && (! $initialSport || ! $initialCourt)) {
+            return redirect()->route('walk-in.index', $initialSport ? ['sport' => $initialSport['id']] : []);
+        }
         $initialCourt = $initialSport && ($requestedCourt !== '' || $requestedTable !== '')
             ? collect($initialSport['courts'])->first(function (array $court) use ($requestedCourt, $requestedTable) {
                 if ($requestedCourt !== '' && ctype_digit($requestedCourt) && $court['id'] === (int) $requestedCourt) {
