@@ -200,10 +200,9 @@ function durationLabel(value: number) {
     <PublicLayout>
         <main class="min-h-screen bg-slate-50 px-4 py-10 text-slate-900">
             <div class="mx-auto max-w-5xl">
-                <header class="rounded-3xl bg-[#001428] px-6 py-8 text-white sm:px-9">
-                    <p class="text-xs font-bold uppercase tracking-[.2em] text-[#a4da01]">Akses fleksibel</p>
-                    <h1 class="mt-3 text-3xl font-black sm:text-4xl">{{ isFormStep ? 'Detail Pembelian Walk-in' : 'Pilih Sport & Lapangan' }}</h1>
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">{{ isFormStep ? 'Tentukan durasi penggunaan, lengkapi data pemesan, lalu pilih metode pembayaran.' : 'Pilih sport dan meja/lapangan terlebih dahulu. Durasi dan perhitungan harga ada di langkah berikutnya.' }}</p>
+                <header class="mb-6">
+                    <h1 class="text-2xl font-black text-slate-900 sm:text-3xl">{{ isFormStep ? 'Pembelian Walk-in' : 'Pilih Sport & Lapangan' }}</h1>
+                    <p class="mt-1 text-sm text-slate-500">{{ isFormStep ? 'Atur durasi dan selesaikan pembayaran.' : 'Pilih sport dan lapangan untuk melanjutkan.' }}</p>
                 </header>
 
                 <div v-if="!isFormStep && (props.initialSelectionLabel || props.initialSelectionWarning)" class="mt-4 rounded-2xl border px-4 py-3 text-sm" :class="props.initialSelectionLabel ? 'border-lime-200 bg-lime-50 text-lime-900' : 'border-amber-200 bg-amber-50 text-amber-900'">
@@ -212,7 +211,7 @@ function durationLabel(value: number) {
                     <p v-if="props.initialSelectionLabel" class="mt-1 text-xs font-normal">Fasilitas dan meja sudah dipilih otomatis. Pastikan meja sesuai sebelum melanjutkan.</p>
                 </div>
 
-                <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,.8fr)]">
+                <div class="grid gap-5" :class="isFormStep ? 'lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,.8fr)]' : 'max-w-3xl'">
                     <section class="space-y-6 rounded-3xl bg-white p-5 shadow-sm sm:p-7">
                         <div v-if="!isFormStep">
                             <h2 class="text-lg font-extrabold">1. Pilih sport</h2>
@@ -221,8 +220,7 @@ function durationLabel(value: number) {
                                     class="rounded-2xl border p-4 text-left transition"
                                     :class="sport?.id === item.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200 hover:border-slate-300'"
                                     @click="selectSport(item)">
-                                    <span class="block font-bold">{{ item.name }}</span>
-                                    <span class="mt-1 block text-xs text-slate-500">{{ item.has_pricing ? 'Tarif Walk-in tersedia' : 'Tarif belum dikonfigurasi' }}</span>
+                                    <span class="font-bold">{{ item.name }}</span>
                                 </button>
                             </div>
                             <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada fasilitas yang membuka layanan Walk-in.</p>
@@ -235,9 +233,8 @@ function durationLabel(value: number) {
                                     class="rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
                                     :class="selectedCourtId === court.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200'"
                                     @click="selectedCourtId = court.id">
-                                    <span class="block font-bold">{{ court.name }}</span>
-                                    <span class="mt-1 block text-xs" :class="court.is_available ? 'text-emerald-700' : 'text-slate-400'">{{ court.is_available ? 'Tersedia' : 'Tidak tersedia' }}</span>
-                                    <span v-if="court.price_adjustment" class="mt-1 block text-xs text-slate-500">Penyesuaian {{ money(court.price_adjustment) }}</span>
+                                    <span class="font-bold">{{ court.name }}</span>
+                                    <span class="ml-2 text-xs" :class="court.is_available ? 'text-emerald-700' : 'text-slate-400'">{{ court.is_available ? 'Tersedia' : 'Penuh' }}</span>
                                 </button>
                             </div>
                         </div>
@@ -307,7 +304,7 @@ function durationLabel(value: number) {
                         </div>
                     </section>
 
-                    <aside class="h-fit rounded-3xl bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-6">
+                    <aside v-if="isFormStep" class="h-fit rounded-3xl bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-6">
                         <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-extrabold">Ringkasan pembelian</h2><button v-if="isFormStep" type="button" class="text-xs font-bold text-emerald-700 hover:underline" @click="navigateToStep('select')">Ubah sport/meja</button></div>
                         <div class="mt-4 space-y-3 text-sm">
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
@@ -324,7 +321,6 @@ function durationLabel(value: number) {
                             <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian lapangan</span><span class="font-semibold">{{ money(selectedCourt?.price_adjustment ?? 0) }}</span></div>
                             <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-bold">Total</span><strong class="text-2xl font-black text-[#001428]">{{ money(total) }}</strong></div>
                         </div>
-                        <p v-if="!isFormStep" class="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-500">Sport dan lapangan akan ditampilkan di sini setelah dipilih. Lanjutkan untuk menentukan durasi dan melihat harga.</p>
 
                         <label v-if="isFormStep" class="mt-5 flex items-start gap-3 text-xs leading-5 text-slate-600">
                             <input v-model="termsAccepted" type="checkbox" class="mt-1 rounded border-slate-300 text-lime-600 focus:ring-lime-500" />
