@@ -401,11 +401,10 @@ class PublicWalkInController extends Controller
         $response = $this->midtransNotification($callbackRequest);
         return response()->json([
             'simulation' => true,
-            'sent_payload' => $payload,
-            'callback_response' => $response->getData(true),
+            'message' => $response->getData(true)['message'] ?? 'Callback processed.',
             'transaction' => Transaction::query()->find($transaction->id)?->only([
-                'invoice_number', 'payment_status', 'payment_review_status', 'paid_amount',
-                'midtrans_transaction_status', 'cancelled_at',
+                'invoice_number', 'payment_status', 'payment_review_status',
+                'midtrans_transaction_status',
             ]),
         ], $response->getStatusCode());
     }
