@@ -105,7 +105,7 @@ class ReportDemoSeeder extends Seeder
                 if (! Transaction::query()->where('invoice_number', $bookingInvoice)->exists()) {
                     $package = $bookingPackages[$index % $bookingPackages->count()];
                     $court = Court::query()
-                        ->where('facility_id', $package->facility_id)
+                        ->where('sport_id', $package->sport_id)
                         ->where('status', 'available')
                         ->orderBy('id')
                         ->first();
