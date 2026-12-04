@@ -7,14 +7,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 type Schedule = { id:number; trainer_id:number|null; trainer:string|null; date:string; start_time:string; end_time:string; capacity:number|null; effective_capacity:number; registered_count:number; price:number; status:string; participants:{id:number;name:string;email:string|null;status:string}[] };
-type SportClass = { id:number; facility_id:number; facility:string; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:Schedule[] };
-const props=defineProps<{classes:SportClass[];facilities:{id:number;name:string}[];trainers:{id:number;name:string}[]}>();
+type SportClass = { id:number; sport_id:number; sport:string; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:Schedule[] };
+const props=defineProps<{classes:SportClass[];sports:{id:number;name:string}[];trainers:{id:number;name:string}[]}>();
 const classDialog=ref(false); const editingClass=ref<number|null>(null);
 const scheduleDialog=ref(false); const editingSchedule=ref<number|null>(null);
 const scheduleForm=useForm({trainer_id:'',session_date:'',start_time:'08:00',end_time:'09:00',capacity:'',price:'0',status:'scheduled'});
-const classForm=useForm({facility_id:'',name:'',description:'',duration_minutes:'60',default_capacity:'10',is_active:true});
+const classForm=useForm({sport_id:'',name:'',description:'',duration_minutes:'60',default_capacity:'10',is_active:true});
 const scheduleForms=ref<Record<number,{trainer_id:string;session_date:string;start_time:string;end_time:string;capacity:string;price:string}>>({});
-function openClass(item?:SportClass){editingClass.value=item?.id??null;classForm.reset();classForm.clearErrors();classForm.facility_id=String(item?.facility_id??props.facilities[0]?.id??'');classForm.name=item?.name??'';classForm.description=item?.description??'';classForm.duration_minutes=String(item?.duration_minutes??60);classForm.default_capacity=String(item?.default_capacity??10);classForm.is_active=item?.is_active??true;classDialog.value=true;}
+function openClass(item?:SportClass){editingClass.value=item?.id??null;classForm.reset();classForm.clearErrors();classForm.sport_id=String(item?.sport_id??props.sports[0]?.id??'');classForm.name=item?.name??'';classForm.description=item?.description??'';classForm.duration_minutes=String(item?.duration_minutes??60);classForm.default_capacity=String(item?.default_capacity??10);classForm.is_active=item?.is_active??true;classDialog.value=true;}
 function saveClass(){const options={preserveScroll:true,onSuccess:()=>classDialog.value=false};if(editingClass.value)classForm.put('/classes/'+editingClass.value,options);else classForm.post('/classes',options);}
 function calculateEnd(start:string,duration:number){const [h,m]=start.split(':').map(Number);const total=h*60+m+duration;return String(Math.floor(total/60)%24).padStart(2,'0')+':'+String(total%60).padStart(2,'0');}
 function formFor(item:SportClass){return scheduleForms.value[item.id]??(scheduleForms.value[item.id]={trainer_id:'',session_date:'',start_time:'08:00',end_time:calculateEnd('08:00',item.duration_minutes),capacity:'',price:'0'});}
@@ -40,7 +40,7 @@ const dateLabel=(v:string)=>new Date(v+'T00:00:00').toLocaleDateString('id-ID',{
 <div v-if="!classes.length" class="rounded-2xl border bg-card p-12 text-center"><h2 class="font-semibold">Belum ada kelas</h2><p class="mt-1 text-sm text-muted-foreground">Buat master kelas seperti Yoga, Zumba, atau Swimming.</p></div>
 <div v-for="item in classes" :key="item.id" class="overflow-hidden rounded-2xl border bg-card shadow-sm">
 <div class="flex flex-wrap items-start justify-between gap-4 border-b p-5">
-<div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h2 class="text-lg font-bold">{{item.name}}</h2><span class="rounded-full px-2 py-1 text-xs" :class="item.is_active?'bg-emerald-100 text-emerald-700':'bg-muted text-muted-foreground'">{{item.is_active?'Aktif':'Nonaktif'}}</span></div><p class="mt-1 text-sm text-muted-foreground">{{item.facility}} · {{item.duration_minutes}} menit · Kapasitas default {{item.default_capacity}}</p><p v-if="item.description" class="mt-2 text-sm text-muted-foreground">{{item.description}}</p></div>
+<div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h2 class="text-lg font-bold">{{item.name}}</h2><span class="rounded-full px-2 py-1 text-xs" :class="item.is_active?'bg-emerald-100 text-emerald-700':'bg-muted text-muted-foreground'">{{item.is_active?'Aktif':'Nonaktif'}}</span></div><p class="mt-1 text-sm text-muted-foreground">{{item.sport}} · {{item.duration_minutes}} menit · Kapasitas default {{item.default_capacity}}</p><p v-if="item.description" class="mt-2 text-sm text-muted-foreground">{{item.description}}</p></div>
 <div class="flex gap-2"><Button variant="outline" size="sm" @click="openClass(item)">Edit</Button><Button variant="destructive" size="sm" @click="removeClass(item)">Hapus</Button></div>
 </div>
 <div class="grid gap-4 p-5 xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -75,7 +75,7 @@ const dateLabel=(v:string)=>new Date(v+'T00:00:00').toLocaleDateString('id-ID',{
 <div v-if="classDialog" class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" @click.self="classDialog=false">
 <form class="w-full max-w-lg space-y-4 rounded-2xl bg-background p-6 shadow-xl" @submit.prevent="saveClass">
 <div><h2 class="text-lg font-bold">{{editingClass?'Edit master kelas':'Tambah master kelas'}}</h2><p class="text-sm text-muted-foreground">Harga dan kapasitas khusus disimpan pada masing-masing jadwal.</p></div>
-<div class="space-y-1"><Label>Fasilitas</Label><select v-model="classForm.facility_id" required class="h-10 w-full rounded-md border bg-background px-3"><option value="" disabled>Pilih fasilitas</option><option v-for="f in facilities" :key="f.id" :value="String(f.id)">{{f.name}}</option></select><p v-if="classForm.errors.facility_id" class="text-xs text-destructive">{{classForm.errors.facility_id}}</p></div>
+<div class="space-y-1"><Label>Fasilitas</Label><select v-model="classForm.sport_id" required class="h-10 w-full rounded-md border bg-background px-3"><option value="" disabled>Pilih fasilitas</option><option v-for="f in sports" :key="f.id" :value="String(f.id)">{{f.name}}</option></select><p v-if="classForm.errors.sport_id" class="text-xs text-destructive">{{classForm.errors.sport_id}}</p></div>
 <div class="space-y-1"><Label>Nama kelas</Label><Input v-model="classForm.name" required/><p v-if="classForm.errors.name" class="text-xs text-destructive">{{classForm.errors.name}}</p></div>
 <div class="space-y-1"><Label>Deskripsi</Label><textarea v-model="classForm.description" rows="3" class="w-full rounded-md border bg-background p-3 text-sm"/></div>
 <div class="grid grid-cols-2 gap-3"><div class="space-y-1"><Label>Durasi (menit)</Label><Input v-model="classForm.duration_minutes" type="number" min="1" required/></div><div class="space-y-1"><Label>Kapasitas default</Label><Input v-model="classForm.default_capacity" type="number" min="1" required/></div></div>
