@@ -154,32 +154,31 @@ function curl(method: string, path: string, body?: string) {
 <template>
     <Head title="Sport Center API Documentation" />
     <main class="min-h-screen bg-slate-950 text-slate-100">
-        <div class="mx-auto flex max-w-[1600px] flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:gap-8 lg:px-8">
-            <aside class="w-full shrink-0 lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] lg:w-60">
-                <div class="flex h-full flex-col rounded-2xl border border-white/10 bg-slate-900/80 p-4">
-                    <a href="/dashboard" class="mb-5 text-xs text-slate-400 transition hover:text-white">← Kembali ke dashboard</a>
-                    <div class="mb-5">
-                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">Sport Center</span>
-                        <h1 class="mt-1 text-lg font-bold text-white">API Docs</h1>
-                        <p class="mt-1 text-xs leading-5 text-slate-500">Developer reference</p>
+        <div class="mx-auto flex min-h-screen max-w-[1600px] flex-col lg:flex-row">
+            <aside class="w-full shrink-0 border-b border-white/10 bg-slate-950/95 px-4 py-4 sm:px-6 lg:sticky lg:top-0 lg:h-screen lg:w-56 lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
+                <div class="flex h-full flex-col">
+                    <a href="/dashboard" class="mb-7 inline-flex text-xs text-slate-500 transition hover:text-white">← Dashboard</a>
+                    <div class="mb-8">
+                        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-300">Sport Center</span>
+                        <h1 class="mt-1 text-xl font-bold tracking-tight text-white">API Docs</h1>
+                        <p class="mt-1 text-xs text-slate-500">Developer reference</p>
                     </div>
-                    <p class="mb-2 hidden text-[10px] font-semibold uppercase tracking-widest text-slate-500 lg:block">Documentation</p>
-                    <nav class="flex gap-2 overflow-x-auto lg:flex-col lg:gap-1">
-                        <a href="#members" class="shrink-0 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-cyan-300/10 hover:text-cyan-200">01 · Members</a>
-                        <a href="#face-photo" class="shrink-0 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-cyan-300/10 hover:text-cyan-200">02 · Face Photo</a>
-                        <a href="#device-access" class="shrink-0 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-cyan-300/10 hover:text-cyan-200">03 · Device Access</a>
-                        <a href="#midtrans" class="shrink-0 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-violet-300/10 hover:text-violet-200">04 · Midtrans</a>
+                    <p class="mb-3 hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600 lg:block">On this page</p>
+                    <nav class="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible">
+                        <a href="#members" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">01</span><span>Members</span></a>
+                        <a href="#face-photo" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">02</span><span>Face Photo</span></a>
+                        <a href="#device-access" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">03</span><span>Device Access</span></a>
+                        <a href="#midtrans" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-violet-300 hover:bg-white/[0.04] hover:text-white"><span class="font-mono text-[10px] text-slate-600 group-hover:text-violet-300">04</span><span>Midtrans</span></a>
                     </nav>
-                    <div class="mt-auto hidden border-t border-white/10 pt-4 text-[11px] leading-5 text-slate-500 lg:block">
-                        <p>Base URL</p>
+                    <div class="mt-auto hidden border-t border-white/10 pt-5 text-[11px] leading-5 text-slate-500 lg:block">
+                        <p class="mb-1 uppercase tracking-wider text-slate-600">Base URL</p>
                         <code class="break-all text-cyan-300">{{ origin || 'http://localhost' }}</code>
-                        <p class="mt-2">REST API · JSON</p>
+                        <p class="mt-2">REST API <span class="px-1 text-slate-700">·</span> JSON</p>
                     </div>
                 </div>
             </aside>
-            <div class="min-w-0 flex-1 space-y-8">
+            <div class="min-w-0 flex-1 space-y-8 px-4 py-7 sm:px-6 lg:px-10 lg:py-9">
             <header class="border-b border-white/10 pb-7">
-                <a href="/dashboard" class="mb-5 inline-flex text-sm text-slate-400 hover:text-white">← Kembali ke dashboard</a>
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-300">DEVELOPER REFERENCE</span>
                     <span class="text-xs text-slate-500">Sport Center · REST API</span>
