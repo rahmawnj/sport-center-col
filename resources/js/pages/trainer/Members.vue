@@ -11,7 +11,7 @@ const props = defineProps<{
             member: string;
             email: string | null;
             package: string;
-            facility: string | null;
+            sport: string | null;
             start_date: string | null;
             expires_at: string | null;
             used_sessions: number;
@@ -106,7 +106,7 @@ const statusClass = (status: string) => ({
                         <p class="mt-1 font-semibold text-slate-800">{{ item.package }}</p>
                         <p class="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
                             <span aria-hidden="true">⌖</span>
-                            {{ item.facility || 'Cabang tidak ditentukan' }}
+                            {{ item.sport || 'Cabang tidak ditentukan' }}
                         </p>
                     </div>
 
