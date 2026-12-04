@@ -7,7 +7,7 @@ type PackageHistory = {
     id: number;
     member_name: string;
     package_name: string;
-    facility_name: string;
+    sport_name: string;
     start_date: string | null;
     expires_at: string | null;
     status: string;
@@ -25,7 +25,7 @@ type Trainer = {
     updated_at: string | null;
     user_name: string | null;
     user_email: string | null;
-    facilities: string[];
+    sports: string[];
     stats: { packages_count: number; completed_sessions: number; earned_total: number };
     packages: PackageHistory[];
 };
@@ -91,7 +91,7 @@ function statusClass(value: string) {
                     <div><p class="text-xs text-muted-foreground">Nama</p><p class="mt-1 text-sm font-medium">{{ props.trainer.name }}</p></div>
                     <div><p class="text-xs text-muted-foreground">Email akun</p><p class="mt-1 text-sm font-medium">{{ props.trainer.user_email || 'Belum terhubung' }}</p></div>
                     <div><p class="text-xs text-muted-foreground">Spesialisasi</p><p class="mt-1 text-sm font-medium">{{ props.trainer.specialty || '—' }}</p></div>
-                    <div><p class="text-xs text-muted-foreground">Olahraga / fasilitas</p><div class="mt-2 flex flex-wrap gap-2"><span v-for="facility in props.trainer.facilities" :key="facility" class="rounded-full bg-muted px-3 py-1 text-xs font-medium">{{ facility }}</span><span v-if="!props.trainer.facilities.length" class="text-sm">—</span></div></div>
+                    <div><p class="text-xs text-muted-foreground">Olahraga / fasilitas</p><div class="mt-2 flex flex-wrap gap-2"><span v-for="sport in props.trainer.sports" :key="sport" class="rounded-full bg-muted px-3 py-1 text-xs font-medium">{{ sport }}</span><span v-if="!props.trainer.sports.length" class="text-sm">—</span></div></div>
                     <div class="border-t pt-4"><p class="text-xs text-muted-foreground">Terakhir diperbarui</p><p class="mt-1 text-sm font-medium">{{ date(props.trainer.updated_at) }}</p></div>
                 </div>
             </section>
@@ -101,7 +101,7 @@ function statusClass(value: string) {
                 <div v-if="props.trainer.packages.length" class="divide-y">
                     <div v-for="item in props.trainer.packages" :key="item.id" class="space-y-3 p-5">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                            <div><p class="font-semibold">{{ item.package_name }}</p><p class="mt-1 text-xs text-muted-foreground">{{ item.member_name }} · {{ item.facility_name }}</p><p class="mt-1 text-xs text-muted-foreground">{{ date(item.start_date) }} – {{ date(item.expires_at) }}</p></div>
+                            <div><p class="font-semibold">{{ item.package_name }}</p><p class="mt-1 text-xs text-muted-foreground">{{ item.member_name }} · {{ item.sport_name }}</p><p class="mt-1 text-xs text-muted-foreground">{{ date(item.start_date) }} – {{ date(item.expires_at) }}</p></div>
                             <span class="w-fit rounded-full px-2.5 py-1 text-xs font-semibold" :class="statusClass(item.status)">{{ statusLabel(item.status) }}</span>
                         </div>
                         <div class="grid gap-3 rounded-xl bg-muted/40 p-3 sm:grid-cols-3">
