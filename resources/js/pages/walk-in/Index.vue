@@ -110,7 +110,8 @@ const form = useForm({
 
 const availableCourts = computed(() => quote.value?.courts.filter((court) => court.is_available) ?? []);
 const selectedCourt = computed(() => quote.value?.courts.find((court) => court.id === selectedCourtId.value) ?? null);
-const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
+const selectedCourtInfo = computed(() => sport.value?.courts.find((court) => court.id === selectedCourtId.value) ?? selectedCourt.value ?? null);
+const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourtInfo.value?.price_adjustment ?? 0)) : 0);
 const bookingSchedule = computed(() => props.todayBookings ?? []);
 const timeLabel = (value: string) => {
     const [hour, minute] = value.split(':').map(Number);
@@ -248,6 +249,14 @@ function durationLabel(value: number) {
                     <p v-if="props.initialSelectionLabel" class="mt-1 text-xs font-normal">Fasilitas dan meja sudah dipilih otomatis. Pastikan meja sesuai sebelum melanjutkan.</p>
                 </div>
 
+                <div v-if="isFormStep" class="mb-5 rounded-2xl border border-lime-200 bg-lime-50 p-4">
+                    <p class="text-xs font-bold uppercase tracking-wider text-lime-800">Pilihan sport dan lapangan</p>
+                    <div class="mt-2 grid grid-cols-2 gap-3">
+                        <div><p class="text-xs text-slate-500">Sport</p><p class="font-extrabold text-slate-900">{{ sport?.name ?? 'Belum dipilih' }}</p></div>
+                        <div><p class="text-xs text-slate-500">Meja / Lapangan</p><p class="font-extrabold text-slate-900">{{ selectedCourtInfo?.name ?? 'Belum dipilih' }}</p></div>
+                    </div>
+                </div>
+
                 <div class="grid gap-5" :class="isFormStep ? 'lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,.8fr)]' : 'max-w-3xl'">
                     <section class="space-y-6 rounded-3xl bg-white p-5 shadow-sm sm:p-7">
                         <div v-if="!isFormStep">
@@ -372,7 +381,7 @@ function durationLabel(value: number) {
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ liveDate }}</span></div>
                             <div v-if="isFormStep" class="flex justify-between gap-4"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
-                            <div v-if="selectedCourt" class="flex justify-between gap-4"><span class="text-slate-500">Lapangan</span><span class="font-semibold">{{ selectedCourt.name }}</span></div>
+                            <div v-if="selectedCourtInfo" class="flex justify-between gap-4"><span class="text-slate-500">Meja / Lapangan</span><span class="font-semibold">{{ selectedCourtInfo.name }}</span></div>
                         </div>
                         <div v-if="isFormStep && quote" class="mt-5 border-t border-dashed border-slate-200 pt-4">
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Rincian tarif</p>
@@ -380,7 +389,7 @@ function durationLabel(value: number) {
                                 <span class="text-slate-600">{{ item.label }}<small v-if="item.minutes" class="block text-xs text-slate-400">{{ item.minutes }} menit</small></span>
                                 <span class="shrink-0 font-semibold" :class="item.amount < 0 ? 'text-emerald-700' : ''">{{ money(item.amount) }}</span>
                             </div>
-                            <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian lapangan</span><span class="font-semibold">{{ money(selectedCourt?.price_adjustment ?? 0) }}</span></div>
+                            <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian lapangan</span><span class="font-semibold">{{ money(selectedCourtInfo?.price_adjustment ?? 0) }}</span></div>
                             <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-bold">Total</span><strong class="text-2xl font-black text-[#001428]">{{ money(total) }}</strong></div>
                         </div>
 
