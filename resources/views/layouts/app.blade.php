@@ -16,7 +16,7 @@
                 @foreach([
                     'dashboard'=>'Dashboard','bookings.index'=>'Booking','users.index'=>'Pengguna','zones.index'=>'Zona','zone-spaces.index'=>'Space Zona',
                     'pricing-rates.index'=>'Harga','membership-packages.index'=>'Paket Membership','memberships.index'=>'Member','subscriptions.index'=>'Subscription',
-                    'trainers.index'=>'Trainer','facilities.index'=>'Fasilitas','add-ons.index'=>'Add-on','profile.edit'=>'Profil'
+                    'trainers.index'=>'Trainer','sports.index'=>'Fasilitas','add-ons.index'=>'Add-on','profile.edit'=>'Profil'
                 ] as $routeName => $label)
                     @if(Route::has($routeName))
                         <a href="{{ route($routeName) }}" class="block rounded-lg px-3 py-2 hover:bg-muted">{{ $label }}</a>
