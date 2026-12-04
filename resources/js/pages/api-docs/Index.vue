@@ -154,7 +154,30 @@ function curl(method: string, path: string, body?: string) {
 <template>
     <Head title="Sport Center API Documentation" />
     <main class="min-h-screen bg-slate-950 text-slate-100">
-        <div class="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+        <div class="mx-auto flex max-w-[1600px] flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:gap-8 lg:px-8">
+            <aside class="w-full shrink-0 lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] lg:w-60">
+                <div class="flex h-full flex-col rounded-2xl border border-white/10 bg-slate-900/80 p-4">
+                    <a href="/dashboard" class="mb-5 text-xs text-slate-400 transition hover:text-white">← Kembali ke dashboard</a>
+                    <div class="mb-5">
+                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-300">Sport Center</span>
+                        <h1 class="mt-1 text-lg font-bold text-white">API Docs</h1>
+                        <p class="mt-1 text-xs leading-5 text-slate-500">Developer reference</p>
+                    </div>
+                    <p class="mb-2 hidden text-[10px] font-semibold uppercase tracking-widest text-slate-500 lg:block">Documentation</p>
+                    <nav class="flex gap-2 overflow-x-auto lg:flex-col lg:gap-1">
+                        <a href="#members" class="shrink-0 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-cyan-300/10 hover:text-cyan-200">01 · Members</a>
+                        <a href="#face-photo" class="shrink-0 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-cyan-300/10 hover:text-cyan-200">02 · Face Photo</a>
+                        <a href="#device-access" class="shrink-0 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-cyan-300/10 hover:text-cyan-200">03 · Device Access</a>
+                        <a href="#midtrans" class="shrink-0 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-violet-300/10 hover:text-violet-200">04 · Midtrans</a>
+                    </nav>
+                    <div class="mt-auto hidden border-t border-white/10 pt-4 text-[11px] leading-5 text-slate-500 lg:block">
+                        <p>Base URL</p>
+                        <code class="break-all text-cyan-300">{{ origin || 'http://localhost' }}</code>
+                        <p class="mt-2">REST API · JSON</p>
+                    </div>
+                </div>
+            </aside>
+            <div class="min-w-0 flex-1 space-y-8">
             <header class="border-b border-white/10 pb-7">
                 <a href="/dashboard" class="mb-5 inline-flex text-sm text-slate-400 hover:text-white">← Kembali ke dashboard</a>
                 <div class="flex flex-wrap items-center gap-2">
@@ -169,13 +192,6 @@ function curl(method: string, path: string, body?: string) {
                     <span class="rounded-lg bg-white/5 px-3 py-2 text-slate-300">API prefix: /api</span>
                 </div>
             </header>
-
-            <nav class="flex flex-wrap gap-2 border-b border-white/10 pb-5 text-sm">
-                <a href="#members" class="rounded-lg border border-white/10 px-3 py-2 text-slate-300 hover:border-cyan-300/50">Members</a>
-                <a href="#face-photo" class="rounded-lg border border-white/10 px-3 py-2 text-slate-300 hover:border-cyan-300/50">Face Photo</a>
-                <a href="#device-access" class="rounded-lg border border-white/10 px-3 py-2 text-slate-300 hover:border-cyan-300/50">Device Access</a>
-                <a href="#midtrans" class="rounded-lg border border-white/10 px-3 py-2 text-slate-300 hover:border-violet-300/50">Midtrans</a>
-            </nav>
 
             <section id="members" class="scroll-mt-6 space-y-4">
                 <div>
@@ -288,6 +304,7 @@ function curl(method: string, path: string, body?: string) {
             </section>
 
             <footer class="border-t border-white/10 pt-5 text-xs leading-5 text-slate-500">Sport Center API Reference · Endpoint yang ditampilkan mengikuti route API yang saat ini terdaftar. Jaga data member, foto, dan kredensial pembayaran saat melakukan pengujian.</footer>
+            </div>
         </div>
     </main>
 </template>
