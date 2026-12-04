@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Role;
 use App\Models\Trainer;
 use App\Models\TrainerSessionSchedule;
@@ -22,7 +22,7 @@ class TrainerController extends Controller
         $search = trim((string) $request->input('search', ''));
 
         $items = Trainer::query()
-            ->with(['facilities' => fn ($query) => $query->where('has_membership', true)->select('facilities.id', 'facilities.name'), 'user:id,name,email,image_profile'])
+            ->with(['sports' => fn ($query) => $query->where('has_membership', true)->select('sports.id', 'sports.name'), 'user:id,name,email,image_profile'])
             ->when($search !== '', fn ($query) => $query
                 ->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
                     ->orWhere('specialty', 'like', "%{$search}%")
@@ -38,13 +38,13 @@ class TrainerController extends Controller
                 'user_email' => $trainer->user?->email,
                 'image_profile_url' => $trainer->user?->image_profile ? '/storage/'.ltrim($trainer->user->image_profile, '/') : null,
                 'specialty' => $trainer->specialty,
-                'facility_ids' => $trainer->facilities->pluck('id')->map(fn ($id) => (int) $id)->all(),
-                'facilities' => $trainer->facilities->pluck('name')->all(),
+                'sport_ids' => $trainer->sports->pluck('id')->map(fn ($id) => (int) $id)->all(),
+                'sports' => $trainer->sports->pluck('name')->all(),
             ]);
 
         return Inertia::render('trainers/Index', [
             'trainers' => $items,
-            'facilities' => Facility::query()->where('status', 'active')->where('has_membership', true)->orderBy('name')->get(['id', 'name']),
+            'sports' => Sport::query()->where('status', 'active')->where('has_membership', true)->orderBy('name')->get(['id', 'name']),
             'filters' => ['search' => $search],
             'stats' => ['total' => Trainer::count()],
         ]);
@@ -52,10 +52,10 @@ class TrainerController extends Controller
 
     public function show(Trainer $trainer): Response
     {
-        $trainer->load(['facilities:id,name', 'user:id,name,email,image_profile']);
+        $trainer->load(['sports:id,name', 'user:id,name,email,image_profile']);
 
         $memberPackages = $trainer->memberPackages()
-            ->with(['user:id,name,email', 'trainerPackage:id,name,price', 'facility:id,name'])
+            ->with(['user:id,name,email', 'trainerPackage:id,name,price', 'sport:id,name'])
             ->latest()
             ->get();
 
@@ -84,7 +84,7 @@ class TrainerController extends Controller
                 'id' => $item->id,
                 'member_name' => $item->user?->name ?? 'Member',
                 'package_name' => $item->trainerPackage?->name ?? 'Paket trainer',
-                'facility_name' => $item->facility?->name ?? '—',
+                'sport_name' => $item->sport?->name ?? '—',
                 'start_date' => $item->start_date?->toDateString(),
                 'expires_at' => $item->expires_at?->toDateString(),
                 'status' => $item->status,
@@ -105,7 +105,7 @@ class TrainerController extends Controller
                 'user_name' => $trainer->user?->name,
                 'user_email' => $trainer->user?->email,
                 'image' => $trainer->user?->image_profile ? Storage::disk('public')->url($trainer->user->image_profile) : null,
-                'facilities' => $trainer->facilities->pluck('name')->values(),
+                'sports' => $trainer->sports->pluck('name')->values(),
                 'stats' => [
                     'packages_count' => $packageHistory->count(),
                     'completed_sessions' => $packageHistory->sum('completed_sessions'),
@@ -124,8 +124,8 @@ class TrainerController extends Controller
             'password' => ['required', 'string', 'min:8'],
             'image_profile' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'specialty' => ['nullable', 'string', 'max:255'],
-            'facility_ids' => ['required', 'array', 'min:1'],
-            'facility_ids.*' => ['integer', 'distinct', Rule::exists('facilities', 'id')->where('has_membership', true)],
+            'sport_ids' => ['required', 'array', 'min:1'],
+            'sport_ids.*' => ['integer', 'distinct', Rule::exists('sports', 'id')->where('has_membership', true)],
         ]);
 
         DB::transaction(function () use ($data, $request) {
@@ -146,7 +146,7 @@ class TrainerController extends Controller
                 'name' => $data['name'],
                 'specialty' => $data['specialty'] ?? null,
             ]);
-            $trainer->facilities()->sync($data['facility_ids']);
+            $trainer->sports()->sync($data['sport_ids']);
         });
 
         return back()->with('success', 'Trainer berhasil dibuat.');
@@ -161,8 +161,8 @@ class TrainerController extends Controller
             'image_profile' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'specialty' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:255'],
-            'facility_ids' => ['required', 'array', 'min:1'],
-            'facility_ids.*' => ['integer', 'distinct', 'exists:facilities,id'],
+            'sport_ids' => ['required', 'array', 'min:1'],
+            'sport_ids.*' => ['integer', 'distinct', 'exists:sports,id'],
         ]);
 
         DB::transaction(function () use ($data, $trainer, $request) {
@@ -193,7 +193,7 @@ class TrainerController extends Controller
                 'name' => $data['name'],
                 'specialty' => $data['specialty'] ?? null,
             ]);
-            $trainer->facilities()->sync($data['facility_ids']);
+            $trainer->sports()->sync($data['sport_ids']);
         });
 
         return back()->with('success', 'Trainer berhasil diperbarui.');
@@ -205,7 +205,7 @@ class TrainerController extends Controller
             return back()->with('error', 'Trainer sudah memiliki riwayat paket member dan tidak dapat dihapus.');
         }
 
-        $trainer->facilities()->detach();
+        $trainer->sports()->detach();
         $trainer->delete();
 
         return back()->with('success', 'Trainer berhasil dihapus.');
