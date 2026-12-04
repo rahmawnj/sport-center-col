@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClassSchedule;
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\SessionParticipant;
 use App\Models\SportClass;
 use App\Models\Trainer;
@@ -23,7 +23,7 @@ class ClassManagementController extends Controller
     public function index(): Response
     {
         $classes = SportClass::query()
-            ->with(['facility:id,name', 'schedules' => fn ($query) => $query
+            ->with(['sport:id,name', 'schedules' => fn ($query) => $query
                 ->with(['trainer:id,name', 'participants.user:id,name,email'])
                 ->withCount(['participants as registered_count' => fn ($participants) => $participants->whereIn('status', ['pending', 'confirmed'])])
                 ->orderBy('day')->orderBy('start_time')])
@@ -31,8 +31,8 @@ class ClassManagementController extends Controller
             ->get()
             ->map(fn (SportClass $class) => [
                 'id' => $class->id,
-                'facility_id' => $class->facility_id,
-                'facility' => $class->facility?->name,
+                'sport_id' => $class->sport_id,
+                'sport' => $class->sport?->name,
                 'name' => $class->name,
                 'description' => $class->description,
                 'duration_minutes' => $class->duration_minutes,
@@ -63,14 +63,14 @@ class ClassManagementController extends Controller
 
         return Inertia::render('classes/Index', [
             'classes' => $classes,
-            'facilities' => Facility::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
+            'sports' => Sport::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'trainers' => Trainer::query()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
-    public function store(Request $request, Facility $facility): RedirectResponse
+    public function store(Request $request, Sport $sport): RedirectResponse
     {
-        abort_unless($facility->status === 'active', 422, 'Kelas hanya dapat ditambahkan pada fasilitas aktif.');
+        abort_unless($sport->status === 'active', 422, 'Kelas hanya dapat ditambahkan pada fasilitas aktif.');
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -80,7 +80,7 @@ class ClassManagementController extends Controller
             'is_active' => ['required', 'boolean'],
         ]);
 
-        $facility->classes()->create($data);
+        $sport->classes()->create($data);
 
         return back()->with('success', 'Master kelas berhasil dibuat.');
     }
@@ -227,11 +227,11 @@ class ClassManagementController extends Controller
             return;
         }
 
-        $facilityHasTrainer = $sportClass->facility()
+        $sportHasTrainer = $sportClass->sport()
             ->whereHas('trainers', fn ($query) => $query->whereKey($data['trainer_id']))
             ->exists();
 
-        if (! $facilityHasTrainer) {
+        if (! $sportHasTrainer) {
             throw ValidationException::withMessages(['trainer_id' => 'Trainer belum terhubung dengan fasilitas kelas ini.']);
         }
 
