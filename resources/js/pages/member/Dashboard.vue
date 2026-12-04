@@ -4,18 +4,18 @@ import { ArrowUpRight, CalendarDays, Clock3, CreditCard, Plus, Trophy } from '@l
 import MemberDashboardLayout from '@/layouts/member/MemberDashboardLayout.vue';
 
 defineOptions({ layout: MemberDashboardLayout });
-type Booking = { id:number; date:string|null; start_time:string|null; end_time:string|null; court:string|null; facility:string|null; status:string };
-type ClassBooking = { id:number; transaction_id:number|null; class_name:string; facility:string|null; trainer:string|null; date:string|null; start_time:string; end_time:string; status:string; payment_status:string|null; invoice_number:string|null };
-type Membership = { id:number; package:string; facility:string|null; start_date:string|null; end_date:string|null; duration_days:number|null; status:string };
+type Booking = { id:number; date:string|null; start_time:string|null; end_time:string|null; court:string|null; sport:string|null; status:string };
+type ClassBooking = { id:number; transaction_id:number|null; class_name:string; sport:string|null; trainer:string|null; date:string|null; start_time:string; end_time:string; status:string; payment_status:string|null; invoice_number:string|null };
+type Membership = { id:number; package:string; sport:string|null; start_date:string|null; end_date:string|null; duration_days:number|null; status:string };
 defineProps<{
   needsFaceRegistration:boolean;
   stats:{upcoming_bookings:number;completed_bookings:number;active_memberships:number;payments_count:number;payments_total:number};
   bookings:Booking[];
   classBookings:ClassBooking[];
   memberships:Membership[];
-  currentMembership:{id:number;package:string;facility:string|null;start_date:string|null;end_date:string|null;duration_days:number|null}|null;
-  upcomingMemberships:{id:number;package:string;facility:string|null;start_date:string|null;end_date:string|null;duration_days:number|null}[];
-  activeTrainerPackages:{id:number;package:string;trainer:string;specialty:string|null;facility:string|null;start_date:string|null;expires_at:string|null;total_sessions:number;used_sessions:number;remaining_sessions:number}[];
+  currentMembership:{id:number;package:string;sport:string|null;start_date:string|null;end_date:string|null;duration_days:number|null}|null;
+  upcomingMemberships:{id:number;package:string;sport:string|null;start_date:string|null;end_date:string|null;duration_days:number|null}[];
+  activeTrainerPackages:{id:number;package:string;trainer:string;specialty:string|null;sport:string|null;start_date:string|null;expires_at:string|null;total_sessions:number;used_sessions:number;remaining_sessions:number}[];
   trainerSchedules:{id:number;trainer:string|null;package:string|null;date:string;start_time:string;end_time:string;member_attended:boolean;trainer_attended:boolean;member_confirmed_at:string|null;trainer_confirmed_at:string|null;status:string;can_confirm:boolean}[];
 }>();
 const currency=(value:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(value);
@@ -49,7 +49,7 @@ const summaries = (stats:{upcoming_bookings:number;completed_bookings:number;act
           <template v-if="currentMembership">
             <div class="mt-4 flex items-center gap-2"><span class="inline-flex items-center gap-2 rounded-full bg-[#a4da01]/15 px-3 py-1.5 text-xs font-bold text-[#c9f36a]"><span class="size-1.5 rounded-full bg-[#a4da01]" /> MEMBERSHIP AKTIF</span></div>
             <h1 class="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">{{ currentMembership.package }}</h1>
-            <p class="mt-2 text-sm text-slate-300">{{ currentMembership.facility || 'Sport Center' }}</p>
+            <p class="mt-2 text-sm text-slate-300">{{ currentMembership.sport || 'Sport Center' }}</p>
             <div class="mt-6 grid max-w-lg grid-cols-2 gap-3">
               <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><p class="text-xs text-slate-400">Mulai aktif</p><p class="mt-2 text-sm font-bold text-white">{{ dateLabel(currentMembership.start_date) }}</p></div>
               <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><p class="text-xs text-slate-400">Berlaku sampai</p><p class="mt-2 text-sm font-bold text-white">{{ dateLabel(currentMembership.end_date) }}</p></div>
@@ -64,7 +64,7 @@ const summaries = (stats:{upcoming_bookings:number;completed_bookings:number;act
             <p class="text-xs font-bold uppercase tracking-[.16em] text-slate-300">Membership berikutnya</p>
             <article v-for="item in upcomingMemberships" :key="item.id" class="rounded-xl border border-sky-300/20 bg-sky-300/10 p-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><p class="font-semibold text-white">{{ item.package }}</p><p class="mt-1 text-xs text-slate-300">{{ item.facility || 'Sport Center' }}</p></div>
+                <div><p class="font-semibold text-white">{{ item.package }}</p><p class="mt-1 text-xs text-slate-300">{{ item.sport || 'Sport Center' }}</p></div>
                 <span class="rounded-full bg-sky-300/15 px-2.5 py-1 text-[11px] font-bold text-sky-200">AKAN AKTIF</span>
               </div>
               <p class="mt-3 text-xs text-slate-300">Mulai {{ dateLabel(item.start_date) }} · Berakhir {{ dateLabel(item.end_date) }}</p>
@@ -77,7 +77,7 @@ const summaries = (stats:{upcoming_bookings:number;completed_bookings:number;act
           <div v-if="activeTrainerPackages.length" class="mt-4 space-y-3">
             <article v-for="item in activeTrainerPackages" :key="item.id" class="rounded-xl border border-white/10 bg-[#00101f]/50 p-4">
               <p class="font-semibold text-white">{{ item.package }}</p>
-              <p class="mt-1 text-xs text-slate-300">{{ item.trainer }}<span v-if="item.facility"> · {{ item.facility }}</span></p>
+              <p class="mt-1 text-xs text-slate-300">{{ item.trainer }}<span v-if="item.sport"> · {{ item.sport }}</span></p>
               <div class="mt-3 flex items-end justify-between gap-3"><div><p class="text-[11px] text-slate-400">Sisa sesi</p><p class="mt-1 text-lg font-bold text-[#c9f36a]">{{ item.remaining_sessions }}<span class="text-xs font-medium text-slate-400"> / {{ item.total_sessions }}</span></p></div><div class="text-right"><p class="text-[11px] text-slate-400">Berakhir</p><p class="mt-1 text-xs font-semibold text-white">{{ dateLabel(item.expires_at) }}</p></div></div>
               <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div class="h-full rounded-full bg-[#a4da01]" :style="{width: (item.total_sessions ? (item.remaining_sessions / item.total_sessions) * 100 : 0) + '%'}" /></div>
             </article>
@@ -102,7 +102,7 @@ const summaries = (stats:{upcoming_bookings:number;completed_bookings:number;act
       <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">Kelas yang saya pesan</h2><p class="mt-1 text-sm text-slate-500">Riwayat kelas dan jadwal sesi yang kamu daftarkan</p></div><Link href="/member/classes" class="text-sm font-semibold text-lime-800 hover:underline">Lihat semua</Link></div>
       <div v-if="classBookings.length" class="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <Link v-for="item in classBookings" :key="item.id" :href="item.transaction_id ? '/member/payments/'+item.transaction_id : '/member/classes'" class="rounded-xl border border-slate-100 p-4 transition hover:border-lime-300 hover:bg-lime-50/30">
-          <div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold uppercase tracking-wider text-lime-700">{{ item.facility || 'Sport Center' }}</p><h3 class="mt-1 font-semibold text-slate-900">{{ item.class_name }}</h3></div><span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">{{ statusLabel(item.status) }}</span></div>
+          <div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold uppercase tracking-wider text-lime-700">{{ item.sport || 'Sport Center' }}</p><h3 class="mt-1 font-semibold text-slate-900">{{ item.class_name }}</h3></div><span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">{{ statusLabel(item.status) }}</span></div>
           <p class="mt-3 text-xs text-slate-500">{{ dateLabel(item.date) }} · {{ item.start_time }}–{{ item.end_time }}</p>
           <p class="mt-1 text-xs text-slate-500">Trainer: {{ item.trainer || 'Belum ditentukan' }}</p>
           <p v-if="item.invoice_number" class="mt-2 text-[11px] text-slate-400">Invoice {{ item.invoice_number }}</p>
@@ -114,12 +114,12 @@ const summaries = (stats:{upcoming_bookings:number;completed_bookings:number;act
     <section class="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
       <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
         <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">Booking terbaru</h2><p class="mt-1 text-sm text-slate-500">Data booking dari akunmu</p></div><Link href="/member/bookings" class="text-sm font-semibold text-lime-800 hover:underline">Lihat semua</Link></div>
-        <div v-if="bookings.length" class="mt-5 divide-y divide-slate-100"><div v-for="item in bookings" :key="item.id" class="flex items-center justify-between gap-3 py-4"><div><p class="text-sm font-semibold text-slate-900">{{ item.facility || 'Olahraga' }}<span v-if="item.court" class="font-normal text-slate-500"> · {{ item.court }}</span></p><p class="mt-1 text-xs text-slate-500">{{ dateLabel(item.date) }}<span v-if="item.start_time"> · {{ item.start_time }}–{{ item.end_time }}</span></p></div><span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">{{ statusLabel(item.status) }}</span></div></div>
+        <div v-if="bookings.length" class="mt-5 divide-y divide-slate-100"><div v-for="item in bookings" :key="item.id" class="flex items-center justify-between gap-3 py-4"><div><p class="text-sm font-semibold text-slate-900">{{ item.sport || 'Olahraga' }}<span v-if="item.court" class="font-normal text-slate-500"> · {{ item.court }}</span></p><p class="mt-1 text-xs text-slate-500">{{ dateLabel(item.date) }}<span v-if="item.start_time"> · {{ item.start_time }}–{{ item.end_time }}</span></p></div><span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">{{ statusLabel(item.status) }}</span></div></div>
         <div v-else class="mt-5 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-9 text-center"><CalendarDays class="mx-auto size-8 text-slate-400" /><h3 class="mt-3 text-sm font-semibold text-slate-800">Belum ada booking</h3><p class="mt-1 text-sm text-slate-500">Booking lapangan dan datanya akan tersimpan di sini.</p><a href="/book" class="mt-4 inline-flex rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200">Cari jadwal</a></div>
       </div>
       <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
         <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">Membership saya</h2><p class="mt-1 text-sm text-slate-500">Paket yang terdaftar pada akunmu</p></div><Link href="/member/membership" class="text-sm font-semibold text-violet-700 hover:underline">Lihat semua</Link></div>
-        <div v-if="memberships.length" class="mt-5 space-y-3"><article v-for="item in memberships.slice(0,3)" :key="item.id" class="rounded-xl border border-slate-100 p-4"><div class="flex items-start justify-between gap-3"><div><p class="font-semibold text-slate-900">{{ item.package }}</p><p class="mt-1 text-xs text-slate-500">{{ item.facility || 'Sport Center' }}</p></div><span class="rounded-full bg-lime-50 px-2.5 py-1 text-xs font-bold text-lime-800">{{ statusLabel(item.status) }}</span></div><p class="mt-3 text-xs text-slate-500">Berlaku {{ dateLabel(item.start_date) }} – {{ dateLabel(item.end_date) }}</p></article></div>
+        <div v-if="memberships.length" class="mt-5 space-y-3"><article v-for="item in memberships.slice(0,3)" :key="item.id" class="rounded-xl border border-slate-100 p-4"><div class="flex items-start justify-between gap-3"><div><p class="font-semibold text-slate-900">{{ item.package }}</p><p class="mt-1 text-xs text-slate-500">{{ item.sport || 'Sport Center' }}</p></div><span class="rounded-full bg-lime-50 px-2.5 py-1 text-xs font-bold text-lime-800">{{ statusLabel(item.status) }}</span></div><p class="mt-3 text-xs text-slate-500">Berlaku {{ dateLabel(item.start_date) }} – {{ dateLabel(item.end_date) }}</p></article></div>
         <div v-else class="mt-5 rounded-2xl bg-gradient-to-br from-[#f5fbdc] to-[#f8fafc] p-5"><span class="inline-flex rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-600">Belum berlangganan</span><h3 class="mt-4 text-lg font-bold text-slate-900">Mulai jadi member</h3><p class="mt-2 text-sm leading-6 text-slate-600">Pilih package membership yang tersedia dan pantau statusnya di sini.</p><a href="/membership" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#001428] px-4 py-3 text-sm font-semibold text-white">Lihat package <ArrowUpRight class="size-4" /></a></div>
       </div>
     </section>
