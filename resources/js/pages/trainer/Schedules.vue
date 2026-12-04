@@ -7,7 +7,7 @@ import TrainerDashboardLayout from '@/layouts/trainer/TrainerDashboardLayout.vue
 defineOptions({ layout: TrainerDashboardLayout });
 
 type Schedule = {
-    id: number; member: string; email: string | null; package: string; facility: string | null;
+    id: number; member: string; email: string | null; package: string; sport: string | null;
     date: string; start_time: string; end_time: string;
     member_confirmed_at: string | null; trainer_confirmed_at: string | null;
     member_attended: boolean; trainer_attended: boolean; status: string;
@@ -194,7 +194,7 @@ const statusLabel = (status: string) => ({ scheduled: 'Terjadwal', completed: 'B
                         <p class="font-semibold text-slate-900">{{ item.member }}</p>
                         <p class="mt-1 text-xs text-slate-500">{{ item.email || 'Email tidak tersedia' }}</p>
                     </div>
-                    <div><p class="text-xs text-slate-400">Paket / fasilitas</p><p class="mt-1 text-sm font-semibold">{{ item.package }}</p><p class="text-xs text-slate-500">{{ item.facility || '—' }}</p></div>
+                    <div><p class="text-xs text-slate-400">Paket / fasilitas</p><p class="mt-1 text-sm font-semibold">{{ item.package }}</p><p class="text-xs text-slate-500">{{ item.sport || '—' }}</p></div>
                     <div><p class="flex items-center gap-1.5 text-sm font-semibold text-slate-800"><CalendarDays class="size-4 text-slate-400" /> {{ date(item.date) }}</p><p class="mt-1 flex items-center gap-1.5 text-sm text-slate-500"><Clock3 class="size-4" /> {{ item.start_time }}–{{ item.end_time }}</p></div>
                     <div class="flex flex-wrap items-center gap-2 md:justify-end">
                         <span class="rounded-full px-3 py-1.5 text-xs font-bold" :class="item.status === 'completed' ? 'bg-emerald-50 text-emerald-700' : item.status === 'failed' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700'">{{ statusLabel(item.status) }}</span>
