@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BookingTimeSlot;
-use App\Models\Facility;
+use App\Models\Sport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -12,7 +12,7 @@ class BookingTimeSlotController extends Controller
 {
     private const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
-    public function store(Request $request, Facility $facility): RedirectResponse
+    public function store(Request $request, Sport $sport): RedirectResponse
     {
         $data = $request->validate([
             'day' => ['required', 'in:'.implode(',', self::DAYS)],
@@ -22,16 +22,16 @@ class BookingTimeSlotController extends Controller
             'is_active' => ['required', 'boolean'],
         ]);
 
-        $data['facility_id'] = $facility->id;
+        $data['sport_id'] = $sport->id;
         $this->ensureNoConflict($data);
         BookingTimeSlot::create($data);
 
         return back()->with('success', 'Jam dan harga booking berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Facility $facility, BookingTimeSlot $bookingTimeSlot): RedirectResponse
+    public function update(Request $request, Sport $sport, BookingTimeSlot $bookingTimeSlot): RedirectResponse
     {
-        abort_unless($bookingTimeSlot->facility_id === $facility->id, 404);
+        abort_unless($bookingTimeSlot->sport_id === $sport->id, 404);
 
         $data = $request->validate([
             'day' => ['required', 'in:'.implode(',', self::DAYS)],
@@ -41,16 +41,16 @@ class BookingTimeSlotController extends Controller
             'is_active' => ['required', 'boolean'],
         ]);
 
-        $data['facility_id'] = $facility->id;
+        $data['sport_id'] = $sport->id;
         $this->ensureNoConflict($data, $bookingTimeSlot->id);
         $bookingTimeSlot->update($data);
 
         return back()->with('success', 'Jam dan harga booking berhasil diperbarui.');
     }
 
-    public function destroy(Facility $facility, BookingTimeSlot $bookingTimeSlot): RedirectResponse
+    public function destroy(Sport $sport, BookingTimeSlot $bookingTimeSlot): RedirectResponse
     {
-        abort_unless($bookingTimeSlot->facility_id === $facility->id, 404);
+        abort_unless($bookingTimeSlot->sport_id === $sport->id, 404);
         $bookingTimeSlot->delete();
 
         return back()->with('success', 'Rentang jam booking berhasil dihapus.');
@@ -62,12 +62,12 @@ class BookingTimeSlotController extends Controller
             return;
         }
 
-        $turnaround = max(0, (int) Facility::query()->whereKey($data['facility_id'])->value('turnaround_minutes'));
+        $turnaround = max(0, (int) Sport::query()->whereKey($data['sport_id'])->value('turnaround_minutes'));
         $start = $this->toMinutes($data['start_time']);
         $end = $this->toMinutes($data['end_time']);
 
         $conflict = BookingTimeSlot::query()
-            ->where('facility_id', $data['facility_id'])
+            ->where('sport_id', $data['sport_id'])
             ->where('day', $data['day'])
             ->where('is_active', true)
             ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
