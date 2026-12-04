@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 
 type ApiResult = { status: number | null; elapsed: number | null; body: string; error: string; headers: string };
@@ -17,8 +17,32 @@ const faceFileInput = ref<HTMLInputElement | null>(null);
 const accessPayload = ref(JSON.stringify({ device_id: 'DEVICE_CODE', device_type: 'member', member_code: 'MEMBER_CODE' }, null, 2));
 const accessExample = ref<'member' | 'qrcode' | 'face'>('member');
 const copied = ref('');
+const activeSection = ref('members');
+let sectionObserver: IntersectionObserver | null = null;
 
-onMounted(() => { origin.value = window.location.origin; });
+onMounted(() => {
+    origin.value = window.location.origin;
+    const sectionIds = ['members', 'face-photo', 'device-access', 'midtrans'];
+    sectionObserver = new IntersectionObserver((entries) => {
+        const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) activeSection.value = visible[0].target.id;
+    }, {
+        rootMargin: '-18% 0px -68% 0px',
+        threshold: 0,
+    });
+
+    sectionIds.forEach((id) => {
+        const section = document.getElementById(id);
+        if (section) sectionObserver?.observe(section);
+    });
+});
+
+onBeforeUnmount(() => {
+    sectionObserver?.disconnect();
+    sectionObserver = null;
+});
 
 const accessPayloadError = computed(() => {
     try { JSON.parse(accessPayload.value); return ''; }
@@ -116,10 +140,10 @@ function curl(method: string, path: string, body?: string) {
                     </div>
                     <p class="mb-3 hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600 lg:block">On this page</p>
                     <nav class="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible">
-                        <a href="#members" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">01</span><span>Members</span></a>
-                        <a href="#face-photo" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">02</span><span>Face Photo</span></a>
-                        <a href="#device-access" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">03</span><span>Device Access</span></a>
-                        <a href="#midtrans" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-violet-300 hover:bg-white/[0.04] hover:text-white"><span class="font-mono text-[10px] text-slate-600 group-hover:text-violet-300">04</span><span>Midtrans</span></a>
+                        <a href="#members" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white" :class="activeSection === 'members' ? 'border-cyan-300 bg-cyan-300/[0.08] text-white' : ''"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">01</span><span>Members</span></a>
+                        <a href="#face-photo" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white" :class="activeSection === 'face-photo' ? 'border-cyan-300 bg-cyan-300/[0.08] text-white' : ''"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">02</span><span>Face Photo</span></a>
+                        <a href="#device-access" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white" :class="activeSection === 'device-access' ? 'border-cyan-300 bg-cyan-300/[0.08] text-white' : ''"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">03</span><span>Device Access</span></a>
+                        <a href="#midtrans" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-violet-300 hover:bg-white/[0.04] hover:text-white" :class="activeSection === 'midtrans' ? 'border-violet-300 bg-violet-300/[0.08] text-white' : ''"><span class="font-mono text-[10px] text-slate-600 group-hover:text-violet-300">04</span><span>Midtrans</span></a>
                     </nav>
                     <div class="mt-auto hidden border-t border-white/10 pt-5 text-[11px] leading-5 text-slate-500 lg:block">
                         <p class="mb-1 uppercase tracking-wider text-slate-600">Base URL</p>
