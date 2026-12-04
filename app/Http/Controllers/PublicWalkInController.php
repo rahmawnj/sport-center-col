@@ -351,6 +351,65 @@ class PublicWalkInController extends Controller
         return redirect()->route('walk-in.receipt', ['transaction' => $session->transaction_id]);
     }
 
+    public function simulateMidtransNotification(Request $request): JsonResponse
+    {
+        abort_unless(app()->environment(['local', 'testing']), 404);
+
+        $data = $request->validate([
+            'order_id' => ['required', 'string', 'max:255'],
+            'transaction_status' => ['required', 'in:settlement,pending,cancel,expire,deny'],
+        ]);
+
+        $transaction = Transaction::query()->where('invoice_number', $data['order_id'])->first();
+        if (! $transaction) {
+            return response()->json(['message' => 'Transaction not found.'], 404);
+        }
+
+        $production = $transaction->midtrans_environment
+            ? $transaction->midtrans_environment === 'production'
+            : (bool) config('services.midtrans.is_production');
+        $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
+        if (! is_string($serverKey) || trim($serverKey) === '') {
+            return response()->json(['message' => 'Midtrans server key is not configured.'], 500);
+        }
+
+        $statusCode = match ($data['transaction_status']) {
+            'pending' => '201',
+            'deny' => '202',
+            default => '200',
+        };
+        $grossAmount = (string) (int) round((float) $transaction->total_amount);
+        $payload = [
+            'order_id' => $transaction->invoice_number,
+            'status_code' => $statusCode,
+            'gross_amount' => $grossAmount,
+            'signature_key' => hash('sha512', $transaction->invoice_number.$statusCode.$grossAmount.$serverKey),
+            'transaction_id' => $transaction->midtrans_transaction_id ?? 'LOCAL-SIM-'.strtoupper(\Illuminate\Support\Str::random(10)),
+            'transaction_status' => $data['transaction_status'],
+        ];
+
+        $callbackRequest = Request::create(
+            '/payments/midtrans/notification',
+            'POST',
+            [],
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
+            json_encode($payload, JSON_THROW_ON_ERROR),
+        );
+
+        $response = $this->midtransNotification($callbackRequest);
+        return response()->json([
+            'simulation' => true,
+            'sent_payload' => $payload,
+            'callback_response' => $response->getData(true),
+            'transaction' => Transaction::query()->find($transaction->id)?->only([
+                'invoice_number', 'payment_status', 'payment_review_status', 'paid_amount',
+                'midtrans_transaction_status', 'cancelled_at',
+            ]),
+        ], $response->getStatusCode());
+    }
+
     public function midtransNotification(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -385,16 +444,28 @@ class PublicWalkInController extends Controller
                 'midtrans_transaction_status' => $data['transaction_status'],
             ])->save();
 
-            if (! in_array($data['transaction_status'], ['settlement', 'capture'], true)
-                || $locked->payment_review_status === 'accepted') {
+            if ($locked->payment_review_status === 'accepted') {
                 return;
             }
 
-            $locked->forceFill([
-                'payment_status' => 'fully_paid',
-                'payment_review_status' => 'accepted',
-                'paid_amount' => $locked->total_amount,
-            ])->save();
+            if (in_array($data['transaction_status'], ['settlement', 'capture'], true)) {
+                $locked->forceFill([
+                    'payment_status' => 'fully_paid',
+                    'payment_review_status' => 'accepted',
+                    'paid_amount' => $locked->total_amount,
+                    'cancelled_at' => null,
+                ])->save();
+            } elseif (in_array($data['transaction_status'], ['cancel', 'expire', 'deny'], true)) {
+                $locked->forceFill([
+                    'payment_status' => 'failed',
+                    'payment_review_status' => 'rejected',
+                    'cancelled_at' => now(),
+                ])->save();
+
+                return;
+            } else {
+                return;
+            }
 
             if ($locked->transactionable_type === 'walk_in') {
                 $session = FacilityUsageSession::query()
