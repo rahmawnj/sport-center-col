@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\TrainerPackage;
 use Illuminate\Database\Seeder;
 
@@ -11,10 +11,10 @@ class TrainerPackageSeeder extends Seeder
     public function run(): void
     {
         TrainerPackage::query()
-            ->whereDoesntHave('facility', fn ($query) => $query->where('slug', 'gym'))
+            ->whereDoesntHave('sport', fn ($query) => $query->where('slug', 'gym'))
             ->update(['is_active' => false]);
 
-        $facilities = Facility::query()
+        $sports = Sport::query()
             ->where('status', 'active')
             ->where('slug', 'gym')
             ->where('has_membership', true)
@@ -22,35 +22,35 @@ class TrainerPackageSeeder extends Seeder
             ->orderBy('id')
             ->get();
 
-        foreach ($facilities as $facility) {
+        foreach ($sports as $sport) {
             $packageDefinitions = [
                 [
                     'sessions' => 5,
                     'days' => 30,
                     'price' => 500000,
-                    'description' => "Paket personal training {$facility->name} sebanyak 5 sesi.",
+                    'description' => "Paket personal training {$sport->name} sebanyak 5 sesi.",
                 ],
                 [
                     'sessions' => 10,
                     'days' => 60,
                     'price' => 900000,
-                    'description' => "Paket personal training {$facility->name} sebanyak 10 sesi.",
+                    'description' => "Paket personal training {$sport->name} sebanyak 10 sesi.",
                 ],
                 [
                     'sessions' => 20,
                     'days' => 90,
                     'price' => 1600000,
-                    'description' => "Paket personal training {$facility->name} sebanyak 20 sesi.",
+                    'description' => "Paket personal training {$sport->name} sebanyak 20 sesi.",
                 ],
             ];
 
             foreach ($packageDefinitions as $definition) {
-                $name = "Personal Training {$facility->name} {$definition['sessions']} Sesi";
+                $name = "Personal Training {$sport->name} {$definition['sessions']} Sesi";
 
                 $package = TrainerPackage::updateOrCreate(
                     ['name' => $name],
                     [
-                        'facility_id' => $facility->id,
+                        'sport_id' => $sport->id,
                         'total_sessions' => $definition['sessions'],
                         'duration_days' => $definition['days'],
                         'price' => $definition['price'],
