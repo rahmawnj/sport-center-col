@@ -17,8 +17,8 @@ class PublicTrainerPackageController extends Controller
     public function show(Request $request, TrainerPackage $trainerPackage): Response
     {
         abort_unless($trainerPackage->is_active, 404);
-        $trainerPackage->load(['facility.trainers:id,name,specialty', 'facility:id,name']);
-        abort_unless($trainerPackage->facility, 404, 'Paket trainer belum memiliki olahraga.');
+        $trainerPackage->load(['sport.trainers:id,name,specialty', 'sport:id,name']);
+        abort_unless($trainerPackage->sport, 404, 'Paket trainer belum memiliki olahraga.');
 
         return Inertia::render('trainer-packages/Show', [
             'package' => [
@@ -28,14 +28,14 @@ class PublicTrainerPackageController extends Controller
                 'total_sessions' => $trainerPackage->total_sessions,
                 'duration_days' => $trainerPackage->duration_days,
                 'price' => (float) $trainerPackage->price,
-                'trainers' => $trainerPackage->facility->trainers->map(fn ($trainer) => [
+                'trainers' => $trainerPackage->sport->trainers->map(fn ($trainer) => [
                     'id' => $trainer->id,
                     'name' => $trainer->name,
                     'specialty' => $trainer->specialty,
                 ])->values(),
-                'facility' => [
-                    'id' => $trainerPackage->facility->id,
-                    'name' => $trainerPackage->facility->name,
+                'sport' => [
+                    'id' => $trainerPackage->sport->id,
+                    'name' => $trainerPackage->sport->name,
                 ],
             ],
             'canPurchase' => $request->user()?->role?->name === 'Member',
@@ -49,16 +49,16 @@ class PublicTrainerPackageController extends Controller
             'trainer_id' => ['required', 'integer', 'exists:trainers,id'],
         ]);
 
-        $trainerPackage->load(['facility:id']);
-        abort_unless($trainerPackage->facility, 422, 'Paket trainer belum memiliki olahraga.');
-        $facilityId = (int) $trainerPackage->facility_id;
-        abort_unless(\App\Models\Trainer::query()->whereKey($data['trainer_id'])->whereHas('facilities', fn ($query) => $query->where('facilities.id', $facilityId))->exists(), 422, 'Trainer tidak terdaftar pada olahraga paket ini.');
+        $trainerPackage->load(['sport:id']);
+        abort_unless($trainerPackage->sport, 422, 'Paket trainer belum memiliki olahraga.');
+        $sportId = (int) $trainerPackage->sport_id;
+        abort_unless(\App\Models\Trainer::query()->whereKey($data['trainer_id'])->whereHas('sports', fn ($query) => $query->where('sports.id', $sportId))->exists(), 422, 'Trainer tidak terdaftar pada olahraga paket ini.');
 
-        DB::transaction(function () use ($request, $trainerPackage, $data, $facilityId) {
+        DB::transaction(function () use ($request, $trainerPackage, $data, $sportId) {
             $member = User::query()->lockForUpdate()->findOrFail($request->user()->id);
             $latestPackage = MemberTrainerPackage::query()
                 ->where('user_id', $member->id)
-                ->where('facility_id', $facilityId)
+                ->where('sport_id', $sportId)
                 ->where('status', 'active')
                 ->whereColumn('used_sessions', '<', 'total_sessions')
                 ->whereDate('expires_at', '>=', today())
@@ -73,7 +73,7 @@ class PublicTrainerPackageController extends Controller
                 'user_id' => $member->id,
                 'trainer_package_id' => $trainerPackage->id,
                 'trainer_id' => $data['trainer_id'],
-                'facility_id' => $facilityId,
+                'sport_id' => $sportId,
                 'start_date' => $start->toDateString(),
                 'expires_at' => $expires->toDateString(),
                 'total_sessions' => $trainerPackage->total_sessions,
