@@ -78,15 +78,21 @@ class PublicWalkInController extends Controller
                 || collect($sportAliases)->contains(fn ($alias) => $alias !== '' && (str_contains($slug, $alias) || str_contains($name, $alias)));
         });
 
+        $requestedCourt = trim((string) $request->query('court', ''));
         $requestedTable = trim((string) $request->query('table', ''));
-        $initialCourt = $initialSport && $requestedTable !== ''
-            ? collect($initialSport['courts'])->first(function (array $court) use ($requestedTable) {
-                if (strcasecmp($court['name'], $requestedTable) === 0) {
+        $initialCourt = $initialSport && ($requestedCourt !== '' || $requestedTable !== '')
+            ? collect($initialSport['courts'])->first(function (array $court) use ($requestedCourt, $requestedTable) {
+                if ($requestedCourt !== '' && ctype_digit($requestedCourt) && $court['id'] === (int) $requestedCourt) {
                     return true;
                 }
 
-                if (ctype_digit($requestedTable)) {
-                    return preg_match('/(?:^|\\D)'.preg_quote($requestedTable, '/').'$/', $court['name']) === 1;
+                $table = $requestedTable !== '' ? $requestedTable : $requestedCourt;
+                if ($table !== '' && strcasecmp($court['name'], $table) === 0) {
+                    return true;
+                }
+
+                if ($table !== '' && ctype_digit($table)) {
+                    return preg_match('/(?:^|\\D)'.preg_quote($table, '/').'$/', $court['name']) === 1;
                 }
 
                 return false;
@@ -101,7 +107,7 @@ class PublicWalkInController extends Controller
             'initialSelectionLabel' => $initialCourt
                 ? $initialSport['name'].' · '.$initialCourt['name']
                 : null,
-            'initialSelectionWarning' => $requestedTable !== '' && ! $initialCourt
+            'initialSelectionWarning' => ($requestedTable !== '' || $requestedCourt !== '') && ! $initialCourt
                 ? 'Meja dari QR tidak ditemukan pada fasilitas yang dipilih. Silakan pilih meja secara manual.'
                 : null,
             'currentUser' => $request->user() ? [
