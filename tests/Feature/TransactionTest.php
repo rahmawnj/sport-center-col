@@ -2,7 +2,7 @@
 
 use App\Models\Booking;
 use App\Models\Court;
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Package;
 use App\Models\Transaction;
 use App\Models\User;
@@ -11,9 +11,9 @@ use Illuminate\Support\Carbon;
 
 uses(RefreshDatabase::class);
 
-function makeFacilityWithPackage(string $type): array
+function makeSportWithPackage(string $type): array
 {
-    $facility = Facility::create([
+    $sport = Sport::create([
         'name' => 'Padel Hall',
         'slug' => 'padel-hall',
         'is_bookable_online' => true,
@@ -22,24 +22,24 @@ function makeFacilityWithPackage(string $type): array
     ]);
 
     $court = Court::create([
-        'facility_id' => $facility->id,
+        'sport_id' => $sport->id,
         'name' => 'Lapangan 1',
         'status' => 'available',
     ]);
 
     $package = Package::create([
-        'facility_id' => $facility->id,
+        'sport_id' => $sport->id,
         'name' => $type === 'session' ? 'Padel 1 Jam' : 'Tiket Harian',
         'type' => $type,
         'duration_minutes' => 60,
     ]);
 
-    return [$facility, $court, $package];
+    return [$sport, $court, $package];
 }
 
 it('records a direct over-the-counter sale linked to the package', function () {
     $user = User::factory()->create();
-    [, , $package] = makeFacilityWithPackage('entry');
+    [, , $package] = makeSportWithPackage('entry');
 
     $this->actingAs($user)->post('/transactions', [
         'package_id' => $package->id,
@@ -64,7 +64,7 @@ it('records a direct over-the-counter sale linked to the package', function () {
 
 it('creates a confirmed booking for an over-the-counter session sale', function () {
     $user = User::factory()->create();
-    [, $court, $package] = makeFacilityWithPackage('session');
+    [, $court, $package] = makeSportWithPackage('session');
     $date = Carbon::parse('next monday')->toDateString();
 
     $this->actingAs($user)->post('/transactions', [
@@ -90,7 +90,7 @@ it('creates a confirmed booking for an over-the-counter session sale', function 
 
 it('rejects a session sale on an already booked court slot', function () {
     $user = User::factory()->create();
-    [, $court, $package] = makeFacilityWithPackage('session');
+    [, $court, $package] = makeSportWithPackage('session');
     $date = Carbon::parse('next monday')->toDateString();
 
     Booking::create([
@@ -119,7 +119,7 @@ it('rejects a session sale on an already booked court slot', function () {
 
 it('rejects a same-day session sale for a time that already passed', function () {
     $user = User::factory()->create();
-    [, $court, $package] = makeFacilityWithPackage('session');
+    [, $court, $package] = makeSportWithPackage('session');
 
     $now = Carbon::now();
 
@@ -143,7 +143,7 @@ it('rejects a same-day session sale for a time that already passed', function ()
 
 it('generates an invoice number and qr code for a transaction', function () {
     $user = User::factory()->create();
-    [, , $package] = makeFacilityWithPackage('entry');
+    [, , $package] = makeSportWithPackage('entry');
 
     $this->actingAs($user)->post('/transactions', [
         'package_id' => $package->id,
