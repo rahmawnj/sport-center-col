@@ -106,9 +106,12 @@ const availableCourts = computed(() => quote.value?.courts.filter((court) => cou
 const selectedCourt = computed(() => availableCourts.value.find((court) => court.id === selectedCourtId.value) ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
 
-watch([() => sport.value?.id, duration, minuteKey], () => {
-    if (sport.value) void checkPrice();
-    else {
+watch([() => sport.value?.id, duration, minuteKey, isFormStep], () => {
+    if (isFormStep.value && sport.value) {
+        void checkPrice();
+    } else {
+        quoteRequest++;
+        loading.value = false;
         quote.value = null;
         quoteError.value = '';
     }
@@ -119,7 +122,7 @@ const canSubmit = computed(() => !!sport.value && !!quote.value
     && termsAccepted.value && !form.processing && !loading.value);
 
 function navigateToStep(step: 'select' | 'form') {
-    if (step === 'form' && (!sport.value || (quote.value?.requires_court && !selectedCourt.value))) return;
+    if (step === 'form' && (!sport.value || (sport.value.courts.length > 0 && selectedCourtId.value === null))) return;
     const url = new URL('/walk-in' + (step === 'form' ? '/form' : ''), window.location.origin);
     if (sport.value) url.searchParams.set('sport', String(sport.value.id));
     if (selectedCourtId.value !== null) url.searchParams.set('court', String(selectedCourtId.value));
@@ -226,15 +229,14 @@ function durationLabel(value: number) {
                             <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada fasilitas yang membuka layanan Walk-in.</p>
                         </div>
 
-                        <div v-if="!isFormStep && quote?.requires_court" class="border-t border-slate-100 pt-5">
+                        <div v-if="!isFormStep && sport && sport.courts.length > 0" class="border-t border-slate-100 pt-5">
                             <h2 class="text-lg font-extrabold">2. Pilih lapangan</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                                <button v-for="court in quote.courts" :key="court.id" type="button" :disabled="!court.is_available"
-                                    class="rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
-                                    :class="selectedCourtId === court.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200'"
+                                <button v-for="court in sport.courts" :key="court.id" type="button"
+                                    class="rounded-xl border p-4 text-left transition"
+                                    :class="selectedCourtId === court.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200 hover:border-slate-300'"
                                     @click="selectedCourtId = court.id">
                                     <span class="font-bold">{{ court.name }}</span>
-                                    <span class="ml-2 text-xs" :class="court.is_available ? 'text-emerald-700' : 'text-slate-400'">{{ court.is_available ? 'Tersedia' : 'Penuh' }}</span>
                                 </button>
                             </div>
                         </div>
@@ -296,7 +298,7 @@ function durationLabel(value: number) {
                             </div>
                         </div>
                         <div v-if="!isFormStep" class="border-t border-slate-100 pt-5">
-                            <button type="button" :disabled="!sport || loading || !quote || (quote.requires_court && !selectedCourt)"
+                            <button type="button" :disabled="!sport || (sport.courts.length > 0 && selectedCourtId === null)"
                                 class="w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50"
                                 @click="navigateToStep('form')">
                                 Lanjut pilih durasi dan pembayaran
