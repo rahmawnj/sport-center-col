@@ -139,13 +139,12 @@ watch([() => sport.value?.id, duration, minuteKey, isFormStep, startMode, schedu
     }
 }, { immediate: true });
 
-const canSubmit = computed(() => !!sport.value && !!quote.value
-    && (!quote.value.requires_court || !!selectedCourt.value?.is_available)
+const canSubmit = computed(() => !!sport.value && !!selectedCourt.value?.is_available && !!quote.value
     && (startMode.value === 'now' || !!scheduledStartTime.value)
     && termsAccepted.value && !form.processing && !loading.value);
 
 function navigateToStep(step: 'select' | 'form') {
-    if (step === 'form' && (!sport.value || (sport.value.courts.length > 0 && selectedCourtId.value === null))) return;
+    if (step === 'form' && (!sport.value || selectedCourtId.value === null)) return;
     const url = new URL('/walk-in' + (step === 'form' ? '/form' : ''), window.location.origin);
     if (sport.value) url.searchParams.set('sport', String(sport.value.id));
     if (selectedCourtId.value !== null) url.searchParams.set('court', String(selectedCourtId.value));
@@ -359,7 +358,7 @@ function durationLabel(value: number) {
                             </div>
                         </div>
                         <div v-if="!isFormStep" class="border-t border-slate-100 pt-5">
-                            <button type="button" :disabled="!sport || (sport.courts.length > 0 && selectedCourtId === null)"
+                            <button type="button" :disabled="!sport || selectedCourtId === null"
                                 class="w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50"
                                 @click="navigateToStep('form')">
                                 Lanjut pilih durasi dan pembayaran
