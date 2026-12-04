@@ -60,9 +60,9 @@ class MemberController extends Controller
     public function show(MemberProfile $member): Response
     {
         $member->load([
-            'user.userMemberships.package.facility',
+            'user.userMemberships.package.sport',
             'user.trainerPackages.trainerPackage',
-            'user.trainerPackages.facility',
+            'user.trainerPackages.sport',
             'user.trainerPackages.trainer',
         ]);
 
@@ -94,7 +94,7 @@ class MemberController extends Controller
             ->map(fn ($item) => [
                 'id' => $item->id,
                 'package_name' => $item->package?->name ?? 'Paket tidak tersedia',
-                'facility_name' => $item->package?->facility?->name ?? '—',
+                'sport_name' => $item->package?->sport?->name ?? '—',
                 'start_date' => $item->start_date?->toDateString(),
                 'end_date' => $item->end_date?->toDateString(),
             ])
@@ -108,7 +108,7 @@ class MemberController extends Controller
             ->map(fn ($item) => [
                 'id' => $item->id,
                 'package_name' => $item->trainerPackage?->name ?? 'Paket trainer',
-                'facility_name' => $item->facility?->name ?? '—',
+                'sport_name' => $item->sport?->name ?? '—',
                 'trainer_name' => $item->trainer?->name ?? 'Belum ditentukan',
                 'start_date' => $item->start_date?->toDateString(),
                 'expires_at' => $item->expires_at?->toDateString(),
