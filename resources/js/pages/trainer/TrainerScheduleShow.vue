@@ -6,7 +6,7 @@ import TrainerDashboardLayout from '@/layouts/trainer/TrainerDashboardLayout.vue
 defineOptions({ layout: TrainerDashboardLayout });
 
 type Schedule = {
-  id: number; member: string; trainer: string; package: string; facility: string | null;
+  id: number; member: string; trainer: string; package: string; sport: string | null;
   date: string; start_time: string; end_time: string;
   member_attended: boolean; trainer_attended: boolean;
   member_confirmed_at: string | null; trainer_confirmed_at: string | null;
@@ -31,7 +31,7 @@ function confirm(attended: boolean) {
       <div><p class="text-xs font-bold uppercase tracking-[.18em] text-lime-700">Personal training</p><h1 class="mt-1 text-2xl font-bold text-slate-900">Detail Jadwal Sesi</h1></div>
     </header>
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div class="bg-[#001428] px-6 py-6 text-white sm:px-8"><p class="text-xs font-bold uppercase tracking-wider text-lime-300">{{ schedule.facility || 'Sport Center' }}</p><h2 class="mt-2 text-2xl font-bold">{{ schedule.package }}</h2><p class="mt-2 text-sm text-slate-300">Jadwal sesi #{{ schedule.id }}</p></div>
+      <div class="bg-[#001428] px-6 py-6 text-white sm:px-8"><p class="text-xs font-bold uppercase tracking-wider text-lime-300">{{ schedule.sport || 'Sport Center' }}</p><h2 class="mt-2 text-2xl font-bold">{{ schedule.package }}</h2><p class="mt-2 text-sm text-slate-300">Jadwal sesi #{{ schedule.id }}</p></div>
       <div class="grid gap-4 p-6 sm:grid-cols-2">
         <div class="rounded-xl bg-slate-50 p-4"><div class="flex items-center gap-2 text-xs text-slate-500"><CalendarDays class="size-4" /> Tanggal sesi</div><p class="mt-2 font-semibold text-slate-900">{{ dateLabel(schedule.date) }}</p></div>
         <div class="rounded-xl bg-slate-50 p-4"><div class="flex items-center gap-2 text-xs text-slate-500"><Clock3 class="size-4" /> Waktu</div><p class="mt-2 font-semibold text-slate-900">{{ schedule.start_time }} – {{ schedule.end_time }}</p></div>
