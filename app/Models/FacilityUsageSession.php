@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FacilityUsageSession extends Model
 {
+    protected $table = 'sport_usage_sessions';
     protected $fillable = [
         'transaction_id',
         'sport_id',
