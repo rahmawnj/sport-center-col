@@ -130,6 +130,7 @@ watch([() => sport.value?.id, duration, minuteKey, isFormStep, startMode, schedu
 
 const canSubmit = computed(() => !!sport.value && !!quote.value
     && (!quote.value.requires_court || !!selectedCourt.value)
+    && (startMode.value === 'now' || !!scheduledStartTime.value)
     && termsAccepted.value && !form.processing && !loading.value);
 
 function navigateToStep(step: 'select' | 'form') {
@@ -151,6 +152,13 @@ function selectSport(item: Sport) {
 
 async function checkPrice() {
     if (!sport.value) return;
+    if (startMode.value === 'scheduled' && !scheduledStartTime.value) {
+        quoteRequest++;
+        loading.value = false;
+        quote.value = null;
+        quoteError.value = 'Pilih jam mulai untuk menghitung tarif dan ketersediaan.';
+        return;
+    }
     const requestId = ++quoteRequest;
     const previousCourtId = selectedCourtId.value;
     loading.value = true;
