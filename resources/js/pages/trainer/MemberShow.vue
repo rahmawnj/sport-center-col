@@ -10,7 +10,7 @@ type Item = {
     member: string;
     email: string | null;
     package: string;
-    facility: string | null;
+    sport: string | null;
     start_date: string | null;
     expires_at: string | null;
     total_sessions: number;
@@ -100,7 +100,7 @@ const statusClass = (status: string) => ({
                 </div>
                 <div>
                     <p class="text-xs text-slate-400">Fasilitas / olahraga</p>
-                    <p class="mt-1 font-semibold text-slate-800">{{ item.facility || '—' }}</p>
+                    <p class="mt-1 font-semibold text-slate-800">{{ item.sport || '—' }}</p>
                 </div>
                 <div>
                     <p class="text-xs text-slate-400">Mulai paket</p>
