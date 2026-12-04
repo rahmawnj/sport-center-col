@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClassSchedule;
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\SessionParticipant;
 use App\Models\Transaction;
 use Carbon\Carbon;
@@ -20,7 +20,7 @@ class MemberClassController extends Controller
     {
         $participants = SessionParticipant::query()
             ->with([
-                'schedule.sportClass.facility:id,name',
+                'schedule.sportClass.sport:id,name',
                 'schedule.trainer:id,name,specialty',
                 'transaction:id,payment_status,payment_method,invoice_number',
             ])
@@ -41,7 +41,7 @@ class MemberClassController extends Controller
                     'session_date' => $participant->session_date?->toDateString(),
                     'class_name' => $sportClass?->name ?? 'Kelas',
                     'description' => $sportClass?->description,
-                    'facility' => $sportClass?->facility?->name,
+                    'sport' => $sportClass?->sport?->name,
                     'trainer' => $schedule?->trainer?->name,
                     'start_time' => substr((string) $schedule?->start_time, 0, 5),
                     'end_time' => substr((string) $schedule?->end_time, 0, 5),
@@ -58,7 +58,7 @@ class MemberClassController extends Controller
 
     public function publicIndex(Request $request): Response
     {
-        $facilities = Facility::query()
+        $sports = Sport::query()
             ->where('status', 'active')
             ->where('has_session', true)
             ->where('is_bookable_online', true)
@@ -71,8 +71,8 @@ class MemberClassController extends Controller
                     ->orderBy('start_time')])])
             ->orderBy('name')
             ->get()
-            ->map(function ($facility) {
-                $classes = $facility->classes->map(function ($sportClass) {
+            ->map(function ($sport) {
+                $classes = $sport->classes->map(function ($sportClass) {
                     $sessions = $sportClass->schedules->flatMap(function (ClassSchedule $schedule) use ($sportClass) {
                         $dayNumber = Carbon::parse('next '.$schedule->day)->dayOfWeekIso;
                         $offset = ($dayNumber - today()->dayOfWeekIso + 7) % 7;
@@ -117,17 +117,17 @@ class MemberClassController extends Controller
                 })->filter(fn ($sportClass) => $sportClass['schedules']->isNotEmpty())->values();
 
                 return [
-                    'id' => $facility->id,
-                    'name' => $facility->name,
-                    'slug' => $facility->slug,
+                    'id' => $sport->id,
+                    'name' => $sport->name,
+                    'slug' => $sport->slug,
                     'classes' => $classes,
                 ];
             })
-            ->filter(fn ($facility) => $facility['classes']->isNotEmpty())
+            ->filter(fn ($sport) => $sport['classes']->isNotEmpty())
             ->values();
 
         return Inertia::render('classes/PublicIndex', [
-            'facilities' => $facilities,
+            'sports' => $sports,
             'currentUser' => $request->user() ? [
                 'name' => $request->user()->name,
                 'email' => $request->user()->email,
@@ -158,16 +158,16 @@ class MemberClassController extends Controller
 
         $transaction = DB::transaction(function () use ($request, $schedule, $data) {
             $lockedSchedule = ClassSchedule::query()
-                ->with('sportClass.facility')
+                ->with('sportClass.sport')
                 ->lockForUpdate()
                 ->findOrFail($schedule->id);
 
             abort_unless($lockedSchedule->is_active, 422, 'Jadwal kelas sedang tidak aktif.');
             abort_unless(
                 $lockedSchedule->sportClass?->is_active
-                    && $lockedSchedule->sportClass?->facility?->status === 'active'
-                    && $lockedSchedule->sportClass?->facility?->has_session
-                    && $lockedSchedule->sportClass?->facility?->is_bookable_online,
+                    && $lockedSchedule->sportClass?->sport?->status === 'active'
+                    && $lockedSchedule->sportClass?->sport?->has_session
+                    && $lockedSchedule->sportClass?->sport?->is_bookable_online,
                 422,
                 'Kelas atau fasilitas sedang tidak tersedia untuk pendaftaran online.'
             );
@@ -251,7 +251,7 @@ class MemberClassController extends Controller
 
         $transaction->load([
             'user:id,name,email',
-            'sessionParticipants.schedule.sportClass.facility',
+            'sessionParticipants.schedule.sportClass.sport',
             'sessionParticipants.schedule.trainer',
         ]);
 
@@ -268,7 +268,7 @@ class MemberClassController extends Controller
                 'customerName' => $participant->user?->name ?? $participant->guest_name ?? $transaction->user?->name ?? $transaction->guest_name,
                 'customerEmail' => $participant->user?->email ?? $participant->guest_email ?? $transaction->user?->email,
                 'customerPhone' => $participant->guest_phone,
-                'facility' => $sportClass?->facility?->name ?? 'Sport Center',
+                'sport' => $sportClass?->sport?->name ?? 'Sport Center',
                 'className' => $sportClass?->name ?? 'Kelas',
                 'description' => $sportClass?->description,
                 'trainer' => $schedule?->trainer?->name,
@@ -294,12 +294,12 @@ class MemberClassController extends Controller
 
         $transaction = DB::transaction(function () use ($request, $schedule, $data) {
             $lockedSchedule = ClassSchedule::query()
-                ->with('sportClass.facility')
+                ->with('sportClass.sport')
                 ->lockForUpdate()
                 ->findOrFail($schedule->id);
 
             abort_unless($lockedSchedule->is_active, 422, 'Jadwal kelas sedang tidak aktif.');
-            abort_unless($lockedSchedule->sportClass?->is_active && $lockedSchedule->sportClass?->facility?->status === 'active' && $lockedSchedule->sportClass?->facility?->has_session, 422, 'Sesi pada olahraga ini sedang dinonaktifkan.');
+            abort_unless($lockedSchedule->sportClass?->is_active && $lockedSchedule->sportClass?->sport?->status === 'active' && $lockedSchedule->sportClass?->sport?->has_session, 422, 'Sesi pada olahraga ini sedang dinonaktifkan.');
 
             $sessionDate = Carbon::parse($data['session_date'])->startOfDay();
             abort_unless(strtolower($sessionDate->englishDayOfWeek) === $lockedSchedule->day, 422, 'Tanggal tidak sesuai dengan hari jadwal kelas.');
