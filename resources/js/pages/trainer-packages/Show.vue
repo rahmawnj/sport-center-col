@@ -3,7 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Trainer = { id: number; name: string; specialty: string | null };
-type Facility = { id: number; name: string };
+type Sport = { id: number; name: string };
 type TrainerPackage = {
     id: number;
     name: string;
@@ -12,7 +12,7 @@ type TrainerPackage = {
     duration_days: number;
     price: number;
     trainers: Trainer[];
-    facility: Facility;
+    sport: Sport;
 };
 
 const props = defineProps<{ package: TrainerPackage; canPurchase: boolean }>();
@@ -38,7 +38,7 @@ const submit = () => form.post(`/trainer-packages/${props.package.id}/purchase`)
                     <h1 class="mt-3 max-w-3xl text-3xl font-black sm:text-5xl">{{ package.name }}</h1>
                     <p class="mt-5 max-w-2xl leading-7 text-slate-300">{{ package.description || 'Program latihan personal bersama trainer untuk membantu mencapai target kebugaranmu.' }}</p>
                     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-bold text-slate-200">
-                        <span class="text-[#a4da01]"><i class="fa-solid fa-volleyball mr-2"></i>{{ package.facility.name }}</span>
+                        <span class="text-[#a4da01]"><i class="fa-solid fa-volleyball mr-2"></i>{{ package.sport.name }}</span>
                         <span>{{ package.total_sessions }} sesi latihan</span>
                         <span>Berlaku {{ package.duration_days }} hari</span>
                     </div>
