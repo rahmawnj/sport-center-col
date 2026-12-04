@@ -231,32 +231,30 @@ function durationLabel(value: number) {
                         </div>
 
                         <div class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '3' : '2' }}. Pilih durasi</h2>
-                            <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                                <label class="block text-sm font-semibold">Durasi penggunaan
-                                    <select v-model.number="duration" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 font-normal">
-                                        <option v-for="minutes in durationOptions" :key="minutes" :value="minutes">{{ durationLabel(minutes) }}</option>
-                                    </select>
-                                </label>
+                            <div class="flex items-center justify-between gap-3">
+                                <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '3' : '2' }}. Durasi penggunaan</h2>
+                                <span class="rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">{{ durationLabel(duration) }}</span>
                             </div>
-                            <p class="mt-2 text-xs text-slate-500">Maksimal durasi 5 jam. Harga serta ketersediaan dihitung otomatis. Minimum durasi {{ durationLabel(minimumDuration) }}. Jika minimum tarif melebihi 5 jam atau tarif belum tersedia, transaksi tidak dapat dibuat.</p>
+                            <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                <button v-for="minutes in durationOptions" :key="minutes" type="button"
+                                    class="rounded-xl border px-3 py-3 text-sm font-semibold transition"
+                                    :class="duration === minutes ? 'border-[#a4da01] bg-lime-50 text-[#001428] ring-1 ring-[#a4da01]' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'"
+                                    @click="duration = minutes">
+                                    {{ durationLabel(minutes) }}
+                                </button>
+                            </div>
                             <div v-if="sport" class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                                 <div class="flex items-center justify-between gap-3">
                                     <h3 class="text-sm font-extrabold text-slate-800">Kalkulasi harga</h3>
                                     <span v-if="loading" class="text-xs font-medium text-slate-500">Menghitung...</span>
-                                    <span v-else-if="quote" class="text-xs font-semibold text-emerald-700">Sudah dihitung</span>
                                 </div>
-                                <p v-if="loading && !quote" class="mt-2 text-sm text-slate-500">Sedang menghitung harga untuk durasi {{ durationLabel(duration) }}...</p>
                                 <template v-if="quote">
                                     <div class="mt-3 flex justify-between gap-3 text-sm"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
                                     <div v-for="(item, index) in quote.breakdown" :key="index" class="mt-2 flex justify-between gap-3 text-sm"><span class="text-slate-600">{{ item.label }}</span><span class="shrink-0 font-semibold">{{ money(item.amount) }}</span></div>
                                     <div class="mt-3 flex justify-between border-t border-slate-200 pt-3"><span class="font-bold">Estimasi total</span><strong class="text-xl font-black text-[#001428]">{{ money(quote.total) }}</strong></div>
-                                    <p v-if="quote.requires_court" class="mt-2 text-xs text-slate-500">Penyesuaian harga lapangan, jika ada, dihitung setelah lapangan dipilih.</p>
                                 </template>
-                                <p v-else-if="!loading && !quoteError" class="mt-2 text-sm text-slate-500">Pilih durasi untuk menghitung estimasi harga.</p>
                                 <p v-if="quoteError" role="alert" class="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ quoteError }}</p>
                             </div>
-                            <p v-else class="mt-3 text-xs text-slate-500">Pilih fasilitas terlebih dahulu agar lapangan dan tarif yang tersedia dapat ditampilkan.</p>
                         </div>
 
                         <div class="border-t border-slate-100 pt-5">
