@@ -4,16 +4,16 @@ use App\Models\Booking;
 use App\Models\BookingTimeSlot;
 use App\Models\Court;
 use App\Models\Device;
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Transaction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 
 uses(RefreshDatabase::class);
 
-function makeBookableFacility(int $turnaround = 0): array
+function makeBookableSport(int $turnaround = 0): array
 {
-    $facility = Facility::create([
+    $sport = Sport::create([
         'name' => 'Padel Hall',
         'slug' => 'padel-hall',
         'is_bookable_online' => true,
@@ -22,14 +22,14 @@ function makeBookableFacility(int $turnaround = 0): array
     ]);
 
     $court = Court::create([
-        'facility_id' => $facility->id,
+        'sport_id' => $sport->id,
         'name' => 'Lapangan 1',
         'status' => 'available',
     ]);
 
     $day = strtolower(Carbon::parse('next monday')->englishDayOfWeek);
     BookingTimeSlot::create([
-        'facility_id' => $facility->id,
+        'sport_id' => $sport->id,
         'day' => $day,
         'start_time' => '09:00',
         'end_time' => '16:00',
@@ -37,7 +37,7 @@ function makeBookableFacility(int $turnaround = 0): array
         'is_active' => true,
     ]);
     BookingTimeSlot::create([
-        'facility_id' => $facility->id,
+        'sport_id' => $sport->id,
         'day' => $day,
         'start_time' => '16:00',
         'end_time' => '23:00',
@@ -45,13 +45,13 @@ function makeBookableFacility(int $turnaround = 0): array
         'is_active' => true,
     ]);
 
-    return [$facility, $court];
+    return [$sport, $court];
 }
 
-function publicBookingPayload(Facility $facility, Court $court, string $date, array $overrides = []): array
+function publicBookingPayload(Sport $sport, Court $court, string $date, array $overrides = []): array
 {
     return array_merge([
-        'facility_id' => $facility->id,
+        'sport_id' => $sport->id,
         'court_id' => $court->id,
         'date' => $date,
         'start_time' => '09:00',
@@ -63,11 +63,11 @@ function publicBookingPayload(Facility $facility, Court $court, string $date, ar
     ], $overrides);
 }
 
-it('returns hourly booking slots using the facility master rates without a package', function () {
-    [$facility] = makeBookableFacility();
+it('returns hourly booking slots using the sport master rates without a package', function () {
+    [$sport] = makeBookableSport();
     $date = Carbon::parse('next monday')->toDateString();
 
-    $response = $this->getJson("/book/availability?facility_id={$facility->id}&date={$date}");
+    $response = $this->getJson("/book/availability?sport_id={$sport->id}&date={$date}");
 
     $response->assertOk();
     $slots = collect($response->json('slots'))->keyBy('start_time');
@@ -79,7 +79,7 @@ it('returns hourly booking slots using the facility master rates without a packa
 });
 
 it('keeps booked courts visible but disables them for the matching date and time', function () {
-    [$facility, $court] = makeBookableFacility();
+    [$sport, $court] = makeBookableSport();
     $date = Carbon::parse('next monday');
 
     Booking::create([
@@ -90,7 +90,7 @@ it('keeps booked courts visible but disables them for the matching date and time
         'status' => 'pending',
     ]);
 
-    $slots = collect($this->getJson("/book/availability?facility_id={$facility->id}&date={$date->toDateString()}")
+    $slots = collect($this->getJson("/book/availability?sport_id={$sport->id}&date={$date->toDateString()}")
         ->assertOk()
         ->json('slots'))
         ->keyBy('start_time');
@@ -102,10 +102,10 @@ it('keeps booked courts visible but disables them for the matching date and time
 });
 
 it('creates a booking and pending transaction without saving a package', function () {
-    [$facility, $court] = makeBookableFacility();
+    [$sport, $court] = makeBookableSport();
     $date = Carbon::parse('next monday')->toDateString();
 
-    $this->post('/book', publicBookingPayload($facility, $court, $date))
+    $this->post('/book', publicBookingPayload($sport, $court, $date))
         ->assertRedirect();
 
     $booking = Booking::sole();
@@ -118,9 +118,9 @@ it('creates a booking and pending transaction without saving a package', functio
 });
 
 it('binds a booking to the selected court device', function () {
-    [$facility, $court] = makeBookableFacility();
+    [$sport, $court] = makeBookableSport();
     $device = Device::create([
-        'facility_id' => $facility->id,
+        'sport_id' => $sport->id,
         'court_id' => $court->id,
         'name' => 'Padel Court A Controller',
         'type' => 'controller',
@@ -128,28 +128,28 @@ it('binds a booking to the selected court device', function () {
         'status' => 'active',
     ]);
 
-    $this->post('/book', publicBookingPayload($facility, $court, Carbon::parse('next monday')->toDateString()))
+    $this->post('/book', publicBookingPayload($sport, $court, Carbon::parse('next monday')->toDateString()))
         ->assertRedirect();
 
     expect(Booking::sole()->device_id)->toBe($device->id);
 });
 
 it('adds the court price adjustment to the total', function () {
-    [$facility, $court] = makeBookableFacility();
+    [$sport, $court] = makeBookableSport();
     $court->update(['price_adjustment' => 25000]);
 
-    $this->post('/book', publicBookingPayload($facility, $court, Carbon::parse('next monday')->toDateString()))
+    $this->post('/book', publicBookingPayload($sport, $court, Carbon::parse('next monday')->toDateString()))
         ->assertRedirect();
 
     $transaction = Transaction::sole();
     expect((float) $transaction->total_amount)->toBe(275000.0);
 });
 
-it('spaces hourly choices by the facility turnaround time', function () {
-    [$facility] = makeBookableFacility(5);
+it('spaces hourly choices by the sport turnaround time', function () {
+    [$sport] = makeBookableSport(5);
     $date = Carbon::parse('next monday')->toDateString();
 
-    $slots = collect($this->getJson("/book/availability?facility_id={$facility->id}&date={$date}")
+    $slots = collect($this->getJson("/book/availability?sport_id={$sport->id}&date={$date}")
         ->assertOk()
         ->json('slots'))
         ->keyBy('start_time');
@@ -160,7 +160,7 @@ it('spaces hourly choices by the facility turnaround time', function () {
 });
 
 it('enforces the turnaround gap and accepts the next valid booking start', function () {
-    [$facility, $court] = makeBookableFacility(5);
+    [$sport, $court] = makeBookableSport(5);
     $date = Carbon::parse('next monday')->toDateString();
 
     Booking::create([
@@ -171,20 +171,20 @@ it('enforces the turnaround gap and accepts the next valid booking start', funct
         'status' => 'confirmed',
     ]);
 
-    $this->post('/book', publicBookingPayload($facility, $court, $date, ['start_time' => '10:00']))
+    $this->post('/book', publicBookingPayload($sport, $court, $date, ['start_time' => '10:00']))
         ->assertSessionHasErrors('start_time');
 
-    $this->post('/book', publicBookingPayload($facility, $court, $date, ['start_time' => '10:05']))
+    $this->post('/book', publicBookingPayload($sport, $court, $date, ['start_time' => '10:05']))
         ->assertRedirect();
 
     expect(Booking::where('court_id', $court->id)->count())->toBe(2);
 });
 
 it('allows selecting multiple consecutive hours from the same master rate window', function () {
-    [$facility, $court] = makeBookableFacility(5);
+    [$sport, $court] = makeBookableSport(5);
     $date = Carbon::parse('next monday')->toDateString();
 
-    $this->post('/book', publicBookingPayload($facility, $court, $date, [
+    $this->post('/book', publicBookingPayload($sport, $court, $date, [
         'start_time' => '09:00',
         'duration_hours' => 2,
     ]))->assertRedirect();
