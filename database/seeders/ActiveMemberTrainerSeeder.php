@@ -32,10 +32,10 @@ class ActiveMemberTrainerSeeder extends Seeder
 
         $trainerPackages = TrainerPackage::query()
             ->where('is_active', true)
-            ->whereHas('facility', fn ($query) => $query
+            ->whereHas('sport', fn ($query) => $query
                 ->where('status', 'active')
                 ->where('has_membership', true))
-            ->with('facility')
+            ->with('sport')
             ->orderBy('id')
             ->get();
 
@@ -57,13 +57,13 @@ class ActiveMemberTrainerSeeder extends Seeder
             // UserMembership.package_id mengarah ke tabel packages, bukan membership_packages.
             $membershipPackage = Package::query()
                 ->where('type', 'membership')
-                ->where('facility_id', $trainerPackage->facility_id)
+                ->where('sport_id', $trainerPackage->sport_id)
                 ->whereNotNull('duration_days')
                 ->orderBy('id')
                 ->first();
 
             if (! $membershipPackage) {
-                $this->command?->warn("Tidak ada paket membership untuk fasilitas {$trainerPackage->facility_id}; data trainer untuk {$member->email} dilewati.");
+                $this->command?->warn("Tidak ada paket membership untuk fasilitas {$trainerPackage->sport_id}; data trainer untuk {$member->email} dilewati.");
 
                 continue;
             }
@@ -75,7 +75,7 @@ class ActiveMemberTrainerSeeder extends Seeder
                 ->where('status', 'active')
                 ->whereDate('start_date', '<=', $today->toDateString())
                 ->whereDate('end_date', '>=', $today->toDateString())
-                ->whereHas('package', fn ($query) => $query->where('facility_id', $trainerPackage->facility_id))
+                ->whereHas('package', fn ($query) => $query->where('sport_id', $trainerPackage->sport_id))
                 ->orderByDesc('end_date')
                 ->first();
 
@@ -102,7 +102,7 @@ class ActiveMemberTrainerSeeder extends Seeder
             }
 
             $trainer = Trainer::query()
-                ->whereHas('facilities', fn ($query) => $query->whereKey($trainerPackage->facility_id))
+                ->whereHas('sports', fn ($query) => $query->whereKey($trainerPackage->sport_id))
                 ->orderBy('id')
                 ->first();
 
@@ -119,7 +119,7 @@ class ActiveMemberTrainerSeeder extends Seeder
                 ],
                 [
                     'transaction_id' => null,
-                    'facility_id' => $trainerPackage->facility_id,
+                    'sport_id' => $trainerPackage->sport_id,
                     'expires_at' => $today->copy()
                         ->addDays(max(1, (int) $trainerPackage->duration_days) - 1)
                         ->toDateString(),
