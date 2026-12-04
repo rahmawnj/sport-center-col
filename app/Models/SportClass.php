@@ -11,7 +11,7 @@ class SportClass extends Model
     protected $table = 'classes';
 
     protected $fillable = [
-        'facility_id',
+        'sport_id',
         'name',
         'description',
         'duration_minutes',
@@ -28,9 +28,9 @@ class SportClass extends Model
         ];
     }
 
-    public function facility(): BelongsTo
+    public function sport(): BelongsTo
     {
-        return $this->belongsTo(Facility::class);
+        return $this->belongsTo(Sport::class);
     }
 
     public function schedules(): HasMany
