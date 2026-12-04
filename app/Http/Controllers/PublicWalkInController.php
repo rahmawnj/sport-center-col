@@ -102,6 +102,7 @@ class PublicWalkInController extends Controller
         return Inertia::render('walk-in/Index', [
             'sports' => $sports,
             'serverNow' => now()->toIso8601String(),
+            'step' => $request->routeIs('walk-in.form') ? 'form' : 'select',
             'initialSportId' => $initialSport['id'] ?? null,
             'initialCourtId' => $initialCourt['id'] ?? null,
             'initialSelectionLabel' => $initialCourt
