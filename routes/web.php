@@ -119,8 +119,8 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware([EnsureUserRole::class.':Superadmin'])->group(function () {
-        Route::redirect('classes', '/facilities')->name('classes.index');
-        Route::post('facilities/{facility}/classes', [ClassManagementController::class, 'store'])->name('facilities.classes.store');
+        Route::redirect('classes', '/sports')->name('classes.index');
+        Route::post('sports/{sport}/classes', [ClassManagementController::class, 'store'])->name('sports.classes.store');
         Route::put('classes/{sportClass}', [ClassManagementController::class, 'update'])->name('classes.update');
         Route::delete('classes/{sportClass}', [ClassManagementController::class, 'destroy'])->name('classes.destroy');
         Route::post('classes/{sportClass}/schedules', [ClassManagementController::class, 'storeSchedule'])->name('classes.schedules.store');
@@ -129,29 +129,29 @@ Route::middleware(['auth'])->group(function () {
         Route::put('class-schedules/{schedule}/status', [ClassManagementController::class, 'updateScheduleStatus'])->name('class-schedules.status');
         Route::put('session-participants/{participant}/attendance', [ClassManagementController::class, 'updateParticipantAttendance'])->name('session-participants.attendance');
 
-        Route::post('facilities/{facility}/booking-time-slots', [BookingTimeSlotController::class, 'store'])->name('facilities.booking-time-slots.store');
-        Route::put('facilities/{facility}/booking-time-slots/{bookingTimeSlot}', [BookingTimeSlotController::class, 'update'])->name('facilities.booking-time-slots.update');
-        Route::delete('facilities/{facility}/booking-time-slots/{bookingTimeSlot}', [BookingTimeSlotController::class, 'destroy'])->name('facilities.booking-time-slots.destroy');
+        Route::post('sports/{sport}/booking-time-slots', [BookingTimeSlotController::class, 'store'])->name('sports.booking-time-slots.store');
+        Route::put('sports/{sport}/booking-time-slots/{bookingTimeSlot}', [BookingTimeSlotController::class, 'update'])->name('sports.booking-time-slots.update');
+        Route::delete('sports/{sport}/booking-time-slots/{bookingTimeSlot}', [BookingTimeSlotController::class, 'destroy'])->name('sports.booking-time-slots.destroy');
 
-        Route::get('facilities', [FacilityController::class, 'index'])->name('facilities.index');
-        Route::post('facilities', [FacilityController::class, 'store'])->name('facilities.store');
-        Route::get('facilities/{facility}', [FacilityController::class, 'show'])->name('facilities.show');
-        Route::patch('facilities/{facility}/capabilities', [FacilityController::class, 'updateCapabilities'])->name('facilities.capabilities.update');
-        Route::post('facilities/{facility}/walk-in/pricing-rules', [FacilityWalkInController::class, 'storePricingRule'])->name('facilities.walk-in.pricing-rules.store');
+        Route::get('sports', [FacilityController::class, 'index'])->name('sports.index');
+        Route::post('sports', [FacilityController::class, 'store'])->name('sports.store');
+        Route::get('sports/{sport}', [FacilityController::class, 'show'])->name('sports.show');
+        Route::patch('sports/{sport}/capabilities', [FacilityController::class, 'updateCapabilities'])->name('sports.capabilities.update');
+        Route::post('sports/{sport}/walk-in/pricing-rules', [FacilityWalkInController::class, 'storePricingRule'])->name('sports.walk-in.pricing-rules.store');
         Route::put('walk-in/pricing-rules/{rule}', [FacilityWalkInController::class, 'updatePricingRule'])->name('walk-in.pricing-rules.update');
         Route::delete('walk-in/pricing-rules/{rule}', [FacilityWalkInController::class, 'destroyPricingRule'])->name('walk-in.pricing-rules.destroy');
-        Route::put('facilities/{facility}', [FacilityController::class, 'update'])->name('facilities.update');
-        Route::delete('facilities/{facility}', [FacilityController::class, 'destroy'])->name('facilities.destroy');
+        Route::put('sports/{sport}', [FacilityController::class, 'update'])->name('sports.update');
+        Route::delete('sports/{sport}', [FacilityController::class, 'destroy'])->name('sports.destroy');
 
-        Route::post('facilities/{facility}/packages', [PackageController::class, 'store'])->name('packages.store');
+        Route::post('sports/{sport}/packages', [PackageController::class, 'store'])->name('packages.store');
         Route::put('packages/{package}', [PackageController::class, 'update'])->name('packages.update');
         Route::delete('packages/{package}', [PackageController::class, 'destroy'])->name('packages.destroy');
 
-        Route::post('facilities/{facility}/courts', [CourtController::class, 'store'])->name('courts.store');
+        Route::post('sports/{sport}/courts', [CourtController::class, 'store'])->name('courts.store');
         Route::put('courts/{court}', [CourtController::class, 'update'])->name('courts.update');
         Route::delete('courts/{court}', [CourtController::class, 'destroy'])->name('courts.destroy');
 
-        Route::post('facilities/{facility}/devices', [DeviceController::class, 'store'])->name('devices.store');
+        Route::post('sports/{sport}/devices', [DeviceController::class, 'store'])->name('devices.store');
         Route::put('devices/{device}', [DeviceController::class, 'update'])->name('devices.update');
         Route::delete('devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
 
@@ -167,7 +167,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('members/{member}', [MemberController::class, 'update'])->name('members.update');
         Route::delete('members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
 
-        Route::redirect('membership-packages', '/facilities')->name('membership-packages.index');
+        Route::redirect('membership-packages', '/sports')->name('membership-packages.index');
         Route::post('membership-packages', [MembershipPackageController::class, 'store'])->name('membership-packages.store');
         Route::put('membership-packages/{package}', [MembershipPackageController::class, 'update'])->name('membership-packages.update');
         Route::delete('membership-packages/{package}', [MembershipPackageController::class, 'destroy'])->name('membership-packages.destroy');
@@ -185,7 +185,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('trainers/{trainer}', [TrainerController::class, 'update'])->name('trainers.update');
         Route::delete('trainers/{trainer}', [TrainerController::class, 'destroy'])->name('trainers.destroy');
 
-        Route::redirect('trainer-packages', '/facilities')->name('trainer-packages.index');
+        Route::redirect('trainer-packages', '/sports')->name('trainer-packages.index');
         Route::get('membership-trainers', [TrainerPackageController::class, 'membershipTrainers'])->name('membership-trainers.index');
         Route::get('membership-trainers/{memberTrainerPackage}', [TrainerPackageController::class, 'membershipTrainerShow'])->name('membership-trainers.show');
         Route::put('membership-trainers/{memberTrainerPackage}/trainer-share', [TrainerPackageController::class, 'updateTrainerShare'])->name('membership-trainers.trainer-share.update');
