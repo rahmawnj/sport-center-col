@@ -54,13 +54,13 @@ const minuteKey = computed(() => {
 });
 
 const sport = ref<Sport | null>(props.sports.find((item) => item.id === props.initialSportId) ?? null);
-const minimumDuration = computed(() => {
-    if (!sport.value) return 60;
+function getMinimumDuration(item: Sport | null): number {
+    if (!item) return 60;
     const value = liveNow.value;
     const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
     const day = dayNames[value.getDay()];
     const minuteOfDay = value.getHours() * 60 + value.getMinutes();
-    const matchingRules = sport.value.pricing_rules
+    const matchingRules = item.pricing_rules
         .filter((rule) => rule.day_of_week === day)
         .filter((rule) => {
             const [startHour, startMinute] = rule.start_time.split(':').map(Number);
@@ -69,7 +69,10 @@ const minimumDuration = computed(() => {
         })
         .sort((a, b) => (a.pricing_type === 'promo' ? 0 : 1) - (b.pricing_type === 'promo' ? 0 : 1));
     return matchingRules[0]?.min_duration_minutes ?? 60;
-});
+}
+// Minimum duration is captured when a sport is selected. It must not change
+// while the customer is choosing a duration, otherwise the selection can jump.
+const minimumDuration = ref(getMinimumDuration(sport.value));
 const duration = ref(minimumDuration.value);
 const durationOptions = computed(() => {
     const options: number[] = [];
@@ -100,10 +103,6 @@ const availableCourts = computed(() => quote.value?.courts.filter((court) => cou
 const selectedCourt = computed(() => availableCourts.value.find((court) => court.id === selectedCourtId.value) ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
 
-watch(minimumDuration, (value) => {
-    if (duration.value < value) duration.value = Math.min(value, 300);
-    if (duration.value > 300) duration.value = 300;
-});
 watch([() => sport.value?.id, duration, minuteKey], () => {
     if (sport.value) void checkPrice();
     else {
@@ -118,6 +117,8 @@ const canSubmit = computed(() => !!sport.value && !!quote.value
 
 function selectSport(item: Sport) {
     sport.value = item;
+    minimumDuration.value = Math.min(getMinimumDuration(item), 300);
+    duration.value = minimumDuration.value;
     quote.value = null;
     selectedCourtId.value = null;
     quoteError.value = '';
