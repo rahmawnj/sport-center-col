@@ -67,7 +67,7 @@ class ReportController extends Controller
         $base = UserMembership::query()
             ->with([
                 'user.memberProfile',
-                'package.facility',
+                'package.sport',
                 'transaction',
             ])
             ->when($from, fn (Builder $query) => $query->whereDate('user_memberships.created_at', '>=', $from))
@@ -94,7 +94,7 @@ class ReportController extends Controller
                 'customer_name' => $membership->user?->name ?? $membership->transaction?->guest_name ?? '—',
                 'member_code' => $membership->user?->memberProfile?->member_code,
                 'package_name' => $membership->package?->name ?? '—',
-                'facility_name' => $membership->package?->facility?->name ?? '—',
+                'sport_name' => $membership->package?->sport?->name ?? '—',
                 'start_date' => $membership->start_date?->toDateString(),
                 'end_date' => $membership->end_date?->toDateString(),
                 'membership_status' => $membership->status,
@@ -110,7 +110,7 @@ class ReportController extends Controller
     private function trainerReport(string $type, ?string $from, ?string $to): Response
     {
         $base = MemberTrainerPackage::query()
-            ->with(['transaction', 'trainer', 'trainerPackage', 'facility', 'user.memberProfile'])
+            ->with(['transaction', 'trainer', 'trainerPackage', 'sport', 'user.memberProfile'])
             ->when($from, fn (Builder $query) => $query->whereDate('member_trainer_packages.created_at', '>=', $from))
             ->when($to, fn (Builder $query) => $query->whereDate('member_trainer_packages.created_at', '<=', $to));
 
@@ -135,7 +135,7 @@ class ReportController extends Controller
                 'member_code' => $item->user?->memberProfile?->member_code,
                 'trainer_name' => $item->trainer?->name ?? '—',
                 'package_name' => $item->trainerPackage?->name ?? '—',
-                'facility_name' => $item->facility?->name ?? '—',
+                'sport_name' => $item->sport?->name ?? '—',
                 'purchase_status' => $item->status,
                 'payment_status' => $this->paymentStatus($item->transaction?->payment_status),
                 'payment_method' => $item->transaction?->payment_method,
@@ -149,7 +149,7 @@ class ReportController extends Controller
     private function bookingReport(string $type, ?string $from, ?string $to): Response
     {
         $base = Booking::query()
-            ->with(['court.facility', 'user.memberProfile'])
+            ->with(['court.sport', 'user.memberProfile'])
             ->when($from, fn (Builder $query) => $query->whereDate('bookings.created_at', '>=', $from))
             ->when($to, fn (Builder $query) => $query->whereDate('bookings.created_at', '<=', $to));
 
@@ -179,7 +179,7 @@ class ReportController extends Controller
                     'invoice_number' => $transaction?->invoice_number ?? $invoice,
                     'customer_name' => $booking->user?->name ?? $booking->guest_name ?? 'Umum',
                     'member_code' => $booking->user?->memberProfile?->member_code,
-                    'facility_name' => $booking->court?->facility?->name ?? '—',
+                    'sport_name' => $booking->court?->sport?->name ?? '—',
                     'court_name' => $booking->court?->name ?? '—',
                     'booking_date' => $booking->date?->toDateString(),
                     'start_time' => substr((string) $booking->start_time, 0, 5),
@@ -200,7 +200,7 @@ class ReportController extends Controller
         $base = SessionParticipant::query()
             ->with([
                 'user.memberProfile',
-                'schedule.sportClass.facility',
+                'schedule.sportClass.sport',
                 'schedule.trainer',
                 'transaction',
             ])
@@ -226,7 +226,7 @@ class ReportController extends Controller
                 'customer_name' => $participant->user?->name ?? $participant->guest_name ?? $participant->transaction?->guest_name ?? 'Umum',
                 'member_code' => $participant->user?->memberProfile?->member_code,
                 'class_name' => $participant->schedule?->sportClass?->name ?? '—',
-                'facility_name' => $participant->schedule?->sportClass?->facility?->name ?? '—',
+                'sport_name' => $participant->schedule?->sportClass?->sport?->name ?? '—',
                 'trainer_name' => $participant->schedule?->trainer?->name ?? '—',
                 'session_date' => $participant->session_date?->toDateString(),
                 'start_time' => substr((string) $participant->schedule?->start_time, 0, 5),
@@ -244,22 +244,22 @@ class ReportController extends Controller
     private function walkInReport(string $type, ?string $from, ?string $to): Response
     {
         $base = FacilityUsageSession::query()
-            ->with(['transaction.user', 'facility', 'court'])
+            ->with(['transaction.user', 'sport', 'court'])
             ->whereHas('transaction', fn (Builder $query) => $query->where('transactionable_type', 'walk_in'))
-            ->when($from, fn (Builder $query) => $query->whereDate('facility_usage_sessions.created_at', '>=', $from))
-            ->when($to, fn (Builder $query) => $query->whereDate('facility_usage_sessions.created_at', '<=', $to));
+            ->when($from, fn (Builder $query) => $query->whereDate('sport_usage_sessions.created_at', '>=', $from))
+            ->when($to, fn (Builder $query) => $query->whereDate('sport_usage_sessions.created_at', '<=', $to));
 
-        $aggregate = DB::table('facility_usage_sessions')
-            ->join('transactions', 'transactions.id', '=', 'facility_usage_sessions.transaction_id')
+        $aggregate = DB::table('sport_usage_sessions')
+            ->join('transactions', 'transactions.id', '=', 'sport_usage_sessions.transaction_id')
             ->where('transactions.transactionable_type', 'walk_in');
-        $this->applyJoinedDateFilter($aggregate, $from, $to, 'facility_usage_sessions.created_at');
+        $this->applyJoinedDateFilter($aggregate, $from, $to, 'sport_usage_sessions.created_at');
         $summary = [
-            'count' => (clone $aggregate)->count('facility_usage_sessions.id'),
+            'count' => (clone $aggregate)->count('sport_usage_sessions.id'),
             'paid' => (float) (clone $aggregate)->whereIn('transactions.payment_status', ['fully_paid', 'paid'])->sum('transactions.total_amount'),
             'pending' => (float) (clone $aggregate)->whereIn('transactions.payment_status', ['unpaid', 'dp_paid'])->sum('transactions.total_amount'),
         ];
 
-        $rows = $base->latest('facility_usage_sessions.created_at')
+        $rows = $base->latest('sport_usage_sessions.created_at')
             ->paginate(10)
             ->withQueryString()
             ->through(fn (FacilityUsageSession $session) => [
@@ -267,7 +267,7 @@ class ReportController extends Controller
                 'transaction_id' => $session->transaction?->id,
                 'invoice_number' => $session->transaction?->invoice_number,
                 'customer_name' => $session->transaction?->user?->name ?? $session->transaction?->guest_name ?? 'Umum',
-                'facility_name' => $session->facility?->name ?? '—',
+                'sport_name' => $session->sport?->name ?? '—',
                 'court_name' => $session->court?->name ?? 'Tanpa lapangan',
                 'start_date' => $session->start_time?->toDateString(),
                 'start_time' => $session->start_time?->format('H:i'),
