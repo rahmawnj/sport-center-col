@@ -20,7 +20,7 @@ class TrainerIncomeDemoSeeder extends Seeder
     public function run(): void
     {
         $trainers = Trainer::query()
-            ->with('facilities:id')
+            ->with('sports:id')
             ->orderBy('id')
             ->get();
 
@@ -47,13 +47,13 @@ class TrainerIncomeDemoSeeder extends Seeder
         $createdSessions = 0;
 
         foreach ($trainers as $trainerIndex => $trainer) {
-            $trainerFacilityId = $trainer->facilities->first()?->id;
+            $trainerSportId = $trainer->sports->first()?->id;
 
             // Utamakan paket pada fasilitas trainer. Jika belum tersedia,
             // gunakan paket aktif yang ada agar semua akun trainer tetap punya
             // data demo pendapatan untuk diuji.
             $trainerPackage = $packages->first(
-                fn (TrainerPackage $package) => (int) $package->facility_id === (int) $trainerFacilityId
+                fn (TrainerPackage $package) => (int) $package->sport_id === (int) $trainerSportId
             ) ?? $packages->first();
 
             $member = User::firstOrNew([
@@ -86,7 +86,7 @@ class TrainerIncomeDemoSeeder extends Seeder
                 'trainer_package_id' => $trainerPackage->id,
             ]);
 
-            $memberPackage->facility_id = $trainerPackage->facility_id;
+            $memberPackage->sport_id = $trainerPackage->sport_id;
             $memberPackage->start_date = $startDate->toDateString();
             $memberPackage->expires_at = $endDate->toDateString();
             $memberPackage->total_sessions = $totalSessions;
