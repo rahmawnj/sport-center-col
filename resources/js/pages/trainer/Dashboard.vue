@@ -12,7 +12,7 @@ type Schedule = {
 };
 
 const props = defineProps<{
-    trainer: { name: string; specialty: string | null; photo_url: string | null; facilities: string[] };
+    trainer: { name: string; specialty: string | null; photo_url: string | null; sports: string[] };
     stats: {
         total_members: number; remaining_sessions: number;
         earned_income: number; potential_income: number;
@@ -47,7 +47,7 @@ const date = (value: string) => new Date(value + 'T00:00:00').toLocaleDateString
             <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Pantau jadwal latihan yang dibuat admin, konfirmasi kehadiran, lihat member binaan, dan cek pendapatan dari sesi yang sudah berhasil.</p>
             <div class="mt-5 flex flex-wrap gap-2">
                 <span v-if="props.trainer.specialty" class="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold">{{ props.trainer.specialty }}</span>
-                <span v-for="facility in props.trainer.facilities" :key="facility" class="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs">{{ facility }}</span>
+                <span v-for="sport in props.trainer.sports" :key="sport" class="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs">{{ sport }}</span>
             </div>
         </section>
 
