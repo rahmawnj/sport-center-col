@@ -13,7 +13,7 @@ type IncomeItem = {
     end_time: string;
     member: string;
     package: string;
-    facility: string | null;
+    sport: string | null;
     share_percentage: number;
     earned_amount: number;
 };
@@ -200,7 +200,7 @@ const date = (value: string) => new Date(value + 'T00:00:00').toLocaleDateString
                             <td class="whitespace-nowrap px-5 py-4 font-medium text-slate-700">{{ date(item.date) }}</td>
                             <td class="px-5 py-4">
                                 <p class="font-semibold text-slate-900">{{ item.member }}</p>
-                                <p class="mt-1 text-xs text-slate-500">{{ item.package }}<span v-if="item.facility"> · {{ item.facility }}</span></p>
+                                <p class="mt-1 text-xs text-slate-500">{{ item.package }}<span v-if="item.sport"> · {{ item.sport }}</span></p>
                             </td>
                             <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ item.start_time }}–{{ item.end_time }}</td>
                             <td class="px-5 py-4 text-right text-slate-600">{{ item.share_percentage }}%</td>
