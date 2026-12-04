@@ -31,7 +31,7 @@ import type { NavGroup, NavItem } from '@/types';
 const items: (NavItem | NavGroup)[] = [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
     { title: 'Monitoring', href: '/monitoring', icon: Activity },
-    { title: 'Olahraga', href: '/facilities', icon: Building2 },
+    { title: 'Olahraga', href: '/sports', icon: Building2 },
     {
         title: 'Users',
         icon: Users,
