@@ -63,7 +63,7 @@ class TrainerDashboardController extends Controller
     {
         $trainer = $this->trainerFor($request)->load('user:id,image_profile');
         $packages = MemberTrainerPackage::query()
-            ->with(['user:id,name,email', 'trainerPackage:id,name,price,trainer_share_percentage', 'facility:id,name'])
+            ->with(['user:id,name,email', 'trainerPackage:id,name,price,trainer_share_percentage', 'sport:id,name'])
             ->where('trainer_id', $trainer->id)
             ->latest()
             ->get();
@@ -99,7 +99,7 @@ class TrainerDashboardController extends Controller
                 'name' => $trainer->name,
                 'specialty' => $trainer->specialty,
                 'photo_url' => $trainer->user?->image_profile ? Storage::disk('public')->url($trainer->user->image_profile) : null,
-                'facilities' => $trainer->facilities()->pluck('name')->all(),
+                'sports' => $trainer->sports()->pluck('name')->all(),
             ],
             'stats' => [
                 'total_members' => $packages->whereNotIn('status', ['cancelled'])->unique('user_id')->count(),
@@ -116,7 +116,7 @@ class TrainerDashboardController extends Controller
                 'id' => $package->id,
                 'member' => $package->user?->name ?? 'Member',
                 'package' => $package->trainerPackage?->name ?? 'Paket Trainer',
-                'facility' => $package->facility?->name,
+                'sport' => $package->sport?->name,
                 'used_sessions' => $package->used_sessions,
                 'total_sessions' => $package->total_sessions,
                 'status' => $this->packageStatus($package),
@@ -139,7 +139,7 @@ class TrainerDashboardController extends Controller
             ->with([
                 'memberTrainerPackage.user:id,name',
                 'memberTrainerPackage.trainerPackage:id,name,price,trainer_share_percentage',
-                'memberTrainerPackage.facility:id,name',
+                'memberTrainerPackage.sport:id,name',
             ])
             ->where('status', 'completed')
             ->whereHas('memberTrainerPackage', fn ($builder) => $builder->where('trainer_id', $trainer->id))
@@ -164,7 +164,7 @@ class TrainerDashboardController extends Controller
                 'end_time' => substr((string) $schedule->end_time, 0, 5),
                 'member' => $package?->user?->name ?? 'Member',
                 'package' => $trainerPackage?->name ?? 'Paket trainer',
-                'facility' => $package?->facility?->name,
+                'sport' => $package?->sport?->name,
                 'share_percentage' => $percentage,
                 'earned_amount' => round($perSession, 2),
             ];
@@ -203,7 +203,7 @@ class TrainerDashboardController extends Controller
             ->with([
                 'memberTrainerPackage.user:id,name,email',
                 'memberTrainerPackage.trainerPackage:id,name',
-                'memberTrainerPackage.facility:id,name',
+                'memberTrainerPackage.sport:id,name',
             ])
             ->whereHas('memberTrainerPackage', fn ($query) => $query->where('trainer_id', $trainer->id))
             ->when($status !== '', fn ($query) => $query->where('status', $status))
@@ -219,7 +219,7 @@ class TrainerDashboardController extends Controller
                 'member' => $schedule->memberTrainerPackage?->user?->name ?? 'Member',
                 'email' => $schedule->memberTrainerPackage?->user?->email,
                 'package' => $schedule->memberTrainerPackage?->trainerPackage?->name ?? 'Paket trainer',
-                'facility' => $schedule->memberTrainerPackage?->facility?->name,
+                'sport' => $schedule->memberTrainerPackage?->sport?->name,
                 'date' => $schedule->session_date?->toDateString(),
                 'start_time' => substr((string) $schedule->start_time, 0, 5),
                 'end_time' => substr((string) $schedule->end_time, 0, 5),
@@ -245,7 +245,7 @@ class TrainerDashboardController extends Controller
     {
         $trainer = $this->trainerFor($request);
 
-        $members = MemberTrainerPackage::with(['user:id,name,email', 'trainerPackage:id,name', 'facility:id,name'])
+        $members = MemberTrainerPackage::with(['user:id,name,email', 'trainerPackage:id,name', 'sport:id,name'])
             ->where('trainer_id', $trainer->id)
             ->latest()
             ->paginate(10)
@@ -255,7 +255,7 @@ class TrainerDashboardController extends Controller
                 'member' => $package->user?->name ?? 'Member',
                 'email' => $package->user?->email,
                 'package' => $package->trainerPackage?->name ?? 'Paket Trainer',
-                'facility' => $package->facility?->name,
+                'sport' => $package->sport?->name,
                 'start_date' => $package->start_date?->toDateString(),
                 'expires_at' => $package->expires_at?->toDateString(),
                 'used_sessions' => $package->used_sessions,
@@ -275,7 +275,7 @@ class TrainerDashboardController extends Controller
         $memberTrainerPackage->load([
             'user:id,name,email',
             'trainerPackage:id,name,total_sessions,duration_days,price,trainer_share_percentage',
-            'facility:id,name',
+            'sport:id,name',
         ]);
 
         $schedules = TrainerSessionSchedule::query()
@@ -296,7 +296,7 @@ class TrainerDashboardController extends Controller
                 'member' => $memberTrainerPackage->user?->name ?? 'Member',
                 'email' => $memberTrainerPackage->user?->email,
                 'package' => $memberTrainerPackage->trainerPackage?->name ?? 'Paket Trainer',
-                'facility' => $memberTrainerPackage->facility?->name,
+                'sport' => $memberTrainerPackage->sport?->name,
                 'start_date' => $memberTrainerPackage->start_date?->toDateString(),
                 'expires_at' => $memberTrainerPackage->expires_at?->toDateString(),
                 'total_sessions' => $memberTrainerPackage->total_sessions,
@@ -323,7 +323,7 @@ class TrainerDashboardController extends Controller
 
     public function profile(Request $request): Response
     {
-        $trainer = $this->trainerFor($request)->load(['user:id,name,email', 'facilities:id,name']);
+        $trainer = $this->trainerFor($request)->load(['user:id,name,email', 'sports:id,name']);
 
         return Inertia::render('trainer/Profile', [
             'profile' => [
@@ -331,7 +331,7 @@ class TrainerDashboardController extends Controller
                 'email' => $trainer->user?->email,
                 'specialty' => $trainer->specialty,
                 'photo_url' => $trainer->user?->image_profile ? Storage::disk('public')->url($trainer->user->image_profile) : null,
-                'facilities' => $trainer->facilities->pluck('name')->all(),
+                'sports' => $trainer->sports->pluck('name')->all(),
             ],
         ]);
     }
