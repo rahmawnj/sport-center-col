@@ -7,8 +7,8 @@ import { Label } from '@/components/ui/label';
 
 type Participant = { id:number; name:string; status:string; session_date:string };
 type Schedule = { id:number; trainer_id:number|null; trainer:string|null; day:string; start_time:string; end_time:string; capacity:number|null; effective_capacity:number; registered_count:number; price:number; is_active:boolean; participants:Participant[] };
-type SportClass = { id:number; facility_id:number; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:Schedule[] };
-const props=defineProps<{facilityId:number; facilityName:string; classes:SportClass[]; trainers:{id:number;name:string}[]}>();
+type SportClass = { id:number; sport_id:number; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:Schedule[] };
+const props=defineProps<{sportId:number; sportName:string; classes:SportClass[]; trainers:{id:number;name:string}[]}>();
 const days=[{value:'monday',label:'Senin'},{value:'tuesday',label:'Selasa'},{value:'wednesday',label:'Rabu'},{value:'thursday',label:'Kamis'},{value:'friday',label:'Jumat'},{value:'saturday',label:'Sabtu'},{value:'sunday',label:'Minggu'}];
 const dayLabel=(day:string)=>days.find(d=>d.value===day)?.label??day;
 const timeToMinutes=(value:string)=>{const [h,m]=value.slice(0,5).split(':').map(Number);return h*60+m;};
@@ -32,7 +32,7 @@ const groupedParticipants = (participants: Participant[]) => {
 const dateLabel=(v:string)=>new Date(v+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'short',year:'numeric'});
 function endTime(start:string,duration:number){const [h,m]=start.split(':').map(Number);const t=h*60+m+duration;return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
 function openClass(item?:SportClass){editingClass.value=item?.id??null;classForm.clearErrors();classForm.name=item?.name??'';classForm.description=item?.description??'';classForm.duration_minutes=String(item?.duration_minutes??60);classForm.default_capacity=String(item?.default_capacity??10);classForm.is_active=item?.is_active??true;classDialog.value=true;}
-function saveClass(){const opts={preserveScroll:true,onSuccess:()=>classDialog.value=false};if(editingClass.value)classForm.put('/classes/'+editingClass.value,opts);else classForm.post('/facilities/'+props.facilityId+'/classes',opts);}
+function saveClass(){const opts={preserveScroll:true,onSuccess:()=>classDialog.value=false};if(editingClass.value)classForm.put('/classes/'+editingClass.value,opts);else classForm.post('/sports/'+props.sportId+'/classes',opts);}
 function removeClass(item:SportClass){if(confirm('Hapus master kelas '+item.name+'?'))router.delete('/classes/'+item.id,{preserveScroll:true});}
 function openSchedule(item:SportClass,s?:Schedule){scheduleClassId.value=item.id;editingSchedule.value=s?.id??null;scheduleForm.clearErrors();scheduleForm.trainer_id=String(s?.trainer_id??'');scheduleForm.day=s?.day??'monday';scheduleForm.start_time=s?.start_time??'08:00';scheduleForm.end_time=s?.end_time??endTime('08:00',item.duration_minutes);scheduleForm.capacity=s?.capacity==null?'':String(s.capacity);scheduleForm.price=String(s?.price??0);scheduleForm.is_active=s?.is_active??true;scheduleDialog.value=true;}
 function saveSchedule(){const item=props.classes.find(c=>c.id===scheduleClassId.value);if(!item)return;const data={...scheduleForm.data(),trainer_id:scheduleForm.trainer_id||null,capacity:scheduleForm.capacity||null};const opts={preserveScroll:true,onSuccess:()=>scheduleDialog.value=false};if(editingSchedule.value)router.put('/class-schedules/'+editingSchedule.value,data,opts);else router.post('/classes/'+item.id+'/schedules',data,opts);}
@@ -45,7 +45,7 @@ function setAttendance(id:number,status:'attended'|'no_show'){router.put('/sessi
 <template>
 <section class="space-y-4">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <div><h2 class="font-semibold">Kelas & Jadwal</h2><p class="text-sm text-muted-foreground">Kelola kelas dan jadwal rutin mingguan untuk {{props.facilityName}}.</p></div>
+    <div><h2 class="font-semibold">Kelas & Jadwal</h2><p class="text-sm text-muted-foreground">Kelola kelas dan jadwal rutin mingguan untuk {{props.sportName}}.</p></div>
     <Button size="sm" @click="openClass()"><span class="mr-1">+</span>Tambah kelas</Button>
   </div>
   <div v-if="!classes.length" class="rounded-2xl border border-dashed bg-card p-8 text-center"><p class="font-medium">Belum ada kelas</p><p class="mt-1 text-sm text-muted-foreground">Tambahkan kelas seperti Yoga, Zumba, atau Swimming.</p></div>
@@ -124,7 +124,7 @@ function setAttendance(id:number,status:'attended'|'no_show'){router.put('/sessi
 
 <div v-if="classDialog" class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" @click.self="classDialog=false">
   <form class="w-full max-w-lg space-y-4 rounded-2xl border bg-background p-6 shadow-xl" @submit.prevent="saveClass">
-    <div><h3 class="text-lg font-semibold">{{editingClass?'Edit master kelas':'Tambah master kelas'}}</h3><p class="text-sm text-muted-foreground">Fasilitas: {{props.facilityName}}</p></div>
+    <div><h3 class="text-lg font-semibold">{{editingClass?'Edit master kelas':'Tambah master kelas'}}</h3><p class="text-sm text-muted-foreground">Fasilitas: {{props.sportName}}</p></div>
     <div class="space-y-1"><Label>Nama kelas</Label><Input v-model="classForm.name" required/><p v-if="classForm.errors.name" class="text-xs text-destructive">{{classForm.errors.name}}</p></div>
     <div class="space-y-1"><Label>Deskripsi</Label><textarea v-model="classForm.description" rows="3" class="w-full rounded-md border bg-background p-3 text-sm"/></div>
     <div class="grid grid-cols-2 gap-3"><div class="space-y-1"><Label>Durasi (menit)</Label><Input v-model="classForm.duration_minutes" type="number" min="1" max="600" required/></div><div class="space-y-1"><Label>Kapasitas default</Label><Input v-model="classForm.default_capacity" type="number" min="1" required/></div></div>
