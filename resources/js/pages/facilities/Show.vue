@@ -15,7 +15,7 @@ import {
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FormSelect from '@/components/FormSelect.vue';
-import FacilityClasses from '@/components/FacilityClasses.vue';
+import SportClasses from '@/components/SportClasses.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,7 +28,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-type FacilityStatus = 'active' | 'maintenance' | 'inactive';
+type SportStatus = 'active' | 'maintenance' | 'inactive';
 type CourtStatus = 'available' | 'maintenance' | 'inactive';
 type DeviceStatus = 'active' | 'maintenance' | 'inactive';
 type Device = {
@@ -87,7 +87,7 @@ type WalkInPricingRule = { id: number; day_of_week: WalkInDay; pricing_type: 're
 type BookingDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 type BookingTimeSlot = { id: number; day: BookingDay; start_time: string; end_time: string; price: number; is_active: boolean };
 type Props = {
-    facility: {
+    sport: {
         id: number;
         name: string;
         slug: string;
@@ -98,12 +98,12 @@ type Props = {
         has_membership: boolean;
         trainer_packages: TrainerPackage[];
         turnaround_minutes: number;
-        status: FacilityStatus;
+        status: SportStatus;
         created_at: string | null;
         courts: Court[];
         packages: Package[];
         trainers: Trainer[];
-        classes: { id:number; facility_id:number; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:{ id:number; trainer_id:number|null; trainer:string|null; date:string; start_time:string; end_time:string; capacity:number|null; effective_capacity:number; registered_count:number; price:number; status:string; participants:{id:number;name:string;status:string}[] }[] }[];
+        classes: { id:number; sport_id:number; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:{ id:number; trainer_id:number|null; trainer:string|null; date:string; start_time:string; end_time:string; capacity:number|null; effective_capacity:number; registered_count:number; price:number; status:string; participants:{id:number;name:string;status:string}[] }[] }[];
         devices: Device[];
         booking_time_slots: BookingTimeSlot[];
         walk_in_pricing_rules: WalkInPricingRule[];
@@ -113,12 +113,12 @@ type Props = {
 const props = defineProps<Props>();
 
 const activeTab = ref('general');
-const facilityTabs = computed(() => [
+const sportTabs = computed(() => [
     { value: 'general', label: 'General' },
-    ...(props.facility.has_booking ? [{ value: 'booking', label: 'Booking' }] : []),
-    ...(props.facility.has_walk_in ? [{ value: 'walk_in', label: 'Walk-in' }] : []),
-    ...(props.facility.has_membership ? [{ value: 'membership', label: 'Membership' }] : []),
-    ...(props.facility.has_session ? [{ value: 'session', label: 'Sesi Kelas' }] : []),
+    ...(props.sport.has_booking ? [{ value: 'booking', label: 'Booking' }] : []),
+    ...(props.sport.has_walk_in ? [{ value: 'walk_in', label: 'Walk-in' }] : []),
+    ...(props.sport.has_membership ? [{ value: 'membership', label: 'Membership' }] : []),
+    ...(props.sport.has_session ? [{ value: 'session', label: 'Sesi Kelas' }] : []),
 ]);
 
 const editingWalkInPricing = ref<WalkInPricingRule | null>(null);
@@ -177,7 +177,7 @@ function submitWalkInPricing() {
     if (editingWalkInPricing.value) {
         walkInPricingForm.transform(() => payload).put('/walk-in/pricing-rules/' + editingWalkInPricing.value.id, options);
     } else {
-        walkInPricingForm.transform(() => payload).post('/facilities/' + props.facility.id + '/walk-in/pricing-rules', options);
+        walkInPricingForm.transform(() => payload).post('/sports/' + props.sport.id + '/walk-in/pricing-rules', options);
     }
 }
 function editWalkInPricing(rule: WalkInPricingRule) {
@@ -224,7 +224,7 @@ const bookingDays: { value: BookingDay; label: string }[] = [
 ];
 const walkInPricingByDay = computed(() => bookingDays.map((day) => ({
     ...day,
-    rules: props.facility.walk_in_pricing_rules.filter((rule) => rule.day_of_week === day.value).sort((a, b) => {
+    rules: props.sport.walk_in_pricing_rules.filter((rule) => rule.day_of_week === day.value).sort((a, b) => {
         const priority = (type: WalkInPricingRule['pricing_type']) => type === 'promo' ? 0 : type === 'regular' ? 1 : 2;
         return priority(a.pricing_type) - priority(b.pricing_type)
             || (a.start_time ?? '').localeCompare(b.start_time ?? '');
@@ -232,15 +232,15 @@ const walkInPricingByDay = computed(() => bookingDays.map((day) => ({
 })));
 const bookingSlotsByDay = computed(() => bookingDays.map((day) => ({
     ...day,
-    slots: props.facility.booking_time_slots
+    slots: props.sport.booking_time_slots
         .filter((slot) => slot.day === day.value)
         .sort((a, b) => a.start_time.localeCompare(b.start_time)),
 })));
 function getBookingSlotSuggestion(day: BookingDay): { startTime: string | null; previousEnd: string | null } {
-    const latestSlot = props.facility.booking_time_slots.filter((slot) => slot.is_active && slot.day === day).sort((a, b) => b.end_time.localeCompare(a.end_time))[0];
+    const latestSlot = props.sport.booking_time_slots.filter((slot) => slot.is_active && slot.day === day).sort((a, b) => b.end_time.localeCompare(a.end_time))[0];
     if (!latestSlot) return { startTime: '07:00', previousEnd: null };
     const [hours, minutes] = latestSlot.end_time.split(':').map(Number);
-    const total = hours * 60 + minutes + Math.max(0, props.facility.turnaround_minutes);
+    const total = hours * 60 + minutes + Math.max(0, props.sport.turnaround_minutes);
     if (total >= 1440) return { startTime: null, previousEnd: latestSlot.end_time.slice(0, 5) };
     return { startTime: String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0'), previousEnd: latestSlot.end_time.slice(0, 5) };
 }
@@ -274,7 +274,7 @@ function resetBookingSlotForm() {
     bookingSlotForm.is_active = true;
 }
 function submitBookingSlot() {
-    const url = `/facilities/${props.facility.id}/booking-time-slots`;
+    const url = `/sports/${props.sport.id}/booking-time-slots`;
     const options = { preserveScroll: true, onSuccess: resetBookingSlotForm };
     if (bookingSlotEditing.value) {
         bookingSlotForm.put(`${url}/${bookingSlotEditing.value.id}`, options);
@@ -284,11 +284,11 @@ function submitBookingSlot() {
 }
 function removeBookingSlot(slot: BookingTimeSlot) {
     if (!window.confirm(`Hapus rentang jam ${slot.start_time}–${slot.end_time}?`)) return;
-    router.delete(`/facilities/${props.facility.id}/booking-time-slots/${slot.id}`, { preserveScroll: true });
+    router.delete(`/sports/${props.sport.id}/booking-time-slots/${slot.id}`, { preserveScroll: true });
 }
 
 const statusMeta: Record<
-    FacilityStatus,
+    SportStatus,
     { label: string; badge: string; dot: string }
 > = {
     active: {
@@ -374,7 +374,7 @@ const formTitle = computed(() =>
 const formAction = computed(() =>
     editing.value
         ? `/packages/${editing.value.id}`
-        : `/facilities/${props.facility.id}/packages`,
+        : `/sports/${props.sport.id}/packages`,
 );
 const formMethod = computed(() => (editing.value ? 'put' : 'post'));
 
@@ -382,46 +382,46 @@ const info = computed(() => [
     {
         key: 'has_booking',
         label: 'Booking',
-        enabled: props.facility.has_booking,
-        value: props.facility.has_booking ? 'Tersedia' : 'Tidak tersedia',
+        enabled: props.sport.has_booking,
+        value: props.sport.has_booking ? 'Tersedia' : 'Tidak tersedia',
         disabled: false,
     },
     {
         key: 'has_walk_in',
         label: 'Walk-in',
-        enabled: props.facility.has_walk_in,
-        value: props.facility.has_walk_in ? 'Tersedia' : 'Tidak tersedia',
+        enabled: props.sport.has_walk_in,
+        value: props.sport.has_walk_in ? 'Tersedia' : 'Tidak tersedia',
         disabled: false,
     },
     {
         key: 'has_membership',
         label: 'Membership',
-        enabled: props.facility.has_membership,
-        value: props.facility.has_membership ? 'Tersedia' : 'Tidak tersedia',
+        enabled: props.sport.has_membership,
+        value: props.sport.has_membership ? 'Tersedia' : 'Tidak tersedia',
         disabled: false,
     },
     {
         key: 'has_session',
         label: 'Kelas',
-        enabled: props.facility.has_session,
-        value: props.facility.has_session ? 'Tersedia' : 'Tidak tersedia',
+        enabled: props.sport.has_session,
+        value: props.sport.has_session ? 'Tersedia' : 'Tidak tersedia',
         disabled: false,
     },
 ]);
 
 const updatingCapability = ref<string | null>(null);
-const facilityStatusOptions = [
+const sportStatusOptions = [
     { value: 'active', label: 'Aktif' },
     { value: 'maintenance', label: 'Maintenance' },
     { value: 'inactive', label: 'Nonaktif' },
 ];
 
-function updateFacilityStatus(status: string) {
-    if (status === props.facility.status || updatingCapability.value) return;
+function updateSportStatus(status: string) {
+    if (status === props.sport.status || updatingCapability.value) return;
 
     updatingCapability.value = 'status';
     router.patch(
-        `/facilities/${props.facility.id}/capabilities`,
+        `/sports/${props.sport.id}/capabilities`,
         { capability: 'status', status },
         {
             preserveScroll: true,
@@ -437,7 +437,7 @@ function toggleCapability(item: (typeof info.value)[number]) {
 
     updatingCapability.value = item.key;
     router.patch(
-        `/facilities/${props.facility.id}/capabilities`,
+        `/sports/${props.sport.id}/capabilities`,
         { capability: item.key, enabled: !item.enabled },
         {
             preserveScroll: true,
@@ -533,7 +533,7 @@ const showTrainerPackageForm = ref(false);
 const editingTrainerPackage = ref<TrainerPackage | null>(null);
 const trainerPackageForm = useForm({
     name: '',
-    facility_id: String(props.facility.id),
+    sport_id: String(props.sport.id),
     total_sessions: 5,
     duration_days: 30,
     price: '',
@@ -548,7 +548,7 @@ function openTrainerPackageCreate() {
     trainerPackageForm.reset();
     trainerPackageForm.clearErrors();
     trainerPackageForm.name = '';
-    trainerPackageForm.facility_id = String(props.facility.id);
+    trainerPackageForm.sport_id = String(props.sport.id);
     trainerPackageForm.total_sessions = 5;
     trainerPackageForm.duration_days = 30;
     trainerPackageForm.price = '';
@@ -561,7 +561,7 @@ function openTrainerPackageEdit(item: TrainerPackage) {
     editingTrainerPackage.value = item;
     trainerPackageForm.clearErrors();
     trainerPackageForm.name = item.name;
-    trainerPackageForm.facility_id = String(props.facility.id);
+    trainerPackageForm.sport_id = String(props.sport.id);
     trainerPackageForm.total_sessions = item.total_sessions;
     trainerPackageForm.duration_days = item.duration_days;
     trainerPackageForm.price = String(item.price);
@@ -607,7 +607,7 @@ const courtFormTitle = computed(() =>
 const courtFormAction = computed(() =>
     editingCourt.value
         ? `/courts/${editingCourt.value.id}`
-        : `/facilities/${props.facility.id}/courts`,
+        : `/sports/${props.sport.id}/courts`,
 );
 const courtFormMethod = computed(() => (editingCourt.value ? 'put' : 'post'));
 
@@ -644,7 +644,7 @@ const deviceFormKey = ref(0);
 const deviceForm = ref({ status: 'active', court_id: 'none' });
 const deviceCourtOptions = computed(() => [
     { value: 'none', label: 'Seluruh olahraga (tanpa lapangan)' },
-    ...props.facility.courts.map((court) => ({
+    ...props.sport.courts.map((court) => ({
         value: String(court.id),
         label: court.name,
     })),
@@ -680,7 +680,7 @@ const deviceFormTitle = computed(() =>
 const deviceFormAction = computed(() =>
     editingDevice.value
         ? `/devices/${editingDevice.value.id}`
-        : `/facilities/${props.facility.id}/devices`,
+        : `/sports/${props.sport.id}/devices`,
 );
 const deviceFormMethod = computed(() => (editingDevice.value ? 'put' : 'post'));
 
@@ -757,10 +757,10 @@ function promoRange(rule: PricingRule) {
 </script>
 
 <template>
-    <Head :title="`Olahraga · ${props.facility.name}`" />
+    <Head :title="`Olahraga · ${props.sport.name}`" />
     <div class="space-y-6 p-4 md:p-6">
         <Link
-            href="/facilities"
+            href="/sports"
             class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
             <ArrowLeft class="size-4" />
@@ -769,15 +769,15 @@ function promoRange(rule: PricingRule) {
 
         <PageHeader
             eyebrow="Detail olahraga"
-            :title="props.facility.name"
-            :description="`/${props.facility.slug}`"
+            :title="props.sport.name"
+            :description="`/${props.sport.slug}`"
         >
             <div class="flex w-full items-center gap-2 sm:w-40">
                 <span class="shrink-0 text-sm text-muted-foreground sm:hidden">Status</span>
                 <FormSelect
-                    :model-value="props.facility.status"
-                    @update:model-value="updateFacilityStatus"
-                    :options="facilityStatusOptions"
+                    :model-value="props.sport.status"
+                    @update:model-value="updateSportStatus"
+                    :options="sportStatusOptions"
                     :disabled="updatingCapability === 'status'"
                     aria-label="Status olahraga"
                 />
@@ -816,7 +816,7 @@ function promoRange(rule: PricingRule) {
         <div class="w-full overflow-x-auto">
             <div class="inline-flex min-w-max items-center rounded-lg border bg-muted p-1" role="tablist" aria-label="Bagian pengaturan olahraga">
                 <button
-                    v-for="tab in facilityTabs"
+                    v-for="tab in sportTabs"
                     :key="tab.value"
                     type="button"
                     role="tab"
@@ -832,16 +832,16 @@ function promoRange(rule: PricingRule) {
             </div>
         </div>
 
-        <section v-if="props.facility.has_booking && activeTab === 'booking'" class="space-y-3">
+        <section v-if="props.sport.has_booking && activeTab === 'booking'" class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <Clock class="size-4 text-primary" />
                     <h2 class="font-semibold">Master Jam Booking</h2>
-                    <span class="text-sm text-muted-foreground">({{ props.facility.booking_time_slots.length }})</span>
+                    <span class="text-sm text-muted-foreground">({{ props.sport.booking_time_slots.length }})</span>
                 </div>
             </div>
             <p class="text-sm text-muted-foreground">
-                Jam operasional untuk booking online dan kasir. Jeda antar-slot mengikuti pengaturan fasilitas ({{ props.facility.turnaround_minutes }} menit).
+                Jam operasional untuk booking online dan kasir. Jeda antar-slot mengikuti pengaturan fasilitas ({{ props.sport.turnaround_minutes }} menit).
             </p>
             <div class="overflow-hidden rounded-2xl border bg-card shadow-sm">
                 <div v-for="(day, index) in bookingSlotsByDay" :key="day.value" class="border-b last:border-b-0">
@@ -892,7 +892,7 @@ function promoRange(rule: PricingRule) {
 
 
 
-        <section v-if="props.facility.has_walk_in && activeTab === 'walk_in'" class="space-y-4">
+        <section v-if="props.sport.has_walk_in && activeTab === 'walk_in'" class="space-y-4">
             <div>
                 <h2 class="text-lg font-semibold">Pengaturan Walk-in</h2>
                 <p class="text-sm text-muted-foreground">Setiap tarif disimpan terpisah. Promo diprioritaskan saat jamnya bertumpuk dengan Regular.</p>
@@ -1022,7 +1022,7 @@ function promoRange(rule: PricingRule) {
             </div>
         </div>
 
-        <section v-if="props.facility.has_membership && activeTab === 'membership'" class="space-y-5">
+        <section v-if="props.sport.has_membership && activeTab === 'membership'" class="space-y-5">
             <div class="border-b pb-3">
                 <h2 class="text-lg font-semibold">Membership</h2>
                 <p class="text-sm text-muted-foreground">Pengaturan paket keanggotaan dan paket personal trainer untuk olahraga ini.</p>
@@ -1033,7 +1033,7 @@ function promoRange(rule: PricingRule) {
                     <PackageIcon class="size-4 text-primary" />
                     <h2 class="font-semibold">Paket</h2>
                     <span class="text-sm text-muted-foreground"
-                        >({{ props.facility.packages.length }})</span
+                        >({{ props.sport.packages.length }})</span
                     >
                 </div>
                 <Button size="sm" @click="openCreate">
@@ -1043,11 +1043,11 @@ function promoRange(rule: PricingRule) {
             </div>
 
             <div
-                v-if="props.facility.packages.length"
+                v-if="props.sport.packages.length"
                 class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
             >
                 <div
-                    v-for="pkg in props.facility.packages"
+                    v-for="pkg in props.sport.packages"
                     :key="pkg.id"
                     class="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
                 >
@@ -1171,20 +1171,20 @@ function promoRange(rule: PricingRule) {
                 Belum ada paket pada olahraga ini.
             </div>
         </section>
-        <section v-if="props.facility.has_membership" class="space-y-3">
+        <section v-if="props.sport.has_membership" class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <PackageIcon class="size-4 text-primary" />
                     <div>
                         <h2 class="font-semibold">Paket Personal Trainer</h2>
-                        <p class="text-xs text-muted-foreground">Paket latihan khusus untuk olahraga {{ props.facility.name }}.</p>
+                        <p class="text-xs text-muted-foreground">Paket latihan khusus untuk olahraga {{ props.sport.name }}.</p>
                     </div>
-                    <span class="text-sm text-muted-foreground">({{ props.facility.trainer_packages.length }})</span>
+                    <span class="text-sm text-muted-foreground">({{ props.sport.trainer_packages.length }})</span>
                 </div>
                 <Button size="sm" @click="openTrainerPackageCreate"><Plus class="mr-2 size-4" /> Tambah paket trainer</Button>
             </div>
-            <div v-if="props.facility.trainer_packages.length" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                <article v-for="item in props.facility.trainer_packages" :key="item.id" class="rounded-2xl border bg-card p-4 shadow-sm">
+            <div v-if="props.sport.trainer_packages.length" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <article v-for="item in props.sport.trainer_packages" :key="item.id" class="rounded-2xl border bg-card p-4 shadow-sm">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <h3 class="font-semibold">{{ item.name }}</h3>
@@ -1209,8 +1209,8 @@ function promoRange(rule: PricingRule) {
         </section>
         </section>
 
-        <section v-if="props.facility.has_session && activeTab === 'session'" class="space-y-3">
-            <FacilityClasses :facility-id="props.facility.id" :facility-name="props.facility.name" :classes="props.facility.classes" :trainers="props.facility.trainers" />
+        <section v-if="props.sport.has_session && activeTab === 'session'" class="space-y-3">
+            <SportClasses :sport-id="props.sport.id" :sport-name="props.sport.name" :classes="props.sport.classes" :trainers="props.sport.trainers" />
         </section>
 
         <section v-if="activeTab === 'general'" class="space-y-6">
@@ -1220,7 +1220,7 @@ function promoRange(rule: PricingRule) {
                             <Cpu class="size-4 text-primary" />
                             <h2 class="font-semibold">Perangkat</h2>
                             <span class="text-sm text-muted-foreground"
-                                >({{ props.facility.devices.length }})</span
+                                >({{ props.sport.devices.length }})</span
                             >
                         </div>
                         <Button size="sm" @click="openDeviceCreate">
@@ -1230,11 +1230,11 @@ function promoRange(rule: PricingRule) {
                     </div>
         
                     <div
-                        v-if="props.facility.devices.length"
+                        v-if="props.sport.devices.length"
                         class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
                     >
                         <div
-                            v-for="device in props.facility.devices"
+                            v-for="device in props.sport.devices"
                             :key="device.id"
                             class="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm"
                         >
@@ -1321,7 +1321,7 @@ function promoRange(rule: PricingRule) {
                             <LayoutGrid class="size-4 text-primary" />
                             <h2 class="font-semibold">Lapangan</h2>
                             <span class="text-sm text-muted-foreground"
-                                >({{ props.facility.courts.length }})</span
+                                >({{ props.sport.courts.length }})</span
                             >
                         </div>
                         <Button size="sm" @click="openCourtCreate">
@@ -1331,11 +1331,11 @@ function promoRange(rule: PricingRule) {
                     </div>
         
                     <div
-                        v-if="props.facility.courts.length"
+                        v-if="props.sport.courts.length"
                         class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
                     >
                         <div
-                            v-for="court in props.facility.courts"
+                            v-for="court in props.sport.courts"
                             :key="court.id"
                             class="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm"
                         >
@@ -1508,8 +1508,8 @@ function promoRange(rule: PricingRule) {
                             <Label>Trainer Add-on (opsional)</Label>
                             <p class="mt-1 text-xs text-muted-foreground">Pilih pelatih yang dapat ditambahkan saat booking. Harga berlaku satu kali per booking, bukan per jam.</p>
                         </div>
-                        <div v-if="props.facility.trainers.length" class="grid gap-3 sm:grid-cols-2">
-                            <div v-for="trainer in props.facility.trainers" :key="trainer.id" class="rounded-lg border p-3">
+                        <div v-if="props.sport.trainers.length" class="grid gap-3 sm:grid-cols-2">
+                            <div v-for="trainer in props.sport.trainers" :key="trainer.id" class="rounded-lg border p-3">
                                 <label class="flex items-center gap-2 text-sm font-medium">
                                     <input
                                         type="checkbox"
@@ -1729,7 +1729,7 @@ function promoRange(rule: PricingRule) {
                         <p v-if="bookingSlotForm.errors.day" class="text-xs text-destructive">{{ bookingSlotForm.errors.day }}</p>
                         <p class="text-xs text-muted-foreground">
                             <template v-if="getBookingSlotSuggestion(bookingSlotForm.day).previousEnd">
-                                Saran otomatis: {{ getBookingSlotSuggestion(bookingSlotForm.day).startTime ?? 'Tidak tersedia' }} ({{ getBookingSlotSuggestion(bookingSlotForm.day).previousEnd }} + jeda {{ props.facility.turnaround_minutes }} menit).
+                                Saran otomatis: {{ getBookingSlotSuggestion(bookingSlotForm.day).startTime ?? 'Tidak tersedia' }} ({{ getBookingSlotSuggestion(bookingSlotForm.day).previousEnd }} + jeda {{ props.sport.turnaround_minutes }} menit).
                             </template>
                             <template v-else>Belum ada rentang aktif untuk hari ini. Saran awal: 07:00.</template>
                         </p>
@@ -1774,7 +1774,7 @@ function promoRange(rule: PricingRule) {
                         Aktif
                     </label>
                     <p class="text-xs text-muted-foreground">
-                        Slot dibuat otomatis berdasarkan durasi paket. Jeda minimal antar-rentang mengikuti pengaturan fasilitas: {{ props.facility.turnaround_minutes }} menit.
+                        Slot dibuat otomatis berdasarkan durasi paket. Jeda minimal antar-rentang mengikuti pengaturan fasilitas: {{ props.sport.turnaround_minutes }} menit.
                     </p>
                 </div>
                 <div class="flex justify-end gap-2 border-t pt-4">
@@ -2049,11 +2049,11 @@ function promoRange(rule: PricingRule) {
     <div v-if="showTrainerPackageForm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" @click.self="closeTrainerPackageForm">
         <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border bg-background shadow-2xl">
             <div class="flex items-start justify-between border-b p-5">
-                <div><p class="text-sm font-medium text-primary">{{ props.facility.name }}</p><h2 class="mt-1 text-xl font-semibold">{{ trainerPackageTitle }}</h2></div>
+                <div><p class="text-sm font-medium text-primary">{{ props.sport.name }}</p><h2 class="mt-1 text-xl font-semibold">{{ trainerPackageTitle }}</h2></div>
                 <Button variant="ghost" size="icon" @click="closeTrainerPackageForm"><X class="size-4" /></Button>
             </div>
             <form class="space-y-4 p-5" @submit.prevent="saveTrainerPackage">
-                <input v-model="trainerPackageForm.facility_id" type="hidden" />
+                <input v-model="trainerPackageForm.sport_id" type="hidden" />
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="grid gap-2 sm:col-span-2"><Label>Nama paket</Label><Input v-model="trainerPackageForm.name" placeholder="Personal Trainer 10 Sesi" /><p v-if="trainerPackageForm.errors.name" class="text-xs text-destructive">{{ trainerPackageForm.errors.name }}</p></div>
                     <div class="grid gap-2"><Label>Jumlah sesi</Label><Input v-model.number="trainerPackageForm.total_sessions" type="number" min="1" /><p v-if="trainerPackageForm.errors.total_sessions" class="text-xs text-destructive">{{ trainerPackageForm.errors.total_sessions }}</p></div>
