@@ -31,8 +31,8 @@ type TrainerPackage = {
     trainer_share_percentage: number;
     description: string | null;
     is_active: boolean;
-    facility_id: number | null;
-    facility: { id: number; name: string } | null;
+    sport_id: number | null;
+    sport: { id: number; name: string } | null;
 };
 type LinkItem = { url: string | null; label: string; active: boolean };
 type Paginated<T> = {
@@ -44,7 +44,7 @@ type Paginated<T> = {
 };
 const props = defineProps<{
     packages: Paginated<TrainerPackage>;
-    facilities: { id: number; name: string }[];
+    sports: { id: number; name: string }[];
     stats: { total: number; active: number; inactive: number };
 }>();
 
@@ -58,7 +58,7 @@ const showPackageForm = ref(false);
 const editing = ref<TrainerPackage | null>(null);
 const packageForm = useForm({
     name: '',
-    facility_id: '',
+    sport_id: '',
     total_sessions: 5,
     duration_days: 30,
     price: '',
@@ -73,7 +73,7 @@ function openCreatePackage() {
     packageForm.reset();
     packageForm.clearErrors();
     packageForm.name = '';
-    packageForm.facility_id = '';
+    packageForm.sport_id = '';
     packageForm.total_sessions = 5;
     packageForm.duration_days = 30;
     packageForm.price = '';
@@ -86,7 +86,7 @@ function editPackage(item: TrainerPackage) {
     editing.value = item;
     packageForm.clearErrors();
     packageForm.name = item.name;
-    packageForm.facility_id = item.facility_id ? String(item.facility_id) : '';
+    packageForm.sport_id = item.sport_id ? String(item.sport_id) : '';
     packageForm.total_sessions = item.total_sessions;
     packageForm.duration_days = item.duration_days;
     packageForm.price = String(item.price);
@@ -164,7 +164,7 @@ function rupiah(value: string | number) {
                                     {{ item.name }}
                                     <p v-if="item.description" class="mt-0.5 text-xs font-normal text-muted-foreground">{{ item.description }}</p>
                                 </td>
-                                <td class="px-4 py-3">{{ item.facility?.name || 'Belum dipilih' }}</td>
+                                <td class="px-4 py-3">{{ item.sport?.name || 'Belum dipilih' }}</td>
                                 <td class="px-4 py-3">{{ item.total_sessions }} sesi</td>
                                 <td class="px-4 py-3">{{ item.duration_days }} hari</td>
                                 <td class="px-4 py-3 font-medium">{{ rupiah(item.price) }}</td>
@@ -212,7 +212,7 @@ function rupiah(value: string | number) {
             <form class="space-y-4 p-5" @submit.prevent="savePackage">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="grid gap-2 sm:col-span-2"><Label>Nama paket</Label><Input v-model="packageForm.name" placeholder="Personal Trainer 10 Sesi" /><p v-if="packageForm.errors.name" class="text-xs text-destructive">{{ packageForm.errors.name }}</p></div>
-                    <div class="grid gap-2 sm:col-span-2"><Label>Olahraga paket</Label><select v-model="packageForm.facility_id" required class="h-10 rounded-md border bg-background px-3 text-sm"><option value="">Pilih olahraga</option><option v-for="facility in facilities" :key="facility.id" :value="String(facility.id)">{{ facility.name }}</option></select><p v-if="packageForm.errors.facility_id" class="text-xs text-destructive">{{ packageForm.errors.facility_id }}</p></div>
+                    <div class="grid gap-2 sm:col-span-2"><Label>Olahraga paket</Label><select v-model="packageForm.sport_id" required class="h-10 rounded-md border bg-background px-3 text-sm"><option value="">Pilih olahraga</option><option v-for="sport in sports" :key="sport.id" :value="String(sport.id)">{{ sport.name }}</option></select><p v-if="packageForm.errors.sport_id" class="text-xs text-destructive">{{ packageForm.errors.sport_id }}</p></div>
                     <div class="grid gap-2"><Label>Jumlah sesi</Label><Input v-model.number="packageForm.total_sessions" type="number" min="1" /><p v-if="packageForm.errors.total_sessions" class="text-xs text-destructive">{{ packageForm.errors.total_sessions }}</p></div>
                     <div class="grid gap-2"><Label>Masa berlaku (hari)</Label><Input v-model.number="packageForm.duration_days" type="number" min="1" /><p v-if="packageForm.errors.duration_days" class="text-xs text-destructive">{{ packageForm.errors.duration_days }}</p></div>
                     <div class="grid gap-2"><Label>Harga (Rp)</Label><Input v-model="packageForm.price" type="number" min="0" placeholder="900000" /><p v-if="packageForm.errors.price" class="text-xs text-destructive">{{ packageForm.errors.price }}</p></div>
