@@ -4,7 +4,7 @@ import { CalendarClock, Clock3, MapPin, Receipt, RefreshCw } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 type Court = {
-    id: number; name: string; facility: string | null; status: string;
+    id: number; name: string; sport: string | null; status: string;
     in_use: boolean; current: { customer: string; start_time: string; end_time: string } | null;
 };
 type Booking = { id: number; court: string | null; customer: string; start_time: string; end_time: string; status: string };
@@ -13,7 +13,7 @@ type TransactionItem = {
     payment_status: string; created_at: string | null;
 };
 type ClassItem = {
-    id: number; class_name: string; facility: string | null; trainer: string | null;
+    id: number; class_name: string; sport: string | null; trainer: string | null;
     customer: string; start_time: string; end_time: string; status: string;
     payment_status: string | null; invoice_number: string | null;
 };
@@ -130,7 +130,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <article v-for="court in courtMonitor" :key="court.id" class="rounded-xl border p-4" :class="court.in_use ? 'border-emerald-500/40 bg-emerald-500/[0.04]' : ''">
                     <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0"><p class="truncate font-semibold">{{ court.name }}</p><p class="mt-1 truncate text-xs text-muted-foreground">{{ court.facility || 'Fasilitas tidak diketahui' }}</p></div>
+                        <div class="min-w-0"><p class="truncate font-semibold">{{ court.name }}</p><p class="mt-1 truncate text-xs text-muted-foreground">{{ court.sport || 'Fasilitas tidak diketahui' }}</p></div>
                         <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold" :class="court.in_use ? 'bg-emerald-500/10 text-emerald-600' : 'bg-muted text-muted-foreground'">{{ court.in_use ? 'Sedang dipakai' : (court.status === 'available' ? 'Kosong' : court.status) }}</span>
                     </div>
                     <div v-if="court.current" class="mt-4 border-t pt-3">
@@ -162,7 +162,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                     <table class="w-full text-sm">
                         <thead class="border-b text-left text-muted-foreground"><tr><th class="pb-3 pr-3 font-medium">Waktu</th><th class="pb-3 pr-3 font-medium">Kelas / peserta</th><th class="pb-3 font-medium">Status</th></tr></thead>
                         <tbody class="divide-y">
-                            <tr v-for="item in todaysClasses" :key="item.id"><td class="whitespace-nowrap py-3 pr-3 font-mono text-xs">{{ item.start_time }}–{{ item.end_time }}</td><td class="py-3 pr-3"><p class="font-medium">{{ item.class_name }} · {{ item.customer }}</p><p class="text-xs text-muted-foreground">{{ item.facility || '—' }} · {{ item.trainer || 'Trainer belum ditentukan' }}</p></td><td class="py-3"><span class="rounded-full px-2 py-1 text-xs" :class="statusClass(item.status)">{{ statusLabel(item.status) }}</span></td></tr>
+                            <tr v-for="item in todaysClasses" :key="item.id"><td class="whitespace-nowrap py-3 pr-3 font-mono text-xs">{{ item.start_time }}–{{ item.end_time }}</td><td class="py-3 pr-3"><p class="font-medium">{{ item.class_name }} · {{ item.customer }}</p><p class="text-xs text-muted-foreground">{{ item.sport || '—' }} · {{ item.trainer || 'Trainer belum ditentukan' }}</p></td><td class="py-3"><span class="rounded-full px-2 py-1 text-xs" :class="statusClass(item.status)">{{ statusLabel(item.status) }}</span></td></tr>
                             <tr v-if="!todaysClasses.length"><td colspan="3" class="py-8 text-center text-muted-foreground">Tidak ada peserta kelas pada tanggal ini.</td></tr>
                         </tbody>
                     </table>
