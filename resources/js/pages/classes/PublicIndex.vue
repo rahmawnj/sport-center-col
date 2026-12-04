@@ -26,7 +26,7 @@ type SportClass = {
     duration_minutes: number;
     schedules: Session[];
 };
-type Facility = {
+type Sport = {
     id: number;
     name: string;
     slug: string;
@@ -34,7 +34,7 @@ type Facility = {
 };
 
 const props = defineProps<{
-    facilities: Facility[];
+    sports: Sport[];
     currentUser: { name: string; email: string } | null;
     success?: string | null;
     selectedScheduleId?: number | null;
@@ -50,7 +50,7 @@ const steps = [
 ];
 
 const step = ref(1);
-const selectedFacility = ref<Facility | null>(null);
+const selectedSport = ref<Sport | null>(null);
 const selectedClass = ref<SportClass | null>(null);
 const selectedSchedule = ref<Session | null>(null);
 const selectedDate = ref<string | null>(null);
@@ -96,7 +96,7 @@ const contactIsValid = computed(() => !isGuest.value || (
     && !!form.guest_phone.trim()
 ));
 const canContinue = computed(() => {
-    if (step.value === 1) return !!selectedFacility.value;
+    if (step.value === 1) return !!selectedSport.value;
     if (step.value === 2) return !!selectedClass.value;
     if (step.value === 3) return !!selectedSchedule.value;
     if (step.value === 4) return !!selected.value && selected.value.available_count > 0;
@@ -127,8 +127,8 @@ const dayLabel = (value: string) => ({
     sunday: 'Minggu',
 }[value.toLowerCase()] ?? value);
 
-function chooseFacility(facility: Facility) {
-    selectedFacility.value = facility;
+function chooseSport(sport: Sport) {
+    selectedSport.value = sport;
     selectedClass.value = null;
     selectedSchedule.value = null;
     selectedDate.value = null;
@@ -175,7 +175,7 @@ function submit() {
     form.post(`/kelas/${selected.value.id}/register`, {
         preserveScroll: true,
         onSuccess: () => {
-            selectedFacility.value = null;
+            selectedSport.value = null;
             selectedClass.value = null;
             selectedSchedule.value = null;
             selectedDate.value = null;
@@ -194,11 +194,11 @@ function submit() {
 
 onMounted(() => {
     if (!props.selectedScheduleId) return;
-    for (const facility of props.facilities) {
-        for (const sportClass of facility.classes) {
+    for (const sport of props.sports) {
+        for (const sportClass of sport.classes) {
             const session = sportClass.schedules.find((item) => item.id === props.selectedScheduleId && item.available_count > 0);
             if (session) {
-                selectedFacility.value = facility;
+                selectedSport.value = sport;
                 selectedClass.value = sportClass;
                 selectedSchedule.value = session;
                 selected.value = session;
@@ -260,14 +260,14 @@ onMounted(() => {
                             <h2 class="font-semibold">Pilih olahraga</h2>
                             <p class="mt-1 text-xs text-slate-500">Pilih fasilitas olahraga yang menyediakan kelas.</p>
                         </div>
-                        <div v-if="facilities.length" class="grid gap-3 sm:grid-cols-2">
-                            <button v-for="facility in facilities" :key="facility.id" type="button"
+                        <div v-if="sports.length" class="grid gap-3 sm:grid-cols-2">
+                            <button v-for="sport in sports" :key="sport.id" type="button"
                                 class="rounded-2xl border p-5 text-left transition hover:border-lime-300 hover:bg-lime-50/40"
-                                :class="selectedFacility?.id === facility.id ? 'border-[#a4da01] bg-lime-50 ring-2 ring-[#a4da01]/30' : 'border-slate-200' "
-                                @click="chooseFacility(facility)">
+                                :class="selectedSport?.id === sport.id ? 'border-[#a4da01] bg-lime-50 ring-2 ring-[#a4da01]/30' : 'border-slate-200' "
+                                @click="chooseSport(sport)">
                                 <p class="text-xs font-bold tracking-wider text-lime-800 uppercase">Olahraga</p>
-                                <h3 class="mt-2 text-xl font-bold">{{ facility.name }}</h3>
-                                <p class="mt-1 text-sm text-slate-500">{{ facility.classes.length }} kelas tersedia</p>
+                                <h3 class="mt-2 text-xl font-bold">{{ sport.name }}</h3>
+                                <p class="mt-1 text-sm text-slate-500">{{ sport.classes.length }} kelas tersedia</p>
                                 <span class="mt-4 inline-flex items-center text-sm font-semibold text-lime-800">Pilih olahraga <ArrowRight class="ml-2 size-4" /></span>
                             </button>
                         </div>
@@ -284,16 +284,16 @@ onMounted(() => {
                         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 class="font-semibold">Pilih kelas</h2>
-                                <p class="mt-1 text-xs text-slate-500">Kelas yang tersedia untuk {{ selectedFacility?.name }}.</p>
+                                <p class="mt-1 text-xs text-slate-500">Kelas yang tersedia untuk {{ selectedSport?.name }}.</p>
                             </div>
                             <button type="button" class="text-sm font-semibold text-lime-800 hover:text-lime-950" @click="step = 1">Ganti olahraga</button>
                         </div>
-                        <div v-if="selectedFacility?.classes.length" class="grid gap-3 sm:grid-cols-2">
-                            <button v-for="sportClass in selectedFacility.classes" :key="sportClass.id" type="button"
+                        <div v-if="selectedSport?.classes.length" class="grid gap-3 sm:grid-cols-2">
+                            <button v-for="sportClass in selectedSport.classes" :key="sportClass.id" type="button"
                                 class="rounded-2xl border p-5 text-left transition hover:border-lime-300 hover:bg-lime-50/40"
                                 :class="selectedClass?.id === sportClass.id ? 'border-[#a4da01] bg-lime-50 ring-2 ring-[#a4da01]/30' : 'border-slate-200'"
                                 @click="chooseClass(sportClass)">
-                                <p class="text-xs font-bold tracking-wider text-lime-800 uppercase">{{ selectedFacility.name }}</p>
+                                <p class="text-xs font-bold tracking-wider text-lime-800 uppercase">{{ selectedSport.name }}</p>
                                 <h3 class="mt-2 text-xl font-bold">{{ sportClass.name }}</h3>
                                 <p v-if="sportClass.description" class="mt-2 line-clamp-2 text-sm leading-5 text-slate-500">{{ sportClass.description }}</p>
                                 <p class="mt-3 text-xs text-slate-500">{{ new Set(sportClass.schedules.map((schedule) => schedule.id)).size }} jadwal mingguan tersedia</p>
@@ -310,7 +310,7 @@ onMounted(() => {
                         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 class="font-semibold">Pilih jadwal dan tanggal kelas</h2>
-                                <p class="mt-1 text-xs text-slate-500">{{ selectedFacility?.name }} · {{ selectedClass?.name }}</p>
+                                <p class="mt-1 text-xs text-slate-500">{{ selectedSport?.name }} · {{ selectedClass?.name }}</p>
                             </div>
                             <span class="rounded-full bg-lime-50 px-3 py-1.5 text-xs font-semibold text-lime-800">{{ schedulesByDay.reduce((total, group) => total + group.schedules.length, 0) }} jadwal tersedia</span>
                         </div>
@@ -395,7 +395,7 @@ onMounted(() => {
                                 <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                                     <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Detail kelas</p>
                                     <div class="mt-3 space-y-3 text-sm">
-                                        <div class="flex justify-between gap-4"><span class="text-slate-500">Olahraga</span><strong class="text-right">{{ selectedFacility?.name }}</strong></div>
+                                        <div class="flex justify-between gap-4"><span class="text-slate-500">Olahraga</span><strong class="text-right">{{ selectedSport?.name }}</strong></div>
                                         <div class="flex justify-between gap-4"><span class="text-slate-500">Kelas</span><strong class="text-right">{{ selectedClass?.name }}</strong></div>
                                         <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><strong class="text-right">{{ selected ? dateLabel(selected.session_date) : '—' }}</strong></div>
                                         <div class="flex justify-between gap-4"><span class="text-slate-500">Waktu</span><strong class="text-right">{{ selected?.start_time }}–{{ selected?.end_time }}</strong></div>
@@ -454,7 +454,7 @@ onMounted(() => {
                             <p class="text-xs font-bold tracking-[0.16em] text-slate-500 uppercase">Ringkasan pendaftaran</p>
                             <h2 class="mt-2 text-lg font-bold">Detail sesi</h2>
                             <div v-if="selected" class="mt-5 space-y-4 text-sm">
-                                <div><p class="text-slate-500">Olahraga</p><p class="mt-1 font-semibold">{{ selectedFacility?.name }}</p></div>
+                                <div><p class="text-slate-500">Olahraga</p><p class="mt-1 font-semibold">{{ selectedSport?.name }}</p></div>
                                 <div><p class="text-slate-500">Kelas</p><p class="mt-1 font-semibold">{{ selectedClass?.name }}</p></div>
                                 <div><p class="text-slate-500">Tanggal & waktu</p><p class="mt-1 font-semibold">{{ dateLabel(selected.session_date) }}</p><p class="mt-0.5 text-slate-500">{{ dayLabel(selected.day) }} · {{ selected.start_time }}–{{ selected.end_time }}</p></div>
                                 <div><p class="text-slate-500">Instruktur</p><p class="mt-1 font-semibold">{{ selected.trainer || 'Trainer akan diumumkan' }}</p></div>
