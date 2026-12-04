@@ -26,7 +26,7 @@ type SellPackage = {
     price: number | null;
     pricing_rules: PricingRule[];
 };
-type Facility = {
+type Sport = {
     id: number;
     name: string;
     has_booking: boolean;
@@ -36,7 +36,7 @@ type Facility = {
     packages: SellPackage[];
 };
 type Member = { id: number; name: string };
-type CashierClassSchedule = { id: number; class_id: number; class_name: string; facility_id: number; day: string; start_time: string; end_time: string; trainer: string | null; capacity: number; registered_count: number; registered_by_date: Record<string, number>; price: number };
+type CashierClassSchedule = { id: number; class_id: number; class_name: string; sport_id: number; day: string; start_time: string; end_time: string; trainer: string | null; capacity: number; registered_count: number; registered_by_date: Record<string, number>; price: number };
 type Slot = {
     window_id?: number;
     start_time: string;
@@ -53,7 +53,7 @@ type ExistingBooking = {
     customer_name: string | null;
 };
 
-const props = withDefaults(defineProps<{ facilities: Facility[]; members: Member[]; classSchedules?: CashierClassSchedule[] }>(), { classSchedules: () => [] });
+const props = withDefaults(defineProps<{ sports: Sport[]; members: Member[]; classSchedules?: CashierClassSchedule[] }>(), { classSchedules: () => [] });
 
 const page = usePage();
 const flash = computed(() => (page.props.flash ?? {}) as { success?: string | null; error?: string | null });
@@ -92,12 +92,12 @@ function isSlotPast(slot: Slot) {
     );
 }
 
-const facilityId = ref<number | null>(props.facilities[0]?.id ?? null);
+const sportId = ref<number | null>(props.sports[0]?.id ?? null);
 const selected = ref<SellPackage | null>(null);
 const ruleId = ref<string>('');
 const memberId = ref<string>('');
 const membershipMemberType = ref<'existing' | 'new'>('existing');
-const activeService = ref<'booking' | 'session' | 'membership' | 'walk_in'>(props.facilities[0]?.has_booking ? 'booking' : props.facilities[0]?.has_session ? 'session' : props.facilities[0]?.has_walk_in ? 'walk_in' : 'membership');
+const activeService = ref<'booking' | 'session' | 'membership' | 'walk_in'>(props.sports[0]?.has_booking ? 'booking' : props.sports[0]?.has_session ? 'session' : props.sports[0]?.has_walk_in ? 'walk_in' : 'membership');
 const walkInDuration = ref(60);
 const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; courts: { id: number; name: string; price_adjustment: number; is_available: boolean }[]; requires_court: boolean } | null>(null);
 const loadingWalkInQuote = ref(false);
@@ -116,7 +116,7 @@ const courtId = ref<number | null>(null);
 
 const form = useForm({
     package_id: null as number | null,
-    facility_id: null as number | null,
+    sport_id: null as number | null,
     quantity: 1,
     pricing_rule_id: null as number | null,
     customer_name: '',
@@ -161,35 +161,35 @@ const packageTypeLabel: Record<string, string> = {
     entry: 'Harian',
 };
 
-const activeFacility = computed(
-    () => props.facilities.find((item) => item.id === facilityId.value) ?? null,
+const activeSport = computed(
+    () => props.sports.find((item) => item.id === sportId.value) ?? null,
 );
-const isClassFacility = computed(() => Boolean(activeFacility.value?.has_session));
+const isClassSport = computed(() => Boolean(activeSport.value?.has_session));
 const isWalkIn = computed(() => activeService.value === 'walk_in');
 const activeServices = computed(() => {
-    if (!activeFacility.value) return [];
+    if (!activeSport.value) return [];
     return [
-        ...(activeFacility.value.has_booking ? [{ value: 'booking' as const, label: 'Booking' }] : []),
-        ...(activeFacility.value.has_session ? [{ value: 'session' as const, label: 'Sesi' }] : []),
-        ...(activeFacility.value.has_membership ? [{ value: 'membership' as const, label: 'Membership' }] : []),
-        ...(activeFacility.value.has_walk_in ? [{ value: 'walk_in' as const, label: 'Walk-in' }] : []),
+        ...(activeSport.value.has_booking ? [{ value: 'booking' as const, label: 'Booking' }] : []),
+        ...(activeSport.value.has_session ? [{ value: 'session' as const, label: 'Sesi' }] : []),
+        ...(activeSport.value.has_membership ? [{ value: 'membership' as const, label: 'Membership' }] : []),
+        ...(activeSport.value.has_walk_in ? [{ value: 'walk_in' as const, label: 'Walk-in' }] : []),
     ];
 });
 const visiblePackages = computed(() => {
     if (activeService.value === 'membership') {
-        return activeFacility.value?.packages.filter((item) => item.type === 'membership') ?? [];
+        return activeSport.value?.packages.filter((item) => item.type === 'membership') ?? [];
     }
     if (activeService.value === 'session') {
-        return activeFacility.value?.packages.filter((item) => item.type === 'entry') ?? [];
+        return activeSport.value?.packages.filter((item) => item.type === 'entry') ?? [];
     }
     return [];
 });
 const participantNames = computed(() => [form.customer_name.trim() || 'Umum']);
 const classOptions = computed(() => {
-    if (!activeFacility.value) return [];
+    if (!activeSport.value) return [];
     const unique = new Map<number, { id: number; name: string }>();
     props.classSchedules
-        .filter((item) => item.facility_id === activeFacility.value?.id)
+        .filter((item) => item.sport_id === activeSport.value?.id)
         .forEach((item) => unique.set(item.class_id, { id: item.class_id, name: item.class_name }));
     return [...unique.values()];
 });
@@ -199,7 +199,7 @@ const dayLabels: Record<string, string> = {
 };
 const selectedClassDays = computed(() => new Set(
     props.classSchedules
-        .filter((item) => item.facility_id === facilityId.value && item.class_id === selectedClassId.value)
+        .filter((item) => item.sport_id === sportId.value && item.class_id === selectedClassId.value)
         .map((item) => item.day),
 ));
 const classDates = computed(() => {
@@ -226,12 +226,12 @@ const classDates = computed(() => {
     return dates;
 });
 const visibleClassSchedules = computed(() => {
-    if (!activeFacility.value || !selectedClassId.value || !classDate.value) return [];
+    if (!activeSport.value || !selectedClassId.value || !classDate.value) return [];
     const dateDay = new Intl.DateTimeFormat('en-US', { weekday: 'long' })
         .format(new Date(`${classDate.value}T12:00:00`)).toLowerCase();
 
     return props.classSchedules.filter((item) =>
-        item.facility_id === activeFacility.value?.id
+        item.sport_id === activeSport.value?.id
         && item.class_id === selectedClassId.value
         && item.day === dateDay
     );
@@ -273,18 +273,18 @@ const membershipPeriod = computed(() => {
 });
 const unitPrice = computed(() => {
     if (isBooking.value) return selectedSlots.value.reduce((sum, slot) => sum + slot.price, 0) + (selectedSlots.value[0]?.courts.find((court) => court.id === courtId.value)?.price_adjustment ?? 0);
-    if (activeService.value === 'session' && isClassFacility.value) return selectedClassSchedule.value?.price ?? 0;
+    if (activeService.value === 'session' && isClassSport.value) return selectedClassSchedule.value?.price ?? 0;
     if (isSession.value) return (selectedSlot.value?.price ?? 0) + (selectedSlot.value?.courts.find((court) => court.id === courtId.value)?.price_adjustment ?? 0);
     if (isMembership.value) return selected.value?.price ?? 0;
     return activeRule.value?.price ?? 0;
 });
-const total = computed(() => activeService.value === 'session' && isClassFacility.value
+const total = computed(() => activeService.value === 'session' && isClassSport.value
     ? unitPrice.value * participantNames.value.length
     : unitPrice.value,
 );
 const checkoutTotal = computed(() => form.is_free ? 0 : total.value);
 const isEntryPackage = computed(() => selected.value?.type === 'entry');
-const isClassRegistration = computed(() => activeService.value === 'session' && isClassFacility.value && !isEntryPackage.value);
+const isClassRegistration = computed(() => activeService.value === 'session' && isClassSport.value && !isEntryPackage.value);
 const canSubmit = computed(() => {
     if (isWalkIn.value) return !!walkInQuote.value && (!walkInQuote.value.requires_court || !!courtId.value) && !loadingWalkInQuote.value;
     if (isBooking.value) return !!date.value && selectedSlots.value.length > 0 && !!courtId.value;
@@ -307,9 +307,9 @@ const canSubmit = computed(() => {
     return !!activeRule.value;
 });
 
-watch(facilityId, () => {
-    const facility = activeFacility.value;
-    activeService.value = facility?.has_booking ? 'booking' : facility?.has_session ? 'session' : facility?.has_walk_in ? 'walk_in' : 'membership';
+watch(sportId, () => {
+    const sport = activeSport.value;
+    activeService.value = sport?.has_booking ? 'booking' : sport?.has_session ? 'session' : sport?.has_walk_in ? 'walk_in' : 'membership';
     selected.value = null;
     date.value = today
     slots.value = [];
@@ -404,13 +404,13 @@ watch(memberId, (value) => {
     }
 });
 
-watch([facilityId, walkInDuration, activeService], () => {
+watch([sportId, walkInDuration, activeService], () => {
     if (typeof window === 'undefined') return;
     walkInQuote.value = null;
     courtId.value = null;
-    if (!isWalkIn.value || !activeFacility.value) return;
+    if (!isWalkIn.value || !activeSport.value) return;
     loadingWalkInQuote.value = true;
-    fetch(`/walk-in/availability?facility_id=${facilityId.value}&duration_minutes=${walkInDuration.value}`, { headers: { Accept: 'application/json' } })
+    fetch(`/walk-in/availability?sport_id=${sportId.value}&duration_minutes=${walkInDuration.value}`, { headers: { Accept: 'application/json' } })
         .then((response) => {
             if (!response.ok) throw new Error(`Gagal menghitung Walk-in (${response.status})`);
             return response.json();
@@ -439,7 +439,7 @@ watch(date, () => {
 
     loadingSlots.value = true;
     const availabilityQuery = isBooking.value
-        ? `facility_id=${facilityId.value}&duration_hours=1`
+        ? `sport_id=${sportId.value}&duration_hours=1`
         : `package_id=${selected.value?.id}`;
     fetch(
         `/book/availability?${availabilityQuery}&date=${date.value}`,
@@ -549,7 +549,7 @@ function chooseCourt(id: number) {
 function submit() {
     if (isWalkIn.value) {
         form.package_id = null;
-        form.facility_id = facilityId.value;
+        form.sport_id = sportId.value;
         form.class_schedule_id = null;
         form.court_id = walkInQuote.value?.requires_court ? courtId.value : null;
         form.duration_minutes = walkInDuration.value;
@@ -562,7 +562,7 @@ function submit() {
     }
     if (isBooking.value) {
         form.package_id = null;
-        form.facility_id = facilityId.value;
+        form.sport_id = sportId.value;
         form.end_time = bookingEndTime.value;
         form.selected_slots = selectedSlots.value.map(({ start_time, end_time }) => ({ start_time, end_time }));
         form.class_schedule_id = null;
@@ -588,7 +588,7 @@ function submit() {
     }
     if (isClassRegistration.value) {
         form.package_id = null;
-        form.facility_id = null;
+        form.sport_id = null;
         form.class_schedule_id = classScheduleId.value;
         form.participants = [form.customer_name.trim() || 'Umum'];
         form.date = classDate.value;
@@ -602,7 +602,7 @@ function submit() {
         return;
     }
     if (!selected.value) return;
-    form.facility_id = null;
+    form.sport_id = null;
     form.class_schedule_id = null;
     form.participants = [];
     form.package_id = selected.value.id;
@@ -692,10 +692,10 @@ function formatDate(value: Date) {
                     <div class="space-y-2">
                         <div class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Pilih olahraga</div>
                         <div class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border bg-muted/50 p-1">
-                            <button v-for="item in props.facilities" :key="item.id" type="button"
+                            <button v-for="item in props.sports" :key="item.id" type="button"
                                 class="min-w-24 rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-all"
-                                :class="facilityId === item.id ? 'bg-background text-foreground shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-background/60 hover:text-foreground'"
-                                @click="facilityId = item.id">
+                                :class="sportId === item.id ? 'bg-background text-foreground shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-background/60 hover:text-foreground'"
+                                @click="sportId = item.id">
                                 {{ item.name }}
                             </button>
                         </div>
@@ -1103,7 +1103,7 @@ function formatDate(value: Date) {
 
                 <div v-else-if="isWalkIn" class="space-y-4 pt-4">
                     <div>
-                        <div class="font-semibold">{{ activeFacility?.name }} · Walk-in</div>
+                        <div class="font-semibold">{{ activeSport?.name }} · Walk-in</div>
                         <div class="text-xs text-muted-foreground">{{ walkInQuote ? `${walkInQuote.start_time}–${walkInQuote.end_time} · ${walkInDuration} menit` : 'Menunggu kalkulasi tarif' }}</div>
                     </div>
                     <div class="grid gap-2">
@@ -1129,7 +1129,7 @@ function formatDate(value: Date) {
 
                 <div v-else-if="activeService === 'booking'" class="space-y-4 pt-4">
                     <div>
-                        <div class="font-semibold">{{ activeFacility?.name }} · Booking</div>
+                        <div class="font-semibold">{{ activeSport?.name }} · Booking</div>
                         <div class="text-xs text-muted-foreground">{{ date || 'Pilih tanggal' }}</div>
                     </div>
                     <div class="space-y-1 rounded-xl bg-muted/40 p-3 text-sm">
@@ -1178,7 +1178,7 @@ function formatDate(value: Date) {
                     <div>
                         <div class="font-medium">{{ selected.name }}</div>
                         <div class="text-xs text-muted-foreground">
-                            {{ activeFacility?.name }}
+                            {{ activeSport?.name }}
                         </div>
                     </div>
 
