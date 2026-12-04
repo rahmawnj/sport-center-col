@@ -67,6 +67,9 @@ Route::get('kelas/receipt/{transaction}', [MemberClassController::class, 'receip
 Route::get('verify', [VerifyController::class, 'show'])->name('verify');
 
 Route::get('api-docs', fn () => Inertia::render('api-docs/Index'))->name('api-docs');
+Route::post('api-docs', MidtransPlaygroundController::class)
+    ->middleware(['auth', EnsureUserRole::class.':Superadmin', 'throttle:20,1'])
+    ->name('api-docs.midtrans');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function (Request $request) {
@@ -201,7 +204,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('trainer-packages/purchase', [TrainerPackageController::class, 'purchase'])->name('trainer-packages.purchase');
         Route::post('trainer-packages/{memberTrainerPackage}/use-session', [TrainerPackageController::class, 'useSession'])->name('trainer-packages.use-session');
 
-        Route::post('api-docs/midtrans', MidtransPlaygroundController::class)->middleware('throttle:20,1')->name('api-docs.midtrans');
+
 
         Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
         Route::get('transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
