@@ -42,10 +42,10 @@ class PublicMembershipController extends Controller
     private function availablePackages()
     {
         return Package::query()
-            ->with('facility:id,name,slug,status,is_bookable_online,has_membership')
+            ->with('sport:id,name,slug,status,is_bookable_online,has_membership')
             ->where('type', 'membership')
             ->whereNotNull('duration_days')
-            ->whereHas('facility', fn ($query) => $query
+            ->whereHas('sport', fn ($query) => $query
                 ->where('status', 'active')
                 ->where('is_bookable_online', true)
                 ->where('has_membership', true));
@@ -55,23 +55,23 @@ class PublicMembershipController extends Controller
     {
         return TrainerPackage::query()
             ->where('is_active', true)
-            ->whereHas('facility', fn ($query) => $query
+            ->whereHas('sport', fn ($query) => $query
                 ->where('status', 'active')
                 ->where('is_bookable_online', true)
                 ->where('has_membership', true))
-            ->with(['facility:id,name', 'facility.trainers:id,name,specialty'])
+            ->with(['sport:id,name', 'sport.trainers:id,name,specialty'])
             ->orderBy('price')
             ->get()
             ->map(fn (TrainerPackage $trainerPackage) => [
                 'id' => $trainerPackage->id,
-                'facility_id' => (int) $trainerPackage->facility_id,
-                'facility' => $trainerPackage->facility?->name,
+                'sport_id' => (int) $trainerPackage->sport_id,
+                'sport' => $trainerPackage->sport?->name,
                 'name' => $trainerPackage->name,
                 'total_sessions' => (int) $trainerPackage->total_sessions,
                 'duration_days' => (int) $trainerPackage->duration_days,
                 'price' => (float) $trainerPackage->price,
                 'description' => $trainerPackage->description,
-                'trainers' => $trainerPackage->facility?->trainers
+                'trainers' => $trainerPackage->sport?->trainers
                     ->map(fn ($trainer) => [
                         'id' => $trainer->id,
                         'name' => $trainer->name,
@@ -84,13 +84,13 @@ class PublicMembershipController extends Controller
     {
         return [
             'id' => $package->id,
-            'facility_id' => (int) $package->facility_id,
+            'sport_id' => (int) $package->sport_id,
             'name' => $package->name,
             'duration_days' => $package->duration_days,
-            'facility' => $package->facility?->name,
-            'facility_slug' => $package->facility?->slug,
+            'sport' => $package->sport?->name,
+            'sport_slug' => $package->sport?->slug,
             'price' => (float) $package->price,
-            'description' => 'Membership '.$package->facility?->name.' selama '.$package->duration_days.' hari untuk mendukung rutinitas olahragamu.',
+            'description' => 'Membership '.$package->sport?->name.' selama '.$package->duration_days.' hari untuk mendukung rutinitas olahragamu.',
         ];
     }
 }
