@@ -12,7 +12,7 @@ class MemberTrainerPackage extends Model
         'transaction_id',
         'trainer_package_id',
         'trainer_id',
-        'facility_id',
+        'sport_id',
         'start_date',
         'expires_at',
         'total_sessions',
@@ -47,9 +47,9 @@ class MemberTrainerPackage extends Model
         return $this->belongsTo(TrainerPackage::class);
     }
 
-    public function facility(): BelongsTo
+    public function sport(): BelongsTo
     {
-        return $this->belongsTo(Facility::class);
+        return $this->belongsTo(Sport::class);
     }
 
     public function trainer(): BelongsTo
