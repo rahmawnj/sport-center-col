@@ -9,7 +9,7 @@ type ReceiptData = {
     customerName: string | null;
     customerEmail: string | null;
     customerPhone: string | null;
-    facility: string;
+    sport: string;
     className: string;
     description: string | null;
     trainer: string | null;
@@ -116,7 +116,7 @@ async function shareLink() {
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                 <div class="rounded-xl bg-slate-50 p-4">
                                     <p class="text-sm text-slate-500">Olahraga / fasilitas</p>
-                                    <p class="mt-1 font-semibold">{{ receipt.facility }}</p>
+                                    <p class="mt-1 font-semibold">{{ receipt.sport }}</p>
                                 </div>
                                 <div class="rounded-xl bg-slate-50 p-4">
                                     <p class="text-sm text-slate-500">Nama kelas</p>
