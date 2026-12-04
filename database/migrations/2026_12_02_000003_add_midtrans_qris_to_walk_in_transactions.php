@@ -32,6 +32,8 @@ return new class extends Migration
             ]);
         });
 
-        DB::statement("ALTER TABLE transactions MODIFY payment_method ENUM('cash', 'bank_transfer') NOT NULL");
+        // Keep the QRIS enum value while rolling back this migration so existing
+        // transactions are not truncated before older migrations drop the table.
+        DB::statement("ALTER TABLE transactions MODIFY payment_method ENUM('cash', 'bank_transfer', 'qris') NOT NULL");
     }
 };
