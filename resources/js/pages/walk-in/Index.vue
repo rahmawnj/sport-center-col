@@ -109,7 +109,7 @@ const form = useForm({
 });
 
 const availableCourts = computed(() => quote.value?.courts.filter((court) => court.is_available) ?? []);
-const selectedCourt = computed(() => availableCourts.value.find((court) => court.id === selectedCourtId.value) ?? null);
+const selectedCourt = computed(() => quote.value?.courts.find((court) => court.id === selectedCourtId.value) ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
 const bookingSchedule = computed(() => props.todayBookings ?? []);
 const minimumStartTime = computed(() => {
@@ -129,7 +129,7 @@ watch([() => sport.value?.id, duration, minuteKey, isFormStep, startMode, schedu
 }, { immediate: true });
 
 const canSubmit = computed(() => !!sport.value && !!quote.value
-    && (!quote.value.requires_court || !!selectedCourt.value)
+    && (!quote.value.requires_court || !!selectedCourt.value?.is_available)
     && (startMode.value === 'now' || !!scheduledStartTime.value)
     && termsAccepted.value && !form.processing && !loading.value);
 
@@ -184,7 +184,7 @@ async function checkPrice() {
             serverClock.value = { serverMs: new Date(data.server_now).getTime(), clientMs: Date.now() };
         }
         quote.value = data;
-        selectedCourtId.value = data.courts?.some((court: Quote['courts'][number]) => court.id === previousCourtId && court.is_available)
+        selectedCourtId.value = data.courts?.some((court: Quote['courts'][number]) => court.id === previousCourtId)
             ? previousCourtId
             : null;
         if (data.requires_court && !data.courts.some((court: Quote['courts'][number]) => court.is_available)) {
