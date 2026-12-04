@@ -13,13 +13,13 @@ type Payment = {
     purchased_items: {
         type: string;
         name: string;
-        facility: string | null;
+        sport: string | null;
         detail: string | null;
         trainer?: string | null;
     }[];
     class_details: {
         name: string | null;
-        facility: string | null;
+        sport: string | null;
         trainer: string | null;
         date: string | null;
         start_time: string;
@@ -173,7 +173,7 @@ const typeLabel = (value: string | null) =>
                                 <span v-if="item.detail" class="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-700">{{ item.detail }}</span>
                             </div>
                             <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
-                                <span v-if="item.facility" class="inline-flex items-center gap-1.5"><MapPin class="size-4" />{{ item.facility }}</span>
+                                <span v-if="item.sport" class="inline-flex items-center gap-1.5"><MapPin class="size-4" />{{ item.sport }}</span>
                                 <span v-if="item.trainer" class="inline-flex items-center gap-1.5"><UserRound class="size-4" />{{ item.trainer }}</span>
                             </div>
                         </div>
@@ -190,7 +190,7 @@ const typeLabel = (value: string | null) =>
                         <div class="mt-5 grid gap-4 sm:grid-cols-2">
                             <div class="flex items-start gap-3">
                                 <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-lime-50 text-lime-800"><MapPin class="size-5" /></span>
-                                <div><p class="text-xs text-slate-400">Lokasi / fasilitas</p><p class="mt-1 text-sm font-semibold text-slate-800">{{ payment.class_details.facility || '—' }}</p></div>
+                                <div><p class="text-xs text-slate-400">Lokasi / fasilitas</p><p class="mt-1 text-sm font-semibold text-slate-800">{{ payment.class_details.sport || '—' }}</p></div>
                             </div>
                             <div class="flex items-start gap-3">
                                 <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-700"><UserRound class="size-5" /></span>
