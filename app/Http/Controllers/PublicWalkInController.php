@@ -453,7 +453,7 @@ class PublicWalkInController extends Controller
         ]);
     }
 
-    private function resolveWalkInStart(string $mode, ?string $scheduledTime): Carbon
+    private function resolveWalkInStart(string $mode, ?string $scheduledTime): CarbonInterface
     {
         if ($mode === 'now') {
             return now()->startOfMinute();
