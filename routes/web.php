@@ -66,6 +66,8 @@ Route::get('kelas/receipt/{transaction}', [MemberClassController::class, 'receip
 Route::get('verify', [VerifyController::class, 'show'])->name('verify');
 
 Route::get('api-docs', fn () => Inertia::render('api-docs/Index'))->name('api-docs');
+Route::post('api-docs/midtrans/simulate', [PublicWalkInController::class, 'simulateMidtransNotification'])
+    ->name('api-docs.midtrans.simulate');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function (Request $request) {
