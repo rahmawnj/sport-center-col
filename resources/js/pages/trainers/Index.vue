@@ -18,8 +18,8 @@ type Trainer = {
     user_name: string | null;
     user_email: string | null;
     image_profile_url: string | null;
-    facility_ids: number[];
-    facilities: string[];
+    sport_ids: number[];
+    sports: string[];
 };
 type LinkItem = { url: string | null; label: string; active: boolean };
 type Props = {
@@ -30,7 +30,7 @@ type Props = {
         total: number;
         links: LinkItem[];
     };
-    facilities: { id: number; name: string }[];
+    sports: { id: number; name: string }[];
     filters: { search: string };
     stats: { total: number };
 };
@@ -40,7 +40,7 @@ const columns: TableColumn[] = [
     { key: 'name', label: 'Trainer', class: 'min-w-48' },
     { key: 'user_email', label: 'Akun login', class: 'min-w-56' },
     { key: 'specialty', label: 'Spesialisasi' },
-    { key: 'facilities', label: 'Olahraga' },
+    { key: 'sports', label: 'Olahraga' },
     {
         key: 'actions',
         label: 'Aksi',
@@ -186,8 +186,8 @@ function initials(value: string) {
                 <span v-else class="text-xs text-muted-foreground">—</span>
             </template>
 
-            <template #facilities="{ row }">
-                <span class="text-muted-foreground">{{ row.facilities?.join(', ') || '—' }}</span>
+            <template #sports="{ row }">
+                <span class="text-muted-foreground">{{ row.sports?.join(', ') || '—' }}</span>
             </template>
 
             <template #actions="{ row }">
@@ -333,25 +333,25 @@ function initials(value: string) {
                             <Label>Olahraga yang diajarkan</Label>
                             <p class="mt-1 text-xs text-muted-foreground">Centang semua olahraga yang dapat diajarkan trainer ini.</p>
                         </div>
-                        <div v-if="props.facilities.length" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <div v-if="props.sports.length" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                             <label
-                                v-for="facility in props.facilities"
-                                :key="facility.id"
+                                v-for="sport in props.sports"
+                                :key="sport.id"
                                 class="flex cursor-pointer items-center gap-3 rounded-xl border bg-background px-3 py-3 text-sm transition-colors hover:border-primary/50 hover:bg-primary/5 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
                             >
                                 <input
                                     type="checkbox"
-                                    name="facility_ids[]"
-                                    :value="facility.id"
-                                    :checked="editing?.facility_ids?.includes(facility.id) ?? false"
+                                    name="sport_ids[]"
+                                    :value="sport.id"
+                                    :checked="editing?.sport_ids?.includes(sport.id) ?? false"
                                     class="size-4 shrink-0 rounded border-input accent-primary"
                                 />
-                                <span class="font-medium">{{ facility.name }}</span>
+                                <span class="font-medium">{{ sport.name }}</span>
                             </label>
                         </div>
                         <p v-else class="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">Belum ada data olahraga yang tersedia.</p>
-                        <p v-if="errors.facility_ids" class="text-xs text-destructive">{{ errors.facility_ids }}</p>
-                        <p v-if="errors['facility_ids.0']" class="text-xs text-destructive">{{ errors['facility_ids.0'] }}</p>
+                        <p v-if="errors.sport_ids" class="text-xs text-destructive">{{ errors.sport_ids }}</p>
+                        <p v-if="errors['sport_ids.0']" class="text-xs text-destructive">{{ errors['sport_ids.0'] }}</p>
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 border-t pt-4">
