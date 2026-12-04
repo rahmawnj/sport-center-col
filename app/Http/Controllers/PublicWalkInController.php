@@ -102,6 +102,17 @@ class PublicWalkInController extends Controller
         return Inertia::render('walk-in/Index', [
             'sports' => $sports,
             'serverNow' => now()->toIso8601String(),
+            'todayBookings' => $initialCourt ? Booking::query()
+                ->where('court_id', $initialCourt['id'])
+                ->whereDate('date', now()->toDateString())
+                ->whereNotIn('status', ['cancelled'])
+                ->orderBy('start_time')
+                ->get(['id', 'start_time', 'end_time', 'status'])
+                ->map(fn (Booking $booking) => [
+                    'start_time' => substr((string) $booking->start_time, 0, 5),
+                    'end_time' => substr((string) $booking->end_time, 0, 5),
+                    'status' => $booking->status,
+                ])->values() : [],
             'step' => $request->routeIs('walk-in.form') ? 'form' : 'select',
             'initialSportId' => $initialSport['id'] ?? null,
             'initialCourtId' => $initialCourt['id'] ?? null,
