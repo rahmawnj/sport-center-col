@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Package;
 use App\Models\SportClass;
 use App\Models\Trainer;
@@ -16,30 +16,30 @@ class PublicHomeController extends Controller
 {
     public function showTrainer(Trainer $trainer): Response
     {
-        $trainer->load(['user:id,image_profile', 'facilities' => fn ($query) => $query
-            ->where('facilities.status', 'active')
-            ->select('facilities.id', 'facilities.name')]);
+        $trainer->load(['user:id,image_profile', 'sports' => fn ($query) => $query
+            ->where('sports.status', 'active')
+            ->select('sports.id', 'sports.name')]);
 
-        $facilityIds = $trainer->facilities->pluck('id');
+        $sportIds = $trainer->sports->pluck('id');
 
         $packages = TrainerPackage::query()
             ->where('is_active', true)
-            ->whereIn('facility_id', $facilityIds)
-            ->whereHas('facility', fn ($query) => $query
+            ->whereIn('sport_id', $sportIds)
+            ->whereHas('sport', fn ($query) => $query
                 ->where('status', 'active')
                 ->where('has_membership', true))
-            ->with('facility:id,name')
+            ->with('sport:id,name')
             ->orderBy('price')
-            ->get(['id', 'facility_id', 'name', 'total_sessions', 'duration_days', 'price', 'description'])
+            ->get(['id', 'sport_id', 'name', 'total_sessions', 'duration_days', 'price', 'description'])
             ->map(fn ($package) => [
                 'id' => $package->id,
-                'facility_id' => $package->facility_id,
+                'sport_id' => $package->sport_id,
                 'name' => $package->name,
                 'total_sessions' => $package->total_sessions,
                 'duration_days' => $package->duration_days,
                 'price' => (float) $package->price,
                 'description' => $package->description,
-                'sports' => ($package->facility ? collect([$package->facility->name]) : collect()),
+                'sports' => ($package->sport ? collect([$package->sport->name]) : collect()),
             ])->values();
 
         return Inertia::render('PublicTrainerShow', [
@@ -48,7 +48,7 @@ class PublicHomeController extends Controller
                 'name' => $trainer->name,
                 'specialty' => $trainer->specialty,
                 'image' => $trainer->user?->image_profile ? '/storage/'.ltrim($trainer->user->image_profile, '/') : null,
-                'sports' => $trainer->facilities->pluck('name')->values(),
+                'sports' => $trainer->sports->pluck('name')->values(),
             ],
             'packages' => $packages,
         ]);
@@ -56,7 +56,7 @@ class PublicHomeController extends Controller
 
     public function index(): Response
     {
-        $facilities = Facility::query()
+        $sports = Sport::query()
             ->where('status', 'active')
             ->withCount(['courts' => fn ($query) => $query->where('status', 'available')])
             ->with([
@@ -70,16 +70,16 @@ class PublicHomeController extends Controller
             ])
             ->orderBy('name')
             ->get()
-            ->map(fn (Facility $facility) => [
-                'id' => $facility->id,
-                'name' => $facility->name,
-                'image' => $facility->image ? Storage::disk('public')->url($facility->image) : null,
-                'slug' => $facility->slug,
-                'can_book' => (bool) ($facility->has_booking && $facility->is_bookable_online),
-                'can_walk_in' => (bool) $facility->has_walk_in,
-                'walk_in_lowest_price' => $facility->walkInPricingRules->isNotEmpty() ? (float) $facility->walkInPricingRules->min('price') : null,
-                'available_courts' => $facility->courts_count,
-                'packages' => $facility->packages->map(fn ($package) => [
+            ->map(fn (Sport $sport) => [
+                'id' => $sport->id,
+                'name' => $sport->name,
+                'image' => $sport->image ? Storage::disk('public')->url($sport->image) : null,
+                'slug' => $sport->slug,
+                'can_book' => (bool) ($sport->has_booking && $sport->is_bookable_online),
+                'can_walk_in' => (bool) $sport->has_walk_in,
+                'walk_in_lowest_price' => $sport->walkInPricingRules->isNotEmpty() ? (float) $sport->walkInPricingRules->min('price') : null,
+                'available_courts' => $sport->courts_count,
+                'packages' => $sport->packages->map(fn ($package) => [
                     'id' => $package->id,
                     'name' => $package->name,
                     'type' => $package->type,
@@ -96,12 +96,12 @@ class PublicHomeController extends Controller
 
         $classes = SportClass::query()
             ->where('is_active', true)
-            ->whereHas('facility', fn ($query) => $query
+            ->whereHas('sport', fn ($query) => $query
                 ->where('status', 'active')
                 ->where('has_session', true)
                 ->where('is_bookable_online', true))
             ->with([
-                'facility:id,name',
+                'sport:id,name',
                 'schedules' => fn ($query) => $query
                     ->where('is_active', true)
                     ->with('trainer:id,name')
@@ -114,7 +114,7 @@ class PublicHomeController extends Controller
                 'id' => $class->id,
                 'name' => $class->name,
                 'description' => $class->description,
-                'facility' => $class->facility?->name,
+                'sport' => $class->sport?->name,
                 'duration_minutes' => (int) $class->duration_minutes,
                 'schedules' => $class->schedules->map(fn ($schedule) => [
                     'id' => $schedule->id,
@@ -131,9 +131,9 @@ class PublicHomeController extends Controller
 
         $trainers = Trainer::query()
             ->whereNull('deleted_at')
-            ->with(['user:id,image_profile', 'facilities' => fn ($query) => $query
-                ->where('facilities.status', 'active')
-                ->select('facilities.id', 'facilities.name')])
+            ->with(['user:id,image_profile', 'sports' => fn ($query) => $query
+                ->where('sports.status', 'active')
+                ->select('sports.id', 'sports.name')])
             ->orderBy('name')
             ->get(['id', 'user_id', 'name', 'specialty'])
             ->map(fn (Trainer $trainer) => [
@@ -141,65 +141,65 @@ class PublicHomeController extends Controller
                 'name' => $trainer->name,
                 'specialty' => $trainer->specialty,
                 'image' => $trainer->user?->image_profile ? '/storage/'.ltrim($trainer->user->image_profile, '/') : null,
-                'sports' => $trainer->facilities->pluck('name')->values(),
+                'sports' => $trainer->sports->pluck('name')->values(),
             ]);
 
         $trainerPackages = TrainerPackage::query()
             ->where('is_active', true)
-            ->whereHas('facility', fn ($query) => $query
+            ->whereHas('sport', fn ($query) => $query
                 ->where('status', 'active'))
-            ->with(['facility:id,name', 'facility.trainers:id,name,specialty'])
+            ->with(['sport:id,name', 'sport.trainers:id,name,specialty'])
             ->orderBy('price')
-            ->get(['id', 'facility_id', 'name', 'total_sessions', 'duration_days', 'price', 'description'])
+            ->get(['id', 'sport_id', 'name', 'total_sessions', 'duration_days', 'price', 'description'])
             ->map(fn (TrainerPackage $package) => [
                 'id' => $package->id,
-                'facility_id' => $package->facility_id,
+                'sport_id' => $package->sport_id,
                 'name' => $package->name,
                 'total_sessions' => $package->total_sessions,
                 'duration_days' => $package->duration_days,
                 'price' => (float) $package->price,
                 'description' => $package->description,
-                'sports' => ($package->facility ? collect([$package->facility->name]) : collect()),
-                'trainers' => $package->facility?->trainers->map(fn ($trainer) => ['id' => $trainer->id, 'name' => $trainer->name, 'specialty' => $trainer->specialty])->values() ?? collect(),
+                'sports' => ($package->sport ? collect([$package->sport->name]) : collect()),
+                'trainers' => $package->sport?->trainers->map(fn ($trainer) => ['id' => $trainer->id, 'name' => $trainer->name, 'specialty' => $trainer->specialty])->values() ?? collect(),
             ])->values();
 
         $membershipPackages = Package::query()
             ->where('type', 'membership')
             ->whereNotNull('duration_days')
-            ->whereHas('facility', fn ($query) => $query
+            ->whereHas('sport', fn ($query) => $query
                 ->where('status', 'active')
                 ->where('is_bookable_online', true)
                 ->where('has_membership', true))
-            ->with('facility:id,name,slug')
+            ->with('sport:id,name,slug')
             ->orderBy('duration_days')
             ->get()
             ->map(fn (Package $package) => [
                 'id' => $package->id,
-                'facility_id' => $package->facility_id,
+                'sport_id' => $package->sport_id,
                 'name' => $package->name,
-                'facility' => $package->facility?->name,
+                'sport' => $package->sport?->name,
                 'duration_days' => $package->duration_days,
                 'price' => (float) $package->price,
-                'description' => 'Membership '.$package->facility?->name.' selama '.$package->duration_days.' hari.',
+                'description' => 'Membership '.$package->sport?->name.' selama '.$package->duration_days.' hari.',
             ])->values();
 
         return Inertia::render('Welcome', [
-            'facilities' => $facilities,
+            'sports' => $sports,
             'classes' => $classes,
             'trainers' => $trainers,
             'membershipPackages' => $membershipPackages,
             'trainerPackages' => $trainerPackages,
             'stats' => [
-                'facilities' => $facilities->count(),
+                'sports' => $sports->count(),
                 'courts' => DB::table('courts')
                     ->where('status', 'available')
-                    ->whereIn('facility_id', $facilities->pluck('id'))
+                    ->whereIn('sport_id', $sports->pluck('id'))
                     ->count(),
                 'trainers' => Trainer::query()->whereNull('deleted_at')->count(),
                 'membershipPackages' => Package::query()
                     ->where('type', 'membership')
                     ->whereNotNull('duration_days')
-                    ->whereHas('facility', fn ($query) => $query->where('status', 'active')->where('is_bookable_online', true)->where('has_membership', true))
+                    ->whereHas('sport', fn ($query) => $query->where('status', 'active')->where('is_bookable_online', true)->where('has_membership', true))
                     ->count(),
             ],
         ]);
