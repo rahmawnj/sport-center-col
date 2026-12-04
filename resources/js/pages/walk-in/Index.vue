@@ -112,9 +112,20 @@ const availableCourts = computed(() => quote.value?.courts.filter((court) => cou
 const selectedCourt = computed(() => quote.value?.courts.find((court) => court.id === selectedCourtId.value) ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
 const bookingSchedule = computed(() => props.todayBookings ?? []);
-const minimumStartTime = computed(() => {
-    const value = liveNow.value;
-    return String(value.getHours()).padStart(2, '0') + ':' + String(value.getMinutes()).padStart(2, '0');
+const timeLabel = (value: string) => {
+    const [hour, minute] = value.split(':').map(Number);
+    return new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false })
+        .format(new Date(2000, 0, 1, hour, minute));
+};
+const scheduledTimeOptions = computed(() => {
+    const now = liveNow.value;
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const firstOption = Math.ceil((currentMinutes + 1) / 15) * 15;
+    const options: string[] = [];
+    for (let minutes = firstOption; minutes < 24 * 60; minutes += 15) {
+        options.push(String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0'));
+    }
+    return options;
 });
 
 watch([() => sport.value?.id, duration, minuteKey, isFormStep, startMode, scheduledStartTime], () => {
@@ -271,9 +282,15 @@ function durationLabel(value: number) {
                                 <button type="button" class="rounded-xl border px-4 py-3 text-sm font-bold" :class="startMode === 'now' ? 'border-[#a4da01] bg-lime-50 text-[#001428]' : 'border-slate-200 text-slate-600'" @click="startMode = 'now'">Sekarang (Now)</button>
                                 <button type="button" class="rounded-xl border px-4 py-3 text-sm font-bold" :class="startMode === 'scheduled' ? 'border-[#a4da01] bg-lime-50 text-[#001428]' : 'border-slate-200 text-slate-600'" @click="startMode = 'scheduled'">Pilih waktu</button>
                             </div>
-                            <label v-if="startMode === 'scheduled'" class="mt-3 block text-sm font-semibold">Jam mulai hari ini
-                                <input v-model="scheduledStartTime" type="time" :min="minimumStartTime" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal" />
-                            </label>
+                            <div v-if="startMode === 'scheduled'" class="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                                <label for="scheduled-start-time" class="block text-sm font-bold text-slate-800">Pilih jam mulai hari ini</label>
+                                <select id="scheduled-start-time" v-model="scheduledStartTime" :disabled="scheduledTimeOptions.length === 0"
+                                    class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-800 shadow-sm outline-none transition focus:border-lime-500 focus:ring-2 focus:ring-lime-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400">
+                                    <option value="" disabled>{{ scheduledTimeOptions.length ? 'Pilih jam mulai' : 'Tidak ada jadwal tersisa hari ini' }}</option>
+                                    <option v-for="time in scheduledTimeOptions" :key="time" :value="time">{{ timeLabel(time) }} WIB</option>
+                                </select>
+                                <p class="mt-2 text-xs text-slate-500">Jam yang sudah lewat otomatis tidak ditampilkan. Pilihan tersedia setiap 15 menit.</p>
+                            </div>
                             <p v-else class="mt-2 text-xs text-slate-500">Waktu mulai mengikuti waktu server saat transaksi dibuat. Kolom jadwal mulai dan selesai disimpan kosong.</p>
                             <div v-if="selectedCourtId !== null && bookingSchedule.length" class="mt-4 rounded-2xl border border-slate-200 p-4">
                                 <h3 class="text-sm font-extrabold">Jadwal booking hari ini</h3>
