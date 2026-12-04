@@ -3,18 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Device;
-use App\Models\Facility;
+use App\Models\Sport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class DeviceController extends Controller
 {
-    public function store(Request $request, Facility $facility): RedirectResponse
+    public function store(Request $request, Sport $sport): RedirectResponse
     {
         $this->normalizeCourtId($request);
 
-        $facility->devices()->create($request->validate($this->rules($facility)));
+        $sport->devices()->create($request->validate($this->rules($sport)));
 
         return back()->with('success', 'Perangkat berhasil dibuat.');
     }
@@ -23,7 +23,7 @@ class DeviceController extends Controller
     {
         $this->normalizeCourtId($request);
 
-        $device->update($request->validate($this->rules($device->facility, $device)));
+        $device->update($request->validate($this->rules($device->sport, $device)));
 
         return back()->with('success', 'Perangkat berhasil diperbarui.');
     }
@@ -45,7 +45,7 @@ class DeviceController extends Controller
     /**
      * @return array<string, array<int, mixed>>
      */
-    private function rules(Facility $facility, ?Device $device = null): array
+    private function rules(Sport $sport, ?Device $device = null): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
@@ -53,7 +53,7 @@ class DeviceController extends Controller
             'court_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('courts', 'id')->where('facility_id', $facility->id),
+                Rule::exists('courts', 'id')->where('sport_id', $sport->id),
             ],
             'device_code' => [
                 'nullable',
