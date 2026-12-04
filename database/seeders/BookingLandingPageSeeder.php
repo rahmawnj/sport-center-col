@@ -51,7 +51,7 @@ class BookingLandingPageSeeder extends Seeder
                 ->whereDoesntHave('packages')
                 ->delete();
 
-            $sports = collect($sportData)->mapWithKeys(function (array $data) {
+            $sportsBySlug = collect($sportData)->mapWithKeys(function (array $data) {
                 $attributes = [
                     'name' => $data['name'],
                     'is_bookable_online' => $data['online'],
@@ -75,7 +75,7 @@ class BookingLandingPageSeeder extends Seeder
             });
 
             // Each price rule is [day_type, start_time, end_time, price, priority].
-            $sports = [
+            $sportCatalog = [
                 [
                     'name' => 'Padel', 'slug' => 'padel', 'model' => 'per_space',
                     'open' => '08:00:00', 'close' => '23:00:00',
@@ -169,11 +169,11 @@ class BookingLandingPageSeeder extends Seeder
                 ],
             ];
 
-            foreach ($sports as $sport) {
+            foreach ($sportCatalog as $sport) {
                 // The booking wizard uses courts as bookable units.
                 foreach ($sport['spaces'] as $spaceData) {
                     Court::updateOrCreate(
-                        ['sport_id' => $sports[$sport['slug']]->id, 'name' => $spaceData['name']],
+                        ['sport_id' => $sportsBySlug[$sport['slug']]->id, 'name' => $spaceData['name']],
                         [
                             'status' => 'available',
                             'amenities' => $amenitiesBySport[$sport['slug']] ?? [],
@@ -184,14 +184,14 @@ class BookingLandingPageSeeder extends Seeder
                 // Reconcile stale court rows from older seed data per sport.
                 $expectedCourtNames = collect($sport['spaces'])->pluck('name')->all();
                 $staleCourts = Court::query()
-                    ->where('sport_id', $sports[$sport['slug']]->id)
+                    ->where('sport_id', $sportsBySlug[$sport['slug']]->id)
                     ->whereNotIn('name', $expectedCourtNames);
                 (clone $staleCourts)->whereDoesntHave('bookings')->delete();
                 $staleCourts->whereHas('bookings')->update(['status' => 'inactive']);
 
                 foreach ($sport['packages'] as $packageData) {
                     $package = Package::updateOrCreate(
-                        ['sport_id' => $sports[$sport['slug']]->id, 'name' => $packageData['name']],
+                        ['sport_id' => $sportsBySlug[$sport['slug']]->id, 'name' => $packageData['name']],
                         [
                             'type' => $packageData['type'],
                             'duration_minutes' => $packageData['minutes'] ?? 60,
@@ -242,7 +242,7 @@ class BookingLandingPageSeeder extends Seeder
             ];
 
             foreach ($devicePlan as $slug => $plan) {
-                $sport = $sports[$slug] ?? null;
+                $sport = $sportsBySlug[$slug] ?? null;
 
                 if (! $sport) {
                     continue;
@@ -303,8 +303,8 @@ class BookingLandingPageSeeder extends Seeder
                 );
 
                 // Keep demo trainers connected to their sport through sport_trainer.
-                if (isset($sports[$trainerData['sport']])) {
-                    $trainer->sports()->syncWithoutDetaching([$sports[$trainerData['sport']]->id]);
+                if (isset($sportsBySlug[$trainerData['sport']])) {
+                    $trainer->sports()->syncWithoutDetaching([$sportsBySlug[$trainerData['sport']]->id]);
                 }
             }
         });
