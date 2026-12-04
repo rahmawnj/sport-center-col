@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Facility;
-use App\Models\FacilityWalkInPricingRule;
+use App\Models\Sport;
+use App\Models\SportWalkInPricingRule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -11,31 +11,31 @@ use Illuminate\Validation\Rule;
 
 class FacilityWalkInController extends Controller
 {
-    public function storePricingRule(Request $request, Facility $facility): RedirectResponse
+    public function storePricingRule(Request $request, Sport $sport): RedirectResponse
     {
-        abort_unless($facility->has_walk_in, 422, 'Fitur Walk-in belum diaktifkan.');
-        $facility->walkInPricingRules()->create($this->validatedPricing($request, $facility));
+        abort_unless($sport->has_walk_in, 422, 'Fitur Walk-in belum diaktifkan.');
+        $sport->walkInPricingRules()->create($this->validatedPricing($request, $sport));
 
         return back()->with('success', 'Aturan harga Walk-in berhasil ditambahkan.');
     }
 
-    public function updatePricingRule(Request $request, FacilityWalkInPricingRule $rule): RedirectResponse
+    public function updatePricingRule(Request $request, SportWalkInPricingRule $rule): RedirectResponse
     {
-        abort_unless($rule->facility->has_walk_in, 422);
-        $rule->update($this->validatedPricing($request, $rule->facility, $rule));
+        abort_unless($rule->sport->has_walk_in, 422);
+        $rule->update($this->validatedPricing($request, $rule->sport, $rule));
 
         return back()->with('success', 'Aturan harga Walk-in berhasil diperbarui.');
     }
 
-    public function destroyPricingRule(FacilityWalkInPricingRule $rule): RedirectResponse
+    public function destroyPricingRule(SportWalkInPricingRule $rule): RedirectResponse
     {
-        abort_unless($rule->facility->has_walk_in, 422);
+        abort_unless($rule->sport->has_walk_in, 422);
         $rule->delete();
 
         return back()->with('success', 'Aturan harga Walk-in berhasil dihapus.');
     }
 
-    private function validatedPricing(Request $request, Facility $facility, ?FacilityWalkInPricingRule $currentRule = null): array
+    private function validatedPricing(Request $request, Sport $sport, ?SportWalkInPricingRule $currentRule = null): array
     {
         $isDurationPromo = $request->input('pricing_type') === 'duration_promo';
 
@@ -53,7 +53,7 @@ class FacilityWalkInController extends Controller
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
-        $validator->after(function ($validator) use ($request, $facility, $currentRule, $isDurationPromo) {
+        $validator->after(function ($validator) use ($request, $sport, $currentRule, $isDurationPromo) {
             $day = $request->input('day_of_week');
 
             if ($isDurationPromo) {
@@ -67,7 +67,7 @@ class FacilityWalkInController extends Controller
                     : null;
 
                 if ($day && $threshold > 0 && $request->boolean('is_active', true)) {
-                    $overlap = $facility->walkInPricingRules()
+                    $overlap = $sport->walkInPricingRules()
                         ->where('day_of_week', $day)
                         ->where('pricing_type', 'duration_promo')
                         ->where('is_active', true)
@@ -98,7 +98,7 @@ class FacilityWalkInController extends Controller
                 return;
             }
 
-            $overlap = $facility->walkInPricingRules()
+            $overlap = $sport->walkInPricingRules()
                 ->where('day_of_week', $day)
                 ->where('pricing_type', $type)
                 ->where('is_active', true)
