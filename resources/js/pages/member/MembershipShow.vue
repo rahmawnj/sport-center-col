@@ -8,7 +8,7 @@ type Membership = {
   id: number;
   package: string;
   package_type: string | null;
-  facility: string | null;
+  sport: string | null;
   start_date: string | null;
   end_date: string | null;
   duration_days: number | null;
@@ -49,7 +49,7 @@ const typeLabel = (value: string | null) =>
     <section class="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div class="flex flex-wrap items-start justify-between gap-4 bg-[#001428] px-6 py-7 text-white">
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-violet-200">{{ membership.facility || 'Sport Center' }}</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-violet-200">{{ membership.sport || 'Sport Center' }}</p>
           <h2 class="mt-2 text-2xl font-bold">{{ membership.package }}</h2>
           <p class="mt-2 text-sm text-slate-300">Membership #{{ membership.id }}</p>
         </div>
@@ -76,7 +76,7 @@ const typeLabel = (value: string | null) =>
         </div>
         <div class="rounded-xl bg-slate-50 p-4">
           <p class="text-xs text-slate-500">Fasilitas</p>
-          <p class="mt-2 text-sm font-semibold text-slate-900">{{ membership.facility || 'Sport Center' }}</p>
+          <p class="mt-2 text-sm font-semibold text-slate-900">{{ membership.sport || 'Sport Center' }}</p>
         </div>
         <div class="rounded-xl bg-slate-50 p-4">
           <p class="text-xs text-slate-500">Durasi paket</p>
