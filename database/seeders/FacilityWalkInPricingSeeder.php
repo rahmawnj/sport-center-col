@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-class FacilityWalkInPricingSeeder extends Seeder
+class SportWalkInPricingSeeder extends Seeder
 {
     /**
      * Default Walk-in rates for every operating day.
