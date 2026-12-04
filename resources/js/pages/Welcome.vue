@@ -19,7 +19,7 @@ type PackageItem = {
     pricing_rules: PricingRule[];
 };
 
-type FacilityItem = {
+type SportItem = {
     id: number;
     name: string;
     slug: string;
@@ -41,7 +41,7 @@ type TrainerItem = {
 
 type TrainerPackageItem = {
     id: number;
-    facility_id: number;
+    sport_id: number;
     name: string;
     total_sessions: number;
     duration_days: number;
@@ -66,36 +66,36 @@ type ClassItem = {
     id: number;
     name: string;
     description: string | null;
-    facility: string | null;
+    sport: string | null;
     duration_minutes: number;
     schedules: ClassScheduleItem[];
 };
 
 type MembershipPackage = {
     id: number;
-    facility_id: number;
+    sport_id: number;
     name: string;
-    facility: string | null;
+    sport: string | null;
     price: number | null;
     duration_days: number;
     description: string;
 };
 
 const props = defineProps<{
-    facilities: FacilityItem[];
+    sports: SportItem[];
     classes: ClassItem[];
     trainers: TrainerItem[];
     membershipPackages: MembershipPackage[];
     trainerPackages: TrainerPackageItem[];
     stats: {
-        facilities: number;
+        sports: number;
         courts: number;
         trainers: number;
         membershipPackages: number;
     };
 }>();
 
-const featuredFacilities = computed(() => props.facilities);
+const featuredSports = computed(() => props.sports);
 const trainerPackageSports = computed(() =>
     Array.from(new Set(props.trainerPackages.flatMap((item) => item.sports).filter(Boolean))).sort((a, b) =>
         a.localeCompare(b, 'id'),
@@ -194,7 +194,7 @@ const previousTrainer = () => moveTrainerSlider(activeTrainerIndex.value - 1);
 
 const statsPanel = ref<HTMLElement | null>(null);
 const animatedStats = ref({
-    facilities: 0,
+    sports: 0,
     courts: 0,
     trainers: 0,
     membershipPackages: 0,
@@ -205,7 +205,7 @@ let animationFrame = 0;
 const animateStats = () => {
     cancelAnimationFrame(animationFrame);
     const targets = {
-        facilities: Number(props.stats.facilities) || 0,
+        sports: Number(props.stats.sports) || 0,
         courts: Number(props.stats.courts) || 0,
         trainers: Number(props.stats.trainers) || 0,
         membershipPackages: Number(props.stats.membershipPackages) || 0,
@@ -223,7 +223,7 @@ const animateStats = () => {
         const progress = Math.min((now - startedAt) / duration, 1);
         const eased = 1 - Math.pow(1 - progress, 4);
         animatedStats.value = {
-            facilities: Math.round(targets.facilities * eased),
+            sports: Math.round(targets.sports * eased),
             courts: Math.round(targets.courts * eased),
             trainers: Math.round(targets.trainers * eased),
             membershipPackages: Math.round(targets.membershipPackages * eased),
@@ -294,16 +294,16 @@ const formatCurrency = (amount: number | string) =>
         maximumFractionDigits: 0,
     }).format(Number(amount));
 
-const lowestPrice = (facility: FacilityItem) => {
-    const prices = facility.packages.flatMap((item) =>
+const lowestPrice = (sport: SportItem) => {
+    const prices = sport.packages.flatMap((item) =>
         item.pricing_rules.map((rule) => Number(rule.price)),
     );
 
     return prices.length ? Math.min(...prices) : null;
 };
 
-const priceUnit = (facility: FacilityItem) => {
-    switch (facility.slug.toLowerCase()) {
+const priceUnit = (sport: SportItem) => {
+    switch (sport.slug.toLowerCase()) {
         case 'padel':
         case 'billiard':
             return '/ jam';
@@ -331,12 +331,12 @@ const heroImages: Record<string, string> = {
     'ice-skating': 'https://images.unsplash.com/photo-1515703407324-5f753afd8be8?auto=format&fit=crop&w=1100&q=85',
 };
 
-const facilityImage = (facility: FacilityItem) =>
-    facility.image ||
-    heroImages[facility.slug.toLowerCase()] ||
+const sportImage = (sport: SportItem) =>
+    sport.image ||
+    heroImages[sport.slug.toLowerCase()] ||
     'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80';
 
-const facilityDescription = (slug: string) => {
+const sportDescription = (slug: string) => {
     const key = slug.toLowerCase();
 
     if (key.includes('padel')) {
@@ -392,7 +392,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <div class="hero-image-small"></div>
                         <div class="hero-floating-card">
                             <span class="mb-1 block text-xs font-semibold text-slate-500">Pilihan aktivitas</span>
-                            <span class="text-lg font-extrabold text-[#001428]">{{ stats.facilities }} olahraga</span>
+                            <span class="text-lg font-extrabold text-[#001428]">{{ stats.sports }} olahraga</span>
                             <span class="mt-2 flex items-center gap-2 text-xs font-semibold text-slate-500"><span class="h-2 w-2 rounded-full bg-[#a4da01]"></span>Siap untuk jadwal berikutnya</span>
                         </div>
                         <div class="hero-circle-label"><i class="fa-solid fa-bolt"></i><span>LET'S<br />PLAY</span></div>
@@ -405,7 +405,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                 <div ref="statsPanel" class="stats-panel grid grid-cols-2 rounded-2xl border p-5 shadow-xl md:grid-cols-4 md:px-8 md:py-7">
                     <div class="stat-item">
                         <span class="stat-icon"><i class="fa-solid fa-dumbbell"></i></span>
-                        <span class="stat-copy"><span class="stat-number">{{ animatedStats.facilities }}</span><span class="stat-label">Jenis olahraga</span></span>
+                        <span class="stat-copy"><span class="stat-number">{{ animatedStats.sports }}</span><span class="stat-label">Jenis olahraga</span></span>
                     </div>
                     <div class="stat-item">
                         <span class="stat-icon"><i class="fa-solid fa-table-tennis-paddle-ball"></i></span>
@@ -427,7 +427,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                     <p class="section-kicker">Mulai dari yang kamu butuhkan</p>
                     <h2 id="pilih-layanan-title" class="section-title">Mau <span>olahraga seperti apa?</span></h2>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3" :class="{ 'xl:grid-cols-4': featuredFacilities.some((item) => item.can_walk_in) }">
+                <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3" :class="{ 'xl:grid-cols-4': featuredSports.some((item) => item.can_walk_in) }">
                     <a href="#kelas" class="group rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(0,20,40,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,20,40,0.14)]">
                         <span class="grid size-11 place-items-center rounded-xl bg-sky-100 text-sky-700"><i class="fa-solid fa-calendar-days"></i></span>
                         <p class="mt-4 text-xs font-black uppercase tracking-wider text-sky-700">Kelas terjadwal</p>
@@ -442,7 +442,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <p class="mt-2 text-sm leading-6 text-slate-600">Pilih paket keanggotaan berdasarkan fasilitas dan lama berlakunya.</p>
                         <span class="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-lime-900">Lihat membership <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i></span>
                     </a>
-                    <a v-if="featuredFacilities.some((item) => item.can_walk_in)" href="/walk-in" class="group rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(0,20,40,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,20,40,0.14)]">
+                    <a v-if="featuredSports.some((item) => item.can_walk_in)" href="/walk-in" class="group rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(0,20,40,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,20,40,0.14)]">
                         <span class="grid size-11 place-items-center rounded-xl bg-amber-100 text-amber-700"><i class="fa-solid fa-stopwatch"></i></span>
                         <p class="mt-4 text-xs font-black uppercase tracking-wider text-amber-700">Walk-in fleksibel</p>
                         <h3 class="mt-1 text-lg font-extrabold text-[#001428]">Datang dan pilih durasi</h3>
@@ -469,27 +469,27 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                     <Link href="/book" class="inline-flex items-center gap-2 self-start text-sm font-extrabold text-[#001428] hover:text-[#729700] sm:self-auto">Lihat semua olahraga <i class="fa-solid fa-arrow-right"></i></Link>
                 </div>
 
-                <div v-if="featuredFacilities.length" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                    <article v-for="(facility, index) in featuredFacilities" :key="facility.id" class="sport-card group overflow-hidden rounded-2xl border border-slate-100 bg-white">
+                <div v-if="featuredSports.length" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                    <article v-for="(sport, index) in featuredSports" :key="sport.id" class="sport-card group overflow-hidden rounded-2xl border border-slate-100 bg-white">
                         <div class="sport-card-image relative">
-                            <img :src="facilityImage(facility)" :alt="facility.name" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                            <img :src="sportImage(sport)" :alt="sport.name" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                             <span class="absolute left-4 top-4 rounded-full bg-[#a4da01] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[#001428]">0{{ index + 1 }}</span>
-                            <span class="absolute bottom-4 right-4 rounded-full bg-[#001428]/90 px-3 py-2 text-xs font-bold text-white"><i class="fa-solid fa-location-dot mr-1.5 text-[#a4da01]"></i>{{ facility.available_courts }} tersedia</span>
+                            <span class="absolute bottom-4 right-4 rounded-full bg-[#001428]/90 px-3 py-2 text-xs font-bold text-white"><i class="fa-solid fa-location-dot mr-1.5 text-[#a4da01]"></i>{{ sport.available_courts }} tersedia</span>
                         </div>
                         <div class="p-6">
                             <div class="flex items-start justify-between gap-4">
                                 <div>
-                                    <h3 class="text-xl font-extrabold">{{ facility.name }}</h3>
-                                    <p class="mt-2 text-sm leading-6 text-slate-500">{{ facilityDescription(facility.slug) }}</p>
+                                    <h3 class="text-xl font-extrabold">{{ sport.name }}</h3>
+                                    <p class="mt-2 text-sm leading-6 text-slate-500">{{ sportDescription(sport.slug) }}</p>
                                 </div>
                                 <span class="sport-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                             </div>
                             <div class="mt-6 flex items-end justify-between border-t border-slate-100 pt-5">
                                 <div>
                                     <p class="text-xs font-semibold text-slate-500">Mulai dari</p>
-                                    <p class="mt-1 text-lg font-black text-[#001428]">{{ lowestPrice(facility) !== null ? formatCurrency(lowestPrice(facility) ?? 0) : 'Cek tarif' }}<span v-if="lowestPrice(facility) !== null" class="text-xs font-semibold text-slate-400"> {{ priceUnit(facility) }}</span></p>
+                                    <p class="mt-1 text-lg font-black text-[#001428]">{{ lowestPrice(sport) !== null ? formatCurrency(lowestPrice(sport) ?? 0) : 'Cek tarif' }}<span v-if="lowestPrice(sport) !== null" class="text-xs font-semibold text-slate-400"> {{ priceUnit(sport) }}</span></p>
                                 </div>
-                                <div class="flex flex-wrap justify-end gap-2"><Link v-if="facility.can_walk_in" :href="`/walk-in?facility=${facility.id}`" class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-extrabold text-amber-800 hover:bg-amber-100">Walk-in <i class="fa-solid fa-arrow-right"></i></Link><Link v-if="facility.can_book" :href="`/book?facility=${encodeURIComponent(facility.slug)}`" class="btn-lime inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-extrabold">Pesan <i class="fa-solid fa-arrow-right"></i></Link><span v-if="!facility.can_book && !facility.can_walk_in" class="rounded-full bg-slate-100 px-4 py-3 text-xs font-bold text-slate-500">Informasi olahraga</span></div>
+                                <div class="flex flex-wrap justify-end gap-2"><Link v-if="sport.can_walk_in" :href="`/walk-in?sport=${sport.id}`" class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-extrabold text-amber-800 hover:bg-amber-100">Walk-in <i class="fa-solid fa-arrow-right"></i></Link><Link v-if="sport.can_book" :href="`/book?sport=${encodeURIComponent(sport.slug)}`" class="btn-lime inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-extrabold">Pesan <i class="fa-solid fa-arrow-right"></i></Link><span v-if="!sport.can_book && !sport.can_walk_in" class="rounded-full bg-slate-100 px-4 py-3 text-xs font-bold text-slate-500">Informasi olahraga</span></div>
                             </div>
                         </div>
                     </article>
@@ -551,7 +551,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                 <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     <article v-for="(item, index) in membershipPackages" :key="item.id" class="group overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                         <div class="flex items-start justify-between gap-3">
-                            <span class="rounded-full bg-lime-100 px-3 py-1.5 text-xs font-extrabold text-lime-900"><i class="fa-solid fa-id-card mr-1"></i> Membership · {{ item.facility || 'Sport Center' }}</span>
+                            <span class="rounded-full bg-lime-100 px-3 py-1.5 text-xs font-extrabold text-lime-900"><i class="fa-solid fa-id-card mr-1"></i> Membership · {{ item.sport || 'Sport Center' }}</span>
                             <span class="text-xs font-bold text-slate-400">{{ String(index + 1).padStart(2, '0') }}</span>
                         </div>
                         <h3 class="mt-5 text-xl font-extrabold text-[#001428]">{{ item.name }}</h3>
@@ -624,7 +624,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <article v-for="(item, index) in classes" :key="item.id" class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                             <div class="flex items-start justify-between gap-4 bg-[#001428] p-6 text-white">
                                 <div>
-                                    <span class="inline-flex rounded-full bg-sky-300/15 px-3 py-1.5 text-xs font-extrabold text-sky-200"><i class="fa-solid fa-calendar-days mr-1"></i> Kelas · {{ item.facility || 'Sport Center' }}</span>
+                                    <span class="inline-flex rounded-full bg-sky-300/15 px-3 py-1.5 text-xs font-extrabold text-sky-200"><i class="fa-solid fa-calendar-days mr-1"></i> Kelas · {{ item.sport || 'Sport Center' }}</span>
                                     <h3 class="mt-4 text-xl font-black">{{ item.name }}</h3>
                                     <p class="mt-2 text-sm leading-6 text-slate-300">{{ item.description || 'Kelas olahraga bersama instruktur.' }}</p>
                                 </div>
@@ -663,7 +663,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             <div>
                                 <p class="text-xs font-black uppercase tracking-[.18em] text-[#789900]">Checkout membership</p>
                                 <h2 id="membership-checkout-title" class="mt-2 text-2xl font-black text-[#001428]">{{ selectedMembershipPackage.name }}</h2>
-                                <p class="mt-1 text-sm text-slate-500">{{ selectedMembershipPackage.facility }} · {{ selectedMembershipPackage.duration_days }} hari</p>
+                                <p class="mt-1 text-sm text-slate-500">{{ selectedMembershipPackage.sport }} · {{ selectedMembershipPackage.duration_days }} hari</p>
                             </div>
                             <button type="button" @click="closeMembershipCheckout" class="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200" aria-label="Tutup modal"><i class="fa-solid fa-xmark"></i></button>
                         </div>
@@ -678,7 +678,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                     <span class="font-extrabold text-[#001428]">Membership saja</span>
                                     <span class="mt-1 block text-sm text-slate-500">Tanpa tambahan personal trainer</span>
                                 </button>
-                                <button v-for="trainerPackage in trainerPackages.filter((item) => item.facility_id === selectedMembershipPackage?.facility_id)" :key="trainerPackage.id" type="button" @click="selectedMembershipTrainerPackage = trainerPackage; selectedMembershipTrainer = null" class="rounded-2xl border p-4 text-left transition" :class="selectedMembershipTrainerPackage?.id === trainerPackage.id ? 'border-[#a4da01] bg-[#f7fbe9] ring-2 ring-[#a4da01]/30' : 'border-slate-200 hover:border-slate-300'">
+                                <button v-for="trainerPackage in trainerPackages.filter((item) => item.sport_id === selectedMembershipPackage?.sport_id)" :key="trainerPackage.id" type="button" @click="selectedMembershipTrainerPackage = trainerPackage; selectedMembershipTrainer = null" class="rounded-2xl border p-4 text-left transition" :class="selectedMembershipTrainerPackage?.id === trainerPackage.id ? 'border-[#a4da01] bg-[#f7fbe9] ring-2 ring-[#a4da01]/30' : 'border-slate-200 hover:border-slate-300'">
                                     <span class="font-extrabold text-[#001428]">{{ trainerPackage.name }}</span>
                                     <span class="mt-1 block text-sm text-slate-500">{{ trainerPackage.total_sessions }} sesi · {{ trainerPackage.duration_days }} hari</span>
                                     <span class="mt-2 block text-sm font-black text-[#668500]">{{ formatCurrency(trainerPackage.price) }}</span>
