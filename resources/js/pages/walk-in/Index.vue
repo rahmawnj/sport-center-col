@@ -5,7 +5,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Court = { id: number; name: string; price_adjustment: number };
 type PricingRule = { day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; min_duration_minutes: number };
-type Facility = { id: number; name: string; slug: string; courts: Court[]; has_pricing: boolean; pricing_rules: PricingRule[] };
+type Sport = { id: number; name: string; slug: string; courts: Court[]; has_pricing: boolean; pricing_rules: PricingRule[] };
 type Quote = {
     server_now: string;
     start_time: string;
@@ -18,8 +18,8 @@ type Quote = {
 };
 
 const props = defineProps<{
-    facilities: Facility[];
-    initialFacilityId: number | null;
+    sports: Sport[];
+    initialSportId: number | null;
     initialCourtId: number | null;
     initialSelectionLabel: string | null;
     initialSelectionWarning: string | null;
@@ -53,14 +53,14 @@ const minuteKey = computed(() => {
     return dateValue(value) + '-' + value.getHours() + '-' + value.getMinutes();
 });
 
-const facility = ref<Facility | null>(props.facilities.find((item) => item.id === props.initialFacilityId) ?? null);
+const sport = ref<Sport | null>(props.sports.find((item) => item.id === props.initialSportId) ?? null);
 const minimumDuration = computed(() => {
-    if (!facility.value) return 60;
+    if (!sport.value) return 60;
     const value = liveNow.value;
     const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
     const day = dayNames[value.getDay()];
     const minuteOfDay = value.getHours() * 60 + value.getMinutes();
-    const matchingRules = facility.value.pricing_rules
+    const matchingRules = sport.value.pricing_rules
         .filter((rule) => rule.day_of_week === day)
         .filter((rule) => {
             const [startHour, startMinute] = rule.start_time.split(':').map(Number);
@@ -86,7 +86,7 @@ const termsAccepted = ref(false);
 let quoteRequest = 0;
 
 const form = useForm({
-    facility_id: facility.value?.id ?? null,
+    sport_id: sport.value?.id ?? null,
     court_id: null as number | null,
     duration_minutes: duration.value,
     guest_name: props.currentUser?.name ?? '',
@@ -104,34 +104,34 @@ watch(minimumDuration, (value) => {
     if (duration.value < value) duration.value = Math.min(value, 300);
     if (duration.value > 300) duration.value = 300;
 });
-watch([() => facility.value?.id, duration, minuteKey], () => {
-    if (facility.value) void checkPrice();
+watch([() => sport.value?.id, duration, minuteKey], () => {
+    if (sport.value) void checkPrice();
     else {
         quote.value = null;
         quoteError.value = '';
     }
 }, { immediate: true });
 
-const canSubmit = computed(() => !!facility.value && !!quote.value
+const canSubmit = computed(() => !!sport.value && !!quote.value
     && (!quote.value.requires_court || !!selectedCourt.value)
     && termsAccepted.value && !form.processing && !loading.value);
 
-function selectFacility(item: Facility) {
-    facility.value = item;
+function selectSport(item: Sport) {
+    sport.value = item;
     quote.value = null;
     selectedCourtId.value = null;
     quoteError.value = '';
 }
 
 async function checkPrice() {
-    if (!facility.value) return;
+    if (!sport.value) return;
     const requestId = ++quoteRequest;
     const previousCourtId = selectedCourtId.value;
     loading.value = true;
     quoteError.value = '';
     try {
         const params = new URLSearchParams({
-            facility_id: String(facility.value.id),
+            sport_id: String(sport.value.id),
             duration_minutes: String(duration.value),
         });
         const response = await fetch('/walk-in/availability?' + params.toString(), {
@@ -164,8 +164,8 @@ async function checkPrice() {
 }
 
 function submit() {
-    if (!canSubmit.value || !facility.value) return;
-    form.facility_id = facility.value.id;
+    if (!canSubmit.value || !sport.value) return;
+    form.sport_id = sport.value.id;
     form.court_id = selectedCourt.value?.id ?? null;
     form.duration_minutes = duration.value;
     form.payment_method = paymentMethod.value;
@@ -204,11 +204,11 @@ function durationLabel(value: number) {
                     <section class="space-y-6 rounded-3xl bg-white p-5 shadow-sm sm:p-7">
                         <div>
                             <h2 class="text-lg font-extrabold">1. Pilih fasilitas</h2>
-                            <div v-if="facilities.length" class="mt-3 grid gap-3 sm:grid-cols-2">
-                                <button v-for="item in facilities" :key="item.id" type="button"
+                            <div v-if="sports.length" class="mt-3 grid gap-3 sm:grid-cols-2">
+                                <button v-for="item in sports" :key="item.id" type="button"
                                     class="rounded-2xl border p-4 text-left transition"
-                                    :class="facility?.id === item.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200 hover:border-slate-300'"
-                                    @click="selectFacility(item)">
+                                    :class="sport?.id === item.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200 hover:border-slate-300'"
+                                    @click="selectSport(item)">
                                     <span class="block font-bold">{{ item.name }}</span>
                                     <span class="mt-1 block text-xs text-slate-500">{{ item.has_pricing ? 'Tarif Walk-in tersedia' : 'Tarif belum dikonfigurasi' }}</span>
                                 </button>
@@ -240,7 +240,7 @@ function durationLabel(value: number) {
                                 </label>
                             </div>
                             <p class="mt-2 text-xs text-slate-500">Maksimal durasi 5 jam. Harga serta ketersediaan dihitung otomatis. Minimum durasi {{ durationLabel(minimumDuration) }}. Jika minimum tarif melebihi 5 jam atau tarif belum tersedia, transaksi tidak dapat dibuat.</p>
-                            <div v-if="facility" class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                            <div v-if="sport" class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                                 <div class="flex items-center justify-between gap-3">
                                     <h3 class="text-sm font-extrabold text-slate-800">Kalkulasi harga</h3>
                                     <span v-if="loading" class="text-xs font-medium text-slate-500">Menghitung...</span>
@@ -293,7 +293,7 @@ function durationLabel(value: number) {
                     <aside class="h-fit rounded-3xl bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-6">
                         <h2 class="text-lg font-extrabold">Ringkasan pembelian</h2>
                         <div class="mt-4 space-y-3 text-sm">
-                            <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ facility?.name ?? 'Belum dipilih' }}</span></div>
+                            <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ liveDate }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
                             <div v-if="selectedCourt" class="flex justify-between gap-4"><span class="text-slate-500">Lapangan</span><span class="font-semibold">{{ selectedCourt.name }}</span></div>
