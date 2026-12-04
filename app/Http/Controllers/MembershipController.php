@@ -132,7 +132,7 @@ class MembershipController extends Controller
                     ->where('user_id', $lockedMembership->user_id)
                     ->where('id', '!=', $lockedMembership->id)
                     ->where('status', '!=', 'cancelled')
-                    ->whereHas('package', fn ($query) => $query->where('facility_id', $lockedMembership->package->facility_id))
+                    ->whereHas('package', fn ($query) => $query->where('sport_id', $lockedMembership->package->sport_id))
                     ->whereDate('start_date', '>', $oldEnd->toDateString())
                     ->orderBy('start_date')
                     ->lockForUpdate()
