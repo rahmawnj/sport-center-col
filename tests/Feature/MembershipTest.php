@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Package;
 use App\Models\Transaction;
 use App\Models\User;
@@ -12,7 +12,7 @@ uses(RefreshDatabase::class);
 
 function makeMembershipPackage(): Package
 {
-    $facility = Facility::create([
+    $sport = Sport::create([
         'name' => 'Gym',
         'slug' => 'gym',
         'is_bookable_online' => true,
@@ -21,7 +21,7 @@ function makeMembershipPackage(): Package
     ]);
 
     $package = Package::create([
-        'facility_id' => $facility->id,
+        'sport_id' => $sport->id,
         'name' => 'Membership 1 Bulan',
         'type' => 'membership',
         'duration_days' => 30,
