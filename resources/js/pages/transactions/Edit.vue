@@ -190,7 +190,7 @@ function submit() {
                 <div v-if="item.type === 'membership'" class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <p class="text-xs text-muted-foreground">Fasilitas / olahraga</p>
-                        <p class="mt-1 font-medium">{{ fields.facility_name || '—' }}</p>
+                        <p class="mt-1 font-medium">{{ fields.sport_name || '—' }}</p>
                     </div>
                     <div>
                         <p class="text-xs text-muted-foreground">Masa berlaku saat ini</p>
@@ -220,7 +220,7 @@ function submit() {
                 <div v-else-if="item.type === 'trainer_package'" class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <p class="text-xs text-muted-foreground">Fasilitas</p>
-                        <p class="mt-1 font-medium">{{ fields.facility_name || '—' }}</p>
+                        <p class="mt-1 font-medium">{{ fields.sport_name || '—' }}</p>
                     </div>
                     <div>
                         <p class="text-xs text-muted-foreground">Coach</p>
@@ -249,7 +249,7 @@ function submit() {
                 <div v-else-if="item.type === 'booking'" class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <p class="text-xs text-muted-foreground">Fasilitas / olahraga</p>
-                        <p class="mt-1 font-medium">{{ fields.facility_name || '—' }}</p>
+                        <p class="mt-1 font-medium">{{ fields.sport_name || '—' }}</p>
                     </div>
                     <div>
                         <p class="text-xs text-muted-foreground">Add-on coach</p>
@@ -283,7 +283,7 @@ function submit() {
                 <div v-else-if="item.type === 'class'" class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <p class="text-xs text-muted-foreground">Kelas</p>
-                        <p class="mt-1 font-medium">{{ fields.class_name }} · {{ fields.facility_name }}</p>
+                        <p class="mt-1 font-medium">{{ fields.class_name }} · {{ fields.sport_name }}</p>
                     </div>
                     <div>
                         <p class="text-xs text-muted-foreground">Peserta</p>
