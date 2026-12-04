@@ -8,25 +8,14 @@ const origin = ref('');
 const membersResult = ref<ApiResult>(emptyResult());
 const faceResult = ref<ApiResult>(emptyResult());
 const accessResult = ref<ApiResult>(emptyResult());
-const midtransResult = ref<ApiResult>(emptyResult());
 const membersLoading = ref(false);
 const faceLoading = ref(false);
 const accessLoading = ref(false);
-const midtransLoading = ref(false);
 const memberId = ref('1');
 const faceFile = ref<File | null>(null);
 const faceFileInput = ref<HTMLInputElement | null>(null);
 const accessPayload = ref(JSON.stringify({ device_id: 'DEVICE_CODE', device_type: 'member', member_code: 'MEMBER_CODE' }, null, 2));
 const accessExample = ref<'member' | 'qrcode' | 'face'>('member');
-const midtransAction = ref<'status' | 'va' | 'qris' | 'notify_status'>('va');
-const midtransEnvironment = ref<'1' | '2'>('2');
-const midtransOrderId = ref('ORDER-TEST-' + Date.now().toString(36).toUpperCase());
-const midtransStatus = ref('settlement');
-const midtransPayload = ref(JSON.stringify({
-    payment_type: 'bank_transfer',
-    transaction_details: { order_id: '', gross_amount: 10000 },
-    bank_transfer: { bank: 'bca' },
-}, null, 2));
 const copied = ref('');
 
 onMounted(() => { origin.value = window.location.origin; });
@@ -35,12 +24,6 @@ const accessPayloadError = computed(() => {
     try { JSON.parse(accessPayload.value); return ''; }
     catch (error) { return error instanceof Error ? error.message : 'JSON tidak valid'; }
 });
-const midtransPayloadError = computed(() => {
-    if (midtransAction.value !== 'va' && midtransAction.value !== 'qris') return '';
-    try { JSON.parse(midtransPayload.value); return ''; }
-    catch (error) { return error instanceof Error ? error.message : 'JSON tidak valid'; }
-});
-
 function pretty(raw: string) {
     try { return JSON.stringify(JSON.parse(raw), null, 2); }
     catch { return raw || '(response kosong)'; }
@@ -108,38 +91,6 @@ async function sendAccess() {
     if (accessPayloadError.value) { accessResult.value.error = 'JSON tidak valid: ' + accessPayloadError.value; return; }
     await runRequest(accessResult.value, accessLoading, '/api/device/access', {
         method: 'POST', headers: jsonHeaders(), body: accessPayload.value,
-    });
-}
-function selectMidtransAction(action: 'status' | 'va' | 'qris' | 'notify_status') {
-    midtransAction.value = action;
-    if (action === 'va' || action === 'qris') {
-        midtransOrderId.value = 'ORDER-' + action.toUpperCase() + '-TEST-' + Date.now().toString(36).toUpperCase();
-        const payload = action === 'va'
-            ? { payment_type: 'bank_transfer', transaction_details: { order_id: midtransOrderId.value, gross_amount: 10000 }, bank_transfer: { bank: 'bca' } }
-            : { payment_type: 'qris', transaction_details: { order_id: midtransOrderId.value, gross_amount: 10000 }, qris: { acquirer: 'gopay' } };
-        midtransPayload.value = JSON.stringify(payload, null, 2);
-    }
-    midtransResult.value = emptyResult();
-}
-async function sendMidtrans() {
-    if (!midtransOrderId.value.trim()) { midtransResult.value.error = 'Order ID wajib diisi.'; return; }
-    let payload: Record<string, unknown> | undefined;
-    if (midtransAction.value === 'va' || midtransAction.value === 'qris') {
-        if (midtransPayloadError.value) { midtransResult.value.error = 'JSON tidak valid: ' + midtransPayloadError.value; return; }
-        payload = JSON.parse(midtransPayload.value);
-        const details = payload.transaction_details as Record<string, unknown> | undefined;
-        if (details) details.order_id = midtransOrderId.value;
-        else payload.transaction_details = { order_id: midtransOrderId.value };
-    }
-    const body = {
-        server_key: midtransEnvironment.value,
-        action: midtransAction.value,
-        order_id: midtransOrderId.value,
-        ...(midtransAction.value === 'notify_status' ? { transaction_status: midtransStatus.value } : {}),
-        ...(payload ? { payload } : {}),
-    };
-    await runRequest(midtransResult.value, midtransLoading, '/api-docs', {
-        method: 'POST', headers: jsonHeaders(), body: JSON.stringify(body),
     });
 }
 async function copyText(key: string, value: string) {
@@ -264,42 +215,70 @@ function curl(method: string, path: string, body?: string) {
                 </div>
             </section>
 
-            <section id="midtrans" class="scroll-mt-6 space-y-4">
+            <section id="midtrans" class="scroll-mt-6 space-y-5">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-widest text-violet-300">04 · Payment gateway</p>
-                    <h2 class="mt-1 text-xl font-semibold">Midtrans API tools</h2>
-                    <p class="mt-1 text-sm text-slate-400">Backend meneruskan request ke Midtrans. Server Key disimpan di konfigurasi server dan tidak dikirim ke browser.</p>
+                    <h2 class="mt-1 text-xl font-semibold">Midtrans API</h2>
+                    <p class="mt-1 text-sm text-slate-400">Dokumentasi endpoint Midtrans secara terpisah. URL Sandbox dan Production dicantumkan langsung di setiap endpoint.</p>
                 </div>
-                <div class="rounded-2xl border border-violet-300/20 bg-violet-300/[0.03] p-4 sm:p-6">
-                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-sky-400/10 px-2.5 py-1 font-mono text-xs font-bold text-sky-300">POST</span><code class="text-sm text-slate-200">/api-docs</code><span class="text-xs text-amber-200">Internal proxy · Requires Superadmin login</span></div>
-                    <p class="mt-2 text-xs leading-5 text-slate-500">Endpoint internal playground ini bukan endpoint publik Midtrans. Request status, charge VA/QRIS, dan simulator callback dipilih melalui action.</p>
-                    <div class="mt-4 grid gap-5 lg:grid-cols-2">
-                        <div class="space-y-3">
-                            <h3 class="text-sm font-semibold">Request configuration</h3>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button v-for="item in (['status','va','qris','notify_status'] as const)" :key="item" class="rounded-lg border p-3 text-left text-xs font-semibold" :class="midtransAction === item ? 'border-violet-300/50 bg-violet-300/10 text-violet-200' : 'border-white/10 text-slate-400'" @click="selectMidtransAction(item)">{{ item === 'status' ? 'GET · Transaction status' : item === 'va' ? 'POST · Virtual Account' : item === 'qris' ? 'POST · QRIS charge' : 'SIMULATOR · Callback' }}</button>
-                            </div>
-                            <div class="grid gap-3 sm:grid-cols-2">
-                                <label class="text-xs text-slate-400">Environment<select v-model="midtransEnvironment" class="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 text-sm text-white"><option value="2">Sandbox</option><option value="1">Production</option></select></label>
-                                <label class="text-xs text-slate-400">Order ID<input v-model="midtransOrderId" class="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 font-mono text-xs text-white"></label>
-                            </div>
-                            <label v-if="midtransAction === 'notify_status'" class="block text-xs text-slate-400">Simulated transaction_status<select v-model="midtransStatus" class="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 text-sm text-white"><option v-for="s in ['settlement','capture','pending','expire','cancel','deny']" :key="s" :value="s">{{ s }}</option></select></label>
-                            <div v-else-if="midtransAction !== 'status'">
-                                <label class="mb-2 block text-xs text-slate-400">Request body · JSON</label>
-                                <textarea v-model="midtransPayload" spellcheck="false" class="min-h-48 w-full rounded-xl border border-white/10 bg-slate-950 p-3 font-mono text-xs leading-5 text-violet-100 outline-none focus:border-violet-300"></textarea>
-                                <p v-if="midtransPayloadError" class="mt-1 text-xs text-rose-300">{{ midtransPayloadError }}</p>
-                                <p class="mt-1 text-xs text-slate-500">Order ID pada transaction_details disamakan otomatis dengan field Order ID.</p>
-                            </div>
-                            <div class="rounded-lg bg-slate-950 p-3 text-xs leading-5 text-slate-400">Upstream: {{ midtransEnvironment === '1' ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com' }} · {{ midtransAction === 'status' ? '/v2/{order_id}/status' : midtransAction === 'notify_status' ? 'Simulasi callback aplikasi' : '/v2/charge' }}</div>
-                            <button :disabled="midtransLoading || !midtransOrderId.trim() || !!midtransPayloadError" class="rounded-lg bg-violet-300 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50" @click="sendMidtrans">{{ midtransLoading ? 'Memproses…' : '▶ Send Midtrans request' }}</button>
-                            <p class="text-xs leading-5 text-amber-200/80">Gunakan Sandbox. Production dapat membuat transaksi sungguhan. Settlement/capture pada simulator dapat melunasi transaksi Walk-in dan mengaktifkan sesi.</p>
-                        </div>
-                        <div class="min-w-0 rounded-xl border border-white/10 bg-slate-950/80">
-                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 p-3"><strong class="text-sm">Response · Midtrans</strong><span v-if="midtransResult.status" class="font-mono text-xs" :class="midtransResult.status < 300 ? 'text-emerald-300' : 'text-rose-300'">HTTP {{ midtransResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
-                            <div class="p-3"><p class="mb-2 text-xs text-slate-500">Body · {{ midtransResult.elapsed ?? '—' }} ms</p><pre class="min-h-64 overflow-auto whitespace-pre-wrap break-all text-xs leading-5 text-emerald-200">{{ midtransResult.body || 'Belum ada response.' }}</pre><p v-if="midtransResult.error" class="mt-2 text-xs text-rose-300">{{ midtransResult.error }}</p><pre v-if="midtransResult.headers" class="mt-3 text-xs text-slate-500">{{ midtransResult.headers }}</pre></div>
-                        </div>
+
+                <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-emerald-400/10 px-2.5 py-1 font-mono text-xs font-bold text-emerald-300">GET</span><h3 class="text-base font-semibold">Get Transaction Status</h3></div>
+                    <p class="text-sm text-slate-400">Memeriksa status pembayaran berdasarkan Order ID.</p>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Sandbox URL</p><code class="break-all text-xs text-cyan-200">https://api.sandbox.midtrans.com/v2/{order_id}/status</code></div>
+                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Production URL</p><code class="break-all text-xs text-cyan-200">https://api.midtrans.com/v2/{order_id}/status</code></div>
                     </div>
-                </div>
+                    <div class="rounded-lg bg-slate-950 p-3 text-xs leading-5 text-slate-400">Authentication: HTTP Basic Auth. Username adalah Server Key Midtrans, password kosong. Ganti <code class="text-cyan-200">{order_id}</code> dengan Order ID transaksi.</div>
+                </article>
+
+                <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-sky-400/10 px-2.5 py-1 font-mono text-xs font-bold text-sky-300">POST</span><h3 class="text-base font-semibold">Create Virtual Account</h3></div>
+                    <p class="text-sm text-slate-400">Membuat pembayaran melalui transfer bank/Virtual Account.</p>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Sandbox URL</p><code class="break-all text-xs text-cyan-200">https://api.sandbox.midtrans.com/v2/charge</code></div>
+                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Production URL</p><code class="break-all text-xs text-cyan-200">https://api.midtrans.com/v2/charge</code></div>
+                    </div>
+                    <div class="rounded-lg bg-slate-950 p-3"><p class="mb-2 text-xs text-slate-500">Request body · JSON</p><pre class="overflow-x-auto text-xs leading-5 text-emerald-200">{
+  "payment_type": "bank_transfer",
+  "transaction_details": {
+    "order_id": "ORDER-VA-001",
+    "gross_amount": 10000
+  },
+  "bank_transfer": {
+    "bank": "bca"
+  }
+}</pre></div>
+                    <p class="text-xs leading-5 text-slate-500">Authentication menggunakan Server Key melalui HTTP Basic Auth. Server Key hanya boleh digunakan di backend, jangan ditanam di frontend.</p>
+                </article>
+
+                <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-sky-400/10 px-2.5 py-1 font-mono text-xs font-bold text-sky-300">POST</span><h3 class="text-base font-semibold">Create QRIS Charge</h3></div>
+                    <p class="text-sm text-slate-400">Membuat transaksi pembayaran QRIS melalui Midtrans.</p>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Sandbox URL</p><code class="break-all text-xs text-cyan-200">https://api.sandbox.midtrans.com/v2/charge</code></div>
+                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Production URL</p><code class="break-all text-xs text-cyan-200">https://api.midtrans.com/v2/charge</code></div>
+                    </div>
+                    <div class="rounded-lg bg-slate-950 p-3"><p class="mb-2 text-xs text-slate-500">Request body · JSON</p><pre class="overflow-x-auto text-xs leading-5 text-emerald-200">{
+  "payment_type": "qris",
+  "transaction_details": {
+    "order_id": "ORDER-QRIS-001",
+    "gross_amount": 10000
+  },
+  "qris": {
+    "acquirer": "gopay"
+  }
+}</pre></div>
+                    <p class="text-xs leading-5 text-slate-500">Authentication menggunakan Server Key melalui HTTP Basic Auth. Pastikan Order ID unik untuk setiap transaksi.</p>
+                </article>
+
+                <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-amber-400/10 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">POST</span><h3 class="text-base font-semibold">Payment Notification Callback</h3></div>
+                    <p class="text-sm text-slate-400">URL callback milik aplikasi Sport Center yang didaftarkan pada konfigurasi Payment Notification URL di dashboard Midtrans. Midtrans mengirim notifikasi status transaksi ke endpoint ini.</p>
+                    <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Application callback URL</p><code class="break-all text-xs text-cyan-200">{{ origin || 'https://your-domain.com' }}/payments/midtrans/notification</code></div>
+                    <p class="text-xs leading-5 text-slate-500">Method: POST · Content-Type: application/json. Endpoint ini memverifikasi signature_key sebelum memperbarui status pembayaran. Gunakan URL domain publik HTTPS saat konfigurasi di Midtrans, bukan localhost.</p>
+                </article>
+                <p class="rounded-lg border border-amber-300/20 bg-amber-300/[0.04] p-3 text-xs leading-5 text-amber-100/80">Catatan keamanan: jangan pernah mengirim Server Key dari browser atau menyimpan Server Key di source code frontend. Request ke API Midtrans harus dilakukan dari backend.</p>
             </section>
 
             <footer class="border-t border-white/10 pt-5 text-xs leading-5 text-slate-500">Sport Center API Reference · Endpoint yang ditampilkan mengikuti route API yang saat ini terdaftar. Jaga data member, foto, dan kredensial pembayaran saat melakukan pengujian.</footer>
