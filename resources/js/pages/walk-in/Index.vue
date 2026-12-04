@@ -216,11 +216,11 @@ function durationLabel(value: number) {
             <div class="mx-auto max-w-5xl">
                 <header class="rounded-3xl bg-[#001428] px-6 py-8 text-white sm:px-9">
                     <p class="text-xs font-bold uppercase tracking-[.2em] text-[#a4da01]">Akses fleksibel</p>
-                    <h1 class="mt-3 text-3xl font-black sm:text-4xl">Beli Walk-in</h1>
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Pilih fasilitas dan lapangan, lalu tentukan durasi. Total biaya dihitung otomatis berdasarkan tarif yang berlaku.</p>
+                    <h1 class="mt-3 text-3xl font-black sm:text-4xl">{{ isFormStep ? 'Detail Pembelian Walk-in' : 'Pilih Sport & Lapangan' }}</h1>
+                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300">{{ isFormStep ? 'Tentukan durasi penggunaan, lengkapi data pemesan, lalu pilih metode pembayaran.' : 'Pilih sport dan meja/lapangan terlebih dahulu. Durasi dan perhitungan harga ada di langkah berikutnya.' }}</p>
                 </header>
 
-                <div v-if="props.initialSelectionLabel || props.initialSelectionWarning" class="mt-4 rounded-2xl border px-4 py-3 text-sm" :class="props.initialSelectionLabel ? 'border-lime-200 bg-lime-50 text-lime-900' : 'border-amber-200 bg-amber-50 text-amber-900'">
+                <div v-if="!isFormStep && (props.initialSelectionLabel || props.initialSelectionWarning)" class="mt-4 rounded-2xl border px-4 py-3 text-sm" :class="props.initialSelectionLabel ? 'border-lime-200 bg-lime-50 text-lime-900' : 'border-amber-200 bg-amber-50 text-amber-900'">
                     <p v-if="props.initialSelectionLabel" class="font-bold">QR meja terdeteksi: {{ props.initialSelectionLabel }}</p>
                     <p v-if="props.initialSelectionWarning">{{ props.initialSelectionWarning }}</p>
                     <p v-if="props.initialSelectionLabel" class="mt-1 text-xs font-normal">Fasilitas dan meja sudah dipilih otomatis. Pastikan meja sesuai sebelum melanjutkan.</p>
@@ -338,7 +338,7 @@ function durationLabel(value: number) {
                             <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian lapangan</span><span class="font-semibold">{{ money(selectedCourt?.price_adjustment ?? 0) }}</span></div>
                             <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-bold">Total</span><strong class="text-2xl font-black text-[#001428]">{{ money(total) }}</strong></div>
                         </div>
-                        <p v-if="!isFormStep" class="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-500">Pilih fasilitas, lapangan, dan durasi untuk melihat total pembayaran.</p>
+                        <p v-if="!isFormStep" class="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-500">Sport dan lapangan akan ditampilkan di sini setelah dipilih. Lanjutkan untuk menentukan durasi dan melihat harga.</p>
 
                         <label v-if="isFormStep" class="mt-5 flex items-start gap-3 text-xs leading-5 text-slate-600">
                             <input v-model="termsAccepted" type="checkbox" class="mt-1 rounded border-slate-300 text-lime-600 focus:ring-lime-500" />
