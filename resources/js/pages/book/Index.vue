@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
-type Facility = { id: number; name: string; slug: string };
+type Sport = { id: number; name: string; slug: string };
 type Court = {
     id: number;
     name: string;
@@ -24,8 +24,8 @@ type Slot = {
 };
 
 const props = defineProps<{
-    facilities: Facility[];
-    initialFacilityId: number | null;
+    sports: Sport[];
+    initialSportId: number | null;
     currentUser: { id: number; name: string; email: string } | null;
     success?: string | null;
 }>();
@@ -34,9 +34,9 @@ const now = new Date();
 const toDateInputValue = (value: Date) => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
 const today = toDateInputValue(now);
 const maxBookingDate = toDateInputValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
-const initialFacility = props.facilities.find((item) => item.id === props.initialFacilityId) ?? null;
-const step = ref(initialFacility ? 2 : 1);
-const facility = ref<Facility | null>(initialFacility);
+const initialSport = props.sports.find((item) => item.id === props.initialSportId) ?? null;
+const step = ref(initialSport ? 2 : 1);
+const sport = ref<Sport | null>(initialSport);
 const date = ref(today);
 const calendarOpen = ref(false);
 const calendarMonth = ref(new Date(now.getFullYear(), now.getMonth(), 1));
@@ -71,7 +71,7 @@ const courtId = ref<number | null>(null);
 const termsAccepted = ref(false);
 
 const form = useForm({
-    facility_id: (facility.value?.id ?? null) as number | null,
+    sport_id: (sport.value?.id ?? null) as number | null,
     court_id: null as number | null,
     date: '',
     start_time: '',
@@ -104,7 +104,7 @@ const displayPrice = computed(() => slot.value
 
 const canNext = computed(() => {
     switch (step.value) {
-        case 1: return !!facility.value;
+        case 1: return !!sport.value;
         case 2: return !!date.value && !!slot.value && selectedSlots.value.length > 0 && !!courtId.value;
         case 3:
             return !!form.guest_phone.trim() && (props.currentUser !== null || (
@@ -148,10 +148,10 @@ function loadAvailability() {
     slots.value = [];
     courts.value = [];
 
-    if (!facility.value || !date.value) return;
+    if (!sport.value || !date.value) return;
 
     loadingSlots.value = true;
-    fetch(`/book/availability?facility_id=${facility.value.id}&date=${date.value}`, {
+    fetch(`/book/availability?sport_id=${sport.value.id}&date=${date.value}`, {
         headers: { Accept: 'application/json' },
     })
         .then((response) => {
@@ -173,9 +173,9 @@ function loadAvailability() {
 
 watch(date, loadAvailability, { immediate: true });
 
-function chooseFacility(item: Facility) {
-    facility.value = item;
-    form.facility_id = item.id;
+function chooseSport(item: Sport) {
+    sport.value = item;
+    form.sport_id = item.id;
     date.value = today;
     slots.value = [];
     courts.value = [];
@@ -260,7 +260,7 @@ function chooseCourt(id: number) {
 
 function next() {
     if (step.value === 2) {
-        form.facility_id = facility.value?.id ?? null;
+        form.sport_id = sport.value?.id ?? null;
         form.date = date.value;
         form.start_time = slot.value?.start_time ?? '';
         form.duration_hours = selectedSlots.value.length;
@@ -279,7 +279,7 @@ function back() {
 
 function submit() {
     form.terms_accepted = termsAccepted.value;
-    form.facility_id = facility.value?.id ?? null;
+    form.sport_id = sport.value?.id ?? null;
     form.date = date.value;
     form.start_time = slot.value?.start_time ?? '';
     form.duration_hours = selectedSlots.value.length;
@@ -344,11 +344,11 @@ function formatIDR(value: number) {
                     <div class="mt-6 rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
                         <section v-if="step === 1" class="space-y-4">
                             <h2 class="font-semibold">Pilih olahraga</h2>
-                            <div v-if="props.facilities.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                <button v-for="item in props.facilities" :key="item.id" type="button"
+                            <div v-if="props.sports.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                <button v-for="item in props.sports" :key="item.id" type="button"
                                     class="flex items-center gap-3 rounded-xl bg-slate-50 p-4 text-left transition-all hover:bg-lime-50 hover:shadow-sm"
-                                    :class="facility?.id === item.id ? 'bg-lime-100 ring-2 ring-inset ring-[#a4da01]' : ''"
-                                    @click="chooseFacility(item)">
+                                    :class="sport?.id === item.id ? 'bg-lime-100 ring-2 ring-inset ring-[#a4da01]' : ''"
+                                    @click="chooseSport(item)">
                                     <div class="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><Building2 class="size-5" /></div>
                                     <div class="min-w-0"><div class="truncate font-medium">{{ item.name }}</div><div class="text-xs text-muted-foreground">Booking tersedia</div></div>
                                 </button>
@@ -360,7 +360,7 @@ function formatIDR(value: number) {
                             <div class="space-y-5">
                                 <div>
                                     <h2 class="text-lg font-semibold">Pilih tanggal, jam & lapangan</h2>
-                                    <p class="mt-1 text-sm text-slate-500">{{ facility?.name }}</p>
+                                    <p class="mt-1 text-sm text-slate-500">{{ sport?.name }}</p>
                                 </div>
                                 <div class="space-y-3">
                                     <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
@@ -470,7 +470,7 @@ function formatIDR(value: number) {
                                 <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Booking detail</p>
                                 <h3 class="mt-2 text-lg font-bold text-slate-900">Ringkasan pesanan</h3>
                                 <div class="mt-5 space-y-4 text-sm">
-                                    <div><p class="text-slate-500">Olahraga</p><p class="mt-1 font-semibold">{{ facility?.name || 'Belum dipilih' }}</p></div>
+                                    <div><p class="text-slate-500">Olahraga</p><p class="mt-1 font-semibold">{{ sport?.name || 'Belum dipilih' }}</p></div>
                                     <div><p class="text-slate-500">Tanggal</p><p class="mt-1 font-semibold">{{ date || 'Belum dipilih' }}</p></div>
                                     <div><p class="text-slate-500">Jam mulai – selesai</p><p class="mt-1 font-semibold">{{ slot ? slot.start_time + '–' + slot.end_time : 'Belum dipilih' }}</p></div>
                                     <div><p class="text-slate-500">Durasi</p><p class="mt-1 font-semibold">{{ slot && selectedDurationHours ? selectedDurationLabel : 'Belum dipilih' }}</p></div>
@@ -484,7 +484,7 @@ function formatIDR(value: number) {
                             <h2 class="text-lg font-semibold">Data pemesan</h2>
                             <p class="text-sm text-slate-500">Masukkan detail kontak untuk konfirmasi booking.</p>
                             <div class="rounded-xl bg-slate-50 p-4 text-sm">
-                                <div class="flex justify-between gap-2"><span class="text-muted-foreground">Olahraga</span><span class="font-medium">{{ facility?.name }}</span></div>
+                                <div class="flex justify-between gap-2"><span class="text-muted-foreground">Olahraga</span><span class="font-medium">{{ sport?.name }}</span></div>
                                 <div class="mt-1 flex justify-between gap-2"><span class="text-muted-foreground">Jadwal</span><span class="font-medium">{{ date }} · {{ slot?.start_time }}–{{ slot?.end_time }}</span></div>
                                 <div class="mt-1 flex justify-between gap-2"><span class="text-muted-foreground">Lapangan</span><span class="font-medium">{{ selectedCourt?.name }}</span></div>
                                 <div class="mt-2 flex justify-between gap-2 border-t pt-2"><span class="text-muted-foreground">Total</span><span class="font-semibold text-primary">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</span></div>
@@ -507,7 +507,7 @@ function formatIDR(value: number) {
                         <section v-else-if="step === 4" class="space-y-5">
                             <h2 class="text-xl font-bold">Konfirmasi pesanan</h2>
                             <div class="rounded-2xl border border-slate-200 p-5">
-                                <div class="border-b border-slate-100 pb-4"><p class="font-semibold">{{ facility?.name }}</p><p class="mt-1 text-sm text-slate-500">{{ date }} · {{ slot?.start_time }}–{{ slot?.end_time }}</p></div>
+                                <div class="border-b border-slate-100 pb-4"><p class="font-semibold">{{ sport?.name }}</p><p class="mt-1 text-sm text-slate-500">{{ date }} · {{ slot?.start_time }}–{{ slot?.end_time }}</p></div>
                                 <div class="grid gap-4 py-4 sm:grid-cols-2">
                                     <div><p class="text-sm text-slate-500">Nama pemesan</p><p class="mt-1 font-semibold">{{ props.currentUser?.name || form.guest_name }}</p></div>
                                     <div><p class="text-sm text-slate-500">Email</p><p class="mt-1 break-all font-semibold">{{ props.currentUser?.email || form.guest_email }}</p></div>
@@ -530,7 +530,7 @@ function formatIDR(value: number) {
                                 <input v-model="termsAccepted" type="checkbox" class="mt-1 size-4 accent-[#8dbb00]" />
                                 <span class="text-sm leading-6 text-slate-700">Saya telah memeriksa detail pesanan dan menyetujui syarat serta ketentuan booking olahraga.</span>
                             </label>
-                            <p v-if="form.errors.start_time || form.errors.court_id || form.errors.facility_id" class="text-sm text-destructive">{{ form.errors.start_time || form.errors.court_id || form.errors.facility_id }}</p>
+                            <p v-if="form.errors.start_time || form.errors.court_id || form.errors.sport_id" class="text-sm text-destructive">{{ form.errors.start_time || form.errors.court_id || form.errors.sport_id }}</p>
                         </section>
 
                         <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
