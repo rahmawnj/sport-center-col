@@ -26,6 +26,7 @@ const props = defineProps<{
     initialSelectionWarning: string | null;
     currentUser: { name: string; email: string } | null;
     serverNow: string;
+    todayBookings: { start_time: string; end_time: string; status: string }[];
     step: 'select' | 'form';
 }>();
 
@@ -110,7 +111,7 @@ const form = useForm({
 const availableCourts = computed(() => quote.value?.courts.filter((court) => court.is_available) ?? []);
 const selectedCourt = computed(() => availableCourts.value.find((court) => court.id === selectedCourtId.value) ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
-const bookingSchedule = computed(() => quote.value?.bookings ?? []);
+const bookingSchedule = computed(() => props.todayBookings ?? []);
 const minimumStartTime = computed(() => {
     const value = liveNow.value;
     return String(value.getHours()).padStart(2, '0') + ':' + String(value.getMinutes()).padStart(2, '0');
