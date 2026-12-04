@@ -8,24 +8,24 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-type MembershipPackage = { id: number; name: string; facility_id: number; facility_name: string | null; duration_days: number; price: number; member_count: number };
+type MembershipPackage = { id: number; name: string; sport_id: number; sport_name: string | null; duration_days: number; price: number; member_count: number };
 type LinkItem = { url: string | null; label: string; active: boolean };
 const props = defineProps<{
     packages: { data: MembershipPackage[]; current_page: number; last_page: number; total: number; links: LinkItem[] };
-    facilities: { id: number; name: string }[];
+    sports: { id: number; name: string }[];
     stats: { packages: number; members: number };
 }>();
 
 const showForm = ref(false);
 const editing = ref<MembershipPackage | null>(null);
-const form = useForm({ name: '', facility_id: '', duration_days: 30, price: '' });
+const form = useForm({ name: '', sport_id: '', duration_days: 30, price: '' });
 const title = computed(() => editing.value ? 'Edit paket membership' : 'Tambah paket membership');
 
 function resetForm() {
     form.reset();
     form.clearErrors();
     form.name = '';
-    form.facility_id = '';
+    form.sport_id = '';
     form.duration_days = 30;
     form.price = '';
 }
@@ -38,7 +38,7 @@ function editPackage(item: MembershipPackage) {
     editing.value = item;
     form.clearErrors();
     form.name = item.name;
-    form.facility_id = String(item.facility_id);
+    form.sport_id = String(item.sport_id);
     form.duration_days = item.duration_days;
     form.price = String(item.price);
     showForm.value = true;
@@ -93,7 +93,7 @@ function rupiah(value: number) {
                     <tbody class="divide-y">
                         <tr v-for="item in props.packages.data" :key="item.id" class="hover:bg-muted/30">
                             <td class="px-4 py-3 font-medium">{{ item.name }}</td>
-                            <td class="px-4 py-3">{{ item.facility_name || '—' }}</td>
+                            <td class="px-4 py-3">{{ item.sport_name || '—' }}</td>
                             <td class="px-4 py-3">{{ item.duration_days }} hari</td>
                             <td class="px-4 py-3 font-semibold">{{ rupiah(item.price) }}</td>
                             <td class="px-4 py-3">{{ item.member_count }} member</td>
@@ -141,11 +141,11 @@ function rupiah(value: number) {
                     </div>
                     <div class="grid gap-2">
                         <Label>Olahraga</Label>
-                        <select v-model="form.facility_id" required class="h-10 rounded-md border bg-background px-3 text-sm">
+                        <select v-model="form.sport_id" required class="h-10 rounded-md border bg-background px-3 text-sm">
                             <option value="">Pilih olahraga</option>
-                            <option v-for="facility in props.facilities" :key="facility.id" :value="String(facility.id)">{{ facility.name }}</option>
+                            <option v-for="sport in props.sports" :key="sport.id" :value="String(sport.id)">{{ sport.name }}</option>
                         </select>
-                        <p v-if="form.errors.facility_id" class="text-xs text-destructive">{{ form.errors.facility_id }}</p>
+                        <p v-if="form.errors.sport_id" class="text-xs text-destructive">{{ form.errors.sport_id }}</p>
                     </div>
                     <div class="grid gap-2">
                         <Label>Masa aktif (hari)</Label><Input v-model.number="form.duration_days" type="number" min="1" />
