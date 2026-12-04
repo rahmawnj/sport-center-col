@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\MemberProfile;
 use App\Models\Package;
 use App\Models\Role;
@@ -43,7 +43,7 @@ it('shows member identity and membership purchase value in the membership report
         'phone' => '081234567890',
     ]);
 
-    $facility = Facility::create([
+    $sport = Sport::create([
         'name' => 'Gym',
         'slug' => 'gym',
         'is_bookable_online' => true,
@@ -52,7 +52,7 @@ it('shows member identity and membership purchase value in the membership report
     ]);
 
     $package = Package::create([
-        'facility_id' => $facility->id,
+        'sport_id' => $sport->id,
         'name' => 'Membership Bulanan',
         'type' => 'membership',
         'duration_minutes' => 0,
