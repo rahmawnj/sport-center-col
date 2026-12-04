@@ -24,7 +24,7 @@ class MembershipPackageSeeder extends Seeder
 
         DB::transaction(function (): void {
             Package::query()
-                ->with('facility')
+                ->with('sport')
                 ->where('type', 'membership')
                 ->whereNotNull('duration_days')
                 ->orderBy('id')
@@ -32,10 +32,10 @@ class MembershipPackageSeeder extends Seeder
                 ->each(function (Package $package): void {
                     preg_match('/(\d+)\s*sesi/i', $package->name, $matches);
                     $sessionQuota = isset($matches[1]) ? (int) $matches[1] : null;
-                    $facilityName = $package->facility?->name;
+                    $sportName = $package->sport?->name;
 
                     $description = trim(implode(' - ', array_filter([
-                        $facilityName,
+                        $sportName,
                         $sessionQuota
                             ? "Kuota {$sessionQuota} sesi selama {$package->duration_days} hari"
                             : "Akses membership selama {$package->duration_days} hari",
