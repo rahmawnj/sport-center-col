@@ -8,9 +8,11 @@ const origin = ref('');
 const membersResult = ref<ApiResult>(emptyResult());
 const faceResult = ref<ApiResult>(emptyResult());
 const accessResult = ref<ApiResult>(emptyResult());
+const midtransResult = ref<ApiResult>(emptyResult());
 const membersLoading = ref(false);
 const faceLoading = ref(false);
 const accessLoading = ref(false);
+const midtransLoading = ref(false);
 const memberId = ref('1');
 const faceFile = ref<File | null>(null);
 const faceFileInput = ref<HTMLInputElement | null>(null);
@@ -109,6 +111,13 @@ async function sendFacePhoto() {
         method: 'POST',
         headers: { Accept: 'application/json', ...(xsrf ? { 'X-XSRF-TOKEN': decodeURIComponent(xsrf) } : {}) },
         body: form,
+    });
+}
+async function sendMidtransSimulation(orderId: string, status: string) {
+    await runRequest(midtransResult.value, midtransLoading, '/api-docs/midtrans/simulate', {
+        method: 'POST',
+        headers: jsonHeaders(),
+        body: JSON.stringify({ order_id: orderId, transaction_status: status }),
     });
 }
 async function sendAccess() {
@@ -297,7 +306,31 @@ function curl(method: string, path: string, body?: string) {
                 </article>
 
                 <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-amber-400/10 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">POST</span><h3 class="text-base font-semibold">Payment Notification Callback</h3></div>
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-amber-400/10 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">POST</span><h3 class="text-base font-semibold">Payment Notification Callback</h3></div>                    <div class="mt-5 border-t border-white/10 pt-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-semibold text-white">Local callback simulator</h4>
+                                <p class="mt-1 text-xs leading-5 text-slate-400">Kirim simulasi notifikasi ke handler callback aplikasi. Hanya aktif pada environment local/testing.</p>
+                            </div>
+                            <span class="rounded-md bg-amber-300/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-200">Development only</span>
+                        </div>
+                        <div class="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                            <div class="space-y-3">
+                                <label class="block text-xs text-slate-300">Order ID / Invoice
+                                    <input id="midtrans-order-id" type="text" placeholder="Contoh: INV20261204123456ABCD" class="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 font-mono text-xs text-white outline-none focus:border-violet-300">
+                                </label>
+                                <div class="flex flex-wrap gap-2">
+                                    <button v-for="status in ['settlement', 'pending', 'cancel', 'expire', 'deny']" :key="status" :disabled="midtransLoading" class="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-violet-300 hover:text-white disabled:opacity-50" @click="sendMidtransSimulation((document.getElementById('midtrans-order-id') as HTMLInputElement)?.value.trim() || '', status)">{{ status }}</button>
+                                </div>
+                                <p class="text-[11px] leading-5 text-slate-500">Simulator membuat signature di backend memakai Server Key dari konfigurasi aplikasi, lalu menjalankan handler callback yang sama dengan notifikasi Midtrans.</p>
+                            </div>
+                            <div class="min-w-0 rounded-xl border border-white/10 bg-slate-950/80">
+                                <div class="flex items-center justify-between border-b border-white/10 p-3"><strong class="text-xs">Simulator response</strong><span v-if="midtransResult.status" class="font-mono text-xs" :class="midtransResult.status < 300 ? 'text-emerald-300' : 'text-rose-300'">HTTP {{ midtransResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
+                                <div class="p-3"><p class="mb-2 text-[10px] text-slate-500">Body · {{ midtransResult.elapsed ?? '—' }} ms</p><pre class="max-h-72 min-h-24 overflow-auto whitespace-pre-wrap break-all text-[11px] leading-5 text-emerald-200">{{ midtransResult.body || 'Belum ada response.' }}</pre><p v-if="midtransResult.error" class="mt-2 text-xs text-rose-300">{{ midtransResult.error }}</p></div>
+                            </div>
+                        </div>
+                    </div>
+
                     <p class="text-sm text-slate-400">URL callback milik aplikasi Sport Center yang didaftarkan pada konfigurasi Payment Notification URL di dashboard Midtrans. Midtrans mengirim notifikasi status transaksi ke endpoint ini.</p>
                     <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Application callback URL</p><code class="break-all text-xs text-cyan-200">{{ origin || 'https://your-domain.com' }}/payments/midtrans/notification</code></div>
                     <p class="text-xs leading-5 text-slate-500">Method: POST · Content-Type: application/json. Endpoint ini memverifikasi signature_key sebelum memperbarui status pembayaran. Gunakan URL domain publik HTTPS saat konfigurasi di Midtrans, bukan localhost.</p>
