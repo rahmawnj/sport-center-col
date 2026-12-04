@@ -9,7 +9,7 @@ use App\Models\MemberTrainerPackage;
 use App\Models\MemberProfile;
 use App\Models\Role;
 use App\Models\Device;
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\FacilityUsageSession;
 use App\Models\Package;
 use App\Models\PackagePricingRule;
@@ -104,11 +104,11 @@ class TransactionController extends Controller
     private function transactionItemSummary(Transaction $transaction): string
     {
         if ($transaction->transactionable_type === 'membership') {
-            $membership = UserMembership::query()->with('package.facility')->where('transaction_id', $transaction->id)->first();
+            $membership = UserMembership::query()->with('package.sport')->where('transaction_id', $transaction->id)->first();
             $trainer = MemberTrainerPackage::query()->with(['trainerPackage', 'trainer'])->where('transaction_id', $transaction->id)->first();
             $parts = array_filter([
                 $membership?->package?->name,
-                $membership?->package?->facility?->name,
+                $membership?->package?->sport?->name,
                 $trainer ? 'Coach: '.($trainer->trainer?->name ?? 'Belum ditentukan').' · '.($trainer->trainerPackage?->name ?? 'Paket trainer') : null,
             ]);
 
@@ -116,21 +116,21 @@ class TransactionController extends Controller
         }
 
         if ($transaction->transactionable_type === 'trainer_package') {
-            $purchase = MemberTrainerPackage::query()->with(['trainerPackage', 'facility', 'trainer'])->where('transaction_id', $transaction->id)->first();
+            $purchase = MemberTrainerPackage::query()->with(['trainerPackage', 'sport', 'trainer'])->where('transaction_id', $transaction->id)->first();
 
             return implode(' · ', array_filter([
                 $purchase?->trainerPackage?->name,
-                $purchase?->facility?->name,
+                $purchase?->sport?->name,
                 $purchase?->trainer?->name ? 'Coach: '.$purchase->trainer->name : null,
             ])) ?: 'Detail paket trainer belum tersedia';
         }
 
         if ($transaction->transactionable_type === 'booking') {
             $bookingId = preg_match('/^BK-(\\d+)$/', (string) $transaction->invoice_number, $matches) ? (int) $matches[1] : null;
-            $booking = $bookingId ? Booking::query()->with(['court.facility', 'trainerAddon.trainer'])->find($bookingId) : null;
+            $booking = $bookingId ? Booking::query()->with(['court.sport', 'trainerAddon.trainer'])->find($bookingId) : null;
 
             return implode(' · ', array_filter([
-                $booking?->court?->facility?->name,
+                $booking?->court?->sport?->name,
                 $booking?->court?->name,
                 $booking?->date?->format('d/m/Y'),
                 $booking?->trainerAddon?->trainer?->name ? 'Coach: '.$booking->trainerAddon->trainer->name : null,
@@ -138,10 +138,10 @@ class TransactionController extends Controller
         }
 
         if ($transaction->transactionable_type === 'walk_in') {
-            $session = FacilityUsageSession::query()->with(['facility:id,name', 'court:id,name'])->where('transaction_id', $transaction->id)->first();
+            $session = FacilityUsageSession::query()->with(['sport:id,name', 'court:id,name'])->where('transaction_id', $transaction->id)->first();
 
             return implode(' · ', array_filter([
-                $session?->facility?->name,
+                $session?->sport?->name,
                 $session?->court?->name,
                 $session?->start_time?->format('d/m/Y H:i'),
                 $session?->end_time?->format('H:i'),
@@ -149,11 +149,11 @@ class TransactionController extends Controller
         }
 
         if ($transaction->transactionable_type === 'class') {
-            $participant = SessionParticipant::query()->with(['schedule.sportClass.facility', 'schedule.trainer'])->where('transaction_id', $transaction->id)->first();
+            $participant = SessionParticipant::query()->with(['schedule.sportClass.sport', 'schedule.trainer'])->where('transaction_id', $transaction->id)->first();
 
             return implode(' · ', array_filter([
                 $participant?->schedule?->sportClass?->name,
-                $participant?->schedule?->sportClass?->facility?->name,
+                $participant?->schedule?->sportClass?->sport?->name,
                 $participant?->schedule?->trainer?->name ? 'Coach: '.$participant->schedule->trainer->name : null,
                 $participant?->session_date?->format('d/m/Y'),
             ])) ?: 'Detail kelas belum tersedia';
@@ -183,7 +183,7 @@ class TransactionController extends Controller
 
     public function create(): Response
     {
-        $facilities = Facility::query()
+        $sports = Sport::query()
             ->where('status', 'active')
             ->with(['packages' => fn ($query) => $query
                 ->orderBy('name')
@@ -192,18 +192,18 @@ class TransactionController extends Controller
                 ])])
             ->orderBy('name')
             ->get()
-            ->map(fn (Facility $facility) => [
-                'id' => $facility->id,
-                'name' => $facility->name,
-                'has_booking' => (bool) $facility->has_booking,
-                'turnaround_minutes' => max(0, (int) $facility->turnaround_minutes),
-                'has_session' => (bool) $facility->has_session,
-                'has_membership' => (bool) $facility->has_membership,
-                'has_walk_in' => (bool) $facility->has_walk_in,
-                'packages' => $facility->packages
+            ->map(fn (Sport $sport) => [
+                'id' => $sport->id,
+                'name' => $sport->name,
+                'has_booking' => (bool) $sport->has_booking,
+                'turnaround_minutes' => max(0, (int) $sport->turnaround_minutes),
+                'has_session' => (bool) $sport->has_session,
+                'has_membership' => (bool) $sport->has_membership,
+                'has_walk_in' => (bool) $sport->has_walk_in,
+                'packages' => $sport->packages
                     ->filter(fn (Package $package) => match ($package->type) {
-                        'membership' => (bool) $facility->has_membership,
-                        'entry' => (bool) $facility->has_session,
+                        'membership' => (bool) $sport->has_membership,
+                        'entry' => (bool) $sport->has_session,
                         default => false,
                     })
                     ->map(fn (Package $package) => [
@@ -238,11 +238,11 @@ class TransactionController extends Controller
             ]));
 
         $classSchedules = ClassSchedule::query()
-            ->with(['sportClass.facility', 'trainer'])
+            ->with(['sportClass.sport', 'trainer'])
             ->where('is_active', true)
             ->whereHas('sportClass', fn ($query) => $query
                 ->where('is_active', true)
-                ->whereHas('facility', fn ($facility) => $facility
+                ->whereHas('sport', fn ($sport) => $sport
                     ->where('status', 'active')
                     ->where('has_session', true)))
             ->withCount(['participants as registered_count' => fn ($query) => $query
@@ -254,7 +254,7 @@ class TransactionController extends Controller
                 'id' => $schedule->id,
                 'class_id' => (int) $schedule->class_id,
                 'class_name' => $schedule->sportClass?->name ?? 'Kelas',
-                'facility_id' => (int) ($schedule->sportClass?->facility_id ?? 0),
+                'sport_id' => (int) ($schedule->sportClass?->sport_id ?? 0),
                 'day' => $schedule->day,
                 'start_time' => substr((string) $schedule->start_time, 0, 5),
                 'end_time' => substr((string) $schedule->end_time, 0, 5),
@@ -266,7 +266,7 @@ class TransactionController extends Controller
             ])->values();
 
         return Inertia::render('transactions/Create', [
-            'facilities' => $facilities,
+            'sports' => $sports,
             'members' => $members,
             'classSchedules' => $classSchedules,
         ]);
@@ -282,15 +282,15 @@ class TransactionController extends Controller
         ];
 
         if ($transaction->transactionable_type === 'membership') {
-            $membership = UserMembership::query()->with('package.facility')->where('transaction_id', $transaction->id)->first();
-            $trainerPurchase = MemberTrainerPackage::query()->with(['trainerPackage', 'facility', 'trainer'])->where('transaction_id', $transaction->id)->first();
+            $membership = UserMembership::query()->with('package.sport')->where('transaction_id', $transaction->id)->first();
+            $trainerPurchase = MemberTrainerPackage::query()->with(['trainerPackage', 'sport', 'trainer'])->where('transaction_id', $transaction->id)->first();
 
             if ($membership) {
-                $facilityId = (int) ($membership->package?->facility_id ?? 0);
+                $sportId = (int) ($membership->package?->sport_id ?? 0);
                 $item['fields'] = [
                     'package_id' => $membership->package_id,
                     'package_name' => $membership->package?->name,
-                    'facility_name' => $membership->package?->facility?->name,
+                    'sport_name' => $membership->package?->sport?->name,
                     'start_date' => $membership->start_date?->toDateString(),
                     'end_date' => $membership->end_date?->toDateString(),
                     'trainer_package_id' => $trainerPurchase?->trainer_package_id,
@@ -299,7 +299,7 @@ class TransactionController extends Controller
                 ];
                 $item['options']['packages'] = Package::query()
                     ->where('type', 'membership')
-                    ->where('facility_id', $facilityId)
+                    ->where('sport_id', $sportId)
                     ->orderBy('name')
                     ->get(['id', 'name', 'price', 'duration_days'])
                     ->map(fn (Package $package) => [
@@ -307,7 +307,7 @@ class TransactionController extends Controller
                         'price' => (float) $package->price, 'duration_days' => (int) $package->duration_days,
                     ])->values();
                 $item['options']['trainer_packages'] = TrainerPackage::query()
-                    ->where('facility_id', $facilityId)->where(fn ($query) => $query->where('is_active', true)->orWhere('id', $trainerPurchase?->trainer_package_id))
+                    ->where('sport_id', $sportId)->where(fn ($query) => $query->where('is_active', true)->orWhere('id', $trainerPurchase?->trainer_package_id))
                     ->orderBy('name')->get(['id', 'name', 'price', 'total_sessions', 'duration_days'])
                     ->map(fn (TrainerPackage $package) => [
                         'id' => $package->id, 'name' => $package->name,
@@ -315,13 +315,13 @@ class TransactionController extends Controller
                     ])->values();
             }
         } elseif ($transaction->transactionable_type === 'trainer_package') {
-            $purchase = MemberTrainerPackage::query()->with(['trainerPackage.facility', 'facility', 'trainer'])->where('transaction_id', $transaction->id)->first();
+            $purchase = MemberTrainerPackage::query()->with(['trainerPackage.sport', 'sport', 'trainer'])->where('transaction_id', $transaction->id)->first();
             if ($purchase) {
-                $facilityId = (int) ($purchase->facility_id ?: $purchase->trainerPackage?->facility_id);
+                $sportId = (int) ($purchase->sport_id ?: $purchase->trainerPackage?->sport_id);
                 $item['fields'] = [
                     'trainer_package_id' => $purchase->trainer_package_id,
                     'package_name' => $purchase->trainerPackage?->name,
-                    'facility_name' => $purchase->facility?->name ?? $purchase->trainerPackage?->facility?->name,
+                    'sport_name' => $purchase->sport?->name ?? $purchase->trainerPackage?->sport?->name,
                     'trainer_name' => $purchase->trainer?->name,
                     'total_sessions' => (int) $purchase->total_sessions,
                     'used_sessions' => (int) $purchase->used_sessions,
@@ -329,7 +329,7 @@ class TransactionController extends Controller
                     'end_date' => $purchase->expires_at?->toDateString(),
                 ];
                 $item['options']['trainer_packages'] = TrainerPackage::query()
-                    ->where('facility_id', $facilityId)->where(fn ($query) => $query->where('is_active', true)->orWhere('id', $purchase->trainer_package_id))
+                    ->where('sport_id', $sportId)->where(fn ($query) => $query->where('is_active', true)->orWhere('id', $purchase->trainer_package_id))
                     ->orderBy('name')->get(['id', 'name', 'price', 'total_sessions'])
                     ->map(fn (TrainerPackage $package) => [
                         'id' => $package->id, 'name' => $package->name,
@@ -338,11 +338,11 @@ class TransactionController extends Controller
             }
         } elseif ($transaction->transactionable_type === 'booking') {
             $bookingId = preg_match('/^BK-(\d+)$/', (string) $transaction->invoice_number, $matches) ? (int) $matches[1] : null;
-            $booking = $bookingId ? Booking::query()->with(['court.facility', 'trainerAddon.trainer'])->find($bookingId) : null;
+            $booking = $bookingId ? Booking::query()->with(['court.sport', 'trainerAddon.trainer'])->find($bookingId) : null;
             if ($booking) {
-                $facility = $booking->court?->facility;
+                $sport = $booking->court?->sport;
                 $item['fields'] = [
-                    'facility_name' => $facility?->name,
+                    'sport_name' => $sport?->name,
                     'court_id' => $booking->court_id,
                     'court_name' => $booking->court?->name,
                     'date' => $booking->date?->toDateString(),
@@ -350,26 +350,26 @@ class TransactionController extends Controller
                     'end_time' => substr((string) $booking->end_time, 0, 5),
                     'trainer_name' => $booking->trainerAddon?->trainer?->name,
                 ];
-                $item['options']['courts'] = $facility
-                    ? $facility->courts()->where(fn ($query) => $query->where('status', 'available')->orWhere('id', $booking->court_id))->orderBy('name')->get(['id', 'name'])
+                $item['options']['courts'] = $sport
+                    ? $sport->courts()->where(fn ($query) => $query->where('status', 'available')->orWhere('id', $booking->court_id))->orderBy('name')->get(['id', 'name'])
                     : collect();
             }
         } elseif ($transaction->transactionable_type === 'class') {
-            $participants = SessionParticipant::query()->with(['schedule.sportClass.facility', 'schedule.trainer'])
+            $participants = SessionParticipant::query()->with(['schedule.sportClass.sport', 'schedule.trainer'])
                 ->where('transaction_id', $transaction->id)->get();
             $participant = $participants->first();
             $schedule = $participant?->schedule;
             if ($schedule) {
                 $item['fields'] = [
                     'class_name' => $schedule->sportClass?->name,
-                    'facility_name' => $schedule->sportClass?->facility?->name,
+                    'sport_name' => $schedule->sportClass?->sport?->name,
                     'class_schedule_id' => $schedule->id,
                     'schedule_label' => substr((string) $schedule->start_time, 0, 5).' - '.substr((string) $schedule->end_time, 0, 5),
                     'session_date' => $participant->session_date?->toDateString(),
                     'participants' => $participants->map(fn (SessionParticipant $p) => $p->guest_name ?: 'Umum')->values(),
                 ];
                 $item['options']['schedules'] = ClassSchedule::query()
-                    ->with('sportClass.facility')->where('class_id', $schedule->class_id)
+                    ->with('sportClass.sport')->where('class_id', $schedule->class_id)
                     ->where(fn ($query) => $query->where('is_active', true)->orWhere('id', $schedule->id))
                     ->orderBy('day')->orderBy('start_time')->get()
                     ->map(fn (ClassSchedule $option) => [
@@ -419,7 +419,7 @@ class TransactionController extends Controller
             // Update the purchased item and recalculate its authoritative price.
             if ($locked->transactionable_type === 'membership' && ! empty($data['item_package_id'])) {
                 $membership = UserMembership::query()->where('transaction_id', $locked->id)->lockForUpdate()->firstOrFail();
-                $package = Package::query()->where('type', 'membership')->where('facility_id', $membership->package?->facility_id)
+                $package = Package::query()->where('type', 'membership')->where('sport_id', $membership->package?->sport_id)
                     ->findOrFail($data['item_package_id']);
                 $membership->package_id = $package->id;
                 if ($membership->start_date) {
@@ -430,14 +430,14 @@ class TransactionController extends Controller
 
                 $trainerPurchase = MemberTrainerPackage::query()->where('transaction_id', $locked->id)->lockForUpdate()->first();
                 if ($trainerPurchase && ! empty($data['item_trainer_package_id'])) {
-                    $trainerPackage = TrainerPackage::query()->where('facility_id', $package->facility_id)->findOrFail($data['item_trainer_package_id']);
+                    $trainerPackage = TrainerPackage::query()->where('sport_id', $package->sport_id)->findOrFail($data['item_trainer_package_id']);
                     if ((int) $trainerPurchase->used_sessions > 0 && (int) $trainerPurchase->trainer_package_id !== (int) $trainerPackage->id) {
                         throw ValidationException::withMessages(['item_trainer_package_id' => 'Paket trainer tidak dapat diganti karena sesi sudah pernah digunakan.']);
                     }
                     $trainerPurchase->update([
                         'trainer_package_id' => $trainerPackage->id,
                         'total_sessions' => $trainerPackage->total_sessions,
-                        'facility_id' => $package->facility_id,
+                        'sport_id' => $package->sport_id,
                         'expires_at' => $trainerPurchase->start_date
                             ? Carbon::parse($trainerPurchase->start_date)->addDays(max(1, (int) $trainerPackage->duration_days) - 1)->toDateString()
                             : $trainerPurchase->expires_at,
@@ -446,8 +446,8 @@ class TransactionController extends Controller
                 }
             } elseif ($locked->transactionable_type === 'trainer_package' && ! empty($data['item_trainer_package_id'])) {
                 $purchase = MemberTrainerPackage::query()->where('transaction_id', $locked->id)->lockForUpdate()->firstOrFail();
-                $facilityId = $purchase->facility_id ?: $purchase->trainerPackage?->facility_id;
-                $trainerPackage = TrainerPackage::query()->where('facility_id', $facilityId)->findOrFail($data['item_trainer_package_id']);
+                $sportId = $purchase->sport_id ?: $purchase->trainerPackage?->sport_id;
+                $trainerPackage = TrainerPackage::query()->where('sport_id', $sportId)->findOrFail($data['item_trainer_package_id']);
                 if ((int) $purchase->used_sessions > 0 && (int) $purchase->trainer_package_id !== (int) $trainerPackage->id) {
                     throw ValidationException::withMessages(['item_trainer_package_id' => 'Paket tidak dapat diganti karena sesi sudah digunakan.']);
                 }
@@ -461,15 +461,15 @@ class TransactionController extends Controller
                 $data['amount'] = (float) $trainerPackage->price;
             } elseif ($locked->transactionable_type === 'booking' && ! empty($data['item_court_id'])) {
                 $bookingId = preg_match('/^BK-(\d+)$/', (string) $locked->invoice_number, $matches) ? (int) $matches[1] : null;
-                $booking = $bookingId ? Booking::query()->with('court.facility')->lockForUpdate()->findOrFail($bookingId) : null;
+                $booking = $bookingId ? Booking::query()->with('court.sport')->lockForUpdate()->findOrFail($bookingId) : null;
                 if ($booking) {
-                    $court = \App\Models\Court::query()->where('facility_id', $booking->court?->facility_id)
+                    $court = \App\Models\Court::query()->where('sport_id', $booking->court?->sport_id)
                         ->where('status', 'available')->findOrFail($data['item_court_id']);
                     $date = Carbon::parse($data['item_date'] ?? $booking->date)->startOfDay();
                     $start = $this->toMinutes($data['item_start_time'] ?? substr((string) $booking->start_time, 0, 5));
                     $end = $this->toMinutes($data['item_end_time'] ?? substr((string) $booking->end_time, 0, 5));
-                    $facility = $booking->court->facility;
-                    $turnaround = max(0, (int) $facility->turnaround_minutes);
+                    $sport = $booking->court->sport;
+                    $turnaround = max(0, (int) $sport->turnaround_minutes);
                     $step = 60 + $turnaround;
                     if ($end <= $start || (($end - $start + $turnaround) % $step) !== 0) {
                         throw ValidationException::withMessages(['item_end_time' => 'Rentang booking harus terdiri dari slot 1 jam sesuai jeda fasilitas.']);
@@ -477,7 +477,7 @@ class TransactionController extends Controller
                     if ($date->isToday() && $start < (now()->hour * 60 + now()->minute)) {
                         throw ValidationException::withMessages(['item_start_time' => 'Jam booking sudah lewat.']);
                     }
-                    $windows = BookingTimeSlot::query()->where('facility_id', $facility->id)
+                    $windows = BookingTimeSlot::query()->where('sport_id', $sport->id)
                         ->where('day', strtolower($date->englishDayOfWeek))->where('is_active', true)->get();
                     $slotCount = intdiv(($end - $start + $turnaround), $step);
                     $slotPrices = [];
@@ -702,7 +702,7 @@ class TransactionController extends Controller
 
     public function show(Transaction $transaction): Response
     {
-        $transaction->load(['inputBy:id,name', 'handledBy:id,name', 'sessionParticipants.schedule.sportClass.facility', 'sessionParticipants.schedule.trainer']);
+        $transaction->load(['inputBy:id,name', 'handledBy:id,name', 'sessionParticipants.schedule.sportClass.sport', 'sessionParticipants.schedule.trainer']);
         $details = [];
         $itemName = 'Transaksi';
 
@@ -713,14 +713,14 @@ class TransactionController extends Controller
                 : null;
 
             $booking = $bookingId
-                ? Booking::query()->with(['court.facility', 'trainerAddon.trainer'])->find($bookingId)
+                ? Booking::query()->with(['court.sport', 'trainerAddon.trainer'])->find($bookingId)
                 : null;
 
             if ($booking) {
                 $itemName = 'Booking Lapangan';
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Booking lapangan'],
-                    ['label' => 'Fasilitas / olahraga', 'value' => $booking->court?->facility?->name ?? 'Belum ditentukan'],
+                    ['label' => 'Fasilitas / olahraga', 'value' => $booking->court?->sport?->name ?? 'Belum ditentukan'],
                     ['label' => 'Lapangan', 'value' => $booking->court?->name ?? 'Belum ditentukan'],
                     ['label' => 'Tanggal bermain', 'value' => $booking->date?->translatedFormat('l, d F Y')],
                     ['label' => 'Jam bermain', 'value' => $booking->start_time && $booking->end_time
@@ -734,7 +734,7 @@ class TransactionController extends Controller
                 ];
             } else {
                 $membership = UserMembership::query()
-                    ->with('package.facility')
+                    ->with('package.sport')
                     ->where('transaction_id', $transaction->id)
                     ->first();
 
@@ -743,7 +743,7 @@ class TransactionController extends Controller
                     $details = [
                         ['label' => 'Jenis pesanan', 'value' => 'Membership'],
                         ['label' => 'Paket', 'value' => $membership->package?->name],
-                        ['label' => 'Fasilitas / olahraga', 'value' => $membership->package?->facility?->name],
+                        ['label' => 'Fasilitas / olahraga', 'value' => $membership->package?->sport?->name],
                         ['label' => 'Masa berlaku', 'value' => $membership->start_date && $membership->end_date
                             ? $membership->start_date->translatedFormat('d F Y').' - '.$membership->end_date->translatedFormat('d F Y')
                             : 'Menunggu aktivasi pembayaran'],
@@ -753,7 +753,7 @@ class TransactionController extends Controller
             }
         } elseif ($transaction->transactionable_type === 'membership') {
             $membership = UserMembership::query()
-                ->with('package.facility')
+                ->with('package.sport')
                 ->where('transaction_id', $transaction->id)
                 ->first();
 
@@ -762,7 +762,7 @@ class TransactionController extends Controller
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Membership'],
                     ['label' => 'Paket', 'value' => $membership->package?->name],
-                    ['label' => 'Fasilitas / olahraga', 'value' => $membership->package?->facility?->name],
+                    ['label' => 'Fasilitas / olahraga', 'value' => $membership->package?->sport?->name],
                     ['label' => 'Masa berlaku', 'value' => $membership->start_date && $membership->end_date
                         ? $membership->start_date->translatedFormat('d F Y').' - '.$membership->end_date->translatedFormat('d F Y')
                         : 'Menunggu aktivasi pembayaran'],
@@ -770,7 +770,7 @@ class TransactionController extends Controller
                 ];
 
                 $trainerPurchase = MemberTrainerPackage::query()
-                    ->with(['trainerPackage', 'facility', 'trainer'])
+                    ->with(['trainerPackage', 'sport', 'trainer'])
                     ->where('transaction_id', $transaction->id)
                     ->first();
 
@@ -778,7 +778,7 @@ class TransactionController extends Controller
                     $itemName = 'Membership + Personal Trainer';
                     $details = array_merge($details, [
                         ['label' => 'Paket trainer', 'value' => $trainerPurchase->trainerPackage?->name],
-                        ['label' => 'Fasilitas trainer', 'value' => $trainerPurchase->facility?->name],
+                        ['label' => 'Fasilitas trainer', 'value' => $trainerPurchase->sport?->name],
                         ['label' => 'Coach', 'value' => $trainerPurchase->trainer?->name ?? 'Belum ditentukan'],
                         ['label' => 'Jumlah sesi', 'value' => (string) $trainerPurchase->total_sessions],
                         ['label' => 'Sisa sesi', 'value' => (string) $trainerPurchase->remaining_sessions],
@@ -790,7 +790,7 @@ class TransactionController extends Controller
             }
         } elseif ($transaction->transactionable_type === 'trainer_package') {
             $trainerPurchase = MemberTrainerPackage::query()
-                ->with(['trainerPackage.facility', 'facility', 'trainer'])
+                ->with(['trainerPackage.sport', 'sport', 'trainer'])
                 ->where('transaction_id', $transaction->id)
                 ->first();
 
@@ -799,7 +799,7 @@ class TransactionController extends Controller
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Paket personal trainer'],
                     ['label' => 'Paket trainer', 'value' => $trainerPurchase->trainerPackage?->name],
-                    ['label' => 'Fasilitas', 'value' => $trainerPurchase->facility?->name ?? $trainerPurchase->trainerPackage?->facility?->name],
+                    ['label' => 'Fasilitas', 'value' => $trainerPurchase->sport?->name ?? $trainerPurchase->trainerPackage?->sport?->name],
                     ['label' => 'Trainer', 'value' => $trainerPurchase->trainer?->name ?? 'Belum ditentukan'],
                     ['label' => 'Jumlah sesi', 'value' => (string) $trainerPurchase->total_sessions],
                     ['label' => 'Sesi terpakai', 'value' => (string) $trainerPurchase->used_sessions],
@@ -819,7 +819,7 @@ class TransactionController extends Controller
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Pendaftaran kelas'],
                     ['label' => 'Kelas', 'value' => $classSchedule->sportClass?->name],
-                    ['label' => 'Fasilitas', 'value' => $classSchedule->sportClass?->facility?->name],
+                    ['label' => 'Fasilitas', 'value' => $classSchedule->sportClass?->sport?->name],
                     ['label' => 'Trainer', 'value' => $classSchedule->trainer?->name ?? 'Belum ditentukan'],
                     ['label' => 'Tanggal kelas', 'value' => $classParticipant?->session_date?->translatedFormat('l, d F Y')],
                     ['label' => 'Waktu kelas', 'value' => substr((string) $classSchedule->start_time, 0, 5).' - '.substr((string) $classSchedule->end_time, 0, 5)],
@@ -830,7 +830,7 @@ class TransactionController extends Controller
             }
         } elseif ($transaction->transactionable_type === 'walk_in') {
             $session = FacilityUsageSession::query()
-                ->with(['facility:id,name', 'court:id,name'])
+                ->with(['sport:id,name', 'court:id,name'])
                 ->where('transaction_id', $transaction->id)
                 ->first();
 
@@ -838,7 +838,7 @@ class TransactionController extends Controller
                 $itemName = 'Walk-in';
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Penggunaan fasilitas Walk-in'],
-                    ['label' => 'Fasilitas', 'value' => $session->facility?->name ?? '—'],
+                    ['label' => 'Fasilitas', 'value' => $session->sport?->name ?? '—'],
                     ['label' => 'Lapangan', 'value' => $session->court?->name ?? 'Tidak ditentukan'],
                     ['label' => 'Tanggal penggunaan', 'value' => $session->start_time?->translatedFormat('l, d F Y')],
                     ['label' => 'Waktu penggunaan', 'value' => $session->start_time && $session->end_time
@@ -897,13 +897,13 @@ class TransactionController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $isCashierBooking = $request->filled('facility_id')
+        $isCashierBooking = $request->filled('sport_id')
             && ! $request->filled('package_id')
             && ! $request->filled('class_schedule_id');
 
         $data = $request->validate([
-            'package_id' => ['nullable', 'required_without_all:class_schedule_id,facility_id', 'integer', 'exists:packages,id'],
-            'facility_id' => ['nullable', 'required_without_all:package_id,class_schedule_id', 'integer', 'exists:facilities,id'],
+            'package_id' => ['nullable', 'required_without_all:class_schedule_id,sport_id', 'integer', 'exists:packages,id'],
+            'sport_id' => ['nullable', 'required_without_all:package_id,class_schedule_id', 'integer', 'exists:sports,id'],
             'end_time' => ['nullable', 'date_format:H:i'],
             // Slot hanya diwajibkan untuk transaksi booking. Form kasir
             // mengirim array kosong pada transaksi kelas dan membership.
@@ -912,7 +912,7 @@ class TransactionController extends Controller
                 : ['nullable', 'array'],
             'selected_slots.*.start_time' => ['required_with:selected_slots', 'date_format:H:i'],
             'selected_slots.*.end_time' => ['required_with:selected_slots', 'date_format:H:i'],
-            'class_schedule_id' => ['nullable', 'required_without_all:package_id,facility_id', 'integer', 'exists:class_schedules,id'],
+            'class_schedule_id' => ['nullable', 'required_without_all:package_id,sport_id', 'integer', 'exists:class_schedules,id'],
             'participants' => ['nullable', 'array'],
             'participants.*' => ['required', 'string', 'max:255'],
             'pricing_rule_id' => ['nullable', 'integer', 'exists:package_pricing_rules,id'],
@@ -940,11 +940,11 @@ class TransactionController extends Controller
             return redirect()->route('transactions.index')->with('success', 'Pendaftaran kelas berhasil disimpan.');
         }
 
-        if (! empty($data['facility_id']) && empty($data['package_id'])) {
-            $facility = Facility::query()->with('courts')->findOrFail($data['facility_id']);
+        if (! empty($data['sport_id']) && empty($data['package_id'])) {
+            $sport = Sport::query()->with('courts')->findOrFail($data['sport_id']);
 
             Log::info('Kasir booking: submit diterima.', [
-                'facility_id' => $facility->id,
+                'sport_id' => $sport->id,
                 'date' => $data['date'] ?? null,
                 'court_id' => $data['court_id'] ?? null,
                 'start_time' => $data['start_time'] ?? null,
@@ -954,12 +954,12 @@ class TransactionController extends Controller
             ]);
 
             try {
-                $this->storeCashierBooking($facility, $data);
+                $this->storeCashierBooking($sport, $data);
             } catch (ValidationException $exception) {
                 throw $exception;
             } catch (\Throwable $exception) {
                 Log::error('Kasir booking: submit gagal.', [
-                    'facility_id' => $facility->id,
+                    'sport_id' => $sport->id,
                     'payload' => $data,
                     'exception' => $exception::class,
                     'message' => $exception->getMessage(),
@@ -970,29 +970,29 @@ class TransactionController extends Controller
                 return back()->with('error', 'Booking gagal disimpan karena gangguan sistem. Silakan coba lagi. Jika berulang, hubungi administrator.');
             }
 
-            Log::info('Kasir booking: submit berhasil.', ['facility_id' => $facility->id]);
+            Log::info('Kasir booking: submit berhasil.', ['sport_id' => $sport->id]);
 
             return redirect()->route('transactions.index')->with('success', 'Booking dan transaksi pembayaran berhasil disimpan.');
         }
 
-        $package = Package::with('facility')->findOrFail($data['package_id']);
+        $package = Package::with('sport')->findOrFail($data['package_id']);
         if (! empty($data['is_free']) && $package->type !== 'entry') {
             throw ValidationException::withMessages([
                 'is_free' => 'Pilihan FREE hanya tersedia untuk booking, kelas, dan tiket masuk harian.',
             ]);
         }
         if ($package->type === 'session') {
-            abort_unless($package->facility?->has_booking, 422, 'Booking untuk olahraga ini sedang dinonaktifkan.');
+            abort_unless($package->sport?->has_booking, 422, 'Booking untuk olahraga ini sedang dinonaktifkan.');
             $this->storeBooking($package, $data);
             return redirect()->route('transactions.index')->with('success', 'Booking dan transaksi pembayaran berhasil disimpan.');
         }
 
         if ($package->type === 'membership') {
-            abort_unless($package->facility?->has_membership, 422, 'Membership untuk olahraga ini sedang dinonaktifkan.');
+            abort_unless($package->sport?->has_membership, 422, 'Membership untuk olahraga ini sedang dinonaktifkan.');
             $data['amount'] = (float) $package->price;
             $this->storeMembership($package, $data);
         } else {
-            abort_unless($package->facility?->has_session, 422, 'Tiket masuk untuk olahraga ini sedang dinonaktifkan.');
+            abort_unless($package->sport?->has_session, 422, 'Tiket masuk untuk olahraga ini sedang dinonaktifkan.');
             $rule = ! empty($data['pricing_rule_id'])
                 ? PackagePricingRule::query()->where('package_id', $package->id)->find($data['pricing_rule_id'])
                 : null;
@@ -1033,8 +1033,8 @@ class TransactionController extends Controller
         }
 
         DB::transaction(function () use ($data, $names) {
-            $schedule = ClassSchedule::query()->with(['sportClass.facility'])->lockForUpdate()->findOrFail($data['class_schedule_id']);
-            abort_unless($schedule->is_active && $schedule->sportClass?->is_active && $schedule->sportClass?->facility?->status === 'active' && $schedule->sportClass?->facility?->has_session, 422, 'Jadwal kelas tidak tersedia.');
+            $schedule = ClassSchedule::query()->with(['sportClass.sport'])->lockForUpdate()->findOrFail($data['class_schedule_id']);
+            abort_unless($schedule->is_active && $schedule->sportClass?->is_active && $schedule->sportClass?->sport?->status === 'active' && $schedule->sportClass?->sport?->has_session, 422, 'Jadwal kelas tidak tersedia.');
             if (empty($data['date'])) {
                 throw ValidationException::withMessages(['date' => 'Tanggal kelas wajib dipilih.']);
             }
@@ -1187,9 +1187,9 @@ class TransactionController extends Controller
             ]);
         }
 
-        $package->loadMissing('facility');
-        abort_unless($package->facility?->has_booking, 422, 'Booking untuk olahraga ini sedang dinonaktifkan.');
-        $turnaround = max(0, (int) $package->facility->turnaround_minutes);
+        $package->loadMissing('sport');
+        abort_unless($package->sport?->has_booking, 422, 'Booking untuk olahraga ini sedang dinonaktifkan.');
+        $turnaround = max(0, (int) $package->sport->turnaround_minutes);
         $date = Carbon::parse($data['date']);
         $startMinutes = $this->toMinutes($data['start_time']);
         $durationMinutes = max(1, (int) $package->duration_minutes);
@@ -1198,7 +1198,7 @@ class TransactionController extends Controller
         $endTime = $this->toTime($endMinutes);
 
         $windows = BookingTimeSlot::query()
-            ->where('facility_id', $package->facility_id)
+            ->where('sport_id', $package->sport_id)
             ->where('day', strtolower($date->englishDayOfWeek))
             ->where('is_active', true)
             ->get(['start_time', 'end_time', 'price']);
@@ -1228,7 +1228,7 @@ class TransactionController extends Controller
             $court = \App\Models\Court::query()
                 ->lockForUpdate()
                 ->whereKey($data['court_id'])
-                ->where('facility_id', $package->facility_id)
+                ->where('sport_id', $package->sport_id)
                 ->where('status', 'available')
                 ->firstOrFail();
 
@@ -1251,7 +1251,7 @@ class TransactionController extends Controller
             }
 
             $window = BookingTimeSlot::query()
-                ->where('facility_id', $package->facility_id)
+                ->where('sport_id', $package->sport_id)
                 ->where('day', strtolower($date->englishDayOfWeek))
                 ->where('is_active', true)
                 ->whereTime('start_time', '<=', $startTime)
@@ -1295,14 +1295,14 @@ class TransactionController extends Controller
     }
 
     /**
-     * Store a walk-in booking directly from facility, court, date, time and duration.
+     * Store a walk-in booking directly from sport, court, date, time and duration.
      * No package record is involved; pricing comes from BookingTimeSlot.
      *
      * @param  array<string, mixed>  $data
      */
-    private function storeCashierBooking(Facility $facility, array $data): void
+    private function storeCashierBooking(Sport $sport, array $data): void
     {
-        abort_unless($facility->status === 'active' && $facility->has_booking, 422, 'Booking untuk olahraga ini sedang dinonaktifkan.');
+        abort_unless($sport->status === 'active' && $sport->has_booking, 422, 'Booking untuk olahraga ini sedang dinonaktifkan.');
 
         $selectedSlots = collect($data['selected_slots'] ?? []);
         if (empty($data['court_id']) || empty($data['date']) || $selectedSlots->isEmpty()) {
@@ -1314,7 +1314,7 @@ class TransactionController extends Controller
             ->values();
 
         $date = Carbon::parse($data['date']);
-        $turnaround = max(0, (int) $facility->turnaround_minutes);
+        $turnaround = max(0, (int) $sport->turnaround_minutes);
         $slotDuration = 60;
         $step = $slotDuration + $turnaround;
         $startMinutes = $this->toMinutes($selectedSlots->first()['start_time']);
@@ -1325,7 +1325,7 @@ class TransactionController extends Controller
         }
 
         $windows = BookingTimeSlot::query()
-            ->where('facility_id', $facility->id)
+            ->where('sport_id', $sport->id)
             ->where('day', strtolower($date->englishDayOfWeek))
             ->where('is_active', true)
             ->get();
@@ -1390,11 +1390,11 @@ class TransactionController extends Controller
             }
         }
 
-        DB::transaction(function () use ($facility, $data, $date, $startMinutes, $endMinutes, $turnaround, $slotPrices) {
+        DB::transaction(function () use ($sport, $data, $date, $startMinutes, $endMinutes, $turnaround, $slotPrices) {
             $court = \App\Models\Court::query()
                 ->lockForUpdate()
                 ->whereKey($data['court_id'])
-                ->where('facility_id', $facility->id)
+                ->where('sport_id', $sport->id)
                 ->where('status', 'available')
                 ->firstOrFail();
 
