@@ -78,7 +78,7 @@ class TrainerSessionController extends Controller
 
     public function showMember(Request $request, TrainerSessionSchedule $schedule): Response
     {
-        $schedule->load(['memberTrainerPackage.user:id,name', 'memberTrainerPackage.trainer:id,name', 'memberTrainerPackage.trainerPackage:id,name', 'memberTrainerPackage.facility:id,name']);
+        $schedule->load(['memberTrainerPackage.user:id,name', 'memberTrainerPackage.trainer:id,name', 'memberTrainerPackage.trainerPackage:id,name', 'memberTrainerPackage.sport:id,name']);
         abort_unless((int) $schedule->memberTrainerPackage?->user_id === (int) $request->user()->id, 404);
 
         return Inertia::render('member/TrainerScheduleShow', [
@@ -89,7 +89,7 @@ class TrainerSessionController extends Controller
     public function showTrainer(Request $request, TrainerSessionSchedule $schedule): Response
     {
         $trainer = \App\Models\Trainer::query()->where('user_id', $request->user()->id)->firstOrFail();
-        $schedule->load(['memberTrainerPackage.user:id,name', 'memberTrainerPackage.trainer:id,name', 'memberTrainerPackage.trainerPackage:id,name', 'memberTrainerPackage.facility:id,name']);
+        $schedule->load(['memberTrainerPackage.user:id,name', 'memberTrainerPackage.trainer:id,name', 'memberTrainerPackage.trainerPackage:id,name', 'memberTrainerPackage.sport:id,name']);
         abort_unless((int) $schedule->memberTrainerPackage?->trainer_id === (int) $trainer->id, 404);
 
         return Inertia::render('trainer/TrainerScheduleShow', [
@@ -106,7 +106,7 @@ class TrainerSessionController extends Controller
             'member' => $package?->user?->name ?? 'Member',
             'trainer' => $package?->trainer?->name ?? 'Trainer',
             'package' => $package?->trainerPackage?->name ?? 'Paket trainer',
-            'facility' => $package?->facility?->name,
+            'sport' => $package?->sport?->name,
             'date' => $schedule->session_date?->toDateString(),
             'start_time' => substr((string) $schedule->start_time, 0, 5),
             'end_time' => substr((string) $schedule->end_time, 0, 5),
@@ -214,7 +214,7 @@ class TrainerSessionController extends Controller
             ->whereDate('end_date', '>=', today())
             ->whereDate('start_date', '<=', $date)
             ->whereDate('end_date', '>=', $date)
-            ->whereHas('package', fn ($query) => $query->where('facility_id', $package->facility_id))
+            ->whereHas('package', fn ($query) => $query->where('sport_id', $package->sport_id))
             ->exists();
 
         abort_unless(
