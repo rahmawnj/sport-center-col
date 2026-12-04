@@ -15,6 +15,7 @@ type Quote = {
     breakdown: { label: string; minutes?: number; amount: number }[];
     courts: (Court & { is_available: boolean })[];
     requires_court: boolean;
+    bookings?: { start_time: string; end_time: string; status: string }[];
 };
 
 const props = defineProps<{
@@ -88,6 +89,8 @@ const quoteError = ref('');
 const selectedCourtId = ref<number | null>(props.initialCourtId);
 
 const paymentMethod = ref<'qris' | 'cash'>('qris');
+const startMode = ref<'now' | 'scheduled'>('now');
+const scheduledStartTime = ref('');
 const termsAccepted = ref(false);
 let quoteRequest = 0;
 
@@ -95,6 +98,8 @@ const form = useForm({
     sport_id: sport.value?.id ?? null,
     court_id: null as number | null,
     duration_minutes: duration.value,
+    start_mode: 'now' as 'now' | 'scheduled',
+    scheduled_start_time: null as string | null,
     guest_name: props.currentUser?.name ?? '',
     guest_email: props.currentUser?.email ?? '',
     guest_phone: '',
@@ -105,8 +110,13 @@ const form = useForm({
 const availableCourts = computed(() => quote.value?.courts.filter((court) => court.is_available) ?? []);
 const selectedCourt = computed(() => availableCourts.value.find((court) => court.id === selectedCourtId.value) ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourt.value?.price_adjustment ?? 0)) : 0);
+const bookingSchedule = computed(() => quote.value?.bookings ?? []);
+const minimumStartTime = computed(() => {
+    const value = liveNow.value;
+    return String(value.getHours()).padStart(2, '0') + ':' + String(value.getMinutes()).padStart(2, '0');
+});
 
-watch([() => sport.value?.id, duration, minuteKey, isFormStep], () => {
+watch([() => sport.value?.id, duration, minuteKey, isFormStep, startMode, scheduledStartTime], () => {
     if (isFormStep.value && sport.value) {
         void checkPrice();
     } else {
@@ -148,7 +158,10 @@ async function checkPrice() {
         const params = new URLSearchParams({
             sport_id: String(sport.value.id),
             duration_minutes: String(duration.value),
+            start_mode: startMode.value,
         });
+        if (startMode.value === 'scheduled' && scheduledStartTime.value) params.set('scheduled_start_time', scheduledStartTime.value);
+        if (selectedCourtId.value !== null) params.set('court_id', String(selectedCourtId.value));
         const response = await fetch('/walk-in/availability?' + params.toString(), {
             headers: { Accept: 'application/json' },
         });
@@ -183,6 +196,8 @@ function submit() {
     form.sport_id = sport.value.id;
     form.court_id = selectedCourt.value?.id ?? null;
     form.duration_minutes = duration.value;
+    form.start_mode = startMode.value;
+    form.scheduled_start_time = startMode.value === 'scheduled' ? scheduledStartTime.value : null;
     form.payment_method = paymentMethod.value;
     form.terms_accepted = termsAccepted.value;
     form.post('/walk-in', { preserveScroll: true });
@@ -239,6 +254,26 @@ function durationLabel(value: number) {
                                     <span class="font-bold">{{ court.name }}</span>
                                 </button>
                             </div>
+                        </div>
+
+                        <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
+                            <h2 class="text-lg font-extrabold">Waktu mulai</h2>
+                            <div class="mt-3 grid grid-cols-2 gap-2">
+                                <button type="button" class="rounded-xl border px-4 py-3 text-sm font-bold" :class="startMode === 'now' ? 'border-[#a4da01] bg-lime-50 text-[#001428]' : 'border-slate-200 text-slate-600'" @click="startMode = 'now'">Sekarang (Now)</button>
+                                <button type="button" class="rounded-xl border px-4 py-3 text-sm font-bold" :class="startMode === 'scheduled' ? 'border-[#a4da01] bg-lime-50 text-[#001428]' : 'border-slate-200 text-slate-600'" @click="startMode = 'scheduled'">Pilih waktu</button>
+                            </div>
+                            <label v-if="startMode === 'scheduled'" class="mt-3 block text-sm font-semibold">Jam mulai hari ini
+                                <input v-model="scheduledStartTime" type="time" :min="minimumStartTime" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal" />
+                            </label>
+                            <p v-else class="mt-2 text-xs text-slate-500">Waktu mulai mengikuti waktu server saat transaksi dibuat. Kolom jadwal mulai dan selesai disimpan kosong.</p>
+                            <div v-if="selectedCourtId !== null && bookingSchedule.length" class="mt-4 rounded-2xl border border-slate-200 p-4">
+                                <h3 class="text-sm font-extrabold">Jadwal booking hari ini</h3>
+                                <div v-for="(booking, index) in bookingSchedule" :key="index" class="mt-2 flex items-center justify-between gap-3 text-sm">
+                                    <span class="font-semibold">{{ booking.start_time }} - {{ booking.end_time }}</span>
+                                    <span class="text-xs capitalize text-slate-500">{{ booking.status }}</span>
+                                </div>
+                            </div>
+                            <p v-else-if="selectedCourtId !== null" class="mt-3 text-xs text-slate-500">Belum ada booking pada lapangan ini hari ini.</p>
                         </div>
 
                         <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
