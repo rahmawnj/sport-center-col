@@ -12,7 +12,7 @@ const props = defineProps<{
         email: string | null;
         specialty: string | null;
         photo_url: string | null;
-        facilities: string[];
+        sports: string[];
     };
 }>();
 
@@ -150,7 +150,7 @@ function save() {
 
                     <div class="rounded-2xl bg-slate-50 p-4">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Cabang / fasilitas</p>
-                        <p class="mt-2 text-sm font-semibold text-slate-700">{{ profile.facilities.join(', ') || 'Belum ditentukan' }}</p>
+                        <p class="mt-2 text-sm font-semibold text-slate-700">{{ profile.sports.join(', ') || 'Belum ditentukan' }}</p>
                         <p class="mt-1 text-xs text-slate-500">Penugasan cabang dikelola oleh admin.</p>
                     </div>
                 </form>
@@ -170,7 +170,7 @@ function save() {
                     </div>
                     <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-5">
                         <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Cabang / olahraga</p>
-                        <p class="mt-2 break-words text-sm font-semibold text-slate-900">{{ profile.facilities.join(', ') || 'Belum ditentukan' }}</p>
+                        <p class="mt-2 break-words text-sm font-semibold text-slate-900">{{ profile.sports.join(', ') || 'Belum ditentukan' }}</p>
                     </div>
                 </div>
             </div>
