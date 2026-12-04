@@ -35,10 +35,10 @@ type Props = {
         registered_at: string | null;
         memberships_count: number;
         active_memberships: {
-            id: number; package_name: string; facility_name: string; start_date: string | null; end_date: string | null;
+            id: number; package_name: string; sport_name: string; start_date: string | null; end_date: string | null;
         }[];
         active_trainer_packages: {
-            id: number; package_name: string; facility_name: string; trainer_name: string;
+            id: number; package_name: string; sport_name: string; trainer_name: string;
             start_date: string | null; expires_at: string | null; total_sessions: number; used_sessions: number; remaining_sessions: number;
         }[];
         memberships: {
@@ -161,7 +161,7 @@ function formatDate(value: string | null) {
                         <div v-for="item in member.active_memberships" :key="item.id" class="flex flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <p class="font-semibold">{{ item.package_name }}</p>
-                                <p class="mt-1 text-xs text-muted-foreground">{{ item.facility_name }} · {{ formatDate(item.start_date) }} – {{ formatDate(item.end_date) }}</p>
+                                <p class="mt-1 text-xs text-muted-foreground">{{ item.sport_name }} · {{ formatDate(item.start_date) }} – {{ formatDate(item.end_date) }}</p>
                             </div>
                             <span class="w-fit rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600">Aktif</span>
                         </div>
@@ -178,7 +178,7 @@ function formatDate(value: string | null) {
                             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
                                     <p class="font-semibold">{{ item.package_name }}</p>
-                                    <p class="mt-1 text-xs text-muted-foreground">{{ item.facility_name }} · Pelatih: {{ item.trainer_name }}</p>
+                                    <p class="mt-1 text-xs text-muted-foreground">{{ item.sport_name }} · Pelatih: {{ item.trainer_name }}</p>
                                 </div>
                                 <span class="w-fit rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600">Aktif</span>
                             </div>
