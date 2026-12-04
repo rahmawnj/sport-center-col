@@ -227,7 +227,7 @@ async function sendMidtransRequest() {
     midtransLoading.value = true;
     try {
         const xsrf = document.cookie.split('; ').find((item) => item.startsWith('XSRF-TOKEN='))?.split('=').slice(1).join('=');
-        const response = await fetch('/api-docs/midtrans', {
+        const response = await fetch('/api-docs', {
             method: 'POST',
             credentials: 'same-origin',
             headers: {
