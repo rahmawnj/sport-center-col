@@ -84,6 +84,21 @@ const quote = ref<Quote | null>(null);
 const loading = ref(false);
 const quoteError = ref('');
 const selectedCourtId = ref<number | null>(props.initialCourtId);
+
+function syncSelectionToUrl() {
+    const url = new URL(window.location.href);
+    if (sport.value) url.searchParams.set('sport', String(sport.value.id));
+    else url.searchParams.delete('sport');
+
+    if (selectedCourtId.value !== null) url.searchParams.set('court', String(selectedCourtId.value));
+    else url.searchParams.delete('court');
+
+    // Keep unrelated query parameters, but use the stable court ID instead of a table name.
+    url.searchParams.delete('table');
+    window.history.replaceState(window.history.state, '', url.toString());
+}
+
+watch([() => sport.value?.id, selectedCourtId], syncSelectionToUrl, { flush: 'sync' });
 const paymentMethod = ref<'qris' | 'cash'>('qris');
 const termsAccepted = ref(false);
 let quoteRequest = 0;
