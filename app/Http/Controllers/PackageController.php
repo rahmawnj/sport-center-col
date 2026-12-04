@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Package;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -10,15 +10,15 @@ use Illuminate\Validation\Rule;
 
 class PackageController extends Controller
 {
-    public function store(Request $request, Facility $facility): RedirectResponse
+    public function store(Request $request, Sport $sport): RedirectResponse
     {
-        $data = $request->validate($this->rules($facility->id));
+        $data = $request->validate($this->rules($sport->id));
         $rules = $data['pricing_rules'];
         $addons = $data['trainer_addons'] ?? [];
         unset($data['pricing_rules'], $data['trainer_addons']);
         $data['duration_minutes'] = $data['duration_minutes'] ?? 0;
 
-        $package = $facility->packages()->create($data);
+        $package = $sport->packages()->create($data);
         $package->pricingRules()->createMany($rules);
         $package->trainerAddons()->sync($this->addonSyncPayload($addons));
 
@@ -27,7 +27,7 @@ class PackageController extends Controller
 
     public function update(Request $request, Package $package): RedirectResponse
     {
-        $data = $request->validate($this->rules($package->facility_id));
+        $data = $request->validate($this->rules($package->sport_id));
         $rules = $data['pricing_rules'];
         $addons = $data['trainer_addons'] ?? [];
         unset($data['pricing_rules'], $data['trainer_addons']);
@@ -57,7 +57,7 @@ class PackageController extends Controller
     /**
      * @return array<string, array<int, mixed>>
      */
-    private function rules(int $facilityId): array
+    private function rules(int $sportId): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
@@ -66,7 +66,7 @@ class PackageController extends Controller
             'duration_days' => ['prohibited'],
             'pricing_rules' => ['required', 'array', 'min:1'],
             'trainer_addons' => ['nullable', 'array', 'prohibited_unless:type,session'],
-            'trainer_addons.*.trainer_id' => ['required', 'integer', 'distinct', Rule::exists('trainers', 'id')->whereNull('deleted_at'), Rule::exists('facility_trainer', 'trainer_id')->where('facility_id', $facilityId)],
+            'trainer_addons.*.trainer_id' => ['required', 'integer', 'distinct', Rule::exists('trainers', 'id')->whereNull('deleted_at'), Rule::exists('sport_trainer', 'trainer_id')->where('sport_id', $sportId)],
             'trainer_addons.*.price' => ['required', 'numeric', 'min:0'],
             'pricing_rules.*.day_type' => ['required', Rule::in(['weekday', 'weekend', 'all'])],
             'pricing_rules.*.date_start' => ['nullable', 'date'],
