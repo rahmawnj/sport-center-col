@@ -189,7 +189,7 @@ class PublicWalkInController extends Controller
             'sport_id' => ['required', 'integer', 'exists:sports,id'],
             'court_id' => ['nullable', 'integer', 'exists:courts,id'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:300'],
-            'start_mode' => ['required', 'in:now,scheduled'],
+            'start_mode' => ['nullable', 'in:now,scheduled'],
             'scheduled_start_time' => ['nullable', 'date_format:H:i', 'required_if:start_mode,scheduled'],
             'guest_name' => ['nullable', 'string', 'max:255'],
             'guest_email' => ['nullable', 'email', 'max:255'],
@@ -204,7 +204,8 @@ class PublicWalkInController extends Controller
         abort_unless($sport->status === 'active' && $sport->has_walk_in, 422, 'Walk-in untuk fasilitas ini tidak tersedia.');
 
         // Mode Now memakai waktu server. Jadwal pilihan pengguna hanya berlaku untuk hari ini.
-        $start = $this->resolveWalkInStart($data['start_mode'], $data['scheduled_start_time'] ?? null);
+        $startMode = $data['start_mode'] ?? 'now';
+        $start = $this->resolveWalkInStart($startMode, $data['scheduled_start_time'] ?? null);
 
         $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
         $hasCourts = $sport->courts()->where('status', 'available')->exists();
@@ -227,7 +228,7 @@ class PublicWalkInController extends Controller
         $courtAdjustment = (float) ($court?->price_adjustment ?? 0);
         $total = max(0, (int) round($pricing['total'] + $courtAdjustment));
         $isCashier = ($data['source'] ?? null) === 'cashier' && $user?->role?->name === 'Superadmin';
-        $session = DB::transaction(function () use ($request, $user, $data, $sport, $court, $start, $end, $pricing, $courtAdjustment, $total, $isCashier) {
+        $session = DB::transaction(function () use ($request, $user, $data, $sport, $court, $start, $end, $pricing, $courtAdjustment, $total, $isCashier, $startMode) {
             if ($court && $this->courtHasConflict($sport, (int) $court->id, $start, $end, true)) {
                 throw ValidationException::withMessages(['court_id' => 'Lapangan baru saja digunakan atau dibooking. Silakan pilih jadwal atau lapangan lain.']);
             }
@@ -260,8 +261,8 @@ class PublicWalkInController extends Controller
                 'sport_id' => $sport->id,
                 'court_id' => $court?->id,
                 'device_id' => $court ? Device::forCourt($court->id)?->id : null,
-                'start_time' => $data['start_mode'] === 'scheduled' ? $start : null,
-                'end_time' => $data['start_mode'] === 'scheduled' ? $end : null,
+                'start_time' => $startMode === 'scheduled' ? $start : null,
+                'end_time' => $startMode === 'scheduled' ? $end : null,
                 'duration_minutes' => (int) $data['duration_minutes'],
                 'subtotal' => $total,
                 'pricing_breakdown' => $breakdown,
