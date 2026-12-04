@@ -267,7 +267,7 @@ class DeviceAccessController extends Controller
             ->where('status', 'active')
             ->whereDate('start_date', '<=', today())
             ->whereDate('end_date', '>=', today())
-            ->whereHas('package', fn ($query) => $query->where('facility_id', $device->facility_id))
+            ->whereHas('package', fn ($query) => $query->where('sport_id', $device->sport_id))
             ->latest('end_date')
             ->first();
     }
