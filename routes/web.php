@@ -13,7 +13,6 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\MembershipController;
-use App\Http\Controllers\MidtransPlaygroundController;
 use App\Http\Controllers\MembershipPackageController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\PublicBookingController;
