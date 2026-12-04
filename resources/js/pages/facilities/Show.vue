@@ -15,7 +15,7 @@ import {
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import FormSelect from '@/components/FormSelect.vue';
-import SportClasses from '@/components/SportClasses.vue';
+import FacilityClasses from '@/components/FacilityClasses.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -103,7 +103,7 @@ type Props = {
         courts: Court[];
         packages: Package[];
         trainers: Trainer[];
-        classes: { id:number; sport_id:number; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:{ id:number; trainer_id:number|null; trainer:string|null; date:string; start_time:string; end_time:string; capacity:number|null; effective_capacity:number; registered_count:number; price:number; status:string; participants:{id:number;name:string;status:string}[] }[] }[];
+        classes: { id:number; sport_id:number; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:{ id:number; trainer_id:number|null; trainer:string|null; day:string; start_time:string; end_time:string; capacity:number|null; effective_capacity:number; registered_count:number; price:number; is_active:boolean; participants:{id:number;name:string;session_date:string;status:string}[] }[] }[];
         devices: Device[];
         booking_time_slots: BookingTimeSlot[];
         walk_in_pricing_rules: WalkInPricingRule[];
@@ -1210,7 +1210,7 @@ function promoRange(rule: PricingRule) {
         </section>
 
         <section v-if="props.sport.has_session && activeTab === 'session'" class="space-y-3">
-            <SportClasses :sport-id="props.sport.id" :sport-name="props.sport.name" :classes="props.sport.classes" :trainers="props.sport.trainers" />
+            <FacilityClasses :sport-id="props.sport.id" :sport-name="props.sport.name" :classes="props.sport.classes" :trainers="props.sport.trainers" />
         </section>
 
         <section v-if="activeTab === 'general'" class="space-y-6">
