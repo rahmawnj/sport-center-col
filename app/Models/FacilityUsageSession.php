@@ -9,7 +9,7 @@ class FacilityUsageSession extends Model
 {
     protected $fillable = [
         'transaction_id',
-        'facility_id',
+        'sport_id',
         'court_id',
         'device_id',
         'start_time',
@@ -40,9 +40,9 @@ class FacilityUsageSession extends Model
         return $this->belongsTo(Transaction::class);
     }
 
-    public function facility(): BelongsTo
+    public function sport(): BelongsTo
     {
-        return $this->belongsTo(Facility::class);
+        return $this->belongsTo(Sport::class);
     }
 
     public function court(): BelongsTo
