@@ -13,6 +13,7 @@ const membersLoading = ref(false);
 const faceLoading = ref(false);
 const accessLoading = ref(false);
 const midtransLoading = ref(false);
+const midtransOrderId = ref('');
 const memberId = ref('1');
 const faceFile = ref<File | null>(null);
 const faceFileInput = ref<HTMLInputElement | null>(null);
@@ -317,10 +318,10 @@ function curl(method: string, path: string, body?: string) {
                         <div class="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                             <div class="space-y-3">
                                 <label class="block text-xs text-slate-300">Order ID / Invoice
-                                    <input id="midtrans-order-id" type="text" placeholder="Contoh: INV20261204123456ABCD" class="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 font-mono text-xs text-white outline-none focus:border-violet-300">
+                                    <input id="midtrans-order-id" v-model="midtransOrderId" type="text" placeholder="Contoh: INV20261204123456ABCD" class="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 font-mono text-xs text-white outline-none focus:border-violet-300">
                                 </label>
                                 <div class="flex flex-wrap gap-2">
-                                    <button v-for="status in ['settlement', 'pending', 'cancel', 'expire', 'deny']" :key="status" :disabled="midtransLoading" class="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-violet-300 hover:text-white disabled:opacity-50" @click="sendMidtransSimulation((document.getElementById('midtrans-order-id') as HTMLInputElement)?.value.trim() || '', status)">{{ status }}</button>
+                                    <button v-for="status in ['settlement', 'pending', 'cancel', 'expire', 'deny']" :key="status" :disabled="midtransLoading" class="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-violet-300 hover:text-white disabled:opacity-50" @click="sendMidtransSimulation(midtransOrderId.trim(), status)">{{ status }}</button>
                                 </div>
                                 <p class="text-[11px] leading-5 text-slate-500">Simulator membuat signature di backend memakai Server Key dari konfigurasi aplikasi, lalu menjalankan handler callback yang sama dengan notifikasi Midtrans.</p>
                             </div>
