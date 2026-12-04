@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\ClassSchedule;
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\SportClass;
 use Illuminate\Database\Seeder;
 
@@ -13,13 +13,13 @@ class ClassSeeder extends Seeder
      * Seed contoh kelas dan jadwal mingguan.
      *
      * Aman dijalankan berulang kali: kelas dan jadwal diperbarui
-     * berdasarkan facility, nama kelas, hari, dan jam mulai.
+     * berdasarkan sport, nama kelas, hari, dan jam mulai.
      */
     public function run(): void
     {
         $classes = [
             [
-                'facility' => 'yoga',
+                'sport' => 'yoga',
                 'name' => 'Yoga Flow',
                 'description' => 'Latihan yoga dinamis untuk meningkatkan fleksibilitas, keseimbangan, dan kekuatan tubuh.',
                 'duration' => 60,
@@ -30,7 +30,7 @@ class ClassSeeder extends Seeder
                 ],
             ],
             [
-                'facility' => 'yoga',
+                'sport' => 'yoga',
                 'name' => 'Morning Yoga',
                 'description' => 'Sesi yoga santai di pagi hari untuk membantu tubuh lebih rileks dan siap beraktivitas.',
                 'duration' => 60,
@@ -40,7 +40,7 @@ class ClassSeeder extends Seeder
                 ],
             ],
             [
-                'facility' => 'pilates',
+                'sport' => 'pilates',
                 'name' => 'Pilates Mat',
                 'description' => 'Latihan mat pilates yang berfokus pada core strength, postur, dan kontrol gerakan.',
                 'duration' => 60,
@@ -51,7 +51,7 @@ class ClassSeeder extends Seeder
                 ],
             ],
             [
-                'facility' => 'spinning',
+                'sport' => 'spinning',
                 'name' => 'Spinning Blast',
                 'description' => 'Latihan kardio bersepeda indoor dengan kombinasi tempo dan intensitas yang bervariasi.',
                 'duration' => 45,
@@ -67,10 +67,10 @@ class ClassSeeder extends Seeder
 
         // Gym is configured for membership + personal trainer appointments,
         // not public group-class schedules. Deactivate the old demo class safely.
-        $gym = Facility::query()->where('slug', 'gym')->first();
+        $gym = Sport::query()->where('slug', 'gym')->first();
         if ($gym) {
             $legacyGymClass = SportClass::query()
-                ->where('facility_id', $gym->id)
+                ->where('sport_id', $gym->id)
                 ->where('name', 'Strength & Conditioning')
                 ->first();
 
@@ -83,25 +83,25 @@ class ClassSeeder extends Seeder
         }
 
         foreach ($classes as $data) {
-            $facility = Facility::query()
-                ->where('slug', $data['facility'])
+            $sport = Sport::query()
+                ->where('slug', $data['sport'])
                 ->where('status', 'active')
                 ->where('has_session', true)
                 ->first();
 
-            if (! $facility) {
-                $this->command?->warn("Class seeder melewati fasilitas '{$data['facility']}' karena tidak ditemukan atau tidak aktif.");
+            if (! $sport) {
+                $this->command?->warn("Class seeder melewati fasilitas '{$data['sport']}' karena tidak ditemukan atau tidak aktif.");
 
                 continue;
             }
 
-            $trainerId = $facility->trainers()
+            $trainerId = $sport->trainers()
                 ->orderBy('trainers.id')
                 ->value('trainers.id');
 
             $class = SportClass::updateOrCreate(
                 [
-                    'facility_id' => $facility->id,
+                    'sport_id' => $sport->id,
                     'name' => $data['name'],
                 ],
                 [
