@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Role;
 use App\Models\Trainer;
 use App\Models\User;
@@ -15,13 +15,13 @@ class TrainerSeeder extends Seeder
     {
         $trainerRole = Role::firstOrCreate(['name' => 'Trainer']);
 
-        $facilities = Facility::query()
+        $sports = Sport::query()
             ->where('status', 'active')
             ->orderBy('id')
             ->pluck('id')
             ->all();
 
-        if (empty($facilities)) {
+        if (empty($sports)) {
             $this->command?->warn('Trainer seeder dilewati karena belum ada olahraga aktif.');
 
             return;
@@ -56,8 +56,8 @@ class TrainerSeeder extends Seeder
             );
 
             // Satu trainer mendapat tepat satu olahraga secara konsisten.
-            $facilityId = $facilities[$index % count($facilities)];
-            $trainer->facilities()->sync([$facilityId]);
+            $sportId = $sports[$index % count($sports)];
+            $trainer->sports()->sync([$sportId]);
         }
     }
 }
