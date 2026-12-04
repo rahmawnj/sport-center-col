@@ -10,7 +10,7 @@ type PurchasedClass = {
     session_date: string;
     class_name: string;
     description: string | null;
-    facility: string | null;
+    sport: string | null;
     trainer: string | null;
     start_time: string;
     end_time: string;
@@ -69,7 +69,7 @@ const paymentMethodLabel = (method: string | null) => ({
             >
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-lime-700">{{ item.facility || 'Sport Center' }}</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-lime-700">{{ item.sport || 'Sport Center' }}</p>
                         <h2 class="mt-1 text-xl font-bold text-slate-900">{{ item.class_name }}</h2>
                     </div>
                     <span class="shrink-0 rounded-full bg-lime-50 px-3 py-1 text-xs font-bold text-lime-800">
