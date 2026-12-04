@@ -25,6 +25,7 @@ const props = defineProps<{
     initialSelectionWarning: string | null;
     currentUser: { name: string; email: string } | null;
     serverNow: string;
+    step: 'select' | 'form';
 }>();
 
 const serverClock = ref({ serverMs: new Date(props.serverNow).getTime(), clientMs: Date.now() });
@@ -53,6 +54,7 @@ const minuteKey = computed(() => {
     return dateValue(value) + '-' + value.getHours() + '-' + value.getMinutes();
 });
 
+const isFormStep = computed(() => props.step === 'form');
 const sport = ref<Sport | null>(props.sports.find((item) => item.id === props.initialSportId) ?? null);
 function getMinimumDuration(item: Sport | null): number {
     if (!item) return 60;
@@ -129,6 +131,14 @@ watch([() => sport.value?.id, duration, minuteKey], () => {
 const canSubmit = computed(() => !!sport.value && !!quote.value
     && (!quote.value.requires_court || !!selectedCourt.value)
     && termsAccepted.value && !form.processing && !loading.value);
+
+function navigateToStep(step: 'select' | 'form') {
+    if (step === 'form' && (!sport.value || (quote.value?.requires_court && !selectedCourt.value))) return;
+    const url = new URL('/walk-in' + (step === 'form' ? '/form' : ''), window.location.origin);
+    if (sport.value) url.searchParams.set('sport', String(sport.value.id));
+    if (selectedCourtId.value !== null) url.searchParams.set('court', String(selectedCourtId.value));
+    window.location.href = url.toString();
+}
 
 function selectSport(item: Sport) {
     sport.value = item;
@@ -218,8 +228,8 @@ function durationLabel(value: number) {
 
                 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,.8fr)]">
                     <section class="space-y-6 rounded-3xl bg-white p-5 shadow-sm sm:p-7">
-                        <div>
-                            <h2 class="text-lg font-extrabold">1. Pilih fasilitas</h2>
+                        <div v-if="!isFormStep">
+                            <h2 class="text-lg font-extrabold">1. Pilih sport</h2>
                             <div v-if="sports.length" class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="item in sports" :key="item.id" type="button"
                                     class="rounded-2xl border p-4 text-left transition"
@@ -232,7 +242,7 @@ function durationLabel(value: number) {
                             <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada fasilitas yang membuka layanan Walk-in.</p>
                         </div>
 
-                        <div v-if="quote?.requires_court" class="border-t border-slate-100 pt-5">
+                        <div v-if="!isFormStep && quote?.requires_court" class="border-t border-slate-100 pt-5">
                             <h2 class="text-lg font-extrabold">2. Pilih lapangan</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="court in quote.courts" :key="court.id" type="button" :disabled="!court.is_available"
@@ -246,7 +256,7 @@ function durationLabel(value: number) {
                             </div>
                         </div>
 
-                        <div class="border-t border-slate-100 pt-5">
+                        <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
                             <div class="flex items-center justify-between gap-3">
                                 <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '3' : '2' }}. Durasi penggunaan</h2>
                                 <span class="rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">{{ durationLabel(duration) }}</span>
@@ -273,8 +283,8 @@ function durationLabel(value: number) {
                             </div>
                         </div>
 
-                        <div class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '4' : '3' }}. Data pemesan <span class="text-sm font-medium text-slate-400">(opsional)</span></h2>
+                        <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
+                            <h2 class="text-lg font-extrabold">2. Data pemesan <span class="text-sm font-medium text-slate-400">(opsional)</span></h2>
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                 <label class="block text-sm font-semibold">Nama (opsional)
                                     <input v-model="form.guest_name" type="text" autocomplete="name" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal" />
@@ -291,8 +301,8 @@ function durationLabel(value: number) {
                             </div>
                         </div>
 
-                        <div class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '5' : '4' }}. Metode pembayaran</h2>
+                        <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
+                            <h2 class="text-lg font-extrabold">3. Metode pembayaran</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button type="button" class="rounded-xl border p-4 text-left" :class="paymentMethod === 'qris' ? 'border-[#a4da01] bg-lime-50' : 'border-slate-200'" @click="paymentMethod = 'qris'">
                                     <span class="block font-bold">Generate QRIS</span><span class="mt-1 block text-xs text-slate-500">Buat QRIS otomatis dan bayar melalui aplikasi pembayaran.</span>
@@ -302,17 +312,24 @@ function durationLabel(value: number) {
                                 </button>
                             </div>
                         </div>
+                        <div v-if="!isFormStep" class="border-t border-slate-100 pt-5">
+                            <button type="button" :disabled="!sport || loading || !quote || (quote.requires_court && !selectedCourt)"
+                                class="w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50"
+                                @click="navigateToStep('form')">
+                                Lanjut pilih durasi dan pembayaran
+                            </button>
+                        </div>
                     </section>
 
                     <aside class="h-fit rounded-3xl bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-6">
-                        <h2 class="text-lg font-extrabold">Ringkasan pembelian</h2>
+                        <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-extrabold">Ringkasan pembelian</h2><button v-if="isFormStep" type="button" class="text-xs font-bold text-emerald-700 hover:underline" @click="navigateToStep('select')">Ubah sport/meja</button></div>
                         <div class="mt-4 space-y-3 text-sm">
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ liveDate }}</span></div>
-                            <div class="flex justify-between gap-4"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
+                            <div v-if="isFormStep" class="flex justify-between gap-4"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
                             <div v-if="selectedCourt" class="flex justify-between gap-4"><span class="text-slate-500">Lapangan</span><span class="font-semibold">{{ selectedCourt.name }}</span></div>
                         </div>
-                        <div v-if="quote" class="mt-5 border-t border-dashed border-slate-200 pt-4">
+                        <div v-if="isFormStep && quote" class="mt-5 border-t border-dashed border-slate-200 pt-4">
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Rincian tarif</p>
                             <div v-for="(item, index) in quote.breakdown" :key="index" class="mt-3 flex justify-between gap-3 text-sm">
                                 <span class="text-slate-600">{{ item.label }}<small v-if="item.minutes" class="block text-xs text-slate-400">{{ item.minutes }} menit</small></span>
@@ -321,19 +338,19 @@ function durationLabel(value: number) {
                             <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian lapangan</span><span class="font-semibold">{{ money(selectedCourt?.price_adjustment ?? 0) }}</span></div>
                             <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-bold">Total</span><strong class="text-2xl font-black text-[#001428]">{{ money(total) }}</strong></div>
                         </div>
-                        <p v-else class="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-500">Pilih fasilitas, lapangan, dan durasi untuk melihat total pembayaran.</p>
+                        <p v-if="!isFormStep" class="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-500">Pilih fasilitas, lapangan, dan durasi untuk melihat total pembayaran.</p>
 
-                        <label class="mt-5 flex items-start gap-3 text-xs leading-5 text-slate-600">
+                        <label v-if="isFormStep" class="mt-5 flex items-start gap-3 text-xs leading-5 text-slate-600">
                             <input v-model="termsAccepted" type="checkbox" class="mt-1 rounded border-slate-300 text-lime-600 focus:ring-lime-500" />
                             Saya menyetujui detail waktu, durasi, dan total biaya Walk-in.
                         </label>
-                        <div v-if="Object.keys(form.errors).length" class="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">
+                        <div v-if="isFormStep && Object.keys(form.errors).length" class="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">
                             <p v-for="(message, key) in form.errors" :key="key">{{ message }}</p>
                         </div>
-                        <button type="button" :disabled="!canSubmit" class="mt-5 w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50" @click="submit">
+                        <button v-if="isFormStep" type="button" :disabled="!canSubmit" class="mt-5 w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50" @click="submit">
                             {{ form.processing ? 'Menyimpan...' : 'Buat pembelian Walk-in' }}
                         </button>
-                        <p class="mt-3 text-center text-xs leading-5 text-slate-500">Status transaksi belum dibayar sampai pembayaran diverifikasi.</p>
+                        <p v-if="isFormStep" class="mt-3 text-center text-xs leading-5 text-slate-500">Status transaksi belum dibayar sampai pembayaran diverifikasi.</p>
                     </aside>
                 </div>
             </div>
