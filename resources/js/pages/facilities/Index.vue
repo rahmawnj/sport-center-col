@@ -30,8 +30,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-type FacilityStatus = 'active' | 'maintenance' | 'inactive';
-type Facility = {
+type SportStatus = 'active' | 'maintenance' | 'inactive';
+type Sport = {
     id: number;
     name: string;
     slug: string;
@@ -40,15 +40,15 @@ type Facility = {
     has_booking: boolean;
     has_session: boolean;
     turnaround_minutes: number;
-    status: FacilityStatus;
+    status: SportStatus;
     courts_count: number;
     packages_count: number;
     created_at: string | null;
 };
 type LinkItem = { url: string | null; label: string; active: boolean };
 type Props = {
-    facilities: {
-        data: Facility[];
+    sports: {
+        data: Sport[];
         current_page: number;
         last_page: number;
         total: number;
@@ -60,7 +60,7 @@ type Props = {
 
 const props = defineProps<Props>();
 const showForm = ref(false);
-const editing = ref<Facility | null>(null);
+const editing = ref<Sport | null>(null);
 const formKey = ref(0);
 const search = ref(props.filters.search ?? '');
 const status = ref(props.filters.status ?? 'all');
@@ -68,7 +68,7 @@ const title = computed(() =>
     editing.value ? 'Edit olahraga' : 'Tambah olahraga',
 );
 const action = computed(() =>
-    editing.value ? `/facilities/${editing.value.id}` : '/facilities',
+    editing.value ? `/sports/${editing.value.id}` : '/sports',
 );
 const method = 'post';
 const statusOptions = [
@@ -77,7 +77,7 @@ const statusOptions = [
     { value: 'maintenance', label: 'Perawatan' },
     { value: 'inactive', label: 'Tidak aktif' },
 ];
-const facilityStatusOptions = statusOptions.filter((o) => o.value !== 'all');
+const sportStatusOptions = statusOptions.filter((o) => o.value !== 'all');
 const membershipOptions = [
     { value: '1', label: 'Ya — membership dibuka' },
     { value: '0', label: 'Tidak — membership ditutup' },
@@ -116,7 +116,7 @@ const statCards = computed(() => [
 ]);
 
 const statusMeta: Record<
-    FacilityStatus,
+    SportStatus,
     { label: string; badge: string; dot: string }
 > = {
     active: {
@@ -136,7 +136,7 @@ const statusMeta: Record<
     },
 };
 
-const headerGradient: Record<FacilityStatus, string> = {
+const headerGradient: Record<SportStatus, string> = {
     active: 'from-emerald-500 via-teal-500 to-cyan-600',
     maintenance: 'from-amber-500 via-orange-500 to-orange-600',
     inactive: 'from-slate-400 via-slate-500 to-slate-600',
@@ -156,15 +156,15 @@ function openCreate() {
     showForm.value = true;
 }
 
-function openEdit(facility: Facility) {
-    editing.value = facility;
+function openEdit(sport: Sport) {
+    editing.value = sport;
     form.value = {
-        status: facility.status,
-        is_bookable_online: facility.is_bookable_online ? '1' : '0',
-        has_membership: facility.has_membership ? '1' : '0',
-        has_booking: facility.has_booking ? '1' : '0',
-        has_session: facility.has_session ? '1' : '0',
-        turnaround_minutes: String(facility.turnaround_minutes ?? 5),
+        status: sport.status,
+        is_bookable_online: sport.is_bookable_online ? '1' : '0',
+        has_membership: sport.has_membership ? '1' : '0',
+        has_booking: sport.has_booking ? '1' : '0',
+        has_session: sport.has_session ? '1' : '0',
+        turnaround_minutes: String(sport.turnaround_minutes ?? 5),
     };
     formKey.value++;
     showForm.value = true;
@@ -177,7 +177,7 @@ function closeForm() {
 
 function filter() {
     router.get(
-        '/facilities',
+        '/sports',
         {
             search: search.value || undefined,
             status: status.value === 'all' ? undefined : status.value,
@@ -192,12 +192,12 @@ function reset() {
     filter();
 }
 
-function removeFacility(facility: Facility) {
-    if (!window.confirm(`Hapus olahraga ${facility.name}?`)) {
+function removeSport(sport: Sport) {
+    if (!window.confirm(`Hapus olahraga ${sport.name}?`)) {
         return;
     }
 
-    router.delete(`/facilities/${facility.id}`, { preserveScroll: true });
+    router.delete(`/sports/${sport.id}`, { preserveScroll: true });
 }
 
 function formatDate(value: string | null) {
@@ -212,8 +212,8 @@ function formatDate(value: string | null) {
     }).format(new Date(value));
 }
 
-function facilityImage(facility: Facility) {
-    const name = `${facility.name} ${facility.slug}`.toLowerCase();
+function sportImage(sport: Sport) {
+    const name = `${sport.name} ${sport.slug}`.toLowerCase();
 
     const photos: Array<{ pattern: RegExp; image: string }> = [
         {
@@ -300,11 +300,11 @@ function facilityImage(facility: Facility) {
             </div>
 
             <div
-                v-if="props.facilities.data.length"
+                v-if="props.sports.data.length"
                 class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
             >
                 <div
-                    v-for="row in props.facilities.data"
+                    v-for="row in props.sports.data"
                     :key="row.id"
                     class="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg"
                 >
@@ -312,7 +312,7 @@ function facilityImage(facility: Facility) {
                         class="relative flex aspect-video items-center justify-center overflow-hidden bg-gradient-to-br"
                         :class="headerGradient[row.status]"
                     >
-                        <img :src="facilityImage(row)" :alt="`Fasilitas ${row.name}`" class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+                        <img :src="sportImage(row)" :alt="`Fasilitas ${row.name}`" class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
                         <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
                     </div>
                     <div class="flex flex-1 flex-col gap-3 p-4">
@@ -403,7 +403,7 @@ function facilityImage(facility: Facility) {
                                     >
                                         <DropdownMenuItem :as-child="true">
                                             <Link
-                                                :href="`/facilities/${row.id}`"
+                                                :href="`/sports/${row.id}`"
                                                 class="w-full cursor-pointer"
                                             >
                                                 <Eye class="size-4" />
@@ -423,7 +423,7 @@ function facilityImage(facility: Facility) {
                                                 row.courts_count > 0 ||
                                                 row.packages_count > 0
                                             "
-                                            @click="removeFacility(row)"
+                                            @click="removeSport(row)"
                                         >
                                             <Trash2 class="size-4" />
                                             Hapus
@@ -452,17 +452,17 @@ function facilityImage(facility: Facility) {
             </div>
 
             <div
-                v-if="props.facilities.last_page > 1"
+                v-if="props.sports.last_page > 1"
                 class="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
             >
                 <p class="text-xs text-muted-foreground">
-                    Halaman {{ props.facilities.current_page }} dari
-                    {{ props.facilities.last_page }} ·
-                    {{ props.facilities.total }} olahraga
+                    Halaman {{ props.sports.current_page }} dari
+                    {{ props.sports.last_page }} ·
+                    {{ props.sports.total }} olahraga
                 </p>
                 <div class="flex flex-wrap gap-1">
                     <a
-                        v-for="link in props.facilities.links"
+                        v-for="link in props.sports.links"
                         :key="link.label"
                         :href="link.url ?? '#'"
                         @click.prevent="
@@ -518,9 +518,9 @@ function facilityImage(facility: Facility) {
                 />
                 <div class="grid gap-4">
                     <div class="grid gap-2">
-                        <Label for="facility-name">Nama olahraga</Label>
+                        <Label for="sport-name">Nama olahraga</Label>
                         <Input
-                            id="facility-name"
+                            id="sport-name"
                             name="name"
                             :default-value="editing?.name"
                             required
@@ -532,12 +532,12 @@ function facilityImage(facility: Facility) {
                     </div>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="grid gap-2">
-                            <Label for="facility-status">Status</Label>
+                            <Label for="sport-status">Status</Label>
                             <FormSelect
-                                id="facility-status"
+                                id="sport-status"
                                 v-model="form.status"
                                 name="status"
-                                :options="facilityStatusOptions"
+                                :options="sportStatusOptions"
                             />
                             <p
                                 v-if="errors.status"
@@ -547,9 +547,9 @@ function facilityImage(facility: Facility) {
                             </p>
                         </div>
                         <div class="grid gap-2">
-                            <Label for="facility-membership">Membership</Label>
+                            <Label for="sport-membership">Membership</Label>
                             <FormSelect
-                                id="facility-membership"
+                                id="sport-membership"
                                 v-model="form.has_membership"
                                 name="has_membership"
                                 :options="membershipOptions"
@@ -559,21 +559,21 @@ function facilityImage(facility: Facility) {
                             </p>
                         </div>
                         <div class="grid gap-2">
-                            <Label for="facility-booking">Booking</Label>
-                            <FormSelect id="facility-booking" v-model="form.has_booking" name="has_booking" :options="featureOptions" />
+                            <Label for="sport-booking">Booking</Label>
+                            <FormSelect id="sport-booking" v-model="form.has_booking" name="has_booking" :options="featureOptions" />
                             <p v-if="errors.has_booking" class="text-xs text-destructive">{{ errors.has_booking }}</p>
                         </div>
                         <div class="grid gap-2">
-                            <Label for="facility-session">Sesi</Label>
-                            <FormSelect id="facility-session" v-model="form.has_session" name="has_session" :options="featureOptions" />
+                            <Label for="sport-session">Sesi</Label>
+                            <FormSelect id="sport-session" v-model="form.has_session" name="has_session" :options="featureOptions" />
                             <p v-if="errors.has_session" class="text-xs text-destructive">{{ errors.has_session }}</p>
                         </div>
                         <div class="grid gap-2">
-                            <Label for="facility-turnaround"
+                            <Label for="sport-turnaround"
                                 >Jeda antar booking (menit)</Label
                             >
                             <Input
-                                id="facility-turnaround"
+                                id="sport-turnaround"
                                 name="turnaround_minutes"
                                 type="number"
                                 min="0"
