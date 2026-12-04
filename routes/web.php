@@ -47,6 +47,7 @@ Route::post('membership/register/switch-account', function (Request $request) {
 Route::get('membership/{package}', [PublicMembershipController::class, 'show'])->whereNumber('package')->name('membership.show');
 
 Route::get('walk-in', [PublicWalkInController::class, 'index'])->name('walk-in.index');
+Route::get('walk-in/form', [PublicWalkInController::class, 'index'])->name('walk-in.form');
 Route::get('walk-in/availability', [PublicWalkInController::class, 'availability'])->name('walk-in.availability');
 Route::post('walk-in', [PublicWalkInController::class, 'store'])->name('walk-in.store');
 Route::post('payments/midtrans/notification', [PublicWalkInController::class, 'midtransNotification'])
