@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Sport extends Model
 {
@@ -55,5 +56,10 @@ class Sport extends Model
     public function walkInPricingRules(): HasMany
     {
         return $this->hasMany(FacilityWalkInPricingRule::class, 'sport_id');
+    }
+
+    public function trainers(): BelongsToMany
+    {
+        return $this->belongsToMany(Trainer::class, 'sport_trainer', 'sport_id', 'trainer_id')->withTimestamps();
     }
 }
