@@ -138,7 +138,7 @@ class DashboardController extends Controller
         $selectedClasses = SessionParticipant::query()
             ->with([
                 'user:id,name',
-                'schedule.sportClass.facility:id,name',
+                'schedule.sportClass.sport:id,name',
                 'schedule.trainer:id,name',
                 'transaction:id,payment_status,invoice_number',
             ])
@@ -148,7 +148,7 @@ class DashboardController extends Controller
             ->map(fn (SessionParticipant $participant) => [
                 'id' => $participant->id,
                 'class_name' => $participant->schedule?->sportClass?->name ?? 'Kelas',
-                'facility' => $participant->schedule?->sportClass?->facility?->name,
+                'sport' => $participant->schedule?->sportClass?->sport?->name,
                 'trainer' => $participant->schedule?->trainer?->name,
                 'customer' => $participant->user?->name ?? $participant->guest_name ?? 'Peserta',
                 'start_time' => substr((string) $participant->schedule?->start_time, 0, 5),
@@ -160,7 +160,7 @@ class DashboardController extends Controller
             ->sortBy('start_time')
             ->values();
 
-        $courtMonitor = Court::with('facility:id,name')
+        $courtMonitor = Court::with('sport:id,name')
             ->orderBy('name')
             ->get()
             ->map(function (Court $court) use ($selectedBookings, $nowTime, $isToday) {
@@ -173,7 +173,7 @@ class DashboardController extends Controller
                 return [
                     'id' => $court->id,
                     'name' => $court->name,
-                    'facility' => $court->facility?->name,
+                    'sport' => $court->sport?->name,
                     'status' => $court->status,
                     'in_use' => (bool) $current,
                     'current' => $current ? [
