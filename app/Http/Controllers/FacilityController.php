@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\BookingTimeSlot;
 use App\Models\ClassSchedule;
 use App\Models\SessionParticipant;
@@ -21,48 +21,48 @@ class FacilityController extends Controller
         $search = trim((string) $request->input('search', ''));
         $status = $request->input('status', 'all');
 
-        $facilities = Facility::query()
+        $sports = Sport::query()
             ->withCount(['courts', 'packages'])
             ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
             ->latest()
             ->paginate(12)
             ->withQueryString()
-            ->through(fn (Facility $facility) => [
-                'id' => $facility->id,
-                'name' => $facility->name,
-                'slug' => $facility->slug,
-                'is_bookable_online' => (bool) $facility->is_bookable_online,
-                'has_membership' => (bool) $facility->has_membership,
-                'has_booking' => (bool) $facility->has_booking,
-                'has_walk_in' => (bool) $facility->has_walk_in,
-                'has_session' => (bool) $facility->has_session,
-                'turnaround_minutes' => $facility->turnaround_minutes,
-                'status' => $facility->status,
-                'courts_count' => $facility->courts_count,
-                'packages_count' => $facility->packages_count,
-                'created_at' => $facility->created_at?->toISOString(),
+            ->through(fn (Sport $sport) => [
+                'id' => $sport->id,
+                'name' => $sport->name,
+                'slug' => $sport->slug,
+                'is_bookable_online' => (bool) $sport->is_bookable_online,
+                'has_membership' => (bool) $sport->has_membership,
+                'has_booking' => (bool) $sport->has_booking,
+                'has_walk_in' => (bool) $sport->has_walk_in,
+                'has_session' => (bool) $sport->has_session,
+                'turnaround_minutes' => $sport->turnaround_minutes,
+                'status' => $sport->status,
+                'courts_count' => $sport->courts_count,
+                'packages_count' => $sport->packages_count,
+                'created_at' => $sport->created_at?->toISOString(),
             ]);
 
-        return Inertia::render('facilities/Index', [
-            'facilities' => $facilities,
+        return Inertia::render('sports/Index', [
+            'sports' => $sports,
             'filters' => ['search' => $search, 'status' => $status],
             'stats' => [
-                'total' => Facility::count(),
-                'active' => Facility::where('status', 'active')->count(),
-                'maintenance' => Facility::where('status', 'maintenance')->count(),
+                'total' => Sport::count(),
+                'active' => Sport::where('status', 'active')->count(),
+                'maintenance' => Sport::where('status', 'maintenance')->count(),
             ],
         ]);
     }
 
-    public function show(Facility $facility): Response
+    public function show(Sport $sport): Response
     {
-        $facility->load([
+        $sport->load([
             'walkInPricingRules' => fn ($query) => $query->orderByRaw("CASE day_of_week WHEN 'monday' THEN 1 WHEN 'tuesday' THEN 2 WHEN 'wednesday' THEN 3 WHEN 'thursday' THEN 4 WHEN 'friday' THEN 5 WHEN 'saturday' THEN 6 WHEN 'sunday' THEN 7 END")->orderByRaw("CASE pricing_type WHEN 'promo' THEN 1 WHEN 'regular' THEN 2 ELSE 3 END")->orderBy('start_time'),
             'courts' => fn ($query) => $query->orderBy('name'),
             'packages' => fn ($query) => $query->orderBy('name'),
             'packages.pricingRules',
-            'packages.trainerAddons.facilities',
+            'packages.trainerAddons.sports',
             'trainers' => fn ($query) => $query->orderBy('name'),
             'devices' => fn ($query) => $query->with('court:id,name')->orderBy('name'),
             'classes' => fn ($query) => $query->with(['schedules' => fn ($schedules) => $schedules
@@ -71,34 +71,34 @@ class FacilityController extends Controller
                 ->orderBy('day')->orderBy('start_time')]),
         ]);
 
-        return Inertia::render('facilities/Show', [
-            'facility' => [
-                'id' => $facility->id,
-                'name' => $facility->name,
-                'slug' => $facility->slug,
-                'is_bookable_online' => (bool) $facility->is_bookable_online,
-                'has_booking' => (bool) $facility->has_booking,
-                'has_walk_in' => (bool) $facility->has_walk_in,
-                'has_session' => (bool) $facility->has_session,
-                'has_membership' => (bool) $facility->has_membership,
-                'turnaround_minutes' => $facility->turnaround_minutes,
-                'status' => $facility->status,
-                'created_at' => $facility->created_at?->toISOString(),
-                'courts' => $facility->courts->map(fn ($court) => [
+        return Inertia::render('sports/Show', [
+            'sport' => [
+                'id' => $sport->id,
+                'name' => $sport->name,
+                'slug' => $sport->slug,
+                'is_bookable_online' => (bool) $sport->is_bookable_online,
+                'has_booking' => (bool) $sport->has_booking,
+                'has_walk_in' => (bool) $sport->has_walk_in,
+                'has_session' => (bool) $sport->has_session,
+                'has_membership' => (bool) $sport->has_membership,
+                'turnaround_minutes' => $sport->turnaround_minutes,
+                'status' => $sport->status,
+                'created_at' => $sport->created_at?->toISOString(),
+                'courts' => $sport->courts->map(fn ($court) => [
                     'id' => $court->id,
                     'name' => $court->name,
                     'amenities' => $court->amenities ?? [],
                     'price_adjustment' => (float) $court->price_adjustment,
                     'status' => $court->status,
                 ])->values(),
-                'packages' => $facility->packages->map(fn ($package) => [
+                'packages' => $sport->packages->map(fn ($package) => [
                     'id' => $package->id,
                     'name' => $package->name,
                     'type' => $package->type,
                     'duration_minutes' => $package->duration_minutes,
                     'duration_days' => $package->duration_days,
                     'trainer_addons' => $package->trainerAddons
-                        ->filter(fn ($trainer) => $facility->trainers->contains('id', $trainer->id))
+                        ->filter(fn ($trainer) => $sport->trainers->contains('id', $trainer->id))
                         ->map(fn ($trainer) => [
                         'trainer_id' => $trainer->id,
                         'trainer_name' => $trainer->name,
@@ -115,7 +115,7 @@ class FacilityController extends Controller
                         'priority' => $rule->priority,
                     ])->values(),
                 ])->values(),
-                'trainer_packages' => TrainerPackage::query()->where('facility_id', $facility->id)->orderBy('name')->get()->map(fn ($package) => [
+                'trainer_packages' => TrainerPackage::query()->where('sport_id', $sport->id)->orderBy('name')->get()->map(fn ($package) => [
                     'id' => $package->id,
                     'name' => $package->name,
                     'total_sessions' => $package->total_sessions,
@@ -125,14 +125,14 @@ class FacilityController extends Controller
                     'description' => $package->description,
                     'is_active' => (bool) $package->is_active,
                 ])->values(),
-                'trainers' => $facility->trainers->map(fn ($trainer) => [
+                'trainers' => $sport->trainers->map(fn ($trainer) => [
                     'id' => $trainer->id,
                     'name' => $trainer->name,
                     'specialty' => $trainer->specialty,
                 ])->values(),
-                'classes' => $facility->classes->map(fn ($class) => [
+                'classes' => $sport->classes->map(fn ($class) => [
                     'id' => $class->id,
-                    'facility_id' => $class->facility_id,
+                    'sport_id' => $class->sport_id,
                     'name' => $class->name,
                     'description' => $class->description,
                     'duration_minutes' => $class->duration_minutes,
@@ -158,7 +158,7 @@ class FacilityController extends Controller
                         ])->values(),
                     ])->values(),
                 ])->values(),
-                'walk_in_pricing_rules' => $facility->walkInPricingRules->map(fn ($rule) => [
+                'walk_in_pricing_rules' => $sport->walkInPricingRules->map(fn ($rule) => [
                     'id' => $rule->id,
                     'day_of_week' => $rule->day_of_week,
                     'pricing_type' => $rule->pricing_type,
@@ -173,7 +173,7 @@ class FacilityController extends Controller
                     'is_active' => (bool) $rule->is_active,
                 ])->values(),
                 'booking_time_slots' => BookingTimeSlot::query()
-                    ->where('facility_id', $facility->id)
+                    ->where('sport_id', $sport->id)
                     ->orderBy('start_time')
                     ->get()
                     ->map(fn (BookingTimeSlot $slot) => [
@@ -184,7 +184,7 @@ class FacilityController extends Controller
                         'price' => (float) $slot->price,
                         'is_active' => (bool) $slot->is_active,
                     ])->values(),
-                'devices' => $facility->devices->map(fn ($device) => [
+                'devices' => $sport->devices->map(fn ($device) => [
                     'id' => $device->id,
                     'name' => $device->name,
                     'type' => $device->type,
@@ -208,27 +208,27 @@ class FacilityController extends Controller
         $data['has_walk_in'] = (bool) ($data['has_walk_in'] ?? false);
         $data['has_session'] = (bool) ($data['has_session'] ?? false);
 
-        Facility::create($data);
+        Sport::create($data);
 
         return back()->with('success', 'Olahraga berhasil dibuat.');
     }
 
-    public function update(Request $request, Facility $facility): RedirectResponse
+    public function update(Request $request, Sport $sport): RedirectResponse
     {
         $data = $request->validate($this->rules());
-        $data['slug'] = $this->uniqueSlug($data['name'], $facility->id);
+        $data['slug'] = $this->uniqueSlug($data['name'], $sport->id);
         $data['is_bookable_online'] = (bool) ($data['is_bookable_online'] ?? false);
         $data['has_membership'] = (bool) ($data['has_membership'] ?? false);
-        $data['has_booking'] = (bool) ($data['has_booking'] ?? $facility->has_booking);
-        $data['has_walk_in'] = (bool) ($data['has_walk_in'] ?? $facility->has_walk_in);
-        $data['has_session'] = (bool) ($data['has_session'] ?? $facility->has_session);
+        $data['has_booking'] = (bool) ($data['has_booking'] ?? $sport->has_booking);
+        $data['has_walk_in'] = (bool) ($data['has_walk_in'] ?? $sport->has_walk_in);
+        $data['has_session'] = (bool) ($data['has_session'] ?? $sport->has_session);
 
-        $facility->update($data);
+        $sport->update($data);
 
         return back()->with('success', 'Olahraga berhasil diperbarui.');
     }
 
-    public function updateCapabilities(Request $request, Facility $facility): RedirectResponse
+    public function updateCapabilities(Request $request, Sport $sport): RedirectResponse
     {
         $data = $request->validate([
             'capability' => ['required', Rule::in(['has_booking', 'has_walk_in', 'has_membership', 'has_session', 'status'])],
@@ -237,23 +237,23 @@ class FacilityController extends Controller
         ]);
 
         if ($data['capability'] === 'status') {
-            $facility->update(['status' => $data['status']]);
+            $sport->update(['status' => $data['status']]);
         } else {
-            $facility->update([$data['capability'] => (bool) $data['enabled']]);
+            $sport->update([$data['capability'] => (bool) $data['enabled']]);
         }
 
         return back()->with('success', 'Status olahraga berhasil diperbarui.');
     }
 
-    public function destroy(Facility $facility): RedirectResponse
+    public function destroy(Sport $sport): RedirectResponse
     {
         abort_if(
-            $facility->courts()->exists() || $facility->packages()->exists(),
+            $sport->courts()->exists() || $sport->packages()->exists(),
             422,
             'Olahraga tidak dapat dihapus karena masih memiliki lapangan atau paket.',
         );
 
-        $facility->delete();
+        $sport->delete();
 
         return back()->with('success', 'Olahraga berhasil dihapus.');
     }
@@ -277,11 +277,11 @@ class FacilityController extends Controller
 
     private function uniqueSlug(string $name, ?int $ignoreId = null): string
     {
-        $base = Str::slug($name) ?: 'facility';
+        $base = Str::slug($name) ?: 'sport';
         $slug = $base;
         $suffix = 1;
 
-        while (Facility::where('slug', $slug)->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))->exists()) {
+        while (Sport::where('slug', $slug)->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))->exists()) {
             $slug = $base.'-'.++$suffix;
         }
 
