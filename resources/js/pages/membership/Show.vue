@@ -6,8 +6,8 @@ type MembershipPackage = {
     id: number;
     name: string;
     duration_days: number;
-    facility: string | null;
-    facility_slug: string | null;
+    sport: string | null;
+    sport_slug: string | null;
     price: number | null;
     description: string;
 };
@@ -41,7 +41,7 @@ const durationLabel = (days: number) => {
                     </Link>
                     <div class="mt-12 grid items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
                         <div>
-                            <p class="text-xs font-black uppercase tracking-[.2em] text-[#b7e934]">{{ package.facility || 'DreamSports' }} · DETAIL MEMBERSHIP</p>
+                            <p class="text-xs font-black uppercase tracking-[.2em] text-[#b7e934]">{{ package.sport || 'DreamSports' }} · DETAIL MEMBERSHIP</p>
                             <h1 class="mt-4 max-w-2xl text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">{{ package.name }}</h1>
                             <p class="mt-6 max-w-xl text-base leading-7 text-slate-300">{{ package.description }}</p>
                             <div class="mt-9 flex flex-wrap gap-3">
@@ -49,7 +49,7 @@ const durationLabel = (days: number) => {
                                     <i class="fa-regular fa-calendar text-[#b7e934]"></i> {{ durationLabel(package.duration_days) }}
                                 </span>
                                 <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-bold text-white">
-                                    <i class="fa-solid fa-dumbbell text-[#b7e934]"></i> {{ package.facility || 'Membership olahraga' }}
+                                    <i class="fa-solid fa-dumbbell text-[#b7e934]"></i> {{ package.sport || 'Membership olahraga' }}
                                 </span>
                             </div>
                         </div>
