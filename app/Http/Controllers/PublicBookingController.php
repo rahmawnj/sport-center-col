@@ -6,7 +6,7 @@ use App\Models\Booking;
 use App\Models\BookingTimeSlot;
 use App\Models\Court;
 use App\Models\Device;
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Package;
 use App\Models\Transaction;
 use Illuminate\Http\JsonResponse;
@@ -27,32 +27,32 @@ class PublicBookingController extends Controller
 
     public function index(Request $request): Response
     {
-        $facilities = Facility::query()
+        $sports = Sport::query()
             ->where('status', 'active')
             ->where('has_booking', true)
             ->with(['courts' => fn ($query) => $query->where('status', 'available')->orderBy('name')])
             ->orderBy('name')
             ->get()
-            ->map(fn (Facility $facility) => [
-                'id' => $facility->id,
-                'name' => $facility->name,
-                'slug' => $facility->slug,
+            ->map(fn (Sport $sport) => [
+                'id' => $sport->id,
+                'name' => $sport->name,
+                'slug' => $sport->slug,
             ]);
 
-        $requestedFacility = (string) $request->query('facility', '');
-        $initialFacility = $facilities->first(
-            fn ($facility) => $facility['slug'] === $requestedFacility
-                || (string) $facility['id'] === $requestedFacility
+        $requestedSport = (string) $request->query('sport', '');
+        $initialSport = $sports->first(
+            fn ($sport) => $sport['slug'] === $requestedSport
+                || (string) $sport['id'] === $requestedSport
         );
 
         return Inertia::render('book/Index', [
-            'facilities' => $facilities,
+            'sports' => $sports,
             'currentUser' => $request->user() ? [
                 'id' => $request->user()->id,
                 'name' => $request->user()->name,
                 'email' => $request->user()->email,
             ] : null,
-            'initialFacilityId' => $initialFacility['id'] ?? null,
+            'initialSportId' => $initialSport['id'] ?? null,
             'success' => $request->session()->get('success'),
         ]);
     }
@@ -60,30 +60,30 @@ class PublicBookingController extends Controller
     public function availability(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'facility_id' => ['nullable', 'required_without:package_id', 'integer', 'exists:facilities,id'],
-            'package_id' => ['nullable', 'required_without:facility_id', 'integer', 'exists:packages,id'],
+            'sport_id' => ['nullable', 'required_without:package_id', 'integer', 'exists:sports,id'],
+            'package_id' => ['nullable', 'required_without:sport_id', 'integer', 'exists:packages,id'],
             'date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(7)->toDateString()],
             'duration_hours' => ['nullable', 'integer', 'min:1', 'max:16'],
         ]);
 
-        // Availability can be requested by facility and duration without a package.
+        // Availability can be requested by sport and duration without a package.
         $package = ! empty($data['package_id'])
-            ? Package::with('facility')->findOrFail($data['package_id'])
+            ? Package::with('sport')->findOrFail($data['package_id'])
             : null;
-        $facility = Facility::with('courts')->findOrFail($data['facility_id'] ?? $package?->facility_id);
-        abort_unless($facility->status === 'active' && $facility->has_booking, 422, 'Booking untuk olahraga ini sedang dinonaktifkan.');
+        $sport = Sport::with('courts')->findOrFail($data['sport_id'] ?? $package?->sport_id);
+        abort_unless($sport->status === 'active' && $sport->has_booking, 422, 'Booking untuk olahraga ini sedang dinonaktifkan.');
         $slotDuration = $package
             ? max(1, (int) $package->duration_minutes)
             : max(1, (int) ($data['duration_hours'] ?? 1)) * 60;
         $date = Carbon::parse($data['date']);
         $hasOperationalSchedule = BookingTimeSlot::query()
-            ->where('facility_id', $facility->id)
+            ->where('sport_id', $sport->id)
             ->where('day', strtolower($date->englishDayOfWeek))
             ->where('is_active', true)
             ->exists();
 
         $bookings = Booking::with(['court:id,name', 'user:id,name'])
-            ->whereIn('court_id', $facility->courts->pluck('id'))
+            ->whereIn('court_id', $sport->courts->pluck('id'))
             ->whereDate('date', $date->toDateString())
             ->whereNotIn('status', ['cancelled'])
             ->orderBy('start_time')
@@ -97,7 +97,7 @@ class PublicBookingController extends Controller
                 'customer_name' => $booking->user?->name ?? $booking->guest_name,
             ])->values();
 
-        $courts = $facility->courts
+        $courts = $sport->courts
             ->where('status', 'available')
             ->map(fn ($court) => [
                 'id' => $court->id,
@@ -108,7 +108,7 @@ class PublicBookingController extends Controller
             ])->values();
 
         return response()->json([
-            'slots' => $this->buildSlots($facility, $date, $slotDuration),
+            'slots' => $this->buildSlots($sport, $date, $slotDuration),
             'has_operational_schedule' => $hasOperationalSchedule,
             'bookings' => $bookings,
             'courts' => $courts,
@@ -128,7 +128,7 @@ class PublicBookingController extends Controller
         ];
 
         $data = $request->validate(array_merge([
-            'facility_id' => ['required', 'integer', 'exists:facilities,id'],
+            'sport_id' => ['required', 'integer', 'exists:sports,id'],
             'court_id' => ['required', 'integer', 'exists:courts,id'],
             'date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(7)->toDateString()],
             'start_time' => ['required', 'date_format:H:i'],
@@ -140,13 +140,13 @@ class PublicBookingController extends Controller
             'terms_accepted' => ['required', 'accepted'],
         ], $contactRules));
 
-        $facility = Facility::query()->findOrFail($data['facility_id']);
-        abort_unless($facility->status === 'active' && $facility->has_booking && $facility->is_bookable_online, 422, 'Olahraga ini tidak tersedia untuk booking online.');
+        $sport = Sport::query()->findOrFail($data['sport_id']);
+        abort_unless($sport->status === 'active' && $sport->has_booking && $sport->is_bookable_online, 422, 'Olahraga ini tidak tersedia untuk booking online.');
 
-        $total = (int) round($this->bookingPrice($facility, $data));
+        $total = (int) round($this->bookingPrice($sport, $data));
 
-        $booking = DB::transaction(function () use ($request, $facility, $data, $total) {
-            $booking = $this->storeBooking($request, $facility, $data);
+        $booking = DB::transaction(function () use ($request, $sport, $data, $total) {
+            $booking = $this->storeBooking($request, $sport, $data);
             $user = $request->user();
             $bookingCode = 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT);
 
@@ -178,7 +178,7 @@ class PublicBookingController extends Controller
 
     public function receipt(Request $request, Booking $booking): Response
     {
-        $booking->load(['court.facility', 'user', 'trainerAddon.trainer']);
+        $booking->load(['court.sport', 'user', 'trainerAddon.trainer']);
         $receiptDetails = Cache::get('booking_receipt_'.$booking->id, []);
 
         return Inertia::render('book/Receipt', [
@@ -188,7 +188,7 @@ class PublicBookingController extends Controller
                 'customerName' => $booking->user?->name ?? $booking->guest_name,
                 'customerEmail' => $booking->guest_email,
                 'customerPhone' => $booking->guest_phone,
-                'facility' => $booking->court?->facility?->name ?? 'Olahraga',
+                'sport' => $booking->court?->sport?->name ?? 'Olahraga',
                 'court' => $booking->court?->name ?? '—',
                 'trainer' => $booking->trainerAddon?->trainer?->name,
                 'trainerAddonPrice' => (int) ($booking->trainerAddon?->price ?? 0),
@@ -206,13 +206,13 @@ class PublicBookingController extends Controller
      *
      * @param  array<string, mixed>  $data
      */
-    private function bookingPrice(Facility $facility, array $data): float
+    private function bookingPrice(Sport $sport, array $data): float
     {
         $date = Carbon::parse($data['date']);
         $selectedSlots = collect($data['selected_slots'] ?? [])->sortBy('start_time')->values();
-        $turnaround = max(0, (int) $facility->turnaround_minutes);
+        $turnaround = max(0, (int) $sport->turnaround_minutes);
         $windows = BookingTimeSlot::query()
-            ->where('facility_id', $facility->id)
+            ->where('sport_id', $sport->id)
             ->where('day', strtolower($date->englishDayOfWeek))
             ->where('is_active', true)
             ->get();
@@ -252,16 +252,16 @@ class PublicBookingController extends Controller
     /**
      * @param  array<string, mixed>  $data
      */
-    private function storeBooking(Request $request, Facility $facility, array $data): Booking
+    private function storeBooking(Request $request, Sport $sport, array $data): Booking
     {
         $date = Carbon::parse($data['date']);
         $selectedSlots = collect($data['selected_slots'] ?? [])->sortBy('start_time')->values();
         $startMinutes = $this->toMinutes($selectedSlots->first()['start_time'] ?? $data['start_time']);
         $endMinutes = $this->toMinutes($selectedSlots->last()['end_time'] ?? $data['start_time']);
         $durationMinutes = $endMinutes - $startMinutes;
-        $turnaround = max(0, (int) $facility->turnaround_minutes);
+        $turnaround = max(0, (int) $sport->turnaround_minutes);
 
-        $courtIsBookable = $facility->courts()
+        $courtIsBookable = $sport->courts()
             ->whereKey($data['court_id'])
             ->where('status', 'available')
             ->exists();
@@ -319,12 +319,12 @@ class PublicBookingController extends Controller
     /**
      * @return array<int, array{start_time: string, end_time: string, price: float, courts: array<int, array{id: int, name: string}>}>
      */
-    private function buildSlots(Facility $facility, Carbon $date, int $duration = 60): array
+    private function buildSlots(Sport $sport, Carbon $date, int $duration = 60): array
     {
-        $turnaround = max(0, (int) $facility->turnaround_minutes);
+        $turnaround = max(0, (int) $sport->turnaround_minutes);
         $day = strtolower($date->englishDayOfWeek);
 
-        $courts = $facility->courts()
+        $courts = $sport->courts()
             ->where('status', 'available')
             ->orderBy('name')
             ->get();
@@ -336,7 +336,7 @@ class PublicBookingController extends Controller
             ->get(['court_id', 'start_time', 'end_time']);
 
         $windows = BookingTimeSlot::query()
-            ->where('facility_id', $facility->id)
+            ->where('sport_id', $sport->id)
             ->where('day', $day)
             ->where('is_active', true)
             ->orderBy('start_time')
@@ -393,13 +393,13 @@ class PublicBookingController extends Controller
         return $slots;
     }
 
-    private function isMasterSlotStart(int $facilityId, Carbon $date, int $startMinutes, int $durationMinutes): bool
+    private function isMasterSlotStart(int $sportId, Carbon $date, int $startMinutes, int $durationMinutes): bool
     {
         $day = strtolower($date->englishDayOfWeek);
-        $turnaround = max(0, (int) Facility::query()->whereKey($facilityId)->value('turnaround_minutes'));
+        $turnaround = max(0, (int) Sport::query()->whereKey($sportId)->value('turnaround_minutes'));
         $step = 60 + $turnaround;
         $windows = BookingTimeSlot::query()
-            ->where('facility_id', $facilityId)
+            ->where('sport_id', $sportId)
             ->where('day', $day)
             ->where('is_active', true)
             ->get();
