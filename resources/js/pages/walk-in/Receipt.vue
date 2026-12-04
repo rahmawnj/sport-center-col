@@ -5,7 +5,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Receipt = {
     invoice: string; customer_name: string; customer_email: string | null; customer_phone: string | null;
-    facility: string; court: string | null; date: string | null; start_time: string | null; end_time: string | null;
+    sport: string; court: string | null; date: string | null; start_time: string | null; end_time: string | null;
     duration_minutes: number; total: number; payment_method: string; payment_status: string;
     qris_url: string | null; qris_expiry_at: string | null; payment_error: string | null;
     breakdown: { label: string; minutes?: number; amount: number }[];
@@ -55,7 +55,7 @@ async function copyLink() {
                     <section>
                         <h2 class="font-extrabold">Detail penggunaan</h2>
                         <dl class="mt-3 grid grid-cols-2 gap-4 text-sm">
-                            <div><dt class="text-slate-500">Fasilitas</dt><dd class="mt-1 font-semibold">{{ receipt.facility }}</dd></div>
+                            <div><dt class="text-slate-500">Fasilitas</dt><dd class="mt-1 font-semibold">{{ receipt.sport }}</dd></div>
                             <div><dt class="text-slate-500">Lapangan</dt><dd class="mt-1 font-semibold">{{ receipt.court || 'Tidak ditentukan' }}</dd></div>
                             <div><dt class="text-slate-500">Tanggal</dt><dd class="mt-1 font-semibold">{{ receipt.date || 'Menunggu pembayaran' }}</dd></div>
                             <div><dt class="text-slate-500">Jam mulai</dt><dd class="mt-1 font-semibold">{{ receipt.start_time && receipt.end_time ? receipt.start_time + '–' + receipt.end_time : 'Menunggu pembayaran' }}</dd></div>
