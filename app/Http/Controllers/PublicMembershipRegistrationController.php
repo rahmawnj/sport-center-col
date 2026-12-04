@@ -59,20 +59,20 @@ class PublicMembershipRegistrationController extends Controller
         if ($isTrainerOnly || $request->filled('trainer_package_id')) {
             $trainerPackage = TrainerPackage::query()
                 ->where('is_active', true)
-                ->whereHas('facility', fn ($query) => $query
+                ->whereHas('sport', fn ($query) => $query
                     ->where('status', 'active')
                     ->where('has_membership', true))
                 ->findOrFail($request->integer('trainer_package_id'));
             if ($package) {
-                abort_unless((int) $trainerPackage->facility_id === (int) $package->facility_id, 404);
+                abort_unless((int) $trainerPackage->sport_id === (int) $package->sport_id, 404);
             }
         }
 
         if ($request->filled('trainer_id')) {
             abort_unless($trainerPackage, 404);
-            $facilityId = $package?->facility_id ?? $trainerPackage->facility_id;
+            $sportId = $package?->sport_id ?? $trainerPackage->sport_id;
             $trainer = Trainer::query()
-                ->whereHas('facilities', fn ($query) => $query->where('facilities.id', $facilityId))
+                ->whereHas('sports', fn ($query) => $query->where('sports.id', $sportId))
                 ->findOrFail($request->integer('trainer_id'));
         }
 
@@ -84,15 +84,15 @@ class PublicMembershipRegistrationController extends Controller
                 'package' => $package ? [
                     'id' => $package->id,
                     'name' => $package->name,
-                    'facility_id' => $package->facility_id,
-                    'facility' => $package->facility?->name,
+                    'sport_id' => $package->sport_id,
+                    'sport' => $package->sport?->name,
                     'duration_days' => (int) $package->duration_days,
                     'price' => (float) $package->price,
                 ] : null,
                 'trainer_package' => $trainerPackage ? [
                     'id' => $trainerPackage->id,
-                    'facility_id' => $trainerPackage->facility_id,
-                    'facility' => $trainerPackage->facility?->name,
+                    'sport_id' => $trainerPackage->sport_id,
+                    'sport' => $trainerPackage->sport?->name,
                     'name' => $trainerPackage->name,
                     'total_sessions' => (int) $trainerPackage->total_sessions,
                     'duration_days' => (int) $trainerPackage->duration_days,
@@ -167,19 +167,19 @@ class PublicMembershipRegistrationController extends Controller
             : null;
         $trainerPackage = null;
         $trainer = null;
-        $facilityId = $package?->facility_id;
+        $sportId = $package?->sport_id;
 
         if (! empty($data['trainer_package_id'])) {
             $trainerPackage = TrainerPackage::query()
                 ->where('is_active', true)
-                ->whereHas('facility', fn ($query) => $query
+                ->whereHas('sport', fn ($query) => $query
                     ->where('status', 'active')
                     ->where('has_membership', true))
                 ->findOrFail($data['trainer_package_id']);
-            $facilityId ??= $trainerPackage->facility_id;
-            abort_unless((int) $trainerPackage->facility_id === (int) $facilityId, 422, 'Fasilitas paket trainer tidak sesuai.');
+            $sportId ??= $trainerPackage->sport_id;
+            abort_unless((int) $trainerPackage->sport_id === (int) $sportId, 422, 'Fasilitas paket trainer tidak sesuai.');
             $trainer = Trainer::query()
-                ->whereHas('facilities', fn ($query) => $query->where('facilities.id', $facilityId))
+                ->whereHas('sports', fn ($query) => $query->where('sports.id', $sportId))
                 ->findOrFail($data['trainer_id']);
         }
 
@@ -187,7 +187,7 @@ class PublicMembershipRegistrationController extends Controller
             abort(422, 'Pilih paket yang ingin dibeli.');
         }
 
-        $result = DB::transaction(function () use ($request, $data, $package, $trainerPackage, $trainer, $facilityId, $isExistingMember) {
+        $result = DB::transaction(function () use ($request, $data, $package, $trainerPackage, $trainer, $sportId, $isExistingMember) {
             $user = $isExistingMember ? $request->user() : null;
 
             if (! $user) {
@@ -249,7 +249,7 @@ class PublicMembershipRegistrationController extends Controller
                 UserMembership::create([
                     'user_id' => $user->id,
                     'package_id' => $package->id,
-                    'device_id' => Device::forFacility($package->facility_id)?->id,
+                    'device_id' => Device::forSport($package->sport_id)?->id,
                     'start_date' => $start->toDateString(),
                     'end_date' => $membershipEnd->toDateString(),
                     // Checkout is not activation. The membership becomes
@@ -265,7 +265,7 @@ class PublicMembershipRegistrationController extends Controller
                     'user_id' => $user->id,
                     'trainer_package_id' => $trainerPackage->id,
                     'trainer_id' => $trainer->id,
-                    'facility_id' => $facilityId,
+                    'sport_id' => $sportId,
                     'start_date' => $start->toDateString(),
                     'expires_at' => $trainerEnd->toDateString(),
                     'total_sessions' => $trainerPackage->total_sessions,
@@ -350,10 +350,10 @@ class PublicMembershipRegistrationController extends Controller
     private function availableMembershipPackages()
     {
         return Package::query()
-            ->with('facility:id,name,status,is_bookable_online,has_membership')
+            ->with('sport:id,name,status,is_bookable_online,has_membership')
             ->where('type', 'membership')
             ->whereNotNull('duration_days')
-            ->whereHas('facility', fn ($query) => $query
+            ->whereHas('sport', fn ($query) => $query
                 ->where('status', 'active')
                 ->where('is_bookable_online', true)
                 ->where('has_membership', true));
