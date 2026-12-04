@@ -1,18 +1,18 @@
 <?php
 
 use App\Models\Device;
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('creates, updates and deletes a device for a facility', function () {
+it('creates, updates and deletes a device for a sport', function () {
     $adminRole = Role::firstOrCreate(['name' => 'Superadmin']);
     $user = User::factory()->create(['role_id' => $adminRole->id]);
 
-    $facility = Facility::create([
+    $sport = Sport::create([
         'name' => 'Gym',
         'slug' => 'gym',
         'is_bookable_online' => true,
@@ -20,7 +20,7 @@ it('creates, updates and deletes a device for a facility', function () {
         'status' => 'active',
     ]);
 
-    $this->actingAs($user)->post("/facilities/{$facility->id}/devices", [
+    $this->actingAs($user)->post("/sports/{$sport->id}/devices", [
         'name' => 'Sensor Pintu',
         'type' => 'RFID Reader',
         'device_code' => 'SN-001',
@@ -30,7 +30,7 @@ it('creates, updates and deletes a device for a facility', function () {
     $device = Device::sole();
 
     expect($device->name)->toBe('Sensor Pintu');
-    expect($device->facility_id)->toBe($facility->id);
+    expect($device->sport_id)->toBe($sport->id);
 
     $this->actingAs($user)->put("/devices/{$device->id}", [
         'name' => 'Sensor Pintu (update)',
