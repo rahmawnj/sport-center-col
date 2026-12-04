@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\MemberTrainerPackage;
 use App\Models\Trainer;
 use App\Models\TrainerPackage;
@@ -22,14 +22,14 @@ class TrainerPackageController extends Controller
     public function index(): Response
     {
         $packages = TrainerPackage::query()
-            ->whereHas('facility', fn ($query) => $query->where('has_membership', true))
-            ->with('facility:id,name')
+            ->whereHas('sport', fn ($query) => $query->where('has_membership', true))
+            ->with('sport:id,name')
             ->latest()
             ->paginate(10)
             ->through(fn (TrainerPackage $package) => [
                 'id' => $package->id,
-                'facility' => $package->facility ? ['id' => $package->facility->id, 'name' => $package->facility->name] : null,
-                'facility_id' => $package->facility_id,
+                'sport' => $package->sport ? ['id' => $package->sport->id, 'name' => $package->sport->name] : null,
+                'sport_id' => $package->sport_id,
                 'name' => $package->name,
                 'total_sessions' => $package->total_sessions,
                 'duration_days' => $package->duration_days,
@@ -39,15 +39,15 @@ class TrainerPackageController extends Controller
                 'is_active' => (bool) $package->is_active,
             ]);
 
-        $facilities = Facility::query()->where('status', 'active')->where('has_membership', true)->orderBy('name')->get(['id', 'name']);
+        $sports = Sport::query()->where('status', 'active')->where('has_membership', true)->orderBy('name')->get(['id', 'name']);
 
         return Inertia::render('trainer-packages/Index', [
             'packages' => $packages,
-            'facilities' => $facilities,
+            'sports' => $sports,
             'stats' => [
-                'total' => TrainerPackage::whereHas('facility', fn ($query) => $query->where('has_membership', true))->count(),
-                'active' => TrainerPackage::where('is_active', true)->whereHas('facility', fn ($query) => $query->where('has_membership', true))->count(),
-                'inactive' => TrainerPackage::where('is_active', false)->whereHas('facility', fn ($query) => $query->where('has_membership', true))->count(),
+                'total' => TrainerPackage::whereHas('sport', fn ($query) => $query->where('has_membership', true))->count(),
+                'active' => TrainerPackage::where('is_active', true)->whereHas('sport', fn ($query) => $query->where('has_membership', true))->count(),
+                'inactive' => TrainerPackage::where('is_active', false)->whereHas('sport', fn ($query) => $query->where('has_membership', true))->count(),
             ],
         ]);
     }
@@ -66,23 +66,23 @@ class TrainerPackageController extends Controller
         $rows = (clone $activeTrainers)
             ->with([
                 'user:id,name',
-                'user.userMemberships' => fn ($query) => $query->with('package:id,name,facility_id'),
+                'user.userMemberships' => fn ($query) => $query->with('package:id,name,sport_id'),
                 'trainer:id,name',
                 'trainerPackage:id,name',
-                'facility:id,name',
+                'sport:id,name',
             ])
             ->when($search !== '', fn ($query) => $query->where(function ($q) use ($search) {
                 $q->whereHas('user', fn ($user) => $user->where('name', 'like', "%{$search}%"))
                     ->orWhereHas('trainer', fn ($trainer) => $trainer->where('name', 'like', "%{$search}%"))
                     ->orWhereHas('trainerPackage', fn ($package) => $package->where('name', 'like', "%{$search}%"))
-                    ->orWhereHas('facility', fn ($facility) => $facility->where('name', 'like', "%{$search}%"));
+                    ->orWhereHas('sport', fn ($sport) => $sport->where('name', 'like', "%{$search}%"));
             }))
             ->orderBy('expires_at')
             ->paginate(15)
             ->withQueryString()
             ->through(function (MemberTrainerPackage $item) {
                 $membership = $item->user?->userMemberships
-                    ->filter(fn ($record) => (int) $record->package?->facility_id === (int) $item->facility_id)
+                    ->filter(fn ($record) => (int) $record->package?->sport_id === (int) $item->sport_id)
                     ->sortByDesc(fn ($record) => $record->end_date?->timestamp ?? 0)
                     ->first();
 
@@ -109,7 +109,7 @@ class TrainerPackageController extends Controller
                     'member_name' => $item->user?->name,
                     'trainer_name' => $item->trainer?->name,
                     'trainer_package' => $item->trainerPackage?->name,
-                    'facility_name' => $item->facility?->name,
+                    'sport_name' => $item->sport?->name,
                     'trainer_start' => $item->start_date?->toDateString(),
                     'trainer_end' => $item->expires_at?->toDateString(),
                     'remaining_sessions' => $item->remaining_sessions,
@@ -126,7 +126,7 @@ class TrainerPackageController extends Controller
                     ->from('user_memberships')
                     ->join('packages', 'packages.id', '=', 'user_memberships.package_id')
                     ->whereColumn('user_memberships.user_id', 'member_trainer_packages.user_id')
-                    ->whereColumn('packages.facility_id', 'member_trainer_packages.facility_id')
+                    ->whereColumn('packages.sport_id', 'member_trainer_packages.sport_id')
                     ->where('user_memberships.status', 'active')
                     ->whereDate('user_memberships.start_date', '<=', today())
                     ->whereDate('user_memberships.end_date', '>=', today());
@@ -146,12 +146,12 @@ class TrainerPackageController extends Controller
 
     public function membershipTrainerShow(MemberTrainerPackage $memberTrainerPackage): Response
     {
-        $memberTrainerPackage->load(['user:id,name,email', 'trainer:id,name', 'trainerPackage:id,name,total_sessions,duration_days,price', 'facility:id,name']);
+        $memberTrainerPackage->load(['user:id,name,email', 'trainer:id,name', 'trainerPackage:id,name,total_sessions,duration_days,price', 'sport:id,name']);
 
         $membership = UserMembership::query()
-            ->with('package:id,name,facility_id')
+            ->with('package:id,name,sport_id')
             ->where('user_id', $memberTrainerPackage->user_id)
-            ->whereHas('package', fn ($query) => $query->where('facility_id', $memberTrainerPackage->facility_id))
+            ->whereHas('package', fn ($query) => $query->where('sport_id', $memberTrainerPackage->sport_id))
             ->orderByDesc('end_date')
             ->first();
 
@@ -198,7 +198,7 @@ class TrainerPackageController extends Controller
                 'member_email' => $memberTrainerPackage->user?->email,
                 'trainer_name' => $memberTrainerPackage->trainer?->name,
                 'package_name' => $memberTrainerPackage->trainerPackage?->name,
-                'facility_name' => $memberTrainerPackage->facility?->name,
+                'sport_name' => $memberTrainerPackage->sport?->name,
                 'start_date' => $memberTrainerPackage->start_date?->toDateString(),
                 'expires_at' => $memberTrainerPackage->expires_at?->toDateString(),
                 'total_sessions' => $memberTrainerPackage->total_sessions,
@@ -238,7 +238,7 @@ class TrainerPackageController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'facility_id' => ['required', 'integer', Rule::exists('facilities', 'id')->where('has_membership', true)],
+            'sport_id' => ['required', 'integer', Rule::exists('sports', 'id')->where('has_membership', true)],
             'total_sessions' => ['required', 'integer', 'min:1'],
             'duration_days' => ['required', 'integer', 'min:1'],
             'price' => ['required', 'numeric', 'min:0'],
@@ -255,7 +255,7 @@ class TrainerPackageController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'facility_id' => ['required', 'integer', Rule::exists('facilities', 'id')->where('has_membership', true)->where('status', 'active')],
+            'sport_id' => ['required', 'integer', Rule::exists('sports', 'id')->where('has_membership', true)->where('status', 'active')],
             'total_sessions' => ['required', 'integer', 'min:1'],
             'duration_days' => ['required', 'integer', 'min:1'],
             'price' => ['required', 'numeric', 'min:0'],
@@ -307,16 +307,16 @@ class TrainerPackageController extends Controller
     {
         $data = $request->validate([
             'user_id' => ['required', 'integer', Rule::exists('member_profiles', 'user_id')],
-            'facility_id' => ['required', 'integer', 'exists:facilities,id'],
+            'sport_id' => ['required', 'integer', 'exists:sports,id'],
             'trainer_id' => ['required', 'integer', 'exists:trainers,id'],
             'trainer_package_id' => ['required', 'integer', 'exists:trainer_packages,id'],
             'payment_method' => ['required', Rule::in(['cash', 'bank_transfer', 'qris'])],
             'payment_status' => ['required', Rule::in(['paid', 'pending'])],
         ]);
 
-        $package = TrainerPackage::query()->where('is_active', true)->whereHas('facility', fn ($query) => $query->where('has_membership', true))->findOrFail($data['trainer_package_id']);
-        abort_unless((int) $package->facility_id === (int) $data['facility_id'], 422, 'Olahraga tidak sesuai dengan paket yang dipilih.');
-        Trainer::query()->whereHas('facilities', fn ($query) => $query->where('facilities.id', $data['facility_id']))->findOrFail($data['trainer_id']);
+        $package = TrainerPackage::query()->where('is_active', true)->whereHas('sport', fn ($query) => $query->where('has_membership', true))->findOrFail($data['trainer_package_id']);
+        abort_unless((int) $package->sport_id === (int) $data['sport_id'], 422, 'Olahraga tidak sesuai dengan paket yang dipilih.');
+        Trainer::query()->whereHas('sports', fn ($query) => $query->where('sports.id', $data['sport_id']))->findOrFail($data['trainer_id']);
         $paid = $data['payment_status'] === 'paid';
 
         DB::transaction(function () use ($data, $package, $paid) {
@@ -324,7 +324,7 @@ class TrainerPackageController extends Controller
 
             $latestPackage = MemberTrainerPackage::query()
                 ->where('user_id', $member->id)
-                ->where('facility_id', $data['facility_id'])
+                ->where('sport_id', $data['sport_id'])
                 ->where('status', 'active')
                 ->whereColumn('used_sessions', '<', 'total_sessions')
                 ->whereDate('expires_at', '>=', today())
@@ -341,7 +341,7 @@ class TrainerPackageController extends Controller
                 'user_id' => $member->id,
                 'trainer_package_id' => $package->id,
                 'trainer_id' => $data['trainer_id'],
-                'facility_id' => $data['facility_id'],
+                'sport_id' => $data['sport_id'],
                 'start_date' => $start->toDateString(),
                 'expires_at' => $expires->toDateString(),
                 'total_sessions' => $package->total_sessions,
