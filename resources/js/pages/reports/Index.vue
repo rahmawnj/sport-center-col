@@ -21,7 +21,7 @@ type ReportRow = {
     customer_name: string | null;
     member_code?: string | null;
     package_name?: string;
-    facility_name?: string;
+    sport_name?: string;
     trainer_name?: string;
     court_name?: string;
     class_name?: string;
@@ -319,7 +319,7 @@ function stateClass(value?: string) {
                             <td class="px-4 py-3">{{ row.customer_name || 'Umum' }}</td>
                             <td v-if="props.type === 'membership'" class="px-4 py-3 font-mono text-xs">{{ row.member_code || '—' }}</td>
                             <td v-if="props.type === 'membership'" class="px-4 py-3">{{ row.package_name }}</td>
-                            <td v-if="props.type === 'membership' || props.type === 'trainer' || props.type === 'booking' || props.type === 'class' || props.type === 'walkin'" class="px-4 py-3">{{ row.facility_name }}</td>
+                            <td v-if="props.type === 'membership' || props.type === 'trainer' || props.type === 'booking' || props.type === 'class' || props.type === 'walkin'" class="px-4 py-3">{{ row.sport_name }}</td>
                             <td v-if="props.type === 'trainer'" class="px-4 py-3">{{ row.trainer_name }}</td>
                             <td v-if="props.type === 'trainer'" class="px-4 py-3">{{ row.package_name }}</td>
                             <td v-if="props.type === 'booking'" class="px-4 py-3">{{ row.court_name }}</td>
