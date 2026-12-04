@@ -1,15 +1,15 @@
 <?php
 
-use App\Models\Facility;
+use App\Models\Sport;
 use App\Models\Package;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function makeFacility(): Facility
+function makeSport(): Sport
 {
-    return Facility::create([
+    return Sport::create([
         'name' => 'GOR',
         'slug' => 'gor',
         'is_bookable_online' => true,
@@ -20,9 +20,9 @@ function makeFacility(): Facility
 
 it('creates a no-duration entry package', function () {
     $user = User::factory()->create();
-    $facility = makeFacility();
+    $sport = makeSport();
 
-    $this->actingAs($user)->post("/facilities/{$facility->id}/packages", [
+    $this->actingAs($user)->post("/sports/{$sport->id}/packages", [
         'name' => 'Gym 1x Visit',
         'type' => 'entry',
         'pricing_rules' => [
@@ -37,9 +37,9 @@ it('creates a no-duration entry package', function () {
 
 it('requires a duration for session packages', function () {
     $user = User::factory()->create();
-    $facility = makeFacility();
+    $sport = makeSport();
 
-    $this->actingAs($user)->post("/facilities/{$facility->id}/packages", [
+    $this->actingAs($user)->post("/sports/{$sport->id}/packages", [
         'name' => 'Padel 1 Jam',
         'type' => 'session',
         'pricing_rules' => [
