@@ -23,7 +23,7 @@ class MemberDashboardController extends Controller
         $needsFaceRegistration = blank($user->memberProfile?->face_photo_path);
 
         $bookings = Booking::query()
-            ->with(['court:id,name,facility_id', 'court.facility:id,name', 'trainerAddon.trainer'])
+            ->with(['court:id,name,sport_id', 'court.sport:id,name', 'trainerAddon.trainer'])
             ->where('user_id', $user->id)
             ->latest('date')
             ->latest('start_time')
@@ -33,7 +33,7 @@ class MemberDashboardController extends Controller
 
         $classBookings = SessionParticipant::query()
             ->with([
-                'schedule.sportClass.facility:id,name',
+                'schedule.sportClass.sport:id,name',
                 'schedule.trainer:id,name',
                 'transaction:id,payment_status,invoice_number',
             ])
@@ -47,7 +47,7 @@ class MemberDashboardController extends Controller
                 'id' => $participant->id,
                 'transaction_id' => $participant->transaction_id,
                 'class_name' => $participant->schedule?->sportClass?->name ?? 'Kelas',
-                'facility' => $participant->schedule?->sportClass?->facility?->name,
+                'sport' => $participant->schedule?->sportClass?->sport?->name,
                 'trainer' => $participant->schedule?->trainer?->name,
                 'date' => $participant->session_date?->toDateString(),
                 'start_time' => substr((string) $participant->schedule?->start_time, 0, 5),
@@ -58,14 +58,14 @@ class MemberDashboardController extends Controller
             ]);
 
         $memberships = UserMembership::query()
-            ->with('package:id,name,duration_days,facility_id', 'package.facility:id,name')
+            ->with('package:id,name,duration_days,sport_id', 'package.sport:id,name')
             ->where('user_id', $user->id)
             ->latest()
             ->get()
             ->map(fn (UserMembership $membership) => $this->membershipRow($membership));
 
         $currentMembership = UserMembership::query()
-            ->with(['package:id,name,duration_days,facility_id', 'package.facility:id,name'])
+            ->with(['package:id,name,duration_days,sport_id', 'package.sport:id,name'])
             ->where('user_id', $user->id)
             ->where('status', 'active')
             ->whereDate('start_date', '<=', $today)
@@ -74,7 +74,7 @@ class MemberDashboardController extends Controller
             ->first();
 
         $upcomingMemberships = UserMembership::query()
-            ->with(['package:id,name,duration_days,facility_id', 'package.facility:id,name'])
+            ->with(['package:id,name,duration_days,sport_id', 'package.sport:id,name'])
             ->where('user_id', $user->id)
             ->where('status', 'active')
             ->whereDate('start_date', '>', $today)
@@ -83,14 +83,14 @@ class MemberDashboardController extends Controller
             ->map(fn (UserMembership $membership) => [
                 'id' => $membership->id,
                 'package' => $membership->package?->name ?? 'Membership',
-                'facility' => $membership->package?->facility?->name,
+                'sport' => $membership->package?->sport?->name,
                 'start_date' => $membership->start_date?->toDateString(),
                 'end_date' => $membership->end_date?->toDateString(),
                 'duration_days' => $membership->package?->duration_days,
             ]);
 
         $activeTrainerPackages = MemberTrainerPackage::query()
-            ->with(['trainerPackage:id,name,total_sessions,duration_days', 'trainer:id,name,specialty', 'facility:id,name'])
+            ->with(['trainerPackage:id,name,total_sessions,duration_days', 'trainer:id,name,specialty', 'sport:id,name'])
             ->where('user_id', $user->id)
             ->where('status', 'active')
             ->whereDate('start_date', '<=', $today)
@@ -103,7 +103,7 @@ class MemberDashboardController extends Controller
                 'package' => $item->trainerPackage?->name ?? 'Paket personal trainer',
                 'trainer' => $item->trainer?->name ?? 'Trainer belum ditentukan',
                 'specialty' => $item->trainer?->specialty,
-                'facility' => $item->facility?->name,
+                'sport' => $item->sport?->name,
                 'start_date' => $item->start_date?->toDateString(),
                 'expires_at' => $item->expires_at?->toDateString(),
                 'total_sessions' => (int) $item->total_sessions,
@@ -158,7 +158,7 @@ class MemberDashboardController extends Controller
             'currentMembership' => $currentMembership ? [
                 'id' => $currentMembership->id,
                 'package' => $currentMembership->package?->name ?? 'Membership',
-                'facility' => $currentMembership->package?->facility?->name,
+                'sport' => $currentMembership->package?->sport?->name,
                 'start_date' => $currentMembership->start_date?->toDateString(),
                 'end_date' => $currentMembership->end_date?->toDateString(),
                 'duration_days' => $currentMembership->package?->duration_days,
@@ -175,7 +175,7 @@ class MemberDashboardController extends Controller
         $profile = $user->memberProfile;
 
         $membership = UserMembership::query()
-            ->with(['package:id,name,facility_id', 'package.facility:id,name'])
+            ->with(['package:id,name,sport_id', 'package.sport:id,name'])
             ->where('user_id', $user->id)
             ->where('status', 'active')
             ->whereDate('start_date', '<=', today())
@@ -192,7 +192,7 @@ class MemberDashboardController extends Controller
             ],
             'membership' => $membership ? [
                 'package' => $membership->package?->name ?? 'Membership',
-                'facility' => $membership->package?->facility?->name,
+                'sport' => $membership->package?->sport?->name,
                 'start_date' => $membership->start_date?->toDateString(),
                 'end_date' => $membership->end_date?->toDateString(),
             ] : null,
@@ -202,7 +202,7 @@ class MemberDashboardController extends Controller
     public function bookings(Request $request): Response
     {
         $bookings = Booking::query()
-            ->with(['court:id,name,facility_id', 'court.facility:id,name'])
+            ->with(['court:id,name,sport_id', 'court.sport:id,name'])
             ->where('user_id', $request->user()->id)
             ->latest('date')
             ->latest('start_time')
@@ -216,7 +216,7 @@ class MemberDashboardController extends Controller
     public function membership(Request $request): Response
     {
         $memberships = UserMembership::query()
-            ->with(['package:id,name,duration_days,facility_id', 'package.facility:id,name'])
+            ->with(['package:id,name,duration_days,sport_id', 'package.sport:id,name'])
             ->where('user_id', $request->user()->id)
             ->latest()
             ->paginate(10)
@@ -224,7 +224,7 @@ class MemberDashboardController extends Controller
             ->through(fn (UserMembership $membership) => $this->membershipRow($membership));
 
         $trainerPackages = MemberTrainerPackage::query()
-            ->with(['trainerPackage:id,name,total_sessions,duration_days', 'trainer:id,name,specialty', 'facility:id,name'])
+            ->with(['trainerPackage:id,name,total_sessions,duration_days', 'trainer:id,name,specialty', 'sport:id,name'])
             ->where('user_id', $request->user()->id)
             ->latest()
             ->paginate(10, ['*'], 'trainer_packages_page')
@@ -234,7 +234,7 @@ class MemberDashboardController extends Controller
                 'package' => $item->trainerPackage?->name ?? 'Paket personal trainer',
                 'trainer' => $item->trainer?->name ?? 'Trainer belum tersedia',
                 'specialty' => $item->trainer?->specialty,
-                'facility' => $item->facility?->name,
+                'sport' => $item->sport?->name,
                 'start_date' => $item->start_date?->toDateString(),
                 'expires_at' => $item->expires_at?->toDateString(),
                 'total_sessions' => (int) $item->total_sessions,
@@ -254,14 +254,14 @@ class MemberDashboardController extends Controller
     {
         abort_unless($membership->user_id === $request->user()->id, 404);
 
-        $membership->load(['package:id,name,type,duration_days,duration_minutes,facility_id', 'package.facility:id,name']);
+        $membership->load(['package:id,name,type,duration_days,duration_minutes,sport_id', 'package.sport:id,name']);
 
         return Inertia::render('member/MembershipShow', [
             'membership' => [
                 'id' => $membership->id,
                 'package' => $membership->package?->name ?? 'Membership',
                 'package_type' => $membership->package?->type,
-                'facility' => $membership->package?->facility?->name,
+                'sport' => $membership->package?->sport?->name,
                 'start_date' => $membership->start_date?->toDateString(),
                 'end_date' => $membership->end_date?->toDateString(),
                 'duration_days' => $membership->package?->duration_days,
@@ -296,13 +296,13 @@ class MemberDashboardController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load(['sessionParticipants.schedule.sportClass.facility', 'sessionParticipants.schedule.trainer']);
+        $transaction->load(['sessionParticipants.schedule.sportClass.sport', 'sessionParticipants.schedule.trainer']);
 
         $purchasedItems = collect();
 
         if ($transaction->transactionable_type === 'membership') {
             $membership = UserMembership::query()
-                ->with('package.facility:id,name')
+                ->with('package.sport:id,name')
                 ->where('transaction_id', $transaction->id)
                 ->first();
 
@@ -310,7 +310,7 @@ class MemberDashboardController extends Controller
                 $purchasedItems->push([
                     'type' => 'Membership',
                     'name' => $membership->package?->name ?? 'Paket membership',
-                    'facility' => $membership->package?->facility?->name,
+                    'sport' => $membership->package?->sport?->name,
                     'detail' => $membership->package?->duration_days
                         ? $membership->package->duration_days.' hari'
                         : null,
@@ -319,7 +319,7 @@ class MemberDashboardController extends Controller
         }
 
         $trainerPurchases = MemberTrainerPackage::query()
-            ->with(['trainerPackage:id,name,total_sessions,duration_days', 'facility:id,name', 'trainer:id,name'])
+            ->with(['trainerPackage:id,name,total_sessions,duration_days', 'sport:id,name', 'trainer:id,name'])
             ->where('transaction_id', $transaction->id)
             ->get();
 
@@ -327,7 +327,7 @@ class MemberDashboardController extends Controller
             $purchasedItems->push([
                 'type' => 'Personal Trainer',
                 'name' => $trainerPurchase->trainerPackage?->name ?? 'Paket personal trainer',
-                'facility' => $trainerPurchase->facility?->name,
+                'sport' => $trainerPurchase->sport?->name,
                 'detail' => $trainerPurchase->trainerPackage?->total_sessions
                     ? $trainerPurchase->trainerPackage->total_sessions.' sesi'
                     : null,
@@ -347,7 +347,7 @@ class MemberDashboardController extends Controller
                 'transaction_type' => $transaction->transactionable_type,
                 'class_details' => $transaction->transactionable_type === 'class' && $classSchedule ? [
                     'name' => $classSchedule->sportClass?->name,
-                    'facility' => $classSchedule->sportClass?->facility?->name,
+                    'sport' => $classSchedule->sportClass?->sport?->name,
                     'trainer' => $classSchedule->trainer?->name,
                     'date' => $classParticipant?->session_date?->toDateString(),
                     'start_time' => substr((string) $classSchedule->start_time, 0, 5),
@@ -447,7 +447,7 @@ class MemberDashboardController extends Controller
             'start_time' => $booking->start_time ? substr((string) $booking->start_time, 0, 5) : null,
             'end_time' => $booking->end_time ? substr((string) $booking->end_time, 0, 5) : null,
             'court' => $booking->court?->name,
-            'facility' => $booking->court?->facility?->name,
+            'sport' => $booking->court?->sport?->name,
             'trainer' => $booking->trainerAddon?->trainer?->name,
             'trainer_addon_price' => (float) ($booking->trainerAddon?->price ?? 0),
             'status' => $booking->status,
@@ -465,7 +465,7 @@ class MemberDashboardController extends Controller
         return [
             'id' => $membership->id,
             'package' => $membership->package?->name ?? 'Membership',
-            'facility' => $membership->package?->facility?->name,
+            'sport' => $membership->package?->sport?->name,
             'start_date' => $membership->start_date?->toDateString(),
             'end_date' => $membership->end_date?->toDateString(),
             'duration_days' => $membership->package?->duration_days,
