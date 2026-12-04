@@ -22,7 +22,7 @@ class BookingLandingPageSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function (): void {
-            $facilityData = [
+            $sportData = [
                 // has_membership / has_booking / has_session follow each sport's real service model.
                 ['name' => 'Padel', 'slug' => 'padel', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
                 ['name' => 'Billiard', 'slug' => 'billiard', 'online' => false, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
@@ -44,14 +44,14 @@ class BookingLandingPageSeeder extends Seeder
                 'spinning' => ['AC', 'Loker'],
             ];
 
-            // Remove legacy amenity rows that older seeds stored as facilities.
+            // Remove legacy amenity rows that older seeds stored as sports.
             Sport::query()
                 ->whereIn('slug', ['ac', 'free-wifi', 'loker'])
                 ->whereDoesntHave('courts')
                 ->whereDoesntHave('packages')
                 ->delete();
 
-            $facilities = collect($facilityData)->mapWithKeys(function (array $data) {
+            $sports = collect($sportData)->mapWithKeys(function (array $data) {
                 $attributes = [
                     'name' => $data['name'],
                     'is_bookable_online' => $data['online'],
@@ -66,12 +66,12 @@ class BookingLandingPageSeeder extends Seeder
                     $attributes['turnaround_minutes'] = $data['turnaround_minutes'];
                 }
 
-                $facility = Sport::updateOrCreate(
+                $sport = Sport::updateOrCreate(
                     ['slug' => $data['slug']],
                     $attributes
                 );
 
-                return [$data['slug'] => $facility];
+                return [$data['slug'] => $sport];
             });
 
             // Each price rule is [day_type, start_time, end_time, price, priority].
@@ -173,7 +173,7 @@ class BookingLandingPageSeeder extends Seeder
                 // The booking wizard uses courts as bookable units.
                 foreach ($sport['spaces'] as $spaceData) {
                     Court::updateOrCreate(
-                        ['sport_id' => $facilities[$sport['slug']]->id, 'name' => $spaceData['name']],
+                        ['sport_id' => $sports[$sport['slug']]->id, 'name' => $spaceData['name']],
                         [
                             'status' => 'available',
                             'amenities' => $amenitiesBySport[$sport['slug']] ?? [],
@@ -184,14 +184,14 @@ class BookingLandingPageSeeder extends Seeder
                 // Reconcile stale court rows from older seed data per sport.
                 $expectedCourtNames = collect($sport['spaces'])->pluck('name')->all();
                 $staleCourts = Court::query()
-                    ->where('sport_id', $facilities[$sport['slug']]->id)
+                    ->where('sport_id', $sports[$sport['slug']]->id)
                     ->whereNotIn('name', $expectedCourtNames);
                 (clone $staleCourts)->whereDoesntHave('bookings')->delete();
                 $staleCourts->whereHas('bookings')->update(['status' => 'inactive']);
 
                 foreach ($sport['packages'] as $packageData) {
                     $package = Package::updateOrCreate(
-                        ['sport_id' => $facilities[$sport['slug']]->id, 'name' => $packageData['name']],
+                        ['sport_id' => $sports[$sport['slug']]->id, 'name' => $packageData['name']],
                         [
                             'type' => $packageData['type'],
                             'duration_minutes' => $packageData['minutes'] ?? 60,
@@ -242,9 +242,9 @@ class BookingLandingPageSeeder extends Seeder
             ];
 
             foreach ($devicePlan as $slug => $plan) {
-                $facility = $facilities[$slug] ?? null;
+                $sport = $sports[$slug] ?? null;
 
-                if (! $facility) {
+                if (! $sport) {
                     continue;
                 }
 
@@ -252,7 +252,7 @@ class BookingLandingPageSeeder extends Seeder
 
                 if ($plan['per_court']) {
                     $courts = Court::query()
-                        ->where('sport_id', $facility->id)
+                        ->where('sport_id', $sport->id)
                         ->orderBy('name')
                         ->get();
 
@@ -262,7 +262,7 @@ class BookingLandingPageSeeder extends Seeder
                         Device::updateOrCreate(
                             ['device_code' => $code],
                             [
-                                'sport_id' => $facility->id,
+                                'sport_id' => $sport->id,
                                 'court_id' => $court->id,
                                 'name' => $court->name.' Controller',
                                 'type' => 'controller',
@@ -280,9 +280,9 @@ class BookingLandingPageSeeder extends Seeder
                 Device::updateOrCreate(
                     ['device_code' => $code],
                     [
-                        'sport_id' => $facility->id,
+                        'sport_id' => $sport->id,
                         'court_id' => null,
-                        'name' => $facility->name.' Controller',
+                        'name' => $sport->name.' Controller',
                         'type' => 'controller',
                         'mqtt_topic' => 'sportcenter/'.$code.'/command',
                         'status' => 'active',
@@ -291,20 +291,20 @@ class BookingLandingPageSeeder extends Seeder
             }
 
             foreach ([
-                ['name' => 'Coach Padel 1', 'specialty' => 'Padel', 'facility' => 'padel'],
-                ['name' => 'Coach Gym 1', 'specialty' => 'Personal Training', 'facility' => 'gym'],
-                ['name' => 'Instruktur Yoga', 'specialty' => 'Yoga', 'facility' => 'yoga'],
-                ['name' => 'Instruktur Pilates', 'specialty' => 'Pilates', 'facility' => 'pilates'],
-                ['name' => 'Instruktur Spinning', 'specialty' => 'Spinning', 'facility' => 'spinning'],
+                ['name' => 'Coach Padel 1', 'specialty' => 'Padel', 'sport' => 'padel'],
+                ['name' => 'Coach Gym 1', 'specialty' => 'Personal Training', 'sport' => 'gym'],
+                ['name' => 'Instruktur Yoga', 'specialty' => 'Yoga', 'sport' => 'yoga'],
+                ['name' => 'Instruktur Pilates', 'specialty' => 'Pilates', 'sport' => 'pilates'],
+                ['name' => 'Instruktur Spinning', 'specialty' => 'Spinning', 'sport' => 'spinning'],
             ] as $trainerData) {
                 $trainer = Trainer::updateOrCreate(
                     ['name' => $trainerData['name']],
                     ['specialty' => $trainerData['specialty']]
                 );
 
-                // Keep demo trainers connected to their sport through facility_trainer.
-                if (isset($facilities[$trainerData['facility']])) {
-                    $trainer->sports()->syncWithoutDetaching([$facilities[$trainerData['facility']]->id]);
+                // Keep demo trainers connected to their sport through sport_trainer.
+                if (isset($sports[$trainerData['sport']])) {
+                    $trainer->sports()->syncWithoutDetaching([$sports[$trainerData['sport']]->id]);
                 }
             }
         });
