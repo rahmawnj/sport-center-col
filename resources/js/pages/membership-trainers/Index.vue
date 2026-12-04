@@ -12,7 +12,7 @@ type TrainerRow = {
     member_name: string | null;
     trainer_name: string | null;
     trainer_package: string | null;
-    facility_name: string | null;
+    sport_name: string | null;
     trainer_start: string | null;
     trainer_end: string | null;
     remaining_sessions: number;
@@ -177,7 +177,7 @@ const membershipMeta: Record<MembershipStatus, { label: string; className: strin
                     <tbody class="divide-y">
                         <tr v-for="row in rows.data" :key="row.id" class="hover:bg-muted/30">
                             <td class="px-4 py-3 font-medium">{{ row.member_name || '—' }}</td>
-                            <td class="px-4 py-3">{{ row.facility_name || '—' }}</td>
+                            <td class="px-4 py-3">{{ row.sport_name || '—' }}</td>
                             <td class="px-4 py-3">
                                 <span class="font-semibold text-foreground">{{ row.trainer_name || 'Nama trainer belum tersedia' }}</span>
                             </td>
