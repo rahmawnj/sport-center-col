@@ -3,20 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Court;
-use App\Models\Facility;
+use App\Models\Sport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class CourtController extends Controller
 {
-    public function store(Request $request, Facility $facility): RedirectResponse
+    public function store(Request $request, Sport $sport): RedirectResponse
     {
         $data = $request->validate($this->rules());
         $data['amenities'] = $this->normalizeAmenities($request->input('amenities'));
         $data['price_adjustment'] = $data['price_adjustment'] ?? 0;
 
-        $facility->courts()->create($data);
+        $sport->courts()->create($data);
 
         return back()->with('success', 'Lapangan berhasil dibuat.');
     }
