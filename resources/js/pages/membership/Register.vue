@@ -5,7 +5,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Selection = {
     purchase_type: 'membership' | 'trainer';
-    package: { id: number; name: string; facility_id: number; facility: string; duration_days: number; price: number } | null;
+    package: { id: number; name: string; sport_id: number; sport: string; duration_days: number; price: number } | null;
     trainer_package: { id: number; name: string; total_sessions: number; duration_days: number; price: number } | null;
     trainer: { id: number; name: string; specialty: string | null } | null;
     total: number;
@@ -124,13 +124,13 @@ const submit = () => {
                     <p class="text-xs font-black uppercase tracking-[.18em] text-[#789900]">Review pilihan</p>
                     <h2 class="mt-2 text-xl font-black">Ringkasan pesanan</h2>
                     <div v-if="selection.package" class="mt-6 rounded-2xl bg-[#f6f8f2] p-5">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Membership · {{ selection.package.facility }}</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Membership · {{ selection.package.sport }}</p>
                         <h3 class="mt-2 text-lg font-black">{{ selection.package.name }}</h3>
                         <p class="mt-1 text-sm text-slate-500">Masa berlaku {{ duration(selection.package.duration_days) }}</p>
                         <p class="mt-4 text-lg font-black">{{ currency(selection.package.price) }}</p>
                     </div>
                     <div v-if="selection.trainer_package" class="mt-4 rounded-2xl border border-slate-200 p-5">
-                        <p class="text-xs font-bold uppercase tracking-wider text-[#789900]">{{ selection.package ? 'Add-on personal trainer' : 'Paket personal trainer' }} · {{ selection.trainer_package.facility }}</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#789900]">{{ selection.package ? 'Add-on personal trainer' : 'Paket personal trainer' }} · {{ selection.trainer_package.sport }}</p>
                         <h3 class="mt-2 font-black">{{ selection.trainer_package.name }}</h3>
                         <p class="mt-1 text-sm text-slate-500">{{ selection.trainer_package.total_sessions }} sesi · {{ duration(selection.trainer_package.duration_days) }}</p>
                         <div class="mt-3 flex items-center justify-between gap-3 text-sm"><span class="text-slate-500">Trainer pilihan</span><strong>{{ selection.trainer?.name }}</strong></div>
