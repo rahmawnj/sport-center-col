@@ -14,6 +14,7 @@ const faceLoading = ref(false);
 const accessLoading = ref(false);
 const midtransLoading = ref(false);
 const midtransOrderId = ref('');
+const midtransStatus = ref<'settlement' | 'pending' | 'cancel' | 'expire' | 'deny'>('settlement');
 const memberId = ref('1');
 const faceFile = ref<File | null>(null);
 const faceFileInput = ref<HTMLInputElement | null>(null);
@@ -131,11 +132,16 @@ async function sendFacePhoto() {
         body: form,
     });
 }
-async function sendMidtransSimulation(orderId: string, status: string) {
+async function sendMidtransSimulation() {
+    if (!midtransOrderId.value.trim()) {
+        midtransResult.value = emptyResult();
+        midtransResult.value.error = 'Masukkan Order ID / Invoice terlebih dahulu.';
+        return;
+    }
     await runRequest(midtransResult.value, midtransLoading, '/api-docs/midtrans/simulate', {
         method: 'POST',
         headers: jsonHeaders(),
-        body: JSON.stringify({ order_id: orderId, transaction_status: status }),
+        body: JSON.stringify({ order_id: midtransOrderId.value.trim(), transaction_status: midtransStatus.value }),
     });
 }
 async function sendAccess() {
@@ -391,9 +397,13 @@ function curl(method: string, path: string, body?: string) {
                                 <label class="block text-xs text-slate-400">Order ID / Invoice
                                     <input id="midtrans-order-id" v-model="midtransOrderId" type="text" placeholder="Contoh: INV20261204123456ABCD" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-xs text-slate-900 outline-none focus:border-emerald-600">
                                 </label>
-                                <div class="flex flex-wrap gap-2">
-                                    <button v-for="status in ['settlement', 'pending', 'cancel', 'expire', 'deny']" :key="status" :disabled="midtransLoading" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#001428] transition hover:border-[#a4da01] hover:bg-[#a4da01]/15 disabled:opacity-50" @click="sendMidtransSimulation(midtransOrderId.trim(), status)">{{ status }}</button>
+                                <div>
+                                    <p class="mb-2 text-xs font-semibold text-slate-600">Pilih status notifikasi</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button v-for="status in ['settlement', 'pending', 'cancel', 'expire', 'deny'] as const" :key="status" type="button" :disabled="midtransLoading" :aria-pressed="midtransStatus === status" class="rounded-lg border px-3 py-2 text-xs font-semibold capitalize transition disabled:opacity-50" :class="midtransStatus === status ? 'border-[#a4da01] bg-[#a4da01] text-[#001428]' : 'border-slate-200 bg-white text-slate-600 hover:border-[#a4da01] hover:bg-[#a4da01]/15 hover:text-[#001428]'" @click="midtransStatus = status">{{ status }}</button>
+                                    </div>
                                 </div>
+                                <button type="button" :disabled="midtransLoading || !midtransOrderId.trim()" class="inline-flex items-center justify-center rounded-lg bg-[#a4da01] px-4 py-2.5 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] disabled:cursor-not-allowed disabled:opacity-50" @click="sendMidtransSimulation">{{ midtransLoading ? 'Mengirim…' : '▶ Kirim simulasi' }}</button>
                                 <p class="text-[11px] leading-5 text-slate-500">Simulator membuat signature di backend memakai Server Key dari konfigurasi aplikasi, lalu menjalankan handler callback yang sama dengan notifikasi Midtrans.</p>
                             </div>
                             <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
