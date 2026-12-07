@@ -875,11 +875,25 @@ class TransactionController extends Controller
             ];
         }
 
+        $qrCodeValue = $transaction->booking_code;
+
+        if ($transaction->transactionable_type === 'membership') {
+            $memberCode = UserMembership::query()
+                ->with('user.memberProfile')
+                ->where('transaction_id', $transaction->id)
+                ->first()
+                ?->user
+                ?->memberProfile
+                ?->member_code;
+
+            $qrCodeValue = $memberCode ?: null;
+        }
+
         return Inertia::render('transactions/Show', [
             'transaction' => [
                 'id' => $transaction->id,
                 'invoice_number' => $transaction->invoice_number,
-                'qr_code' => $transaction->booking_code,
+                'qr_code' => $qrCodeValue,
                 'customer_name' => $transaction->customer_name,
                 'amount' => (float) $transaction->amount,
                 'payment_method' => $transaction->payment_method,
