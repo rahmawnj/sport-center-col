@@ -10,6 +10,7 @@ type Detail = { label: string; value: string | null };
 type Props = {
     transaction: {
         id: number;
+        transactionable_type: string | null;
         invoice_number: string | null;
         qr_code: string | null;
         customer_name: string | null;
@@ -203,13 +204,14 @@ function formatDateTime(value: string | null) {
 
             <aside class="space-y-6">
                 <section v-if="meta.qr_code" class="rounded-2xl border bg-card p-5 text-center shadow-sm">
-                    <h3 class="font-semibold">QR Verifikasi</h3>
-                    <p class="mt-1 text-xs text-muted-foreground">Pindai QR untuk membuka verifikasi transaksi.</p>
+                    <h3 class="font-semibold">{{ meta.transactionable_type === 'membership' ? 'QR Code Member' : 'QR Akses' }}</h3>
+                    <p class="mt-1 text-xs text-muted-foreground">{{ meta.transactionable_type === 'membership' ? 'Gunakan QR ini untuk akses sebagai member.' : 'Pindai QR ini untuk akses layanan.' }}</p>
                     <div class="mx-auto mt-5 inline-flex max-w-full rounded-xl bg-white p-3">
                         <QrcodeVue :value="meta.qr_code" :size="190" level="M" render-as="svg" />
                     </div>
                     <p class="mt-3 break-all font-mono text-xs text-muted-foreground">{{ meta.qr_code }}</p>
                     <a
+                        v-if="meta.transactionable_type !== 'membership'"
                         :href="`/verify?code=${encodeURIComponent(meta.qr_code)}`"
                         target="_blank"
                         rel="noopener noreferrer"
