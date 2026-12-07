@@ -36,6 +36,7 @@ const items: (NavItem | NavGroup)[] = [
         title: 'Users',
         icon: Users,
         items: [
+            { title: 'Accounts', href: '/accounts', icon: Users },
             { title: 'Admin', href: '/admins', icon: ShieldCheck },
             { title: 'Member', href: '/members', icon: Users },
             { title: 'Trainer', href: '/trainers', icon: Dumbbell },
