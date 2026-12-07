@@ -32,11 +32,11 @@ const items: (NavItem | NavGroup)[] = [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
     { title: 'Monitoring', href: '/monitoring', icon: Activity },
     { title: 'Olahraga', href: '/sports', icon: Building2 },
+    { title: 'Accounts', href: '/accounts', icon: Users },
     {
         title: 'Users',
         icon: Users,
         items: [
-            { title: 'Accounts', href: '/accounts', icon: Users },
             { title: 'Admin', href: '/admins', icon: ShieldCheck },
             { title: 'Member', href: '/members', icon: Users },
             { title: 'Trainer', href: '/trainers', icon: Dumbbell },
