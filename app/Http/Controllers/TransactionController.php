@@ -55,6 +55,7 @@ class TransactionController extends Controller
             ->withQueryString()
             ->through(fn (Transaction $transaction) => [
                 'id' => $transaction->id,
+                'transactionable_type' => $transaction->transactionable_type,
                 'invoice_number' => $transaction->invoice_number,
                 'customer_name' => $transaction->customer_name,
                 'reference' => $this->reference($transaction),
