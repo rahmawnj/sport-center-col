@@ -359,7 +359,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     <Head title="Sport Center — Olahraga, Lebih Mudah">
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     </Head>
 
@@ -370,11 +370,11 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                 <div class="hero-glow"></div>
                 <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 md:py-20 lg:grid-cols-[1.02fr_.98fr] lg:px-8 lg:py-24">
                     <div class="relative z-10">
-                        <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[.18em] text-[#b6e52b]">
+                        <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium uppercase tracking-[.18em] text-[#b6e52b]">
                             <span class="h-2 w-2 rounded-full bg-[#a4da01]"></span>
                             Waktunya bergerak
                         </div>
-                        <h1 class="max-w-2xl text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-7xl">
+                        <h1 class="max-w-2xl text-4xl font-medium leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-7xl">
                             Olahraga favoritmu.<br />
                             <span class="text-[#a4da01]">Jadwalmu.</span><br />
                             Semudah itu.
@@ -383,10 +383,10 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             Temukan lapangan, pilih jadwal, dan mulai bermain. Semua kebutuhan olahragamu dalam satu tempat.
                         </p>
                         <div class="mt-8 flex flex-wrap gap-3">
-                            <Link href="/book" class="btn-lime inline-flex items-center gap-3 rounded-full px-7 py-4 font-extrabold">
+                            <Link href="/book" class="btn-lime inline-flex items-center gap-3 rounded-full px-7 py-4 font-medium">
                                 Pesan Lapangan <i class="fa-solid fa-arrow-right"></i>
                             </Link>
-                            <a href="#olahraga" class="public-action-button inline-flex items-center gap-2 rounded-[15px] border border-white/20 px-7 py-4 font-bold text-white transition hover:bg-white/10">
+                            <a href="#olahraga" class="public-action-button inline-flex items-center gap-2 rounded-[15px] border border-white/20 px-7 py-4 font-medium text-white transition hover:bg-white/10">
                                 Jelajahi olahraga <i class="fa-solid fa-arrow-down"></i>
                             </a>
                         </div>
@@ -396,9 +396,9 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <div class="hero-image-main"></div>
                         <div class="hero-image-small"></div>
                         <div class="hero-floating-card">
-                            <span class="mb-1 block text-xs font-semibold text-slate-500">Pilihan aktivitas</span>
-                            <span class="text-lg font-extrabold text-[#001428]">{{ stats.sports }} olahraga</span>
-                            <span class="mt-2 flex items-center gap-2 text-xs font-semibold text-slate-500"><span class="h-2 w-2 rounded-full bg-[#a4da01]"></span>Siap untuk jadwal berikutnya</span>
+                            <span class="mb-1 block text-xs font-medium text-slate-500">Pilihan aktivitas</span>
+                            <span class="text-lg font-medium text-[#001428]">{{ stats.sports }} olahraga</span>
+                            <span class="mt-2 flex items-center gap-2 text-xs font-medium text-slate-500"><span class="h-2 w-2 rounded-full bg-[#a4da01]"></span>Siap untuk jadwal berikutnya</span>
                         </div>
                         <div class="hero-circle-label"><i class="fa-solid fa-bolt"></i><span>LET'S<br />PLAY</span></div>
                     </div>
@@ -434,30 +434,30 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <h2 class="section-title">Temukan <span>olahraga favoritmu</span></h2>
                         <p class="mt-3 max-w-xl text-slate-500">Pilih olahraga yang kamu suka, cek tarifnya, lalu pesan waktu bermainmu.</p>
                     </div>
-                    <Link href="/book" class="inline-flex items-center gap-2 self-start text-sm font-extrabold text-[#001428] hover:text-[#729700] sm:self-auto">Lihat semua olahraga <i class="fa-solid fa-arrow-right"></i></Link>
+                    <Link href="/book" class="inline-flex items-center gap-2 self-start text-sm font-medium text-[#001428] hover:text-[#729700] sm:self-auto">Lihat semua olahraga <i class="fa-solid fa-arrow-right"></i></Link>
                 </div>
 
                 <div v-if="featuredSports.length" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                     <article v-for="(sport, index) in featuredSports" :key="sport.id" class="sport-card group overflow-hidden rounded-2xl border border-slate-100 bg-white">
                         <div class="sport-card-image relative">
                             <img :src="sportImage(sport)" :alt="sport.name" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-                            <span class="absolute left-4 top-4 rounded-full bg-[#a4da01] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-[#001428]">0{{ index + 1 }}</span>
-                            <span class="absolute bottom-4 right-4 rounded-full bg-[#001428]/90 px-3 py-2 text-xs font-bold text-white"><i class="fa-solid fa-location-dot mr-1.5 text-[#a4da01]"></i>{{ sport.available_courts }} tersedia</span>
+                            <span class="absolute left-4 top-4 rounded-full bg-[#a4da01] px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-[#001428]">0{{ index + 1 }}</span>
+                            <span class="absolute bottom-4 right-4 rounded-full bg-[#001428]/90 px-3 py-2 text-xs font-medium text-white"><i class="fa-solid fa-location-dot mr-1.5 text-[#a4da01]"></i>{{ sport.available_courts }} tersedia</span>
                         </div>
                         <div class="p-6">
                             <div class="flex items-start justify-between gap-4">
                                 <div>
-                                    <h3 class="text-xl font-extrabold">{{ sport.name }}</h3>
+                                    <h3 class="text-xl font-medium">{{ sport.name }}</h3>
                                     <p class="mt-2 text-sm leading-6 text-slate-500">{{ sportDescription(sport.slug) }}</p>
                                 </div>
                                 <span class="sport-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                             </div>
                             <div class="mt-6 flex items-end justify-between border-t border-slate-100 pt-5">
                                 <div>
-                                    <p class="text-xs font-semibold text-slate-500">Mulai dari</p>
-                                    <p class="mt-1 text-lg font-black text-[#001428]">{{ lowestPrice(sport) !== null ? formatCurrency(lowestPrice(sport) ?? 0) : 'Cek tarif' }}<span v-if="lowestPrice(sport) !== null" class="text-xs font-semibold text-slate-400"> {{ priceUnit(sport) }}</span></p>
+                                    <p class="text-xs font-medium text-slate-500">Mulai dari</p>
+                                    <p class="mt-1 text-lg font-medium text-[#001428]">{{ lowestPrice(sport) !== null ? formatCurrency(lowestPrice(sport) ?? 0) : 'Cek tarif' }}<span v-if="lowestPrice(sport) !== null" class="text-xs font-medium text-slate-400"> {{ priceUnit(sport) }}</span></p>
                                 </div>
-                                <div class="flex flex-wrap justify-end gap-2"><Link v-if="sport.can_walk_in" :href="`/walk-in?sport=${sport.id}`" class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-extrabold text-amber-800 hover:bg-amber-100">Walk-in <i class="fa-solid fa-arrow-right"></i></Link><Link v-if="sport.can_book" :href="`/book?sport=${encodeURIComponent(sport.slug)}`" class="btn-lime inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-extrabold">Pesan <i class="fa-solid fa-arrow-right"></i></Link><span v-if="!sport.can_book && !sport.can_walk_in" class="rounded-full bg-slate-100 px-4 py-3 text-xs font-bold text-slate-500">Informasi olahraga</span></div>
+                                <div class="flex flex-wrap justify-end gap-2"><Link v-if="sport.can_walk_in" :href="`/walk-in?sport=${sport.id}`" class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 hover:bg-amber-100">Walk-in <i class="fa-solid fa-arrow-right"></i></Link><Link v-if="sport.can_book" :href="`/book?sport=${encodeURIComponent(sport.slug)}`" class="btn-lime inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-medium">Pesan <i class="fa-solid fa-arrow-right"></i></Link><span v-if="!sport.can_book && !sport.can_walk_in" class="rounded-full bg-slate-100 px-4 py-3 text-xs font-medium text-slate-500">Informasi olahraga</span></div>
                             </div>
                         </div>
                     </article>
@@ -479,24 +479,24 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <div ref="trainerSlider" class="trainer-slider flex snap-x snap-mandatory gap-5 overflow-x-hidden py-5">
                         <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" :class="{ 'is-active': activeTrainerIndex === index }" class="trainer-card group block shrink-0 snap-center overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_55px_rgba(0,20,40,0.16)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
-                                <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-black uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
+                                <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
                                 <div class="absolute inset-0">
                                     <img v-if="trainer.image" :src="trainer.image" :alt="'Foto ' + trainer.name" class="size-full object-cover transition duration-700 group-hover:scale-105" />
                                     <div v-else class="trainer-avatar-icon absolute inset-0 grid place-items-center text-7xl text-[#001428]/70 transition duration-500 group-hover:scale-105 group-hover:-rotate-6">
                                         <i class="fa-solid fa-user-tie"></i>
                                     </div>
                                 </div>
-                                <span class="relative z-10 max-w-full truncate rounded-full bg-[#001428] px-3 py-2 text-xs font-extrabold text-white shadow-lg">{{ trainer.specialty || 'Pelatih olahraga' }}</span>
+                                <span class="relative z-10 max-w-full truncate rounded-full bg-[#001428] px-3 py-2 text-xs font-medium text-white shadow-lg">{{ trainer.specialty || 'Pelatih olahraga' }}</span>
                             </div>
                             <div class="p-5">
-                                <p class="text-[10px] font-black uppercase tracking-[.18em] text-[#789900]">Kenali pelatih</p>
-                                <h3 class="mt-1 truncate text-xl font-black tracking-tight text-[#001428]">{{ trainer.name }}</h3>
+                                <p class="text-[10px] font-medium uppercase tracking-[.18em] text-[#789900]">Kenali pelatih</p>
+                                <h3 class="mt-1 truncate text-xl font-medium tracking-tight text-[#001428]">{{ trainer.name }}</h3>
                                 <div v-if="trainer.sports?.length" class="mt-4 flex min-h-14 flex-wrap content-start gap-2">
-                                    <span v-for="sport in trainer.sports.slice(0, 3)" :key="sport" class="rounded-full bg-lime-50 px-3 py-1.5 text-xs font-bold text-lime-900">{{ sport }}</span>
-                                    <span v-if="trainer.sports.length > 3" class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">+{{ trainer.sports.length - 3 }}</span>
+                                    <span v-for="sport in trainer.sports.slice(0, 3)" :key="sport" class="rounded-full bg-lime-50 px-3 py-1.5 text-xs font-medium text-lime-900">{{ sport }}</span>
+                                    <span v-if="trainer.sports.length > 3" class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">+{{ trainer.sports.length - 3 }}</span>
                                 </div>
                                 <p v-else class="mt-4 min-h-14 text-sm text-slate-400">Spesialisasi olahraga segera diperbarui.</p>
-                                <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-extrabold text-[#001428] transition group-hover:text-[#6d9000]">
+                                <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-medium text-[#001428] transition group-hover:text-[#6d9000]">
                                     <span>Lihat profil pelatih</span>
                                     <span class="grid size-9 place-items-center rounded-full bg-[#a4da01] transition group-hover:translate-x-1"><i class="fa-solid fa-arrow-right"></i></span>
                                 </div>
@@ -519,18 +519,18 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                 <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     <article v-for="(item, index) in membershipPackages" :key="item.id" class="group overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                         <div class="flex items-start justify-between gap-3">
-                            <span class="rounded-full bg-lime-100 px-3 py-1.5 text-xs font-extrabold text-lime-900"><i class="fa-solid fa-id-card mr-1"></i> Membership · {{ item.sport || 'Sport Center' }}</span>
-                            <span class="text-xs font-bold text-slate-400">{{ String(index + 1).padStart(2, '0') }}</span>
+                            <span class="rounded-full bg-lime-100 px-3 py-1.5 text-xs font-medium text-lime-900"><i class="fa-solid fa-id-card mr-1"></i> Membership · {{ item.sport || 'Sport Center' }}</span>
+                            <span class="text-xs font-medium text-slate-400">{{ String(index + 1).padStart(2, '0') }}</span>
                         </div>
-                        <h3 class="mt-5 text-xl font-extrabold text-[#001428]">{{ item.name }}</h3>
+                        <h3 class="mt-5 text-xl font-medium text-[#001428]">{{ item.name }}</h3>
                         <p class="mt-2 min-h-12 text-sm leading-6 text-slate-500">{{ item.description }}</p>
                         <div class="mt-5 grid grid-cols-2 gap-3">
-                            <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Masa aktif</p><p class="mt-1 font-extrabold text-[#001428]">{{ item.duration_days }} hari</p></div>
-                            <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Jenis paket</p><p class="mt-1 font-extrabold text-[#001428]">Membership</p></div>
+                            <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Masa aktif</p><p class="mt-1 font-medium text-[#001428]">{{ item.duration_days }} hari</p></div>
+                            <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Jenis paket</p><p class="mt-1 font-medium text-[#001428]">Membership</p></div>
                         </div>
-                        <div class="mt-5 border-t border-slate-100 pt-5">                            <p class="text-xs font-semibold text-slate-500">Harga paket</p>
-                            <p class="mt-1 text-2xl font-black text-[#001428]">{{ formatCurrency(item.price ?? 0) }}</p>
-                            <button type="button" @click="openMembershipCheckout(item)" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#a4da01] px-5 py-3 text-sm font-black text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
+                        <div class="mt-5 border-t border-slate-100 pt-5">                            <p class="text-xs font-medium text-slate-500">Harga paket</p>
+                            <p class="mt-1 text-2xl font-medium text-[#001428]">{{ formatCurrency(item.price ?? 0) }}</p>
+                            <button type="button" @click="openMembershipCheckout(item)" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#a4da01] px-5 py-3 text-sm font-medium text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
                                 Pilih Membership <i class="fa-solid fa-arrow-right"></i>
                             </button>
                         </div>
@@ -547,20 +547,20 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             <h2 class="section-title">Latihan lebih fokus bersama <span>personal trainer</span></h2>
                             <p class="mt-3 text-sm leading-7 text-slate-500 sm:text-base">Pilih program sesuai targetmu, lalu tentukan pelatih yang ingin mendampingimu.</p>
                         </div>
-                        <div class="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-slate-600 shadow-sm">
+                        <div class="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-medium text-slate-600 shadow-sm">
                             <i class="fa-solid fa-layer-group text-[#789900]"></i>
                             <span>{{ trainerPackages.length }} paket tersedia</span>
                         </div>
                     </div>
 
                     <div v-if="trainerPackageSports.length > 1" class="mb-7">
-                        <p class="mb-3 text-xs font-extrabold uppercase tracking-[.14em] text-slate-500">Filter olahraga</p>
+                        <p class="mb-3 text-xs font-medium uppercase tracking-[.14em] text-slate-500">Filter olahraga</p>
                         <div class="inline-flex max-w-full gap-1 overflow-x-auto rounded-xl bg-white p-1.5 shadow-sm" aria-label="Saring paket trainer berdasarkan olahraga">
                             <button
                                 type="button"
                                 @click="selectedTrainerSport = 'Semua'"
                                 :aria-pressed="selectedTrainerSport === 'Semua'"
-                                class="shrink-0 rounded-lg px-4 py-2.5 text-sm font-bold transition"
+                                class="shrink-0 rounded-lg px-4 py-2.5 text-sm font-medium transition"
                                 :class="selectedTrainerSport === 'Semua' ? 'bg-[#001428] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-[#001428]'"
                             >Semua</button>
                             <button
@@ -569,7 +569,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                 type="button"
                                 @click="selectedTrainerSport = sport"
                                 :aria-pressed="selectedTrainerSport === sport"
-                                class="shrink-0 rounded-lg px-4 py-2.5 text-sm font-bold transition"
+                                class="shrink-0 rounded-lg px-4 py-2.5 text-sm font-medium transition"
                                 :class="selectedTrainerSport === sport ? 'bg-[#001428] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-[#001428]'"
                             >{{ sport }}</button>
                         </div>
@@ -578,15 +578,15 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                     <div v-if="visibleTrainerPackages.length" class="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
                         <article v-for="item in visibleTrainerPackages" :key="item.id" class="flex h-full flex-col overflow-hidden rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,20,40,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(0,20,40,0.12)]">
                             <div class="flex items-center justify-between gap-3">
-                                <span class="inline-flex items-center gap-2 rounded-lg bg-lime-50 px-3 py-2 text-xs font-extrabold text-lime-900">
+                                <span class="inline-flex items-center gap-2 rounded-lg bg-lime-50 px-3 py-2 text-xs font-medium text-lime-900">
                                     <i class="fa-solid fa-dumbbell"></i>
                                     {{ item.sports[0] || 'Personal Trainer' }}
                                 </span>
-                                <span class="text-xs font-semibold text-slate-400">Program latihan</span>
+                                <span class="text-xs font-medium text-slate-400">Program latihan</span>
                             </div>
 
                             <div class="mt-5">
-                                <h3 class="text-xl font-black leading-snug text-[#001428]">{{ item.name }}</h3>
+                                <h3 class="text-xl font-medium leading-snug text-[#001428]">{{ item.name }}</h3>
                                 <p class="mt-2 min-h-[3rem] text-sm leading-6 text-slate-500">{{ item.description || 'Program latihan personal yang disesuaikan dengan target kebugaranmu.' }}</p>
                             </div>
 
@@ -594,12 +594,12 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                 <div class="rounded-xl bg-[#f6f8f2] p-4">
                                     <i class="fa-regular fa-calendar-check text-sm text-[#789900]"></i>
                                     <p class="mt-2 text-xs font-medium text-slate-500">Jumlah latihan</p>
-                                    <p class="mt-1 text-lg font-black text-[#001428]">{{ item.total_sessions }} <span class="text-xs font-bold text-slate-500">sesi</span></p>
+                                    <p class="mt-1 text-lg font-medium text-[#001428]">{{ item.total_sessions }} <span class="text-xs font-medium text-slate-500">sesi</span></p>
                                 </div>
                                 <div class="rounded-xl bg-[#f6f8f2] p-4">
                                     <i class="fa-regular fa-clock text-sm text-[#789900]"></i>
                                     <p class="mt-2 text-xs font-medium text-slate-500">Masa berlaku</p>
-                                    <p class="mt-1 text-lg font-black text-[#001428]">{{ item.duration_days }} <span class="text-xs font-bold text-slate-500">hari</span></p>
+                                    <p class="mt-1 text-lg font-medium text-[#001428]">{{ item.duration_days }} <span class="text-xs font-medium text-slate-500">hari</span></p>
                                 </div>
                             </div>
 
@@ -610,12 +610,12 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             </div>
 
                             <div class="mt-auto pt-5">
-                                <p class="text-xs font-semibold text-slate-500">Harga paket</p>
+                                <p class="text-xs font-medium text-slate-500">Harga paket</p>
                                 <div class="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-                                    <p class="text-2xl font-black tracking-tight text-[#001428]">{{ formatCurrency(item.price) }}</p>
+                                    <p class="text-2xl font-medium tracking-tight text-[#001428]">{{ formatCurrency(item.price) }}</p>
                                     <p v-if="item.total_sessions > 0" class="text-xs font-medium text-slate-400">{{ formatCurrency(item.price / item.total_sessions) }} / sesi</p>
                                 </div>
-                                <button type="button" @click="openTrainerCheckout(item)" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-5 py-3.5 text-sm font-black text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
+                                <button type="button" @click="openTrainerCheckout(item)" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-5 py-3.5 text-sm font-medium text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
                                     Pilih paket <i class="fa-solid fa-arrow-right"></i>
                                 </button>
                             </div>
@@ -623,7 +623,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                     </div>
                     <div v-else class="rounded-2xl bg-white px-6 py-12 text-center shadow-sm">
                         <i class="fa-solid fa-filter-circle-xmark text-2xl text-slate-300"></i>
-                        <p class="mt-3 font-bold text-[#001428]">Belum ada paket untuk olahraga ini</p>
+                        <p class="mt-3 font-medium text-[#001428]">Belum ada paket untuk olahraga ini</p>
                         <p class="mt-1 text-sm text-slate-500">Pilih filter olahraga lain untuk melihat paket yang tersedia.</p>
                     </div>
                 </div>
@@ -638,7 +638,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             <h2 class="section-title">Ikuti <span>kelas olahraga</span></h2>
                             <p class="mt-3 max-w-xl text-slate-500">Setiap kelas punya jadwal rutin sendiri. Cek hari, jam, dan harga per jadwal untuk memilih kelas yang pas.</p>
                         </div>
-                        <Link href="/kelas" class="inline-flex items-center gap-2 self-start text-sm font-extrabold text-[#001428] transition hover:text-[#729700] sm:self-auto">
+                        <Link href="/kelas" class="inline-flex items-center gap-2 self-start text-sm font-medium text-[#001428] transition hover:text-[#729700] sm:self-auto">
                             Lihat semua kelas <i class="fa-solid fa-arrow-right"></i>
                         </Link>
                     </div>
@@ -647,8 +647,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <article v-for="(item, index) in classes" :key="item.id" class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                             <div class="flex items-start justify-between gap-4 bg-[#001428] p-6 text-white">
                                 <div>
-                                    <span class="inline-flex rounded-full bg-sky-300/15 px-3 py-1.5 text-xs font-extrabold text-sky-200"><i class="fa-solid fa-calendar-days mr-1"></i> Kelas · {{ item.sport || 'Sport Center' }}</span>
-                                    <h3 class="mt-4 text-xl font-black">{{ item.name }}</h3>
+                                    <span class="inline-flex rounded-full bg-sky-300/15 px-3 py-1.5 text-xs font-medium text-sky-200"><i class="fa-solid fa-calendar-days mr-1"></i> Kelas · {{ item.sport || 'Sport Center' }}</span>
+                                    <h3 class="mt-4 text-xl font-medium">{{ item.name }}</h3>
                                     <p class="mt-2 text-sm leading-6 text-slate-300">{{ item.description || 'Kelas olahraga bersama instruktur.' }}</p>
                                 </div>
                                 <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-[#b8ec24]">
@@ -657,19 +657,19 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             </div>
                             <div class="p-6">
                                 <div class="mb-4 flex items-center justify-between gap-3">
-                                    <p class="text-sm font-extrabold text-[#001428]">Jadwal kelas</p>
-                                    <span class="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800">{{ item.schedules.length }} jadwal</span>
+                                    <p class="text-sm font-medium text-[#001428]">Jadwal kelas</p>
+                                    <span class="rounded-full bg-sky-50 px-3 py-1 text-xs font-medium text-sky-800">{{ item.schedules.length }} jadwal</span>
                                 </div>
                                 <div class="space-y-2">
                                     <div v-for="schedule in item.schedules.slice(0, 2)" :key="schedule.id" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-slate-50 px-3 py-2.5 text-sm">
-                                        <span class="font-bold text-slate-700">{{ dayLabel(schedule.day) }} · {{ schedule.start_time }}–{{ schedule.end_time }}</span>
-                                        <span class="font-extrabold text-[#001428]">{{ formatCurrency(schedule.price) }}</span>
+                                        <span class="font-medium text-slate-700">{{ dayLabel(schedule.day) }} · {{ schedule.start_time }}–{{ schedule.end_time }}</span>
+                                        <span class="font-medium text-[#001428]">{{ formatCurrency(schedule.price) }}</span>
                                     </div>
-                                    <p v-if="item.schedules.length > 2" class="px-1 text-xs font-semibold text-slate-500">+{{ item.schedules.length - 2 }} jadwal lainnya</p>
+                                    <p v-if="item.schedules.length > 2" class="px-1 text-xs font-medium text-slate-500">+{{ item.schedules.length - 2 }} jadwal lainnya</p>
                                 </div>
                                 <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                                    <p class="text-xs text-slate-500">Durasi <span class="font-bold text-[#001428]">{{ formatDuration(item.duration_minutes) }}</span></p>
-                                    <Link href="/kelas" class="inline-flex items-center gap-2 rounded-full bg-sky-100 px-5 py-3 text-sm font-black text-sky-900 transition hover:bg-sky-200">
+                                    <p class="text-xs text-slate-500">Durasi <span class="font-medium text-[#001428]">{{ formatDuration(item.duration_minutes) }}</span></p>
+                                    <Link href="/kelas" class="inline-flex items-center gap-2 rounded-full bg-sky-100 px-5 py-3 text-sm font-medium text-sky-900 transition hover:bg-sky-200">
                                         Pilih kelas <i class="fa-solid fa-arrow-right"></i>
                                     </Link>
                                 </div>
@@ -684,8 +684,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                     <section role="dialog" aria-modal="true" aria-labelledby="membership-checkout-title" class="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
                         <div class="flex items-start justify-between gap-4">
                             <div>
-                                <p class="text-xs font-black uppercase tracking-[.18em] text-[#789900]">Checkout membership</p>
-                                <h2 id="membership-checkout-title" class="mt-2 text-2xl font-black text-[#001428]">{{ selectedMembershipPackage.name }}</h2>
+                                <p class="text-xs font-medium uppercase tracking-[.18em] text-[#789900]">Checkout membership</p>
+                                <h2 id="membership-checkout-title" class="mt-2 text-2xl font-medium text-[#001428]">{{ selectedMembershipPackage.name }}</h2>
                                 <p class="mt-1 text-sm text-slate-500">{{ selectedMembershipPackage.sport }} · {{ selectedMembershipPackage.duration_days }} hari</p>
                             </div>
                             <button type="button" @click="closeMembershipCheckout" class="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200" aria-label="Tutup modal"><i class="fa-solid fa-xmark"></i></button>
@@ -693,27 +693,27 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 
                         <div class="mt-7">
                             <div class="flex items-center justify-between gap-3">
-                                <h3 class="font-extrabold text-[#001428]">1. Tambahkan paket trainer (opsional)</h3>
-                                <span class="text-xs font-semibold text-slate-400">Boleh dilewati</span>
+                                <h3 class="font-medium text-[#001428]">1. Tambahkan paket trainer (opsional)</h3>
+                                <span class="text-xs font-medium text-slate-400">Boleh dilewati</span>
                             </div>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button type="button" @click="selectedMembershipTrainerPackage = null; selectedMembershipTrainer = null" class="rounded-2xl border p-4 text-left transition" :class="!selectedMembershipTrainerPackage ? 'border-[#a4da01] bg-[#f7fbe9] ring-2 ring-[#a4da01]/30' : 'border-slate-200 hover:border-slate-300'">
-                                    <span class="font-extrabold text-[#001428]">Membership saja</span>
+                                    <span class="font-medium text-[#001428]">Membership saja</span>
                                     <span class="mt-1 block text-sm text-slate-500">Tanpa tambahan personal trainer</span>
                                 </button>
                                 <button v-for="trainerPackage in trainerPackages.filter((item) => item.sport_id === selectedMembershipPackage?.sport_id)" :key="trainerPackage.id" type="button" @click="selectedMembershipTrainerPackage = trainerPackage; selectedMembershipTrainer = null" class="rounded-2xl border p-4 text-left transition" :class="selectedMembershipTrainerPackage?.id === trainerPackage.id ? 'border-[#a4da01] bg-[#f7fbe9] ring-2 ring-[#a4da01]/30' : 'border-slate-200 hover:border-slate-300'">
-                                    <span class="font-extrabold text-[#001428]">{{ trainerPackage.name }}</span>
+                                    <span class="font-medium text-[#001428]">{{ trainerPackage.name }}</span>
                                     <span class="mt-1 block text-sm text-slate-500">{{ trainerPackage.total_sessions }} sesi · {{ trainerPackage.duration_days }} hari</span>
-                                    <span class="mt-2 block text-sm font-black text-[#668500]">{{ formatCurrency(trainerPackage.price) }}</span>
+                                    <span class="mt-2 block text-sm font-medium text-[#668500]">{{ formatCurrency(trainerPackage.price) }}</span>
                                 </button>
                             </div>
                         </div>
 
                         <div v-if="selectedMembershipTrainerPackage" class="mt-7">
-                            <h3 class="font-extrabold text-[#001428]">2. Pilih trainer</h3>
+                            <h3 class="font-medium text-[#001428]">2. Pilih trainer</h3>
                             <div v-if="selectedMembershipTrainerPackage.trainers.length" class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="trainer in selectedMembershipTrainerPackage.trainers" :key="trainer.id" type="button" @click="selectedMembershipTrainer = trainer" class="rounded-2xl border p-4 text-left transition" :class="selectedMembershipTrainer?.id === trainer.id ? 'border-[#a4da01] bg-[#f7fbe9] ring-2 ring-[#a4da01]/30' : 'border-slate-200 hover:border-slate-300'">
-                                    <span class="font-extrabold text-[#001428]">{{ trainer.name }}</span>
+                                    <span class="font-medium text-[#001428]">{{ trainer.name }}</span>
                                     <span class="mt-1 block text-sm text-slate-500">{{ trainer.specialty || 'Personal trainer' }}</span>
                                 </button>
                             </div>
@@ -721,19 +721,19 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         </div>
 
                         <div class="mt-7">
-                            <h3 class="font-extrabold text-[#001428]">{{ selectedMembershipTrainerPackage ? '3.' : '2.' }} Metode pembayaran</h3>
+                            <h3 class="font-medium text-[#001428]">{{ selectedMembershipTrainerPackage ? '3.' : '2.' }} Metode pembayaran</h3>
                             <div class="mt-3 grid grid-cols-2 gap-3">
-                                <button type="button" @click="membershipPaymentMethod = 'bank_transfer'" class="rounded-2xl border p-4 text-left" :class="membershipPaymentMethod === 'bank_transfer' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-building-columns"></i><span class="mt-2 block text-sm font-bold">Transfer bank</span></button>
-                                <button type="button" @click="membershipPaymentMethod = 'cash'" class="rounded-2xl border p-4 text-left" :class="membershipPaymentMethod === 'cash' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-cash-register"></i><span class="mt-2 block text-sm font-bold">Bayar di kasir</span></button>
+                                <button type="button" @click="membershipPaymentMethod = 'bank_transfer'" class="rounded-2xl border p-4 text-left" :class="membershipPaymentMethod === 'bank_transfer' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-building-columns"></i><span class="mt-2 block text-sm font-medium">Transfer bank</span></button>
+                                <button type="button" @click="membershipPaymentMethod = 'cash'" class="rounded-2xl border p-4 text-left" :class="membershipPaymentMethod === 'cash' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-cash-register"></i><span class="mt-2 block text-sm font-medium">Bayar di kasir</span></button>
                             </div>
                         </div>
 
                         <div class="mt-7 flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <p class="text-xs text-slate-500">Total checkout</p>
-                                <p class="text-2xl font-black text-[#001428]">{{ formatCurrency((selectedMembershipPackage.price ?? 0) + (selectedMembershipTrainerPackage?.price || 0)) }}</p>
+                                <p class="text-2xl font-medium text-[#001428]">{{ formatCurrency((selectedMembershipPackage.price ?? 0) + (selectedMembershipTrainerPackage?.price || 0)) }}</p>
                             </div>
-                            <button type="button" :disabled="!!selectedMembershipTrainerPackage && (!selectedMembershipTrainer || !selectedMembershipTrainerPackage.trainers.length)" @click="continueMembershipCheckout" class="rounded-full bg-[#a4da01] px-6 py-3 font-black text-[#001428] disabled:cursor-not-allowed disabled:opacity-40">Lanjut checkout <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                            <button type="button" :disabled="!!selectedMembershipTrainerPackage && (!selectedMembershipTrainer || !selectedMembershipTrainerPackage.trainers.length)" @click="continueMembershipCheckout" class="rounded-full bg-[#a4da01] px-6 py-3 font-medium text-[#001428] disabled:cursor-not-allowed disabled:opacity-40">Lanjut checkout <i class="fa-solid fa-arrow-right ml-1"></i></button>
                         </div>
                     </section>
                 </div>
@@ -744,32 +744,32 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                     <section role="dialog" aria-modal="true" class="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
                         <div class="flex items-start justify-between gap-4">
                             <div>
-                                <p class="text-xs font-black uppercase tracking-[.18em] text-[#789900]">Checkout personal trainer</p>
-                                <h2 class="mt-2 text-2xl font-black text-[#001428]">{{ selectedTrainerPackage.name }}</h2>
+                                <p class="text-xs font-medium uppercase tracking-[.18em] text-[#789900]">Checkout personal trainer</p>
+                                <h2 class="mt-2 text-2xl font-medium text-[#001428]">{{ selectedTrainerPackage.name }}</h2>
                                 <p class="mt-1 text-sm text-slate-500">{{ selectedTrainerPackage.sports[0] }} · {{ selectedTrainerPackage.total_sessions }} sesi · {{ selectedTrainerPackage.duration_days }} hari</p>
                             </div>
                             <button type="button" @click="closeTrainerCheckout" class="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200" aria-label="Tutup modal"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                         <div class="mt-7">
-                            <h3 class="font-extrabold text-[#001428]">1. Pilih trainer</h3>
+                            <h3 class="font-medium text-[#001428]">1. Pilih trainer</h3>
                             <div v-if="selectedTrainerPackage.trainers.length" class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="trainer in selectedTrainerPackage.trainers" :key="trainer.id" type="button" @click="selectedTrainer = trainer" class="rounded-2xl border p-4 text-left transition" :class="selectedTrainer?.id === trainer.id ? 'border-[#a4da01] bg-[#f7fbe9] ring-2 ring-[#a4da01]/30' : 'border-slate-200 hover:border-slate-300'">
-                                    <span class="font-extrabold text-[#001428]">{{ trainer.name }}</span>
+                                    <span class="font-medium text-[#001428]">{{ trainer.name }}</span>
                                     <span class="mt-1 block text-sm text-slate-500">{{ trainer.specialty || 'Personal trainer' }}</span>
                                 </button>
                             </div>
                             <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada trainer yang tersedia untuk fasilitas ini.</p>
                         </div>
                         <div class="mt-7">
-                            <h3 class="font-extrabold text-[#001428]">2. Metode pembayaran</h3>
+                            <h3 class="font-medium text-[#001428]">2. Metode pembayaran</h3>
                             <div class="mt-3 grid grid-cols-2 gap-3">
-                                <button type="button" @click="trainerPaymentMethod = 'bank_transfer'" class="rounded-2xl border p-4 text-left" :class="trainerPaymentMethod === 'bank_transfer' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-building-columns"></i><span class="mt-2 block text-sm font-bold">Transfer bank</span></button>
-                                <button type="button" @click="trainerPaymentMethod = 'cash'" class="rounded-2xl border p-4 text-left" :class="trainerPaymentMethod === 'cash' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-cash-register"></i><span class="mt-2 block text-sm font-bold">Bayar di kasir</span></button>
+                                <button type="button" @click="trainerPaymentMethod = 'bank_transfer'" class="rounded-2xl border p-4 text-left" :class="trainerPaymentMethod === 'bank_transfer' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-building-columns"></i><span class="mt-2 block text-sm font-medium">Transfer bank</span></button>
+                                <button type="button" @click="trainerPaymentMethod = 'cash'" class="rounded-2xl border p-4 text-left" :class="trainerPaymentMethod === 'cash' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-cash-register"></i><span class="mt-2 block text-sm font-medium">Bayar di kasir</span></button>
                             </div>
                         </div>
                         <div class="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
-                            <div><p class="text-xs text-slate-500">Total checkout</p><p class="text-2xl font-black text-[#001428]">{{ formatCurrency(selectedTrainerPackage.price) }}</p></div>
-                            <button type="button" :disabled="!selectedTrainer || !selectedTrainerPackage.trainers.length" @click="continueTrainerCheckout" class="rounded-full bg-[#a4da01] px-6 py-3 font-black text-[#001428] disabled:cursor-not-allowed disabled:opacity-40">Lanjut checkout <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                            <div><p class="text-xs text-slate-500">Total checkout</p><p class="text-2xl font-medium text-[#001428]">{{ formatCurrency(selectedTrainerPackage.price) }}</p></div>
+                            <button type="button" :disabled="!selectedTrainer || !selectedTrainerPackage.trainers.length" @click="continueTrainerCheckout" class="rounded-full bg-[#a4da01] px-6 py-3 font-medium text-[#001428] disabled:cursor-not-allowed disabled:opacity-40">Lanjut checkout <i class="fa-solid fa-arrow-right ml-1"></i></button>
                         </div>
                     </section>
                 </div>
@@ -779,10 +779,10 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                 <div class="cta-strip mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p class="section-kicker">Mulai dari sekarang</p>
-                        <h2 class="mt-2 text-2xl font-black text-white sm:text-3xl">Siap untuk pertandingan berikutnya?</h2>
+                        <h2 class="mt-2 text-2xl font-medium text-white sm:text-3xl">Siap untuk pertandingan berikutnya?</h2>
                         <p class="mt-2 text-sm text-white/80">Pilih olahraga dan amankan jadwal bermainmu.</p>
                     </div>
-                    <Link href="/book" class="btn-lime inline-flex shrink-0 items-center justify-center gap-3 rounded-full px-7 py-4 font-extrabold">Booking sekarang <i class="fa-solid fa-arrow-right"></i></Link>
+                    <Link href="/book" class="btn-lime inline-flex shrink-0 items-center justify-center gap-3 rounded-full px-7 py-4 font-medium">Booking sekarang <i class="fa-solid fa-arrow-right"></i></Link>
                 </div>
             </section>
         </main>
@@ -806,7 +806,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .hero-image-main { position: absolute; top: 0; right: 2%; width: 78%; height: 390px; border: 8px solid rgba(255,255,255,.08); border-radius: 180px 180px 28px 28px; background: linear-gradient(180deg, rgba(0,20,40,.05), rgba(0,20,40,.25)), url('https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1100&q=85') center/cover; box-shadow: 0 28px 60px rgba(0,0,0,.22); }
 .hero-image-small { position: absolute; bottom: 4px; left: 0; width: 42%; height: 185px; border: 7px solid var(--navy); border-radius: 24px; background: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=700&q=85') center/cover; }
 .hero-floating-card { position: absolute; right: 0; bottom: 34px; display: flex; flex-direction: column; min-width: 220px; border-radius: 18px; background: white; padding: 18px 22px; box-shadow: 0 18px 45px rgba(0,0,0,.2); }
-.hero-circle-label { position: absolute; top: 34px; left: 0; display: flex; width: 84px; height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 50%; background: var(--lime); color: var(--navy); font-size: 10px; font-weight: 900; letter-spacing: .12em; transform: rotate(-12deg); }
+.hero-circle-label { position: absolute; top: 34px; left: 0; display: flex; width: 84px; height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 50%; background: var(--lime); color: var(--navy); font-size: 10px; font-weight: 700; letter-spacing: .12em; transform: rotate(-12deg); }
 .hero-circle-label i { font-size: 22px; }
 .hero-bottom-line { position: absolute; right: 0; bottom: 0; left: 0; height: 5px; background: linear-gradient(90deg, transparent, var(--lime), transparent); opacity: .8; }
 .stats-panel { background: var(--lime); border-color: var(--lime); box-shadow: 0 18px 48px rgba(0,20,40,.16); }
@@ -814,10 +814,10 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .stat-item:not(:last-child)::after { position: absolute; top: 12%; right: 0; width: 1px; height: 76%; background: rgba(0,20,40,.28); content: ''; }
 .stat-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 13px; background: rgba(0,20,40,.10); color: var(--navy); font-size: 19px; }
 .stat-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
-.stat-number { color: var(--navy); font-size: 27px; font-weight: 900; line-height: 1; letter-spacing: -.035em; }
-.stat-label { color: var(--navy); font-size: 16px; font-weight: 800; line-height: 1.25; }
-.section-kicker { color: #789900; font-size: 11px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
-.section-title { margin-top: 10px; color: var(--navy); font-size: clamp(28px, 3vw, 40px); font-weight: 900; line-height: 1.16; letter-spacing: -.04em; }
+.stat-number { color: var(--navy); font-size: 27px; font-weight: 700; line-height: 1; letter-spacing: -.035em; }
+.stat-label { color: var(--navy); font-size: 16px; font-weight: 600; line-height: 1.25; }
+.section-kicker { color: #789900; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.section-title { margin-top: 10px; color: var(--navy); font-size: clamp(28px, 3vw, 40px); font-weight: 700; line-height: 1.16; letter-spacing: -.04em; }
 .section-title span { color: #7da500; }
 .sport-card { box-shadow: 0 12px 35px rgba(0,20,40,.035); transition: transform .25s ease, box-shadow .25s ease; }
 .sport-card:hover { transform: translateY(-6px); box-shadow: 0 24px 50px rgba(0,20,40,.11); }
