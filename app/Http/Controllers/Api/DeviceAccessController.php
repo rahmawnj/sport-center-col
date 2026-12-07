@@ -248,7 +248,8 @@ class DeviceAccessController extends Controller
 
         $transaction = Transaction::query()
             ->with('user')
-            ->where('booking_code', $identifier)
+            ->where('invoice_number', $identifier)
+            ->where('transactionable_type', 'booking')
             ->first();
 
         // Public booking QR uses BK-{booking_id}; its matching payment row lives in transactions.
@@ -274,9 +275,7 @@ class DeviceAccessController extends Controller
             $bookingIsConfirmed = $booking?->status === 'confirmed';
             $bookingDeviceMatches = ! $booking?->device_id
                 || (int) $booking->device_id === (int) $device->id;
-            $transactionDeviceMatches = ! $transaction?->device_id
-                || (int) $transaction->device_id === (int) $device->id;
-
+            // Device ownership is stored on the booking, not on transactions.
             $bookingIsInSchedule = $booking
                 && $dateMatches
                 && $startTimeMatches
@@ -287,8 +286,7 @@ class DeviceAccessController extends Controller
                 && $paymentIsPaid
                 && $bookingIsConfirmed
                 && $bookingIsInSchedule
-                && $bookingDeviceMatches
-                && $transactionDeviceMatches;
+                && $bookingDeviceMatches;
 
             Log::info('Device QR access validation', [
                 'booking_id' => $bookingId,
@@ -312,9 +310,7 @@ class DeviceAccessController extends Controller
                 'start_time_matches' => $startTimeMatches,
                 'end_time_matches' => $endTimeMatches,
                 'booking_device_id' => $booking?->device_id,
-                'transaction_device_id' => $transaction?->device_id,
                 'booking_device_matches' => $bookingDeviceMatches,
-                'transaction_device_matches' => $transactionDeviceMatches,
                 'allowed' => (bool) $validTicket,
             ]);
 
@@ -356,7 +352,7 @@ class DeviceAccessController extends Controller
             'data' => [
                 'type' => 'qrcode',
                 'device_id' => $device->id,
-                'booking_code' => $transaction->booking_code,
+                'booking_code' => $transaction->invoice_number,
                 'customer_name' => $customerName,
                 'transaction_id' => $transaction->id,
                 'booking_id' => $booking?->id,
