@@ -511,7 +511,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <div ref="trainerSlider" class="trainer-slider flex snap-x snap-mandatory gap-5 overflow-x-hidden py-5">
                         <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" :class="{ 'is-active': activeTrainerIndex === index }" class="trainer-card group block shrink-0 snap-center overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_55px_rgba(0,20,40,0.16)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
-                                <span class="absolute left-4 top-4 rounded-full border border-white/50 bg-white/80 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.16em] text-[#001428]">Personal trainer</span>
+                                <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-black uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
                                 <div class="absolute inset-0">
                                     <img v-if="trainer.image" :src="trainer.image" :alt="'Foto ' + trainer.name" class="size-full object-cover transition duration-700 group-hover:scale-105" />
                                     <div v-else class="trainer-avatar-icon absolute inset-0 grid place-items-center text-7xl text-[#001428]/70 transition duration-500 group-hover:scale-105 group-hover:-rotate-6">
