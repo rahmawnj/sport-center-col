@@ -774,11 +774,12 @@ class TransactionController extends Controller
                     ->orderBy('name')
                     ->get(['id', 'sport_id', 'court_id', 'name', 'type', 'device_code', 'status'])
                     ->map(fn (Device $device) => [
-                        'id' => $device->id,
+                        'id' => (int) $device->id,
                         'name' => $device->name,
                         'type' => $device->type,
                         'device_code' => $device->device_code,
                         'court_name' => $device->court?->name,
+                        'sport_name' => $membership->package?->sport?->name,
                         'status' => $device->status,
                     ])->values();
                 $itemName = 'Membership';
