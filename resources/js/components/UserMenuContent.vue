@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
-import { LogOut, Settings } from '@lucide/vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { ArrowLeft, LogOut, Settings } from '@lucide/vue';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -15,6 +15,9 @@ import type { User } from '@/types';
 type Props = {
     user: User;
 };
+
+const page = usePage();
+const impersonation = computed(() => (page.props.auth as { impersonation?: { active?: boolean } }).impersonation);
 
 const handleLogout = () => {
     router.flushAll();
@@ -38,6 +41,13 @@ defineProps<Props>();
             </Link>
         </DropdownMenuItem>
     </DropdownMenuGroup>
+    <template v-if="impersonation?.active">
+        <DropdownMenuSeparator />
+        <DropdownMenuItem @select="router.post('/impersonation/stop')">
+            <ArrowLeft class="mr-2 h-4 w-4" />
+            Kembali as Admin
+        </DropdownMenuItem>
+    </template>
     <DropdownMenuSeparator />
     <DropdownMenuItem :as-child="true">
         <Link
