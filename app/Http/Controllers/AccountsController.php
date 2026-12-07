@@ -37,6 +37,7 @@ class AccountsController extends Controller
         return Inertia::render('accounts/Index', [
             'accounts' => $accounts,
             'filters' => ['search' => $search],
+            'currentUserId' => $request->user()->id,
         ]);
     }
 }
