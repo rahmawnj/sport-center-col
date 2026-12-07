@@ -422,43 +422,6 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                 </div>
             </section>
 
-            <section aria-labelledby="pilih-layanan-title" class="mx-auto max-w-7xl px-5 pt-16 lg:px-8 lg:pt-20">
-                <div class="mb-6">
-                    <p class="section-kicker">Mulai dari yang kamu butuhkan</p>
-                    <h2 id="pilih-layanan-title" class="section-title">Mau <span>olahraga seperti apa?</span></h2>
-                </div>
-                <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3" :class="{ 'xl:grid-cols-4': featuredSports.some((item) => item.can_walk_in) }">
-                    <a href="#kelas" class="group rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(0,20,40,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,20,40,0.14)]">
-                        <span class="grid size-11 place-items-center rounded-xl bg-sky-100 text-sky-700"><i class="fa-solid fa-calendar-days"></i></span>
-                        <p class="mt-4 text-xs font-black uppercase tracking-wider text-sky-700">Kelas terjadwal</p>
-                        <h3 class="mt-1 text-lg font-extrabold text-[#001428]">Ikut kelas di jam tertentu</h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">Cek hari, jam, durasi, dan harga kelas sebelum memilih jadwal.</p>
-                        <span class="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-sky-800">Lihat jadwal kelas <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i></span>
-                    </a>
-                    <a href="#membership" class="group rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(0,20,40,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,20,40,0.14)]">
-                        <span class="grid size-11 place-items-center rounded-xl bg-lime-100 text-lime-800"><i class="fa-solid fa-id-card"></i></span>
-                        <p class="mt-4 text-xs font-black uppercase tracking-wider text-lime-800">Membership</p>
-                        <h3 class="mt-1 text-lg font-extrabold text-[#001428]">Akses dengan masa aktif</h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">Pilih paket keanggotaan berdasarkan fasilitas dan lama berlakunya.</p>
-                        <span class="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-lime-900">Lihat membership <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i></span>
-                    </a>
-                    <a v-if="featuredSports.some((item) => item.can_walk_in)" href="/walk-in" class="group rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(0,20,40,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,20,40,0.14)]">
-                        <span class="grid size-11 place-items-center rounded-xl bg-amber-100 text-amber-700"><i class="fa-solid fa-stopwatch"></i></span>
-                        <p class="mt-4 text-xs font-black uppercase tracking-wider text-amber-700">Walk-in fleksibel</p>
-                        <h3 class="mt-1 text-lg font-extrabold text-[#001428]">Datang dan pilih durasi</h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">Tentukan tanggal, jam mulai, dan lama penggunaan sesuai kebutuhanmu.</p>
-                        <span class="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-amber-800">Beli Walk-in <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i></span>
-                    </a>
-                    <a href="/book" class="group rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(0,20,40,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,20,40,0.14)]">
-                        <span class="grid size-11 place-items-center rounded-xl bg-lime-100 text-lime-800"><i class="fa-solid fa-calendar-check"></i></span>
-                        <p class="mt-4 text-xs font-black uppercase tracking-wider text-lime-800">Booking lapangan</p>
-                        <h3 class="mt-1 text-lg font-extrabold text-[#001428]">Pilih lapangan dan jam bermain</h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">Cek ketersediaan lapangan, tentukan waktu, lalu amankan jadwal bermainmu.</p>
-                        <span class="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-lime-900">Booking lapangan <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i></span>
-                    </a>
-                </div>
-            </section>
-
             <section id="olahraga" class="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
                 <div class="section-heading mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                     <div>
