@@ -191,8 +191,12 @@ class DeviceAccessController extends Controller
                     'session_id' => $session->id,
                     'sport' => $session->sport?->name,
                     'court' => $session->court?->name,
+                    // Keep ISO timestamps for integrations that need machine-readable values.
                     'start_time' => $session->start_time?->toISOString(),
                     'end_time' => $session->end_time?->toISOString(),
+                    // Provide local, human-readable values for dashboards and device logs.
+                    'start_time_display' => $session->start_time?->format('d-m-Y H:i').' WIB',
+                    'end_time_display' => $session->end_time?->format('d-m-Y H:i').' WIB',
                     'session_status' => $session->status,
                 ],
             ]);
