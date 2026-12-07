@@ -24,6 +24,7 @@ type Props = {
         links: PaginationLink[];
     };
     filters: { search: string };
+    currentUserId: number;
 };
 
 const props = defineProps<Props>();
@@ -34,6 +35,10 @@ function filter() {
         preserveState: true,
         replace: true,
     });
+}
+
+function impersonate(account: Account) {
+    router.post(`/accounts/${account.id}/impersonate`);
 }
 
 function initials(name: string) {
@@ -131,8 +136,9 @@ function roleClass(role: string) {
                                 <Button
                                     size="sm"
                                     variant="outline"
-                                    disabled
-                                    title="Fitur impersonate akan diaktifkan pada tahap berikutnya"
+                                    :disabled="account.id === props.currentUserId || account.role === 'Superadmin'"
+                                    :title="account.id === props.currentUserId ? 'Tidak bisa impersonate akun sendiri' : account.role === 'Superadmin' ? 'Akun Superadmin tidak dapat di-impersonate' : 'Masuk sebagai akun ini'"
+                                    @click="impersonate(account)"
                                 >
                                     Impersonate
                                 </Button>
