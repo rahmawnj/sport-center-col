@@ -100,7 +100,7 @@ const membershipMemberType = ref<'existing' | 'new'>('existing');
 const activeService = ref<'booking' | 'session' | 'membership' | 'walk_in'>(props.sports[0]?.has_booking ? 'booking' : props.sports[0]?.has_session ? 'session' : props.sports[0]?.has_walk_in ? 'walk_in' : 'membership');
 const walkInDuration = ref(60);
 const walkInStartTime = ref(`${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`);
-const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; courts: { id: number; name: string; price_adjustment: number; is_available: boolean }[]; requires_court: boolean } | null>(null);
+const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; courts: { id: number; name: string; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_court: boolean } | null>(null);
 const loadingWalkInQuote = ref(false);
 const classDate = ref(today);
 const classScheduleId = ref<number | null>(null);
@@ -812,15 +812,29 @@ function formatDate(value: Date) {
                         <div v-if="walkInQuote.requires_court" class="space-y-2">
                             <Label>Pilih lapangan</Label>
                             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                <button v-for="court in walkInQuote.courts" :key="court.id" type="button"
-                                    :disabled="!court.is_available"
-                                    class="rounded-lg border px-3 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-                                    :class="courtId === court.id ? 'border-primary bg-primary/10 ring-1 ring-primary' : 'hover:border-primary'"
-                                    @click="courtId = court.id">
-                                    <span class="block font-medium">{{ court.name }}</span>
-                                    <span v-if="!court.is_available" class="text-xs text-muted-foreground">Tidak tersedia</span>
-                                    <span v-else-if="court.price_adjustment" class="text-xs text-muted-foreground">Penyesuaian {{ formatIDR(court.price_adjustment) }}</span>
-                                </button>
+                                <div v-for="court in walkInQuote.courts" :key="court.id" class="rounded-lg border p-3 text-sm"
+                                    :class="courtId === court.id ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border'">
+                                    <button type="button" :disabled="!court.is_available"
+                                        class="w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
+                                        @click="courtId = court.id">
+                                        <span class="block font-medium">{{ court.name }}</span>
+                                        <span class="text-xs" :class="court.is_available ? 'text-emerald-600' : 'text-destructive'">
+                                            {{ court.is_available ? 'Tersedia pada jam yang dipilih' : 'Bentrok dengan jadwal penggunaan' }}
+                                        </span>
+                                        <span v-if="court.price_adjustment" class="mt-1 block text-xs text-muted-foreground">Penyesuaian {{ formatIDR(court.price_adjustment) }}</span>
+                                    </button>
+                                    <div class="mt-2 border-t pt-2">
+                                        <p class="text-xs font-medium text-muted-foreground">Jadwal yang sudah dipesan</p>
+                                        <div v-if="court.booked_times.length" class="mt-1 space-y-1">
+                                            <div v-for="(booking, index) in court.booked_times" :key="booking.date + '-' + booking.start_time + '-' + index"
+                                                class="flex flex-wrap justify-between gap-x-3 text-xs">
+                                                <span>{{ booking.date === today ? 'Hari ini' : booking.date }} · {{ booking.type }}</span>
+                                                <span class="font-medium tabular-nums">{{ booking.start_time }}–{{ booking.end_time }}</span>
+                                            </div>
+                                        </div>
+                                        <p v-else class="mt-1 text-xs text-muted-foreground">Belum ada pesanan.</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="space-y-1 rounded-xl bg-muted/40 p-3 text-sm">
