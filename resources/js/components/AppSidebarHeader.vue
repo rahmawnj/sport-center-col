@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import UserMenuContent from '@/components/UserMenuContent.vue';
-import ReturnAsAdminButton from '@/components/ReturnAsAdminButton.vue';
 import { useAppearance } from '@/composables/useAppearance';
 import type { BreadcrumbItem } from '@/types';
 
@@ -45,7 +44,6 @@ const toggleAppearance = () => {
         </div>
 
         <div class="ml-auto flex items-center gap-2">
-            <ReturnAsAdminButton />
             <Button
                 variant="ghost"
                 size="icon"
