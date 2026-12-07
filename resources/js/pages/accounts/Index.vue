@@ -136,8 +136,8 @@ function roleClass(role: string) {
                                 <Button
                                     size="sm"
                                     variant="outline"
-                                    :disabled="account.id === props.currentUserId || account.role === 'Superadmin'"
-                                    :title="account.id === props.currentUserId ? 'Tidak bisa impersonate akun sendiri' : account.role === 'Superadmin' ? 'Akun Superadmin tidak dapat di-impersonate' : 'Masuk sebagai akun ini'"
+                                    :disabled="account.id === props.currentUserId || !['Member', 'Trainer', 'Admin'].includes(account.role)"
+                                    :title="account.id === props.currentUserId ? 'Tidak bisa impersonate akun sendiri' : account.role === 'Superadmin' ? 'Akun Superadmin tidak dapat di-impersonate' : !['Member', 'Trainer', 'Admin'].includes(account.role) ? 'Role ini belum memiliki dashboard' : 'Masuk sebagai akun ini'"
                                     @click="impersonate(account)"
                                 >
                                     Impersonate
