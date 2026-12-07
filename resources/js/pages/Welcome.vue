@@ -356,7 +356,12 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 </script>
 
 <template>
-    <Head title="Sport Center — Olahraga, Lebih Mudah"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" /></Head>
+    <Head title="Sport Center — Olahraga, Lebih Mudah">
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    </Head>
 
     <PublicLayout>
     <div class="dream-home min-h-screen bg-white text-[#001428]">
@@ -786,7 +791,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 </template>
 
 <style scoped>
-.dream-home { --lime: #a4da01; --navy: #001428; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
+.dream-home { --lime: #a4da01; --navy: #001428; font-family: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, sans-serif; }
 .btn-lime { border-radius: 15px; background: var(--lime); color: var(--navy); transition: transform .2s ease, background .2s ease; }
 .dream-home button, .dream-home .public-action-button, .dream-home a[class*="px-"][class*="py-"] { border-radius: 15px !important; }
 .btn-lime:hover { background: #b8ec24; transform: translateY(-2px); }
