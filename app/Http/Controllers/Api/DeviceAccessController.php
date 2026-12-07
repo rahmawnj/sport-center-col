@@ -75,6 +75,8 @@ class DeviceAccessController extends Controller
                 'device_type' => ['required', 'in:member,qrcode,walkin,class'],
                 'member_code' => ['required_if:device_type,member', 'nullable', 'string', 'max:100'],
                 'scan_code' => ['required_unless:device_type,member', 'nullable', 'string', 'max:255'],
+                'test_date' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+                'test_time' => ['sometimes', 'nullable', 'date_format:H:i:s'],
             ]);
 
             $device = $this->findDevice($validated['device_id']);
@@ -258,12 +260,22 @@ class DeviceAccessController extends Controller
             : null;
         $booking = $bookingId ? Booking::query()->with('user')->find($bookingId) : null;
 
-        $now = now();
+        $actualServerReceivedAt = now();
+        $hasDeviceTimestamp = ! $isFaceCallback
+            && ($request->filled('test_date') || $request->filled('test_time'));
+        $effectiveDate = $request->input('test_date', $actualServerReceivedAt->toDateString());
+        $effectiveTime = $request->input('test_time', $actualServerReceivedAt->format('H:i:s'));
+        $now = $hasDeviceTimestamp
+            ? Carbon::parse($effectiveDate.' '.$effectiveTime, config('app.timezone'))
+            : $actualServerReceivedAt->copy();
+
         $accessTiming = [
             'access_date' => null,
             'access_start_time' => null,
             'access_end_time' => null,
             'server_received_at' => $now->toDateTimeString(),
+            'actual_server_received_at' => $actualServerReceivedAt->toDateTimeString(),
+            'timestamp_source' => $hasDeviceTimestamp ? 'device_request' : 'server',
             'server_timezone' => config('app.timezone'),
         ];
         $denialReasons = [];
@@ -325,6 +337,8 @@ class DeviceAccessController extends Controller
                 'access_start_time' => $bookingStartTime ? (string) $bookingStartTime : null,
                 'access_end_time' => $bookingEndTime ? (string) $bookingEndTime : null,
                 'server_received_at' => $now->toDateTimeString(),
+                'actual_server_received_at' => $actualServerReceivedAt->toDateTimeString(),
+                'timestamp_source' => $hasDeviceTimestamp ? 'device_request' : 'server',
                 'server_timezone' => config('app.timezone'),
             ];
 
@@ -404,7 +418,9 @@ class DeviceAccessController extends Controller
                 'transaction_status' => $transaction->booking_status,
                 'payment_status' => $transaction->payment_status,
                 ...($bookingId !== null ? $accessTiming : [
-                    'server_received_at' => now()->toDateTimeString(),
+                    'server_received_at' => $now->toDateTimeString(),
+                    'actual_server_received_at' => $actualServerReceivedAt->toDateTimeString(),
+                    'timestamp_source' => $hasDeviceTimestamp ? 'device_request' : 'server',
                     'server_timezone' => config('app.timezone'),
                 ]),
             ],
