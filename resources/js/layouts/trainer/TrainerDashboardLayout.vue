@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     ChevronDown,
     CircleUserRound,
@@ -13,7 +13,6 @@ import {
     X,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import ReturnAsAdminButton from '@/components/ReturnAsAdminButton.vue';
 
 const page = usePage();
 const sidebarOpen = ref(false);
@@ -95,9 +94,6 @@ const navigation = [
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <ReturnAsAdminButton />
-                </div>
                 <div class="relative">
                     <button
                         type="button"
