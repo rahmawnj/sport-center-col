@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AccountsController;
 use App\Http\Controllers\ClassManagementController;
 use App\Http\Controllers\MemberClassController;
 use App\Http\Controllers\BookingTimeSlotController;
@@ -123,6 +124,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware([EnsureUserRole::class.':Superadmin'])->group(function () {
+        Route::get('accounts', [AccountsController::class, 'index'])->name('accounts.index');
         Route::redirect('classes', '/sports')->name('classes.index');
         Route::post('sports/{sport}/classes', [ClassManagementController::class, 'store'])->name('sports.classes.store');
         Route::put('classes/{sportClass}', [ClassManagementController::class, 'update'])->name('classes.update');
