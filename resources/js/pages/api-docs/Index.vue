@@ -26,23 +26,29 @@ const walkinDeviceId = ref('DEVICE_CODE');
 const walkinScanCode = ref('INV20261207123456WALK');
 const classDeviceId = ref('DEVICE_CODE');
 const classScanCode = ref('INV20261207123456CLS');
+const accessTestDate = ref(new Date().toLocaleDateString('en-CA'));
+const accessTestTime = ref(new Date().toTimeString().slice(0, 8));
 const faceCallbackResult = ref<ApiResult>(emptyResult());
 const faceCallbackLoading = ref(false);
 const faceDeviceId = ref('DEVICE_CODE');
 const faceMemberCode = ref('MEMBER_CODE');
 const faceVerifyStatus = ref('1');
 const faceSimilarity = ref('95.5');
-const accessPayload = computed(() => JSON.stringify(
-    accessExample.value === 'member'
+const accessPayload = computed(() => {
+    const payload = accessExample.value === 'member'
         ? { device_id: accessDeviceId.value, device_type: 'member', member_code: accessMemberCode.value }
         : accessExample.value === 'qrcode'
             ? { device_id: accessDeviceId.value, device_type: 'qrcode', scan_code: accessScanCode.value }
             : accessExample.value === 'walkin'
                 ? { device_id: walkinDeviceId.value, device_type: 'walkin', scan_code: walkinScanCode.value }
-                : { device_id: classDeviceId.value, device_type: 'class', scan_code: classScanCode.value },
-    null,
-    2,
-));
+                : { device_id: classDeviceId.value, device_type: 'class', scan_code: classScanCode.value };
+
+    return JSON.stringify({
+        ...payload,
+        test_date: accessTestDate.value,
+        test_time: accessTestTime.value,
+    }, null, 2);
+});
 const faceCallbackPayload = computed(() => JSON.stringify({
     operator: 'VerifyPush',
     info: { DeviceID: faceDeviceId.value, IdCard: faceMemberCode.value, VerifyStatus: faceVerifyStatus.value, Similarity1: faceSimilarity.value },
@@ -283,6 +289,20 @@ function curl(method: string, path: string, body?: string) {
                                 <label v-if="accessExample === 'walkin'" class="block text-xs text-slate-500">Walk-in QR / Scan Code<input v-model="walkinScanCode" type="text" placeholder="INV20261207123456WALK" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                                 <label v-else class="block text-xs text-slate-500">Sesi Kelas QR / Scan Code<input v-model="classScanCode" type="text" placeholder="INV20261207123456CLS" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                             </template>
+                            <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+                                <div class="mb-3">
+                                    <h4 class="text-xs font-semibold text-slate-800">Waktu simulasi gate</h4>
+                                    <p class="mt-1 text-[11px] leading-5 text-slate-500">Atur tanggal dan jam scan untuk skenario pengujian. Nilai ini ikut dikirim dalam request body.</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label class="block text-xs text-slate-600">Tanggal scan
+                                        <input v-model="accessTestDate" type="date" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-emerald-600">
+                                    </label>
+                                    <label class="block text-xs text-slate-600">Jam scan
+                                        <input v-model="accessTestTime" type="time" step="1" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-emerald-600">
+                                    </label>
+                                </div>
+                            </div>
                             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="mb-2 flex items-center justify-between"><span class="text-xs font-semibold text-slate-600">Generated JSON body</span><button class="text-xs font-semibold text-emerald-700" @click="copyText('access-json', accessPayload)">{{ copied === 'access-json' ? 'Tersalin ✓' : 'Salin JSON' }}</button></div><pre class="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-5 text-emerald-800">{{ accessPayload }}</pre></div>
                             <button :disabled="accessLoading || (accessExample === 'member' ? !accessDeviceId.trim() || !accessMemberCode.trim() : accessExample === 'qrcode' ? !accessDeviceId.trim() || !accessScanCode.trim() : accessExample === 'walkin' ? !walkinDeviceId.trim() || !walkinScanCode.trim() : !classDeviceId.trim() || !classScanCode.trim())" class="rounded-lg bg-[#a4da01] px-4 py-2.5 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
                         </div>
