@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AccountsController;
+use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\ClassManagementController;
 use App\Http\Controllers\MemberClassController;
 use App\Http\Controllers\BookingTimeSlotController;
@@ -80,10 +81,12 @@ Route::middleware(['auth'])->group(function () {
             return redirect()->route('trainer.dashboard');
         }
 
-        abort_unless($request->user()->role?->name === 'Superadmin', 403);
+        abort_unless(in_array($request->user()->role?->name, ['Superadmin', 'Admin'], true), 403);
 
         return app(DashboardController::class)->index($request);
     })->name('dashboard');
+
+    Route::post('impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
 
     Route::get('monitoring', [DashboardController::class, 'monitoring'])
         ->middleware(EnsureUserRole::class.':Superadmin')
@@ -125,6 +128,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware([EnsureUserRole::class.':Superadmin'])->group(function () {
         Route::get('accounts', [AccountsController::class, 'index'])->name('accounts.index');
+        Route::post('accounts/{user}/impersonate', [ImpersonationController::class, 'start'])->whereNumber('user')->name('accounts.impersonate');
         Route::redirect('classes', '/sports')->name('classes.index');
         Route::post('sports/{sport}/classes', [ClassManagementController::class, 'store'])->name('sports.classes.store');
         Route::put('classes/{sportClass}', [ClassManagementController::class, 'update'])->name('classes.update');
