@@ -17,7 +17,7 @@ const midtransOrderId = ref('');
 const memberId = ref('1');
 const faceFile = ref<File | null>(null);
 const faceFileInput = ref<HTMLInputElement | null>(null);
-const accessExample = ref<'member' | 'qrcode' | 'face' | 'walkin' | 'class'>('member');
+const accessExample = ref<'member' | 'qrcode' | 'walkin' | 'class'>('member');
 const accessDeviceId = ref('DEVICE_CODE');
 const accessMemberCode = ref('MEMBER_CODE');
 const accessScanCode = ref('BK-000001');
@@ -25,6 +25,8 @@ const walkinDeviceId = ref('DEVICE_CODE');
 const walkinScanCode = ref('WALKIN-000001');
 const classDeviceId = ref('DEVICE_CODE');
 const classScanCode = ref('CLASS-000001');
+const faceCallbackResult = ref<ApiResult>(emptyResult());
+const faceCallbackLoading = ref(false);
 const faceDeviceId = ref('DEVICE_CODE');
 const faceMemberCode = ref('MEMBER_CODE');
 const faceVerifyStatus = ref('1');
@@ -34,21 +36,23 @@ const accessPayload = computed(() => JSON.stringify(
         ? { device_id: accessDeviceId.value, device_type: 'member', member_code: accessMemberCode.value }
         : accessExample.value === 'qrcode'
             ? { device_id: accessDeviceId.value, device_type: 'qrcode', scan_code: accessScanCode.value }
-            : accessExample.value === 'face'
-                ? { operator: 'VerifyPush', info: { DeviceID: faceDeviceId.value, IdCard: faceMemberCode.value, VerifyStatus: faceVerifyStatus.value, Similarity1: faceSimilarity.value } }
-                : accessExample.value === 'walkin'
-                    ? { device_id: walkinDeviceId.value, device_type: 'walkin', scan_code: walkinScanCode.value }
-                    : { device_id: classDeviceId.value, device_type: 'class', scan_code: classScanCode.value },
+            : accessExample.value === 'walkin'
+                ? { device_id: walkinDeviceId.value, device_type: 'walkin', scan_code: walkinScanCode.value }
+                : { device_id: classDeviceId.value, device_type: 'class', scan_code: classScanCode.value },
     null,
     2,
 ));
+const faceCallbackPayload = computed(() => JSON.stringify({
+    operator: 'VerifyPush',
+    info: { DeviceID: faceDeviceId.value, IdCard: faceMemberCode.value, VerifyStatus: faceVerifyStatus.value, Similarity1: faceSimilarity.value },
+}, null, 2));
 const copied = ref('');
 const activeSection = ref('members');
 let sectionObserver: IntersectionObserver | null = null;
 
 onMounted(() => {
     origin.value = window.location.origin;
-    const sectionIds = ['members', 'face-photo', 'device-access', 'midtrans'];
+    const sectionIds = ['members', 'face-photo', 'device-access', 'face-callback', 'midtrans'];
     sectionObserver = new IntersectionObserver((entries) => {
         const visible = entries
             .filter((entry) => entry.isIntersecting)
@@ -105,7 +109,7 @@ function jsonHeaders() {
         ...(xsrf ? { 'X-XSRF-TOKEN': decodeURIComponent(xsrf) } : {}),
     };
 }
-function setAccessExample(key: 'member' | 'qrcode' | 'face' | 'walkin' | 'class') {
+function setAccessExample(key: 'member' | 'qrcode' | 'walkin' | 'class') {
     accessExample.value = key;
 }
 async function sendMembers() {
@@ -139,6 +143,11 @@ async function sendAccess() {
         method: 'POST', headers: jsonHeaders(), body: accessPayload.value,
     });
 }
+async function sendFaceCallback() {
+    await runRequest(faceCallbackResult.value, faceCallbackLoading, '/api/device/access', {
+        method: 'POST', headers: jsonHeaders(), body: faceCallbackPayload.value,
+    });
+}
 async function copyText(key: string, value: string) {
     try { await navigator.clipboard.writeText(value); copied.value = key; window.setTimeout(() => { copied.value = ''; }, 1500); }
     catch { copied.value = ''; }
@@ -165,7 +174,8 @@ function curl(method: string, path: string, body?: string) {
                         <a href="#members" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'members' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">01</span><span>Members</span></a>
                         <a href="#face-photo" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'face-photo' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">02</span><span>Face Photo</span></a>
                         <a href="#device-access" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'device-access' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">03</span><span>Device Access</span></a>
-                        <a href="#midtrans" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'midtrans' ? 'border-emerald-600 bg-emerald-50 text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">04</span><span>Midtrans</span></a>
+                        <a href="#face-callback" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'face-callback' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">04</span><span>Face Callback</span></a>
+                        <a href="#midtrans" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'midtrans' ? 'border-emerald-600 bg-emerald-50 text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">05</span><span>Midtrans</span></a>
                     </nav>
                     <div class="mt-auto hidden border-t border-slate-200 pt-5 text-[11px] leading-5 text-slate-500 lg:block">
                         <p class="mb-1 uppercase tracking-wider text-slate-500">Base URL</p>
@@ -240,14 +250,14 @@ function curl(method: string, path: string, body?: string) {
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">03 · Gate integration</p>
                     <h2 class="mt-1 text-xl font-semibold">Device access validation</h2>
-                    <p class="mt-1 text-sm text-slate-500">Contoh pengujian member, QR booking, callback face device, QR walk-in, dan QR sesi kelas.</p>
+                    <p class="mt-1 text-sm text-slate-500">Pengujian akses member, QR booking, QR walk-in, dan QR sesi kelas.</p>
                 </div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
                     <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-blue-50 px-2.5 py-1 font-mono text-xs font-bold text-blue-700">POST</span><code class="text-sm text-slate-800">/api/device/access</code><span class="text-xs text-slate-500">JSON · No Laravel throttle</span></div>
                     <div class="mt-4 grid gap-5 lg:grid-cols-2">
                         <div class="space-y-3">
                             <h3 class="text-sm font-semibold">Request parameters</h3>
-                            <div class="flex flex-wrap gap-2"><button v-for="item in (['member','qrcode','face','walkin','class'] as const)" :key="item" class="rounded-lg border px-3 py-2 text-xs font-semibold" :class="accessExample === item ? 'border-emerald-600/50 bg-emerald-600/10 text-emerald-700' : 'border-slate-200 text-slate-500'" @click="setAccessExample(item)">{{ item === 'member' ? 'Member scan' : item === 'qrcode' ? 'QR booking' : item === 'face' ? 'Face callback' : item === 'walkin' ? 'QR walk-in' : 'QR sesi kelas' }}</button></div>
+                            <div class="flex flex-wrap gap-2"><button v-for="item in (['member','qrcode','walkin','class'] as const)" :key="item" class="rounded-lg border px-3 py-2 text-xs font-semibold" :class="accessExample === item ? 'border-emerald-600/50 bg-emerald-600/10 text-emerald-700' : 'border-slate-200 text-slate-500'" @click="setAccessExample(item)">{{ item === 'member' ? 'Member scan' : item === 'qrcode' ? 'QR booking' : item === 'walkin' ? 'QR walk-in' : 'QR sesi kelas' }}</button></div>
                             <template v-if="['member', 'qrcode'].includes(accessExample)">
                                 <label class="block text-xs text-slate-500">Device ID / Device Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="accessDeviceId" type="text" placeholder="Contoh: GATE-001 atau 1" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                                 <div v-if="accessExample === 'member'">
@@ -259,16 +269,7 @@ function curl(method: string, path: string, body?: string) {
                                     <label class="mt-3 block text-xs text-slate-500">Scan Code / Booking QR <span class="font-semibold text-rose-600">Wajib</span><input v-model="accessScanCode" type="text" placeholder="Contoh: BK-000001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                                 </div>
                             </template>
-                            <template v-else-if="accessExample === 'face'">
-                                <div class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">Callback otomatis memakai <code>operator=VerifyPush</code>. Parameter berikut dipetakan dari object <code>info</code> milik perangkat FaceRec.</div>
-                                <label class="block text-xs text-slate-500">DeviceID <span class="font-semibold text-rose-600">Wajib</span><input v-model="faceDeviceId" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
-                                <label class="block text-xs text-slate-500">IdCard / Member Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="faceMemberCode" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <label class="block text-xs text-slate-500">VerifyStatus <select v-model="faceVerifyStatus" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800"><option value="1">1 · Berhasil</option><option value="0">0 · Gagal</option></select></label>
-                                    <label class="block text-xs text-slate-500">Similarity1 (0–100)<input v-model="faceSimilarity" type="number" min="0" max="100" step="0.001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
-                                </div>
-                                <p class="text-xs text-slate-500">Similarity minimum default: 80. Nilai di bawah batas akan ditolak.</p>
-                            </template>
+
                             <template v-else>
                                 <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">Mode simulasi dokumentasi. Backend <code>/api/device/access</code> saat ini belum mendukung validasi QR Walk-in maupun QR Sesi Kelas. JSON dapat dilihat dan disalin, tetapi request belum bisa dikirim.</div>
                                 <label v-if="accessExample === 'walkin'" class="block text-xs text-slate-500">Device ID / Device Code<input v-model="walkinDeviceId" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
@@ -277,7 +278,7 @@ function curl(method: string, path: string, body?: string) {
                                 <label v-else class="block text-xs text-slate-500">Sesi Kelas QR / Scan Code<input v-model="classScanCode" type="text" placeholder="CLASS-000001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                             </template>
                             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="mb-2 flex items-center justify-between"><span class="text-xs font-semibold text-slate-600">Generated JSON body</span><button class="text-xs font-semibold text-emerald-700" @click="copyText('access-json', accessPayload)">{{ copied === 'access-json' ? 'Tersalin ✓' : 'Salin JSON' }}</button></div><pre class="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-5 text-emerald-800">{{ accessPayload }}</pre></div>
-                            <button v-if="['member', 'qrcode', 'face'].includes(accessExample)" :disabled="accessLoading || (accessExample === 'member' ? !accessDeviceId.trim() || !accessMemberCode.trim() : accessExample === 'qrcode' ? !accessDeviceId.trim() || !accessScanCode.trim() : !faceDeviceId.trim() || !faceMemberCode.trim())" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
+                            <button v-if="['member', 'qrcode'].includes(accessExample)" :disabled="accessLoading || (accessExample === 'member' ? !accessDeviceId.trim() || !accessMemberCode.trim() : !accessDeviceId.trim() || !accessScanCode.trim())" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
                             <span v-else class="inline-flex rounded-lg bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-500">Backend belum tersedia</span>
                         </div>
                         <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
@@ -288,9 +289,40 @@ function curl(method: string, path: string, body?: string) {
                 </div>
             </section>
 
+
+            <section id="face-callback" class="scroll-mt-6 space-y-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">04 · Face device integration</p>
+                    <h2 class="mt-1 text-xl font-semibold">Face Recognition Callback</h2>
+                    <p class="mt-1 text-sm text-slate-500">Pengujian callback perangkat FaceRec melalui endpoint <code>/api/device/access</code>.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-blue-50 px-2.5 py-1 font-mono text-xs font-bold text-blue-700">POST</span><code class="text-sm text-slate-800">/api/device/access</code><span class="text-xs text-slate-500">JSON · operator VerifyPush</span></div>
+                    <div class="mt-4 grid gap-5 lg:grid-cols-2">
+                        <div class="space-y-3">
+                            <h3 class="text-sm font-semibold">Callback parameters</h3>
+                            <div class="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-600">Callback memakai <code>operator=VerifyPush</code>. Parameter berikut dipetakan dari object <code>info</code> milik perangkat FaceRec.</div>
+                            <label class="block text-xs text-slate-500">DeviceID <span class="font-semibold text-rose-600">Wajib</span><input v-model="faceDeviceId" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                            <label class="block text-xs text-slate-500">IdCard / Member Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="faceMemberCode" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="block text-xs text-slate-500">VerifyStatus <select v-model="faceVerifyStatus" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800"><option value="1">1 · Berhasil</option><option value="0">0 · Gagal</option></select></label>
+                                <label class="block text-xs text-slate-500">Similarity1 (0–100)<input v-model="faceSimilarity" type="number" min="0" max="100" step="0.001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                            </div>
+                            <p class="text-xs text-slate-500">Similarity minimum default: 80. Nilai di bawah batas akan ditolak.</p>
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="mb-2 flex items-center justify-between"><span class="text-xs font-semibold text-slate-600">Generated JSON body</span><button class="text-xs font-semibold text-emerald-700" @click="copyText('face-callback-json', faceCallbackPayload)">{{ copied === 'face-callback-json' ? 'Tersalin ✓' : 'Salin JSON' }}</button></div><pre class="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-5 text-emerald-800">{{ faceCallbackPayload }}</pre></div>
+                            <button :disabled="faceCallbackLoading || !faceDeviceId.trim() || !faceMemberCode.trim()" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50" @click="sendFaceCallback">{{ faceCallbackLoading ? 'Mengirim…' : '▶ Send callback' }}</button>
+                        </div>
+                        <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
+                            <div class="flex items-center justify-between border-b border-slate-200 p-3"><strong class="text-sm">Response · Face callback</strong><span v-if="faceCallbackResult.status" class="font-mono text-xs" :class="faceCallbackResult.status < 300 ? 'text-emerald-700' : 'text-rose-700'">HTTP {{ faceCallbackResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
+                            <div class="p-3"><p class="mb-2 text-xs text-slate-500">Body · {{ faceCallbackResult.elapsed ?? '—' }} ms</p><pre class="min-h-56 overflow-auto whitespace-pre-wrap break-all text-xs leading-5 text-emerald-800">{{ faceCallbackResult.body || 'Belum ada response.' }}</pre><p v-if="faceCallbackResult.error" class="mt-2 text-xs text-rose-700">{{ faceCallbackResult.error }}</p><pre v-if="faceCallbackResult.headers" class="mt-3 text-xs text-slate-500">{{ faceCallbackResult.headers }}</pre></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <section id="midtrans" class="scroll-mt-6 space-y-5">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">04 · Payment gateway</p>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">05 · Payment gateway</p>
                     <h2 class="mt-1 text-xl font-semibold">Midtrans API</h2>
                     <p class="mt-1 text-sm text-slate-500">Dokumentasi endpoint Midtrans secara terpisah. URL Sandbox dan Production dicantumkan langsung di setiap endpoint.</p>
                 </div>
