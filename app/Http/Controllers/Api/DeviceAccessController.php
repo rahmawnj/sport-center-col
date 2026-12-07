@@ -263,8 +263,12 @@ class DeviceAccessController extends Controller
         $actualServerReceivedAt = now();
         $hasDeviceTimestamp = ! $isFaceCallback
             && ($request->filled('test_date') || $request->filled('test_time'));
-        $effectiveDate = $request->input('test_date', $actualServerReceivedAt->toDateString());
-        $effectiveTime = $request->input('test_time', $actualServerReceivedAt->format('H:i:s'));
+        $effectiveDate = $request->filled('test_date')
+            ? $request->input('test_date')
+            : $actualServerReceivedAt->toDateString();
+        $effectiveTime = $request->filled('test_time')
+            ? $request->input('test_time')
+            : $actualServerReceivedAt->format('H:i:s');
         $now = $hasDeviceTimestamp
             ? Carbon::parse($effectiveDate.' '.$effectiveTime, config('app.timezone'))
             : $actualServerReceivedAt->copy();
@@ -375,8 +379,8 @@ class DeviceAccessController extends Controller
                 && $transaction->booking_status === 'approved'
                 && DB::table('transaction_details')
                     ->where('transaction_id', $transaction->id)
-                    ->where('start_time', '<=', now())
-                    ->where('end_time', '>=', now())
+                    ->where('start_time', '<=', $now)
+                    ->where('end_time', '>=', $now)
                     ->exists()
                 && (! $transaction->device_id || (int) $transaction->device_id === (int) $device->id);
             $customerName = $transaction?->user?->name ?? $transaction?->guest_name;
