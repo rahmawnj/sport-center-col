@@ -258,8 +258,17 @@ class DeviceAccessController extends Controller
             : null;
         $booking = $bookingId ? Booking::query()->with('user')->find($bookingId) : null;
 
+        $now = now();
+        $accessTiming = [
+            'access_date' => null,
+            'access_start_time' => null,
+            'access_end_time' => null,
+            'server_received_at' => $now->toDateTimeString(),
+            'server_timezone' => config('app.timezone'),
+        ];
+        $denialReasons = [];
+
         if ($bookingId !== null) {
-            $now = now();
             $today = today();
             $currentTime = $now->format('H:i:s');
             $bookingDate = $booking?->date?->toDateString();
