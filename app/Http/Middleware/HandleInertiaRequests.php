@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -50,7 +51,7 @@ class HandleInertiaRequests extends Middleware
         }
 
         $impersonator = $request->session()->get('impersonator_id')
-            ? \\App\\Models\\User::query()->with('role')->find($request->session()->get('impersonator_id'))
+            ? User::query()->with('role')->find($request->session()->get('impersonator_id'))
             : null;
 
         if ($user && $user->role?->name === 'Member') {
