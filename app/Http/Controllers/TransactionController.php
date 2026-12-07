@@ -764,9 +764,12 @@ class TransactionController extends Controller
             if ($membership) {
                 $sportId = (int) ($membership->package?->sport_id ?? 0);
                 $accessDevices = Device::query()
-                    ->with('court:id,name')
-                    ->where('sport_id', $sportId)
+                    ->with('court:id,name,sport_id')
                     ->where('status', 'active')
+                    ->where(function ($query) use ($sportId) {
+                        $query->where('sport_id', $sportId)
+                            ->orWhereHas('court', fn ($courtQuery) => $courtQuery->where('sport_id', $sportId));
+                    })
                     ->orderByRaw('court_id IS NULL')
                     ->orderBy('name')
                     ->get(['id', 'sport_id', 'court_id', 'name', 'type', 'device_code', 'status'])
