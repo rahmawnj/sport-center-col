@@ -99,6 +99,7 @@ const memberId = ref<string>('');
 const membershipMemberType = ref<'existing' | 'new'>('existing');
 const activeService = ref<'booking' | 'session' | 'membership' | 'walk_in'>(props.sports[0]?.has_booking ? 'booking' : props.sports[0]?.has_session ? 'session' : props.sports[0]?.has_walk_in ? 'walk_in' : 'membership');
 const walkInDuration = ref(60);
+const walkInStartTime = ref(`${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`);
 const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; courts: { id: number; name: string; price_adjustment: number; is_available: boolean }[]; requires_court: boolean } | null>(null);
 const loadingWalkInQuote = ref(false);
 const classDate = ref(today);
@@ -142,6 +143,8 @@ const form = useForm({
     guest_name: '',
     guest_phone: '',
     duration_minutes: 60,
+    start_mode: 'scheduled' as 'now' | 'scheduled',
+    scheduled_start_time: '',
     source: 'cashier',
     terms_accepted: true,
 });
@@ -404,13 +407,13 @@ watch(memberId, (value) => {
     }
 });
 
-watch([sportId, walkInDuration, activeService], () => {
+watch([sportId, walkInStartTime, walkInDuration, activeService], () => {
     if (typeof window === 'undefined') return;
     walkInQuote.value = null;
     courtId.value = null;
     if (!isWalkIn.value || !activeSport.value) return;
     loadingWalkInQuote.value = true;
-    fetch(`/walk-in/availability?sport_id=${sportId.value}&duration_minutes=${walkInDuration.value}`, { headers: { Accept: 'application/json' } })
+    fetch(`/walk-in/availability?sport_id=${sportId.value}&duration_minutes=${walkInDuration.value}&start_mode=scheduled&scheduled_start_time=${encodeURIComponent(walkInStartTime.value)}`, { headers: { Accept: 'application/json' } })
         .then((response) => {
             if (!response.ok) throw new Error(`Gagal menghitung Walk-in (${response.status})`);
             return response.json();
@@ -553,6 +556,8 @@ function submit() {
         form.class_schedule_id = null;
         form.court_id = walkInQuote.value?.requires_court ? courtId.value : null;
         form.duration_minutes = walkInDuration.value;
+        form.start_mode = 'scheduled';
+        form.scheduled_start_time = walkInStartTime.value;
         form.guest_name = form.customer_name.trim();
         form.guest_phone = '';
         form.payment_status = form.payment_status === 'paid' ? 'paid' : 'pending';
@@ -777,9 +782,18 @@ function formatDate(value: Date) {
                         <Clock class="size-4 text-primary" />
                         <h2 class="font-semibold">Penggunaan fasilitas Walk-in</h2>
                     </div>
-                    <div class="grid gap-2 sm:max-w-xs">
-                        <Label for="cashier-walkin-duration">Durasi penggunaan (menit)</Label>
-                        <Input id="cashier-walkin-duration" v-model.number="walkInDuration" type="number" min="1" max="1440" step="5" />
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="grid gap-2">
+                            <Label for="cashier-walkin-start">Jam mulai</Label>
+                            <Input id="cashier-walkin-start" v-model="walkInStartTime" type="time" required />
+                            <p v-if="form.errors.scheduled_start_time" class="text-xs text-destructive">{{ form.errors.scheduled_start_time }}</p>
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="cashier-walkin-duration">Durasi penggunaan (menit)</Label>
+                            <Input id="cashier-walkin-duration" v-model.number="walkInDuration" type="number" min="60" max="300" step="30" required />
+                            <p class="text-xs text-muted-foreground">Minimal 60 menit, maksimal 300 menit.</p>
+                            <p v-if="form.errors.duration_minutes" class="text-xs text-destructive">{{ form.errors.duration_minutes }}</p>
+                        </div>
                     </div>
                     <div v-if="loadingWalkInQuote" class="flex items-center gap-2 text-sm text-muted-foreground">
                         <Loader2 class="size-4 animate-spin" /> Menghitung tarif dan ketersediaan...
