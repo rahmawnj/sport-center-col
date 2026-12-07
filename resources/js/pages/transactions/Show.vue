@@ -26,6 +26,14 @@ type Props = {
         handled_by_label: string;
         item_name: string;
         details: Detail[];
+        access_devices: Array<{
+            id: number;
+            name: string;
+            type: string | null;
+            device_code: string | null;
+            court_name: string | null;
+            status: string;
+        }>;
     };
 };
 
@@ -203,6 +211,32 @@ function formatDateTime(value: string | null) {
             </section>
 
             <aside class="space-y-6">
+                <section v-if="meta.transactionable_type === 'membership'" class="rounded-2xl border bg-card p-5 shadow-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <h3 class="font-semibold">Device yang bisa diakses</h3>
+                        <span class="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600">
+                            {{ meta.access_devices.length }} tersedia
+                        </span>
+                    </div>
+                    <p class="mt-1 text-xs text-muted-foreground">Daftar perangkat aktif untuk fasilitas membership ini.</p>
+                    <div v-if="meta.access_devices.length" class="mt-4 divide-y">
+                        <div v-for="device in meta.access_devices" :key="device.id" class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold">{{ device.name }}</p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">
+                                    {{ device.court_name || 'Perangkat umum fasilitas' }}
+                                    <span v-if="device.type"> · {{ device.type }}</span>
+                                </p>
+                                <p v-if="device.device_code" class="mt-1 font-mono text-xs text-muted-foreground">{{ device.device_code }}</p>
+                            </div>
+                            <span class="shrink-0 rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-600">Aktif</span>
+                        </div>
+                    </div>
+                    <p v-else class="mt-4 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
+                        Belum ada device aktif yang terhubung ke fasilitas membership ini.
+                    </p>
+                </section>
+
                 <section v-if="meta.qr_code" class="rounded-2xl border bg-card p-5 text-center shadow-sm">
                     <h3 class="font-semibold">{{ meta.transactionable_type === 'membership' ? 'QR Code Member' : 'QR Akses' }}</h3>
                     <p class="mt-1 text-xs text-muted-foreground">{{ meta.transactionable_type === 'membership' ? 'Gunakan QR ini untuk akses sebagai member.' : 'Pindai QR ini untuk akses layanan.' }}</p>
