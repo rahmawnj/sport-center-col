@@ -79,15 +79,15 @@ const confirmSubmit = () => {
                     <div class="mx-auto grid size-14 place-items-center rounded-2xl bg-[#f1f8df] text-2xl text-[#668500]">
                         <i class="fa-solid fa-camera"></i>
                     </div>
-                    <h2 id="photo-notice-title" class="mt-5 text-center text-xl font-black text-[#001428]">Satu langkah sebelum menggunakan fasilitas</h2>
+                    <h2 id="photo-notice-title" class="mt-5 text-center text-xl font-black text-[#001428]">Setelah melakukan pembayaran</h2>
                     <p class="mt-3 text-center text-sm leading-7 text-slate-600">
-                        Setelah proses pendaftaran selesai, silakan datang ke kasir untuk melakukan pengambilan foto wajah. Foto ini akan digunakan untuk verifikasi identitas saat kamu masuk dan menggunakan fasilitas DreamSports.
+                        Silakan datang ke kasir untuk melakukan pengambilan foto wajah. Foto ini akan digunakan untuk verifikasi identitas saat kamu masuk dan menggunakan fasilitas DreamSports.
                     </p>
                     <p class="mt-3 rounded-2xl bg-[#f6f8f2] px-4 py-3 text-center text-xs leading-5 text-slate-500">
                         Pastikan kamu sudah melakukan pengambilan foto di kasir sebelum mulai menggunakan fasilitas.
                     </p>
-                    <button type="button" @click="showPhotoNotice = false" class="mt-6 w-full rounded-full bg-[#a4da01] px-6 py-3.5 font-black text-[#001428] transition hover:bg-[#b8ec24]">
-                        Saya mengerti
+                    <button type="button" @click="confirmSubmit" class="mt-6 w-full rounded-full bg-[#a4da01] px-6 py-3.5 font-black text-[#001428] transition hover:bg-[#b8ec24]">
+                        Saya mengerti, lanjutkan
                     </button>
                 </div>
             </div>
