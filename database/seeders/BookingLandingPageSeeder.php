@@ -24,13 +24,13 @@ class BookingLandingPageSeeder extends Seeder
         DB::transaction(function (): void {
             $sportData = [
                 // has_membership / has_booking / has_session follow each sport's real service model.
-                ['name' => 'Padel', 'slug' => 'padel', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
-                ['name' => 'Billiard', 'slug' => 'billiard', 'online' => false, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
-                ['name' => 'Gym', 'slug' => 'gym', 'online' => false, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
-                ['name' => 'Ice Skating', 'slug' => 'ice-skating', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
-                ['name' => 'Yoga', 'slug' => 'yoga', 'online' => true, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
-                ['name' => 'Pilates', 'slug' => 'pilates', 'online' => true, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
-                ['name' => 'Spinning', 'slug' => 'spinning', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
+                ['name' => 'Padel', 'slug' => 'padel', 'icon' => '🎾', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
+                ['name' => 'Billiard', 'slug' => 'billiard', 'icon' => '🎱', 'online' => false, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
+                ['name' => 'Gym', 'slug' => 'gym', 'icon' => '🏋️', 'online' => false, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
+                ['name' => 'Ice Skating', 'slug' => 'ice-skating', 'icon' => '⛸️', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
+                ['name' => 'Yoga', 'slug' => 'yoga', 'icon' => '🧘', 'online' => true, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
+                ['name' => 'Pilates', 'slug' => 'pilates', 'icon' => '🤸', 'online' => true, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
+                ['name' => 'Spinning', 'slug' => 'spinning', 'icon' => '🚴', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
             ];
 
             // Amenities belong to a room (court), not to the sport itself.
@@ -54,6 +54,7 @@ class BookingLandingPageSeeder extends Seeder
             $sportsBySlug = collect($sportData)->mapWithKeys(function (array $data) {
                 $attributes = [
                     'name' => $data['name'],
+                    'icon' => $data['icon'],
                     'is_bookable_online' => $data['online'],
                     'has_membership' => $data['membership'],
                     'has_booking' => $data['booking'],
