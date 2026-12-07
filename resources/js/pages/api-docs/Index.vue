@@ -138,63 +138,63 @@ function curl(method: string, path: string, body?: string) {
 
 <template>
     <Head title="Sport Center API Documentation" />
-    <main class="min-h-screen bg-slate-950 text-slate-100">
+    <main class="min-h-screen bg-slate-50 text-slate-800">
         <div class="mx-auto flex min-h-screen max-w-[1600px] flex-col lg:flex-row">
-            <aside class="w-full shrink-0 border-b border-white/10 bg-slate-950/95 px-4 py-4 sm:px-6 lg:sticky lg:top-0 lg:h-screen lg:w-56 lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
+            <aside class="w-full shrink-0 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 lg:sticky lg:top-0 lg:h-screen lg:w-56 lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
                 <div class="flex h-full flex-col">
-                    <a href="/dashboard" class="mb-7 inline-flex text-xs text-slate-500 transition hover:text-white">← Dashboard</a>
+                    <a href="/dashboard" class="mb-7 inline-flex text-xs text-slate-500 transition hover:text-slate-900">← Dashboard</a>
                     <div class="mb-8">
-                        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-300">Sport Center</span>
-                        <h1 class="mt-1 text-xl font-bold tracking-tight text-white">API Docs</h1>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Sport Center</span>
+                        <h1 class="mt-1 text-xl font-bold tracking-tight text-slate-900">API Docs</h1>
                         <p class="mt-1 text-xs text-slate-500">Developer reference</p>
                     </div>
-                    <p class="mb-3 hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600 lg:block">On this page</p>
+                    <p class="mb-3 hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 lg:block">On this page</p>
                     <nav class="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible">
-                        <a href="#members" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white" :class="activeSection === 'members' ? 'border-cyan-300 bg-cyan-300/[0.08] text-white' : ''"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">01</span><span>Members</span></a>
-                        <a href="#face-photo" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white" :class="activeSection === 'face-photo' ? 'border-cyan-300 bg-cyan-300/[0.08] text-white' : ''"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">02</span><span>Face Photo</span></a>
-                        <a href="#device-access" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-cyan-300 hover:bg-white/[0.04] hover:text-white" :class="activeSection === 'device-access' ? 'border-cyan-300 bg-cyan-300/[0.08] text-white' : ''"><span class="font-mono text-[10px] text-slate-600 group-hover:text-cyan-300">03</span><span>Device Access</span></a>
-                        <a href="#midtrans" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-violet-300 hover:bg-white/[0.04] hover:text-white" :class="activeSection === 'midtrans' ? 'border-violet-300 bg-violet-300/[0.08] text-white' : ''"><span class="font-mono text-[10px] text-slate-600 group-hover:text-violet-300">04</span><span>Midtrans</span></a>
+                        <a href="#members" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'members' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">01</span><span>Members</span></a>
+                        <a href="#face-photo" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'face-photo' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">02</span><span>Face Photo</span></a>
+                        <a href="#device-access" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'device-access' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">03</span><span>Device Access</span></a>
+                        <a href="#midtrans" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'midtrans' ? 'border-emerald-600 bg-emerald-50 text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">04</span><span>Midtrans</span></a>
                     </nav>
-                    <div class="mt-auto hidden border-t border-white/10 pt-5 text-[11px] leading-5 text-slate-500 lg:block">
-                        <p class="mb-1 uppercase tracking-wider text-slate-600">Base URL</p>
-                        <code class="break-all text-cyan-300">{{ origin || 'http://localhost' }}</code>
-                        <p class="mt-2">REST API <span class="px-1 text-slate-700">·</span> JSON</p>
+                    <div class="mt-auto hidden border-t border-slate-200 pt-5 text-[11px] leading-5 text-slate-500 lg:block">
+                        <p class="mb-1 uppercase tracking-wider text-slate-500">Base URL</p>
+                        <code class="break-all text-emerald-700">{{ origin || 'http://localhost' }}</code>
+                        <p class="mt-2">REST API <span class="px-1 text-slate-400">·</span> JSON</p>
                     </div>
                 </div>
             </aside>
             <div class="min-w-0 flex-1 space-y-8 px-4 py-7 sm:px-6 lg:px-10 lg:py-9">
-            <header class="border-b border-white/10 pb-7">
+            <header class="border-b border-slate-200 pb-7">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-300">DEVELOPER REFERENCE</span>
+                    <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">DEVELOPER REFERENCE</span>
                     <span class="text-xs text-slate-500">Sport Center · REST API</span>
                 </div>
                 <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">API Documentation</h1>
-                <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Referensi endpoint aplikasi dan Midtrans. Setiap endpoint memiliki request editor serta response panel sendiri, jadi hasil pengujian tidak saling menimpa.</p>
+                <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-500">Referensi endpoint aplikasi dan Midtrans. Setiap endpoint memiliki request editor serta response panel sendiri, jadi hasil pengujian tidak saling menimpa.</p>
                 <div class="mt-5 flex flex-wrap gap-2 text-xs">
-                    <span class="rounded-lg bg-white/5 px-3 py-2 text-slate-300">Base URL: <code class="text-cyan-300">{{ origin || 'http://localhost' }}</code></span>
-                    <span class="rounded-lg bg-white/5 px-3 py-2 text-slate-300">Format: JSON</span>
-                    <span class="rounded-lg bg-white/5 px-3 py-2 text-slate-300">API prefix: /api</span>
+                    <span class="rounded-lg bg-slate-100 px-3 py-2 text-slate-400">Base URL: <code class="text-emerald-700">{{ origin || 'http://localhost' }}</code></span>
+                    <span class="rounded-lg bg-slate-100 px-3 py-2 text-slate-400">Format: JSON</span>
+                    <span class="rounded-lg bg-slate-100 px-3 py-2 text-slate-400">API prefix: /api</span>
                 </div>
             </header>
 
             <section id="members" class="scroll-mt-6 space-y-4">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-cyan-300">01 · Members</p>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">01 · Members</p>
                     <h2 class="mt-1 text-xl font-semibold">Get member list</h2>
-                    <p class="mt-1 text-sm text-slate-400">Mengambil daftar member beserta nama dan URL foto wajah untuk integrasi aplikasi face-registration.</p>
+                    <p class="mt-1 text-sm text-slate-500">Mengambil daftar member beserta nama dan URL foto wajah untuk integrasi aplikasi face-registration.</p>
                 </div>
-                <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6">
-                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-emerald-400/10 px-2.5 py-1 font-mono text-xs font-bold text-emerald-300">GET</span><code class="text-sm text-slate-200">/api/members</code><span class="text-xs text-slate-500">Public · JSON response</span></div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-emerald-50 px-2.5 py-1 font-mono text-xs font-bold text-emerald-700">GET</span><code class="text-sm text-slate-800">/api/members</code><span class="text-xs text-slate-500">Public · JSON response</span></div>
                     <div class="mt-4 grid gap-5 lg:grid-cols-2">
                         <div class="space-y-3">
                             <h3 class="text-sm font-semibold">Request</h3>
-                            <p class="text-sm text-slate-400">Tidak membutuhkan query parameter maupun request body.</p>
-                            <div class="rounded-xl bg-slate-950 p-3"><p class="mb-2 text-xs text-slate-500">cURL</p><pre class="overflow-x-auto whitespace-pre-wrap text-xs leading-5 text-emerald-200">{{ curl('GET', '/api/members') }}</pre><button class="mt-3 text-xs text-cyan-300 hover:text-white" @click="copyText('members-curl', curl('GET', '/api/members'))">{{ copied === 'members-curl' ? 'Tersalin ✓' : 'Salin cURL' }}</button></div>
-                            <button :disabled="membersLoading" class="rounded-lg bg-cyan-300 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50" @click="sendMembers">{{ membersLoading ? 'Mengirim…' : '▶ Send request' }}</button>
+                            <p class="text-sm text-slate-500">Tidak membutuhkan query parameter maupun request body.</p>
+                            <div class="rounded-xl bg-slate-50 p-3"><p class="mb-2 text-xs text-slate-500">cURL</p><pre class="overflow-x-auto whitespace-pre-wrap text-xs leading-5 text-emerald-800">{{ curl('GET', '/api/members') }}</pre><button class="mt-3 text-xs text-emerald-700 hover:text-slate-900" @click="copyText('members-curl', curl('GET', '/api/members'))">{{ copied === 'members-curl' ? 'Tersalin ✓' : 'Salin cURL' }}</button></div>
+                            <button :disabled="membersLoading" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50" @click="sendMembers">{{ membersLoading ? 'Mengirim…' : '▶ Send request' }}</button>
                         </div>
-                        <div class="min-w-0 rounded-xl border border-white/10 bg-slate-950/80">
-                            <div class="flex items-center justify-between border-b border-white/10 p-3"><strong class="text-sm">Response · Members</strong><span v-if="membersResult.status" class="font-mono text-xs" :class="membersResult.status < 300 ? 'text-emerald-300' : 'text-rose-300'">HTTP {{ membersResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
-                            <div class="p-3"><p class="mb-2 text-xs text-slate-500">Body · {{ membersResult.elapsed ?? '—' }} ms</p><pre class="min-h-36 overflow-auto whitespace-pre-wrap break-all text-xs leading-5 text-emerald-200">{{ membersResult.body || 'Belum ada response.' }}</pre><p v-if="membersResult.error" class="mt-2 text-xs text-rose-300">{{ membersResult.error }}</p><pre v-if="membersResult.headers" class="mt-3 text-xs text-slate-500">{{ membersResult.headers }}</pre></div>
+                        <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
+                            <div class="flex items-center justify-between border-b border-slate-200 p-3"><strong class="text-sm">Response · Members</strong><span v-if="membersResult.status" class="font-mono text-xs" :class="membersResult.status < 300 ? 'text-emerald-700' : 'text-rose-700'">HTTP {{ membersResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
+                            <div class="p-3"><p class="mb-2 text-xs text-slate-500">Body · {{ membersResult.elapsed ?? '—' }} ms</p><pre class="min-h-36 overflow-auto whitespace-pre-wrap break-all text-xs leading-5 text-emerald-800">{{ membersResult.body || 'Belum ada response.' }}</pre><p v-if="membersResult.error" class="mt-2 text-xs text-rose-700">{{ membersResult.error }}</p><pre v-if="membersResult.headers" class="mt-3 text-xs text-slate-500">{{ membersResult.headers }}</pre></div>
                         </div>
                     </div>
                 </div>
@@ -202,23 +202,23 @@ function curl(method: string, path: string, body?: string) {
 
             <section id="face-photo" class="scroll-mt-6 space-y-4">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-cyan-300">02 · Face registration</p>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">02 · Face registration</p>
                     <h2 class="mt-1 text-xl font-semibold">Upload / replace member face photo</h2>
-                    <p class="mt-1 text-sm text-slate-400">Menyimpan foto wajah member. Foto lama akan diganti dan file sebelumnya dihapus jika upload berhasil.</p>
+                    <p class="mt-1 text-sm text-slate-500">Menyimpan foto wajah member. Foto lama akan diganti dan file sebelumnya dihapus jika upload berhasil.</p>
                 </div>
-                <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6">
-                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-sky-400/10 px-2.5 py-1 font-mono text-xs font-bold text-sky-300">POST</span><code class="text-sm text-slate-200">/api/members/{member}/face-photo</code><span class="text-xs text-slate-500">Multipart form-data · Throttle 10/min</span></div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-blue-50 px-2.5 py-1 font-mono text-xs font-bold text-blue-700">POST</span><code class="text-sm text-slate-800">/api/members/{member}/face-photo</code><span class="text-xs text-slate-500">Multipart form-data · Throttle 10/min</span></div>
                     <div class="mt-4 grid gap-5 lg:grid-cols-2">
                         <div class="space-y-3">
                             <h3 class="text-sm font-semibold">Path parameter</h3>
-                            <label class="block text-sm text-slate-300">member ID<input v-model="memberId" type="text" class="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 font-mono text-sm outline-none focus:border-cyan-300" placeholder="1"></label>
-                            <label class="block text-sm text-slate-300">photo · JPEG / JPG / PNG · Maks. 10 MB<input ref="faceFileInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="mt-2 block w-full rounded-lg border border-white/10 bg-slate-950 p-2 text-xs text-slate-300" @change="onFaceFile"></label>
-                            <div class="rounded-lg bg-slate-950 p-3 text-xs leading-5 text-slate-400">Field form-data: <code class="text-cyan-200">photo</code> (file). Tidak perlu mengatur Content-Type manual, browser akan membuat multipart boundary.</div>
-                            <button :disabled="faceLoading || !memberId.trim()" class="rounded-lg bg-cyan-300 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50" @click="sendFacePhoto">{{ faceLoading ? 'Mengupload…' : '▶ Upload face photo' }}</button>
+                            <label class="block text-sm text-slate-400">member ID<input v-model="memberId" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm outline-none focus:border-emerald-600" placeholder="1"></label>
+                            <label class="block text-sm text-slate-400">photo · JPEG / JPG / PNG · Maks. 10 MB<input ref="faceFileInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="mt-2 block w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs text-slate-400" @change="onFaceFile"></label>
+                            <div class="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">Field form-data: <code class="text-emerald-700">photo</code> (file). Tidak perlu mengatur Content-Type manual, browser akan membuat multipart boundary.</div>
+                            <button :disabled="faceLoading || !memberId.trim()" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50" @click="sendFacePhoto">{{ faceLoading ? 'Mengupload…' : '▶ Upload face photo' }}</button>
                         </div>
-                        <div class="min-w-0 rounded-xl border border-white/10 bg-slate-950/80">
-                            <div class="flex items-center justify-between border-b border-white/10 p-3"><strong class="text-sm">Response · Face photo</strong><span v-if="faceResult.status" class="font-mono text-xs" :class="faceResult.status < 300 ? 'text-emerald-300' : 'text-rose-300'">HTTP {{ faceResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
-                            <div class="p-3"><p class="mb-2 text-xs text-slate-500">Body · {{ faceResult.elapsed ?? '—' }} ms</p><pre class="min-h-36 overflow-auto whitespace-pre-wrap break-all text-xs leading-5 text-emerald-200">{{ faceResult.body || 'Belum ada response.' }}</pre><p v-if="faceResult.error" class="mt-2 text-xs text-rose-300">{{ faceResult.error }}</p><pre v-if="faceResult.headers" class="mt-3 text-xs text-slate-500">{{ faceResult.headers }}</pre></div>
+                        <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
+                            <div class="flex items-center justify-between border-b border-slate-200 p-3"><strong class="text-sm">Response · Face photo</strong><span v-if="faceResult.status" class="font-mono text-xs" :class="faceResult.status < 300 ? 'text-emerald-700' : 'text-rose-700'">HTTP {{ faceResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
+                            <div class="p-3"><p class="mb-2 text-xs text-slate-500">Body · {{ faceResult.elapsed ?? '—' }} ms</p><pre class="min-h-36 overflow-auto whitespace-pre-wrap break-all text-xs leading-5 text-emerald-800">{{ faceResult.body || 'Belum ada response.' }}</pre><p v-if="faceResult.error" class="mt-2 text-xs text-rose-700">{{ faceResult.error }}</p><pre v-if="faceResult.headers" class="mt-3 text-xs text-slate-500">{{ faceResult.headers }}</pre></div>
                         </div>
                     </div>
                 </div>
@@ -226,24 +226,24 @@ function curl(method: string, path: string, body?: string) {
 
             <section id="device-access" class="scroll-mt-6 space-y-4">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-cyan-300">03 · Gate integration</p>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">03 · Gate integration</p>
                     <h2 class="mt-1 text-xl font-semibold">Device access validation</h2>
-                    <p class="mt-1 text-sm text-slate-400">Satu endpoint untuk validasi member code, QR booking/tiket, dan callback face device.</p>
+                    <p class="mt-1 text-sm text-slate-500">Satu endpoint untuk validasi member code, QR booking/tiket, dan callback face device.</p>
                 </div>
-                <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6">
-                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-sky-400/10 px-2.5 py-1 font-mono text-xs font-bold text-sky-300">POST</span><code class="text-sm text-slate-200">/api/device/access</code><span class="text-xs text-slate-500">JSON · No Laravel throttle</span></div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-blue-50 px-2.5 py-1 font-mono text-xs font-bold text-blue-700">POST</span><code class="text-sm text-slate-800">/api/device/access</code><span class="text-xs text-slate-500">JSON · No Laravel throttle</span></div>
                     <div class="mt-4 grid gap-5 lg:grid-cols-2">
                         <div class="space-y-3">
                             <h3 class="text-sm font-semibold">Request body</h3>
-                            <div class="flex flex-wrap gap-2"><button v-for="item in (['member','qrcode','face'] as const)" :key="item" class="rounded-lg border px-3 py-2 text-xs font-semibold" :class="accessExample === item ? 'border-cyan-300/50 bg-cyan-300/10 text-cyan-200' : 'border-white/10 text-slate-400'" @click="setAccessExample(item)">{{ item === 'member' ? 'Member scan' : item === 'qrcode' ? 'QR booking' : 'Face callback' }}</button></div>
-                            <textarea v-model="accessPayload" spellcheck="false" class="min-h-56 w-full rounded-xl border border-white/10 bg-slate-950 p-3 font-mono text-xs leading-5 text-cyan-100 outline-none focus:border-cyan-300"></textarea>
-                            <p v-if="accessPayloadError" class="text-xs text-rose-300">{{ accessPayloadError }}</p>
-                            <div class="rounded-lg bg-slate-950 p-3 text-xs leading-5 text-slate-400"><strong class="text-slate-300">Field penting</strong><br>Member: device_id, device_type=member, member_code.<br>QR: device_id, device_type=qrcode, scan_code.<br>Face: operator=VerifyPush, info.DeviceID, info.IdCard, info.VerifyStatus, info.Similarity1.</div>
-                            <button :disabled="accessLoading || !!accessPayloadError" class="rounded-lg bg-cyan-300 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
+                            <div class="flex flex-wrap gap-2"><button v-for="item in (['member','qrcode','face'] as const)" :key="item" class="rounded-lg border px-3 py-2 text-xs font-semibold" :class="accessExample === item ? 'border-emerald-600/50 bg-emerald-600/10 text-emerald-700' : 'border-slate-200 text-slate-500'" @click="setAccessExample(item)">{{ item === 'member' ? 'Member scan' : item === 'qrcode' ? 'QR booking' : 'Face callback' }}</button></div>
+                            <textarea v-model="accessPayload" spellcheck="false" class="min-h-56 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-5 text-emerald-800 outline-none focus:border-emerald-600"></textarea>
+                            <p v-if="accessPayloadError" class="text-xs text-rose-700">{{ accessPayloadError }}</p>
+                            <div class="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500"><strong class="text-slate-400">Field penting</strong><br>Member: device_id, device_type=member, member_code.<br>QR: device_id, device_type=qrcode, scan_code.<br>Face: operator=VerifyPush, info.DeviceID, info.IdCard, info.VerifyStatus, info.Similarity1.</div>
+                            <button :disabled="accessLoading || !!accessPayloadError" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
                         </div>
-                        <div class="min-w-0 rounded-xl border border-white/10 bg-slate-950/80">
-                            <div class="flex items-center justify-between border-b border-white/10 p-3"><strong class="text-sm">Response · Device access</strong><span v-if="accessResult.status" class="font-mono text-xs" :class="accessResult.status < 300 ? 'text-emerald-300' : 'text-rose-300'">HTTP {{ accessResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
-                            <div class="p-3"><p class="mb-2 text-xs text-slate-500">Body · {{ accessResult.elapsed ?? '—' }} ms</p><pre class="min-h-56 overflow-auto whitespace-pre-wrap break-all text-xs leading-5 text-emerald-200">{{ accessResult.body || 'Belum ada response.' }}</pre><p v-if="accessResult.error" class="mt-2 text-xs text-rose-300">{{ accessResult.error }}</p><pre v-if="accessResult.headers" class="mt-3 text-xs text-slate-500">{{ accessResult.headers }}</pre><p class="mt-3 text-xs leading-5 text-slate-500">HTTP 200 dengan allowed=false berarti request valid, tetapi akses ditolak oleh aturan aplikasi. HTTP 422 berarti validasi payload gagal.</p></div>
+                        <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
+                            <div class="flex items-center justify-between border-b border-slate-200 p-3"><strong class="text-sm">Response · Device access</strong><span v-if="accessResult.status" class="font-mono text-xs" :class="accessResult.status < 300 ? 'text-emerald-700' : 'text-rose-700'">HTTP {{ accessResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
+                            <div class="p-3"><p class="mb-2 text-xs text-slate-500">Body · {{ accessResult.elapsed ?? '—' }} ms</p><pre class="min-h-56 overflow-auto whitespace-pre-wrap break-all text-xs leading-5 text-emerald-800">{{ accessResult.body || 'Belum ada response.' }}</pre><p v-if="accessResult.error" class="mt-2 text-xs text-rose-700">{{ accessResult.error }}</p><pre v-if="accessResult.headers" class="mt-3 text-xs text-slate-500">{{ accessResult.headers }}</pre><p class="mt-3 text-xs leading-5 text-slate-500">HTTP 200 dengan allowed=false berarti request valid, tetapi akses ditolak oleh aturan aplikasi. HTTP 422 berarti validasi payload gagal.</p></div>
                         </div>
                     </div>
                 </div>
@@ -251,29 +251,29 @@ function curl(method: string, path: string, body?: string) {
 
             <section id="midtrans" class="scroll-mt-6 space-y-5">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-violet-300">04 · Payment gateway</p>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">04 · Payment gateway</p>
                     <h2 class="mt-1 text-xl font-semibold">Midtrans API</h2>
-                    <p class="mt-1 text-sm text-slate-400">Dokumentasi endpoint Midtrans secara terpisah. URL Sandbox dan Production dicantumkan langsung di setiap endpoint.</p>
+                    <p class="mt-1 text-sm text-slate-500">Dokumentasi endpoint Midtrans secara terpisah. URL Sandbox dan Production dicantumkan langsung di setiap endpoint.</p>
                 </div>
 
-                <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-emerald-400/10 px-2.5 py-1 font-mono text-xs font-bold text-emerald-300">GET</span><h3 class="text-base font-semibold">Get Transaction Status</h3></div>
-                    <p class="text-sm text-slate-400">Memeriksa status pembayaran berdasarkan Order ID.</p>
+                <article class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-emerald-50 px-2.5 py-1 font-mono text-xs font-bold text-emerald-700">GET</span><h3 class="text-base font-semibold">Get Transaction Status</h3></div>
+                    <p class="text-sm text-slate-500">Memeriksa status pembayaran berdasarkan Order ID.</p>
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Sandbox URL</p><code class="break-all text-xs text-cyan-200">https://api.sandbox.midtrans.com/v2/{order_id}/status</code></div>
-                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Production URL</p><code class="break-all text-xs text-cyan-200">https://api.midtrans.com/v2/{order_id}/status</code></div>
+                        <div class="rounded-lg bg-slate-50 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Sandbox URL</p><code class="break-all text-xs text-emerald-700">https://api.sandbox.midtrans.com/v2/{order_id}/status</code></div>
+                        <div class="rounded-lg bg-slate-50 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Production URL</p><code class="break-all text-xs text-emerald-700">https://api.midtrans.com/v2/{order_id}/status</code></div>
                     </div>
-                    <div class="rounded-lg bg-slate-950 p-3 text-xs leading-5 text-slate-400">Authentication: HTTP Basic Auth. Username adalah Server Key Midtrans, password kosong. Ganti <code class="text-cyan-200">{order_id}</code> dengan Order ID transaksi.</div>
+                    <div class="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">Authentication: HTTP Basic Auth. Username adalah Server Key Midtrans, password kosong. Ganti <code class="text-emerald-700">{order_id}</code> dengan Order ID transaksi.</div>
                 </article>
 
-                <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-sky-400/10 px-2.5 py-1 font-mono text-xs font-bold text-sky-300">POST</span><h3 class="text-base font-semibold">Create Virtual Account</h3></div>
-                    <p class="text-sm text-slate-400">Membuat pembayaran melalui transfer bank/Virtual Account.</p>
+                <article class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-blue-50 px-2.5 py-1 font-mono text-xs font-bold text-blue-700">POST</span><h3 class="text-base font-semibold">Create Virtual Account</h3></div>
+                    <p class="text-sm text-slate-500">Membuat pembayaran melalui transfer bank/Virtual Account.</p>
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Sandbox URL</p><code class="break-all text-xs text-cyan-200">https://api.sandbox.midtrans.com/v2/charge</code></div>
-                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Production URL</p><code class="break-all text-xs text-cyan-200">https://api.midtrans.com/v2/charge</code></div>
+                        <div class="rounded-lg bg-slate-50 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Sandbox URL</p><code class="break-all text-xs text-emerald-700">https://api.sandbox.midtrans.com/v2/charge</code></div>
+                        <div class="rounded-lg bg-slate-50 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Production URL</p><code class="break-all text-xs text-emerald-700">https://api.midtrans.com/v2/charge</code></div>
                     </div>
-                    <div class="rounded-lg bg-slate-950 p-3"><p class="mb-2 text-xs text-slate-500">Request body · JSON</p><pre class="overflow-x-auto text-xs leading-5 text-emerald-200">{
+                    <div class="rounded-lg bg-slate-50 p-3"><p class="mb-2 text-xs text-slate-500">Request body · JSON</p><pre class="overflow-x-auto text-xs leading-5 text-emerald-800">{
   "payment_type": "bank_transfer",
   "transaction_details": {
     "order_id": "ORDER-VA-001",
@@ -286,14 +286,14 @@ function curl(method: string, path: string, body?: string) {
                     <p class="text-xs leading-5 text-slate-500">Authentication menggunakan Server Key melalui HTTP Basic Auth. Server Key hanya boleh digunakan di backend, jangan ditanam di frontend.</p>
                 </article>
 
-                <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-sky-400/10 px-2.5 py-1 font-mono text-xs font-bold text-sky-300">POST</span><h3 class="text-base font-semibold">Create QRIS Charge</h3></div>
-                    <p class="text-sm text-slate-400">Membuat transaksi pembayaran QRIS melalui Midtrans.</p>
+                <article class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-blue-50 px-2.5 py-1 font-mono text-xs font-bold text-blue-700">POST</span><h3 class="text-base font-semibold">Create QRIS Charge</h3></div>
+                    <p class="text-sm text-slate-500">Membuat transaksi pembayaran QRIS melalui Midtrans.</p>
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Sandbox URL</p><code class="break-all text-xs text-cyan-200">https://api.sandbox.midtrans.com/v2/charge</code></div>
-                        <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Production URL</p><code class="break-all text-xs text-cyan-200">https://api.midtrans.com/v2/charge</code></div>
+                        <div class="rounded-lg bg-slate-50 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Sandbox URL</p><code class="break-all text-xs text-emerald-700">https://api.sandbox.midtrans.com/v2/charge</code></div>
+                        <div class="rounded-lg bg-slate-50 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Production URL</p><code class="break-all text-xs text-emerald-700">https://api.midtrans.com/v2/charge</code></div>
                     </div>
-                    <div class="rounded-lg bg-slate-950 p-3"><p class="mb-2 text-xs text-slate-500">Request body · JSON</p><pre class="overflow-x-auto text-xs leading-5 text-emerald-200">{
+                    <div class="rounded-lg bg-slate-50 p-3"><p class="mb-2 text-xs text-slate-500">Request body · JSON</p><pre class="overflow-x-auto text-xs leading-5 text-emerald-800">{
   "payment_type": "qris",
   "transaction_details": {
     "order_id": "ORDER-QRIS-001",
@@ -306,40 +306,40 @@ function curl(method: string, path: string, body?: string) {
                     <p class="text-xs leading-5 text-slate-500">Authentication menggunakan Server Key melalui HTTP Basic Auth. Pastikan Order ID unik untuk setiap transaksi.</p>
                 </article>
 
-                <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 space-y-4">
-                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-amber-400/10 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">POST</span><h3 class="text-base font-semibold">Payment Notification Callback</h3></div>                    <div class="mt-5 border-t border-white/10 pt-5">
+                <article class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-amber-50 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">POST</span><h3 class="text-base font-semibold">Payment Notification Callback</h3></div>                    <div class="mt-5 border-t border-slate-200 pt-5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h4 class="text-sm font-semibold text-white">Local callback simulator</h4>
-                                <p class="mt-1 text-xs leading-5 text-slate-400">Kirim simulasi notifikasi ke handler callback aplikasi. Hanya aktif pada environment local/testing.</p>
+                                <h4 class="text-sm font-semibold text-slate-900">Local callback simulator</h4>
+                                <p class="mt-1 text-xs leading-5 text-slate-500">Kirim simulasi notifikasi ke handler callback aplikasi. Hanya aktif pada environment local/testing.</p>
                             </div>
-                            <span class="rounded-md bg-amber-300/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-200">Development only</span>
+                            <span class="rounded-md bg-amber-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-800">Development only</span>
                         </div>
                         <div class="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                             <div class="space-y-3">
-                                <label class="block text-xs text-slate-300">Order ID / Invoice
-                                    <input id="midtrans-order-id" v-model="midtransOrderId" type="text" placeholder="Contoh: INV20261204123456ABCD" class="mt-1 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2.5 font-mono text-xs text-white outline-none focus:border-violet-300">
+                                <label class="block text-xs text-slate-400">Order ID / Invoice
+                                    <input id="midtrans-order-id" v-model="midtransOrderId" type="text" placeholder="Contoh: INV20261204123456ABCD" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-xs text-slate-900 outline-none focus:border-emerald-600">
                                 </label>
                                 <div class="flex flex-wrap gap-2">
-                                    <button v-for="status in ['settlement', 'pending', 'cancel', 'expire', 'deny']" :key="status" :disabled="midtransLoading" class="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-violet-300 hover:text-white disabled:opacity-50" @click="sendMidtransSimulation(midtransOrderId.trim(), status)">{{ status }}</button>
+                                    <button v-for="status in ['settlement', 'pending', 'cancel', 'expire', 'deny']" :key="status" :disabled="midtransLoading" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-400 transition hover:border-emerald-600 hover:text-slate-900 disabled:opacity-50" @click="sendMidtransSimulation(midtransOrderId.trim(), status)">{{ status }}</button>
                                 </div>
                                 <p class="text-[11px] leading-5 text-slate-500">Simulator membuat signature di backend memakai Server Key dari konfigurasi aplikasi, lalu menjalankan handler callback yang sama dengan notifikasi Midtrans.</p>
                             </div>
-                            <div class="min-w-0 rounded-xl border border-white/10 bg-slate-950/80">
-                                <div class="flex items-center justify-between border-b border-white/10 p-3"><strong class="text-xs">Simulator response</strong><span v-if="midtransResult.status" class="font-mono text-xs" :class="midtransResult.status < 300 ? 'text-emerald-300' : 'text-rose-300'">HTTP {{ midtransResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
-                                <div class="p-3"><p class="mb-2 text-[10px] text-slate-500">Body · {{ midtransResult.elapsed ?? '—' }} ms</p><pre class="max-h-72 min-h-24 overflow-auto whitespace-pre-wrap break-all text-[11px] leading-5 text-emerald-200">{{ midtransResult.body || 'Belum ada response.' }}</pre><p v-if="midtransResult.error" class="mt-2 text-xs text-rose-300">{{ midtransResult.error }}</p></div>
+                            <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
+                                <div class="flex items-center justify-between border-b border-slate-200 p-3"><strong class="text-xs">Simulator response</strong><span v-if="midtransResult.status" class="font-mono text-xs" :class="midtransResult.status < 300 ? 'text-emerald-700' : 'text-rose-700'">HTTP {{ midtransResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
+                                <div class="p-3"><p class="mb-2 text-[10px] text-slate-500">Body · {{ midtransResult.elapsed ?? '—' }} ms</p><pre class="max-h-72 min-h-24 overflow-auto whitespace-pre-wrap break-all text-[11px] leading-5 text-emerald-800">{{ midtransResult.body || 'Belum ada response.' }}</pre><p v-if="midtransResult.error" class="mt-2 text-xs text-rose-700">{{ midtransResult.error }}</p></div>
                             </div>
                         </div>
                     </div>
 
-                    <p class="text-sm text-slate-400">URL callback milik aplikasi Sport Center yang didaftarkan pada konfigurasi Payment Notification URL di dashboard Midtrans. Midtrans mengirim notifikasi status transaksi ke endpoint ini.</p>
-                    <div class="rounded-lg bg-slate-950 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Application callback URL</p><code class="break-all text-xs text-cyan-200">{{ origin || 'https://your-domain.com' }}/payments/midtrans/notification</code></div>
+                    <p class="text-sm text-slate-500">URL callback milik aplikasi Sport Center yang didaftarkan pada konfigurasi Payment Notification URL di dashboard Midtrans. Midtrans mengirim notifikasi status transaksi ke endpoint ini.</p>
+                    <div class="rounded-lg bg-slate-50 p-3"><p class="mb-1 text-[10px] uppercase tracking-wider text-slate-500">Application callback URL</p><code class="break-all text-xs text-emerald-700">{{ origin || 'https://your-domain.com' }}/payments/midtrans/notification</code></div>
                     <p class="text-xs leading-5 text-slate-500">Method: POST · Content-Type: application/json. Endpoint ini memverifikasi signature_key sebelum memperbarui status pembayaran. Gunakan URL domain publik HTTPS saat konfigurasi di Midtrans, bukan localhost.</p>
                 </article>
-                <p class="rounded-lg border border-amber-300/20 bg-amber-300/[0.04] p-3 text-xs leading-5 text-amber-100/80">Catatan keamanan: jangan pernah mengirim Server Key dari browser atau menyimpan Server Key di source code frontend. Request ke API Midtrans harus dilakukan dari backend.</p>
+                <p class="rounded-lg border border-amber-300/20 bg-amber-50 p-3 text-xs leading-5 text-amber-800">Catatan keamanan: jangan pernah mengirim Server Key dari browser atau menyimpan Server Key di source code frontend. Request ke API Midtrans harus dilakukan dari backend.</p>
             </section>
 
-            <footer class="border-t border-white/10 pt-5 text-xs leading-5 text-slate-500">Sport Center API Reference · Endpoint yang ditampilkan mengikuti route API yang saat ini terdaftar. Jaga data member, foto, dan kredensial pembayaran saat melakukan pengujian.</footer>
+            <footer class="border-t border-slate-200 pt-5 text-xs leading-5 text-slate-500">Sport Center API Reference · Endpoint yang ditampilkan mengikuti route API yang saat ini terdaftar. Jaga data member, foto, dan kredensial pembayaran saat melakukan pengujian.</footer>
             </div>
         </div>
     </main>
