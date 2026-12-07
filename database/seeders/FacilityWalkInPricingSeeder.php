@@ -125,7 +125,7 @@ class FacilityWalkInPricingSeeder extends Seeder
                                 ],
                                 [
                                     'price' => $isWeekend ? $period['weekend'] : $period['weekday'],
-                                    'min_duration_minutes' => 60,
+                                    'min_duration_minutes' => 30,
                                     'duration_threshold_minutes' => null,
                                     'max_duration_minutes' => null,
                                     'discount_type' => null,
