@@ -446,6 +446,8 @@ class DeviceAccessController extends Controller
 
     private function activeMembership(User $user, Device $device): ?UserMembership
     {
+        // Membership mengikuti sport, bukan device tertentu. Sport dapat berasal
+        // langsung dari device atau dari court tempat device dipasang.
         $deviceSportId = $device->sport_id ?: $device->court?->sport_id;
 
         if (! $deviceSportId) {
@@ -453,10 +455,13 @@ class DeviceAccessController extends Controller
         }
 
         return $user->userMemberships()
+            ->with('package.sport:id,name')
             ->where('status', 'active')
             ->whereDate('start_date', '<=', today())
             ->whereDate('end_date', '>=', today())
-            ->whereHas('package', fn ($query) => $query->where('sport_id', $deviceSportId))
+            ->whereHas('package', fn ($query) => $query
+                ->where('sport_id', $deviceSportId)
+                ->where('type', 'membership'))
             ->latest('end_date')
             ->first();
     }
