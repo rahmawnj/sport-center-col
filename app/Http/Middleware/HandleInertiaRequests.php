@@ -49,6 +49,10 @@ class HandleInertiaRequests extends Middleware
             unset($authUser['image_profile']);
         }
 
+        $impersonator = $request->session()->get('impersonator_id')
+            ? \\App\\Models\\User::query()->with('role')->find($request->session()->get('impersonator_id'))
+            : null;
+
         if ($user && $user->role?->name === 'Member') {
             $memberCode = $user->loadMissing('memberProfile')->memberProfile?->member_code;
         }
@@ -59,6 +63,11 @@ class HandleInertiaRequests extends Middleware
             'memberCode' => $memberCode,
             'auth' => [
                 'user' => $authUser,
+                'impersonation' => $impersonator ? [
+                    'active' => true,
+                    'original_user_name' => $impersonator->name,
+                    'original_user_role' => $impersonator->role?->name,
+                ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
