@@ -12,6 +12,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserMembership;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -209,8 +210,8 @@ class DeviceAccessController extends Controller
             $schedule = $participant?->schedule;
             $classSportId = $schedule?->sportClass?->sport_id;
             $sessionDate = $participant?->session_date?->toDateString();
-            $startAt = $schedule && $sessionDate ? \\Illuminate\\Support\\Carbon::parse($sessionDate.' '.$schedule->start_time) : null;
-            $endAt = $schedule && $sessionDate ? \\Illuminate\\Support\\Carbon::parse($sessionDate.' '.$schedule->end_time) : null;
+            $startAt = $schedule && $sessionDate ? Carbon::parse($sessionDate.' '.$schedule->start_time) : null;
+            $endAt = $schedule && $sessionDate ? Carbon::parse($sessionDate.' '.$schedule->end_time) : null;
             $paymentIsPaid = $transaction?->payment_status === 'fully_paid';
             $participantConfirmed = in_array($participant?->status, ['confirmed', 'attended'], true);
             $scheduleMatchesDevice = $classSportId && (int) $device->sport_id === (int) $classSportId;
