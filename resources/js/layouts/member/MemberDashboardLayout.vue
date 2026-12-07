@@ -4,6 +4,7 @@ import {
     CalendarDays,
     Dumbbell,
     ChevronDown,
+    ArrowLeft,
     CircleUserRound,
     CreditCard,
     QrCode,
@@ -153,7 +154,8 @@ const navigation = [
                                 Profil Saya
                             </Link>
                             <template v-if="(page.props.auth as { impersonation?: { active?: boolean } }).impersonation?.active">
-                                <button type="button" class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-amber-700 transition hover:bg-amber-50" role="menuitem" @click="profileMenuOpen = false; router.post('/impersonation/stop')">
+                                <button type="button" class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50" role="menuitem" @click="profileMenuOpen = false; router.post('/impersonation/stop')">
+                                    <ArrowLeft class="size-[18px] text-slate-500" />
                                     Kembali as Admin
                                 </button>
                             </template>
