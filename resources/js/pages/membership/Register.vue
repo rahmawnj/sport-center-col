@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Selection = {
@@ -14,6 +14,7 @@ type Selection = {
 type CurrentUser = { name: string; email: string } | null;
 
 const props = defineProps<{ selection: Selection; currentUser: CurrentUser }>();
+const showPhotoNotice = ref(true);
 const form = useForm({
     purchase_type: props.selection.purchase_type,
     package_id: props.selection.package?.id ?? null as number | null,
@@ -68,6 +69,23 @@ const submit = () => {
     <Head :title="selection.purchase_type === 'trainer' ? 'Pendaftaran Personal Trainer — DreamSports' : 'Pendaftaran Membership — DreamSports'" />
     <PublicLayout>
         <main class="min-h-screen bg-[#f7f9f3] text-[#001428]">
+            <div v-if="showPhotoNotice" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 px-4 py-8" role="dialog" aria-modal="true" aria-labelledby="photo-notice-title">
+                <div class="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl sm:p-8">
+                    <div class="mx-auto grid size-14 place-items-center rounded-2xl bg-[#f1f8df] text-2xl text-[#668500]">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                    <h2 id="photo-notice-title" class="mt-5 text-center text-xl font-black text-[#001428]">Satu langkah sebelum menggunakan fasilitas</h2>
+                    <p class="mt-3 text-center text-sm leading-7 text-slate-600">
+                        Setelah proses pendaftaran selesai, silakan datang ke kasir untuk melakukan pengambilan foto wajah. Foto ini akan digunakan untuk verifikasi identitas saat kamu masuk dan menggunakan fasilitas DreamSports.
+                    </p>
+                    <p class="mt-3 rounded-2xl bg-[#f6f8f2] px-4 py-3 text-center text-xs leading-5 text-slate-500">
+                        Pastikan kamu sudah melakukan pengambilan foto di kasir sebelum mulai menggunakan fasilitas.
+                    </p>
+                    <button type="button" @click="showPhotoNotice = false" class="mt-6 w-full rounded-full bg-[#a4da01] px-6 py-3.5 font-black text-[#001428] transition hover:bg-[#b8ec24]">
+                        Saya mengerti
+                    </button>
+                </div>
+            </div>
             <section class="bg-[#001428] px-5 py-12 text-white sm:py-16">
                 <div class="mx-auto max-w-5xl">
                     <Link href="/membership#pilih-paket" class="inline-flex items-center gap-2 text-sm font-bold text-slate-300 transition hover:text-[#b7e934]"><i class="fa-solid fa-arrow-left"></i> Kembali ke homepage</Link>
