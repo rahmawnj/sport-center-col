@@ -23,9 +23,9 @@ const accessDeviceId = ref('DEVICE_CODE');
 const accessMemberCode = ref('MEMBER_CODE');
 const accessScanCode = ref('BK-000001');
 const walkinDeviceId = ref('DEVICE_CODE');
-const walkinScanCode = ref('WALKIN-000001');
+const walkinScanCode = ref('INV20261207123456WALK');
 const classDeviceId = ref('DEVICE_CODE');
-const classScanCode = ref('CLASS-000001');
+const classScanCode = ref('INV20261207123456CLS');
 const faceCallbackResult = ref<ApiResult>(emptyResult());
 const faceCallbackLoading = ref(false);
 const faceDeviceId = ref('DEVICE_CODE');
@@ -277,15 +277,14 @@ function curl(method: string, path: string, body?: string) {
                             </template>
 
                             <template v-else>
-                                <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">Mode simulasi dokumentasi. Backend <code>/api/device/access</code> saat ini belum mendukung validasi QR Walk-in maupun QR Sesi Kelas. JSON dapat dilihat dan disalin, tetapi request belum bisa dikirim.</div>
+                                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600">Mode simulasi dokumentasi. Scan Code menggunakan <code>invoice_number</code> transaksi. Walk-in akan memulai sesi saat QR valid dipindai, sedangkan Sesi Kelas hanya diterima pada jadwal yang aktif dan sudah dibayar.</div>
                                 <label v-if="accessExample === 'walkin'" class="block text-xs text-slate-500">Device ID / Device Code<input v-model="walkinDeviceId" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                                 <label v-else class="block text-xs text-slate-500">Device ID / Device Code<input v-model="classDeviceId" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
-                                <label v-if="accessExample === 'walkin'" class="block text-xs text-slate-500">Walk-in QR / Scan Code<input v-model="walkinScanCode" type="text" placeholder="WALKIN-000001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
-                                <label v-else class="block text-xs text-slate-500">Sesi Kelas QR / Scan Code<input v-model="classScanCode" type="text" placeholder="CLASS-000001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                                <label v-if="accessExample === 'walkin'" class="block text-xs text-slate-500">Walk-in QR / Scan Code<input v-model="walkinScanCode" type="text" placeholder="INV20261207123456WALK" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                                <label v-else class="block text-xs text-slate-500">Sesi Kelas QR / Scan Code<input v-model="classScanCode" type="text" placeholder="INV20261207123456CLS" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                             </template>
                             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="mb-2 flex items-center justify-between"><span class="text-xs font-semibold text-slate-600">Generated JSON body</span><button class="text-xs font-semibold text-emerald-700" @click="copyText('access-json', accessPayload)">{{ copied === 'access-json' ? 'Tersalin ✓' : 'Salin JSON' }}</button></div><pre class="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-5 text-emerald-800">{{ accessPayload }}</pre></div>
-                            <button v-if="['member', 'qrcode'].includes(accessExample)" :disabled="accessLoading || (accessExample === 'member' ? !accessDeviceId.trim() || !accessMemberCode.trim() : !accessDeviceId.trim() || !accessScanCode.trim())" class="rounded-lg bg-[#a4da01] px-4 py-2.5 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
-                            <span v-else class="inline-flex rounded-lg bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-500">Backend belum tersedia</span>
+                            <button :disabled="accessLoading || (accessExample === 'member' ? !accessDeviceId.trim() || !accessMemberCode.trim() : accessExample === 'qrcode' ? !accessDeviceId.trim() || !accessScanCode.trim() : accessExample === 'walkin' ? !walkinDeviceId.trim() || !walkinScanCode.trim() : !classDeviceId.trim() || !classScanCode.trim())" class="rounded-lg bg-[#a4da01] px-4 py-2.5 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
                         </div>
                         <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
                             <div class="flex items-center justify-between border-b border-slate-200 p-3"><strong class="text-sm">Response · Device access</strong><span v-if="accessResult.status" class="font-mono text-xs" :class="accessResult.status < 300 ? 'text-emerald-700' : 'text-rose-700'">HTTP {{ accessResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
