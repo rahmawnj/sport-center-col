@@ -706,6 +706,7 @@ class TransactionController extends Controller
         $transaction->load(['inputBy:id,name', 'handledBy:id,name', 'sessionParticipants.schedule.sportClass.sport', 'sessionParticipants.schedule.trainer']);
         $details = [];
         $itemName = 'Transaksi';
+        $accessDevices = collect();
 
         if ($transaction->transactionable_type === 'booking') {
             // Booking menyimpan ID-nya di kode BK-xxxx pada invoice transaksi.
@@ -761,6 +762,22 @@ class TransactionController extends Controller
                 ->first();
 
             if ($membership) {
+                $sportId = (int) ($membership->package?->sport_id ?? 0);
+                $accessDevices = Device::query()
+                    ->with('court:id,name')
+                    ->where('sport_id', $sportId)
+                    ->where('status', 'active')
+                    ->orderByRaw('court_id IS NULL')
+                    ->orderBy('name')
+                    ->get(['id', 'sport_id', 'court_id', 'name', 'type', 'device_code', 'status'])
+                    ->map(fn (Device $device) => [
+                        'id' => $device->id,
+                        'name' => $device->name,
+                        'type' => $device->type,
+                        'device_code' => $device->device_code,
+                        'court_name' => $device->court?->name,
+                        'status' => $device->status,
+                    ])->values();
                 $itemName = 'Membership';
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Membership'],
@@ -909,6 +926,7 @@ class TransactionController extends Controller
                 'handled_by_label' => $transaction->handledBy?->name ?? ($transaction->handled_by_automatic ? 'Otomatis (System)' : 'Akun dihapus'),
                 'item_name' => $itemName,
                 'details' => $details,
+                'access_devices' => $accessDevices,
             ],
         ]);
     }
