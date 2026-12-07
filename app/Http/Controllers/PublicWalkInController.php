@@ -603,7 +603,7 @@ class PublicWalkInController extends Controller
             throw ValidationException::withMessages(['start_time' => 'Jam transaksi berada di luar jam tarif Walk-in.']);
         }
 
-        $minimum = (int) ($startRule->min_duration_minutes ?? 60);
+        $minimum = 30;
         if ($durationMinutes < $minimum) {
             throw ValidationException::withMessages(['duration_minutes' => 'Durasi minimum untuk tarif ini adalah '.$minimum.' menit.']);
         }
