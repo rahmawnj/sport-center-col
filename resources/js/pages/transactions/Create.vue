@@ -187,13 +187,11 @@ const activeServices = computed(() => {
     ];
 });
 const visiblePackages = computed(() => {
-    if (activeService.value === 'membership') {
-        return activeSport.value?.packages.filter((item) => item.type === 'membership') ?? [];
-    }
-    if (activeService.value === 'session') {
-        return activeSport.value?.packages.filter((item) => item.type === 'entry') ?? [];
-    }
-    return [];
+    // Paket hanya ditampilkan untuk transaksi Membership.
+    // Sesi/Kelas menggunakan pilihan kelas dan jadwal, bukan kartu paket.
+    if (activeService.value !== 'membership') return [];
+
+    return activeSport.value?.packages.filter((item) => item.type === 'membership') ?? [];
 });
 const participantNames = computed(() => [form.customer_name.trim() || 'Umum']);
 const classOptions = computed(() => {
