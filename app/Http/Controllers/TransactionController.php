@@ -722,6 +722,7 @@ class TransactionController extends Controller
                     ['label' => 'Jenis pesanan', 'value' => 'Booking lapangan'],
                     ['label' => 'Fasilitas / olahraga', 'value' => $booking->court?->sport?->name ?? 'Belum ditentukan'],
                     ['label' => 'Lapangan', 'value' => $booking->court?->name ?? 'Belum ditentukan'],
+                    ['label' => 'Device ID', 'value' => (string) ($booking->device_id ?? Device::forCourt($booking->court_id)?->id ?? 'Belum terhubung')],
                     ['label' => 'Tanggal bermain', 'value' => $booking->date?->translatedFormat('l, d F Y')],
                     ['label' => 'Jam bermain', 'value' => $booking->start_time && $booking->end_time
                         ? substr((string) $booking->start_time, 0, 5).' - '.substr((string) $booking->end_time, 0, 5)
@@ -840,6 +841,7 @@ class TransactionController extends Controller
                     ['label' => 'Jenis pesanan', 'value' => 'Penggunaan fasilitas Walk-in'],
                     ['label' => 'Fasilitas', 'value' => $session->sport?->name ?? '—'],
                     ['label' => 'Lapangan', 'value' => $session->court?->name ?? 'Tidak ditentukan'],
+                    ['label' => 'Device ID', 'value' => (string) ($session->device_id ?? Device::forCourt($session->court_id)?->id ?? 'Belum terhubung')],
                     ['label' => 'Tanggal penggunaan', 'value' => $session->start_time?->translatedFormat('l, d F Y')],
                     ['label' => 'Waktu penggunaan', 'value' => $session->start_time && $session->end_time
                         ? $session->start_time->format('H:i').' - '.$session->end_time->format('H:i')
