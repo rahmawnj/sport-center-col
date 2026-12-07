@@ -15,7 +15,7 @@ import {
     X,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import ImpersonationBanner from '@/components/ImpersonationBanner.vue';
+import ReturnAsAdminButton from '@/components/ReturnAsAdminButton.vue';
 
 const page = usePage();
 const sidebarOpen = ref(false);
@@ -50,7 +50,6 @@ const navigation = [
 
 <template>
     <div class="member-dashboard min-h-screen bg-[#f5f7fb] text-slate-800">
-        <ImpersonationBanner />
         <div v-if="sidebarOpen" class="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" @click="sidebarOpen = false" />
 
         <aside
@@ -122,6 +121,9 @@ const navigation = [
                         <p class="text-xs text-slate-500">Member portal</p>
                         <p class="text-sm font-semibold text-slate-900">Area Member</p>
                     </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <ReturnAsAdminButton />
                 </div>
                 <div class="relative">
                     <button
