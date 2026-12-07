@@ -100,9 +100,16 @@ const membershipMemberType = ref<'existing' | 'new'>('existing');
 const activeService = ref<'booking' | 'session' | 'membership' | 'walk_in'>(props.sports[0]?.has_booking ? 'booking' : props.sports[0]?.has_session ? 'session' : props.sports[0]?.has_walk_in ? 'walk_in' : 'membership');
 const walkInDuration = ref(60);
 const walkInDurationOptions = [{"value":30,"label":"30 menit"},{"value":60,"label":"1 jam"},{"value":90,"label":"1 jam 30 menit"},{"value":120,"label":"2 jam"},{"value":150,"label":"2 jam 30 menit"},{"value":180,"label":"3 jam"},{"value":210,"label":"3 jam 30 menit"},{"value":240,"label":"4 jam"},{"value":270,"label":"4 jam 30 menit"},{"value":300,"label":"5 jam"}];
-const walkInStartTime = ref(`${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`);
+function getWalkInInitialTime() {
+    const initial = new Date();
+    initial.setMinutes(initial.getMinutes() + 1);
+
+    return `${String(initial.getHours()).padStart(2, '0')}:${String(initial.getMinutes()).padStart(2, '0')}`;
+}
+const walkInStartTime = ref(getWalkInInitialTime());
 const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; courts: { id: number; name: string; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_court: boolean } | null>(null);
 const loadingWalkInQuote = ref(false);
+const walkInQuoteError = ref('');
 const classDate = ref(today);
 const classScheduleId = ref<number | null>(null);
 const selectedClassId = ref<number | null>(null);
@@ -408,20 +415,35 @@ watch(memberId, (value) => {
     }
 });
 
-watch([sportId, walkInStartTime, walkInDuration, activeService], () => {
+watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
     if (typeof window === 'undefined') return;
     walkInQuote.value = null;
+    walkInQuoteError.value = '';
     courtId.value = null;
-    if (!isWalkIn.value || !activeSport.value) return;
+    if (!isWalkIn.value || !activeSport.value || !walkInStartTime.value) return;
+
     loadingWalkInQuote.value = true;
-    fetch(`/walk-in/availability?sport_id=${sportId.value}&duration_minutes=${walkInDuration.value}&start_mode=scheduled&scheduled_start_time=${encodeURIComponent(walkInStartTime.value)}`, { headers: { Accept: 'application/json' } })
-        .then((response) => {
-            if (!response.ok) throw new Error(`Gagal menghitung Walk-in (${response.status})`);
-            return response.json();
-        })
-        .then((data) => { walkInQuote.value = data; })
-        .catch((error: unknown) => { console.error('[KASIR] Gagal memuat tarif Walk-in:', error); walkInQuote.value = null; })
-        .finally(() => { loadingWalkInQuote.value = false; });
+    try {
+        const response = await fetch(`/walk-in/availability?sport_id=${sportId.value}&duration_minutes=${walkInDuration.value}&start_mode=scheduled&scheduled_start_time=${encodeURIComponent(walkInStartTime.value)}`, {
+            headers: { Accept: 'application/json' },
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+            const validationMessage = data.errors
+                ? Object.values(data.errors).flat().find((message) => typeof message === 'string')
+                : null;
+            throw new Error(validationMessage || data.message || `Gagal menghitung Walk-in (${response.status})`);
+        }
+
+        walkInQuote.value = data;
+    } catch (error: unknown) {
+        console.error('[KASIR] Gagal memuat tarif Walk-in:', error);
+        walkInQuote.value = null;
+        walkInQuoteError.value = error instanceof Error ? error.message : 'Gagal menghitung tarif Walk-in.';
+    } finally {
+        loadingWalkInQuote.value = false;
+    }
 }, { immediate: true });
 
 watch(date, () => {
@@ -794,7 +816,6 @@ function formatDate(value: Date) {
                             <select id="cashier-walkin-duration" v-model.number="walkInDuration" required class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                                 <option v-for="option in walkInDurationOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
                             </select>
-                            <p class="text-xs text-muted-foreground">Pilih durasi kelipatan 30 menit, maksimal 5 jam.</p>
                             <p v-if="form.errors.duration_minutes" class="text-xs text-destructive">{{ form.errors.duration_minutes }}</p>
                         </div>
                     </div>
@@ -855,7 +876,8 @@ function formatDate(value: Date) {
                             </div>
                         </div>
                     </template>
-                    <p v-else class="text-sm text-muted-foreground">Tarif Walk-in belum tersedia atau durasi tidak memenuhi aturan tarif.</p>
+                    <p v-else-if="walkInQuoteError" class="text-sm text-destructive">{{ walkInQuoteError }}</p>
+                    <p v-else class="text-sm text-muted-foreground">Pilih jam mulai dan durasi untuk menghitung tarif Walk-in.</p>
                 </section>
 
                 <div v-if="isClassRegistration" class="space-y-4 rounded-2xl border bg-card p-4">
