@@ -514,7 +514,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                 <span class="absolute left-4 top-4 rounded-full border border-white/50 bg-white/80 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.16em] text-[#001428]">Personal trainer</span>
                                 <div class="absolute inset-0">
                                     <img v-if="trainer.image" :src="trainer.image" :alt="'Foto ' + trainer.name" class="size-full object-cover transition duration-700 group-hover:scale-105" />
-                                    <div v-else class="trainer-avatar-icon absolute right-5 top-12 grid size-28 place-items-center rounded-full border border-white/50 bg-white/25 text-6xl text-[#001428]/80 shadow-inner transition duration-500 group-hover:scale-105 group-hover:-rotate-6">
+                                    <div v-else class="trainer-avatar-icon absolute inset-0 grid place-items-center text-7xl text-[#001428]/70 transition duration-500 group-hover:scale-105 group-hover:-rotate-6">
                                         <i class="fa-solid fa-user-tie"></i>
                                     </div>
                                 </div>
