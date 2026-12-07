@@ -286,7 +286,7 @@ class PublicWalkInController extends Controller
                 'payment_method' => $data['payment_method'],
                 'payment_status' => $isCashier && ($data['payment_status'] ?? 'paid') === 'paid' ? 'fully_paid' : 'unpaid',
                 'payment_review_status' => $isCashier && ($data['payment_status'] ?? 'paid') === 'paid' ? 'accepted' : ($isCashier ? 'pending' : null),
-                'paid_amount' => $isCashier && ($data['payment_status'] ?? 'paid') === 'paid' ? $total : 0,
+                'paid_amount' => $isCashier && ($data['payment_status'] ?? 'paid') === 'paid' ? $total : null,
             ]);
 
             $breakdown = $pricing['breakdown'];
