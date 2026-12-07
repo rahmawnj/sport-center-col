@@ -15,6 +15,7 @@ import {
     X,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import ImpersonationBanner from '@/components/ImpersonationBanner.vue';
 
 const page = usePage();
 const sidebarOpen = ref(false);
@@ -49,6 +50,7 @@ const navigation = [
 
 <template>
     <div class="member-dashboard min-h-screen bg-[#f5f7fb] text-slate-800">
+        <ImpersonationBanner />
         <div v-if="sidebarOpen" class="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" @click="sidebarOpen = false" />
 
         <aside
