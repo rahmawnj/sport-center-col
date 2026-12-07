@@ -731,6 +731,7 @@ class TransactionController extends Controller
                         ? (string) max(1, (int) round((strtotime((string) $booking->end_time) - strtotime((string) $booking->start_time)) / 3600)).' jam'
                         : '—'],
                     ['label' => 'Add-on trainer', 'value' => $booking->trainerAddon?->trainer?->name ?? 'Tidak ada'],
+                    ['label' => 'Jumlah scan QR', 'value' => (string) ((int) ($booking->scan_count ?? 0)).' kali'],
                     ['label' => 'Status booking', 'value' => ucfirst((string) $booking->status)],
                 ];
             } else {
