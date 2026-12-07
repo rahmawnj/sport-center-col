@@ -127,7 +127,6 @@ async function sendMidtransSimulation(orderId: string, status: string) {
     });
 }
 async function sendAccess() {
-    if (accessPayloadError.value) { accessResult.value.error = 'JSON tidak valid: ' + accessPayloadError.value; return; }
     await runRequest(accessResult.value, accessLoading, '/api/device/access', {
         method: 'POST', headers: jsonHeaders(), body: accessPayload.value,
     });
