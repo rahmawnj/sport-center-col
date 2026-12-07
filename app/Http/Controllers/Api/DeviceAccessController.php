@@ -438,6 +438,7 @@ class DeviceAccessController extends Controller
     private function findDevice(string $identifier): ?Device
     {
         return Device::query()
+            ->with('court:id,sport_id')
             ->where('device_code', $identifier)
             ->when(ctype_digit($identifier), fn ($query) => $query->orWhere('id', (int) $identifier))
             ->first();
@@ -445,11 +446,17 @@ class DeviceAccessController extends Controller
 
     private function activeMembership(User $user, Device $device): ?UserMembership
     {
+        $deviceSportId = $device->sport_id ?: $device->court?->sport_id;
+
+        if (! $deviceSportId) {
+            return null;
+        }
+
         return $user->userMemberships()
             ->where('status', 'active')
             ->whereDate('start_date', '<=', today())
             ->whereDate('end_date', '>=', today())
-            ->whereHas('package', fn ($query) => $query->where('sport_id', $device->sport_id))
+            ->whereHas('package', fn ($query) => $query->where('sport_id', $deviceSportId))
             ->latest('end_date')
             ->first();
     }
