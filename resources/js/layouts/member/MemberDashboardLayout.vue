@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     CalendarDays,
     Dumbbell,
@@ -15,7 +15,6 @@ import {
     X,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import ReturnAsAdminButton from '@/components/ReturnAsAdminButton.vue';
 
 const page = usePage();
 const sidebarOpen = ref(false);
@@ -121,9 +120,6 @@ const navigation = [
                         <p class="text-xs text-slate-500">Member portal</p>
                         <p class="text-sm font-semibold text-slate-900">Area Member</p>
                     </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <ReturnAsAdminButton />
                 </div>
                 <div class="relative">
                     <button
