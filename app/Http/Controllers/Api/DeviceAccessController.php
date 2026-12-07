@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Device;
+use App\Models\FacilityUsageSession;
 use App\Models\MemberProfile;
+use App\Models\SessionParticipant;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserMembership;
@@ -69,9 +71,9 @@ class DeviceAccessController extends Controller
         } else {
             $validated = $request->validate([
                 'device_id' => ['required', 'string', 'max:100'],
-                'device_type' => ['required', 'in:member,qrcode'],
+                'device_type' => ['required', 'in:member,qrcode,walkin,class'],
                 'member_code' => ['required_if:device_type,member', 'nullable', 'string', 'max:100'],
-                'scan_code' => ['required_if:device_type,qrcode', 'nullable', 'string', 'max:255'],
+                'scan_code' => ['required_unless:device_type,member', 'nullable', 'string', 'max:255'],
             ]);
 
             $device = $this->findDevice($validated['device_id']);
@@ -131,6 +133,110 @@ class DeviceAccessController extends Controller
                         'member_code' => $profile->member_code,
                     ],
                     'similarity' => $similarity,
+                ],
+            ]);
+        }
+
+        if ($type === 'walkin') {
+            $transaction = Transaction::query()
+                ->with('user')
+                ->where('invoice_number', $identifier)
+                ->where('transactionable_type', 'walk_in')
+                ->first();
+            $session = $transaction
+                ? FacilityUsageSession::query()->with(['sport:id,name', 'court:id,name'])
+                    ->where('transaction_id', $transaction->id)->first()
+                : null;
+
+            $deviceMatches = $session && (! $session->device_id || (int) $session->device_id === (int) $device->id);
+            $paymentIsPaid = $transaction?->payment_status === 'fully_paid';
+            $sessionCanStart = $session && in_array($session->status, ['pending', 'active'], true);
+            $scheduledStartReached = ! $session?->start_time || $session->start_time->lte(now());
+            $sessionNotExpired = ! $session?->end_time || $session->end_time->gte(now());
+
+            if (! $transaction || ! $session || ! $paymentIsPaid || ! $sessionCanStart || ! $scheduledStartReached || ! $sessionNotExpired || ! $deviceMatches) {
+                return $this->deny(
+                    $device, 'walkin', $identifier, $source,
+                    'QR Walk-in tidak valid, pembayaran belum lunas, sesi tidak aktif, di luar jadwal, atau bukan untuk perangkat ini.'
+                );
+            }
+
+            if ($session->status === 'pending') {
+                $startedAt = now();
+                $session->forceFill([
+                    'started_at' => $startedAt,
+                    'start_time' => $session->start_time ?? $startedAt,
+                    'end_time' => $session->end_time ?? $startedAt->copy()->addMinutes((int) $session->duration_minutes),
+                    'status' => 'active',
+                ])->save();
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'allowed' => true,
+                'message' => 'Akses Walk-in diberikan.',
+                'data' => [
+                    'type' => 'walkin',
+                    'device_id' => $device->id,
+                    'invoice_number' => $transaction->invoice_number,
+                    'customer_name' => $transaction->user?->name ?? $transaction->guest_name,
+                    'transaction_id' => $transaction->id,
+                    'session_id' => $session->id,
+                    'sport' => $session->sport?->name,
+                    'court' => $session->court?->name,
+                    'start_time' => $session->fresh()->start_time?->toISOString(),
+                    'end_time' => $session->fresh()->end_time?->toISOString(),
+                    'session_status' => $session->fresh()->status,
+                ],
+            ]);
+        }
+
+        if ($type === 'class') {
+            $transaction = Transaction::query()
+                ->with('user')
+                ->where('invoice_number', $identifier)
+                ->where('transactionable_type', 'class')
+                ->first();
+            $participant = $transaction
+                ? SessionParticipant::query()
+                    ->with(['user', 'schedule.sportClass.sport', 'schedule.trainer'])
+                    ->where('transaction_id', $transaction->id)->first()
+                : null;
+            $schedule = $participant?->schedule;
+            $classSportId = $schedule?->sportClass?->sport_id;
+            $sessionDate = $participant?->session_date?->toDateString();
+            $startAt = $schedule && $sessionDate ? \\Illuminate\\Support\\Carbon::parse($sessionDate.' '.$schedule->start_time) : null;
+            $endAt = $schedule && $sessionDate ? \\Illuminate\\Support\\Carbon::parse($sessionDate.' '.$schedule->end_time) : null;
+            $paymentIsPaid = $transaction?->payment_status === 'fully_paid';
+            $participantConfirmed = in_array($participant?->status, ['confirmed', 'attended'], true);
+            $scheduleMatchesDevice = $classSportId && (int) $device->sport_id === (int) $classSportId;
+            $insideSchedule = $startAt && $endAt && now()->betweenIncluded($startAt, $endAt);
+
+            if (! $transaction || ! $participant || ! $paymentIsPaid || ! $participantConfirmed || ! $scheduleMatchesDevice || ! $insideSchedule) {
+                return $this->deny(
+                    $device, 'class', $identifier, $source,
+                    'QR Sesi Kelas tidak valid, pembayaran belum lunas, peserta belum dikonfirmasi, di luar jadwal, atau bukan untuk fasilitas perangkat ini.'
+                );
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'allowed' => true,
+                'message' => 'Akses Sesi Kelas diberikan.',
+                'data' => [
+                    'type' => 'class',
+                    'device_id' => $device->id,
+                    'invoice_number' => $transaction->invoice_number,
+                    'customer_name' => $participant->user?->name ?? $participant->guest_name ?? $transaction->guest_name,
+                    'transaction_id' => $transaction->id,
+                    'participant_id' => $participant->id,
+                    'class_name' => $schedule->sportClass?->name,
+                    'sport' => $schedule->sportClass?->sport?->name,
+                    'trainer' => $schedule->trainer?->name,
+                    'session_date' => $sessionDate,
+                    'start_time' => $startAt->toISOString(),
+                    'end_time' => $endAt->toISOString(),
+                    'participant_status' => $participant->status,
                 ],
             ]);
         }
