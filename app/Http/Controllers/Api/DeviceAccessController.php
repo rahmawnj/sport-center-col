@@ -148,7 +148,9 @@ class DeviceAccessController extends Controller
                     ->where('transaction_id', $transaction->id)->first()
                 : null;
 
-            $deviceMatches = $session && (! $session->device_id || (int) $session->device_id === (int) $device->id);
+            $deviceMatches = $session && ($session->device_id
+                ? (int) $session->device_id === (int) $device->id
+                : (int) $session->sport_id === (int) $device->sport_id);
             $paymentIsPaid = $transaction?->payment_status === 'fully_paid';
             $sessionCanStart = $session && in_array($session->status, ['pending', 'active'], true);
             $scheduledStartReached = ! $session?->start_time || $session->start_time->lte(now());
@@ -171,6 +173,8 @@ class DeviceAccessController extends Controller
                 ])->save();
             }
 
+            $session->refresh();
+
             return response()->json([
                 'status' => 'success',
                 'allowed' => true,
@@ -184,9 +188,9 @@ class DeviceAccessController extends Controller
                     'session_id' => $session->id,
                     'sport' => $session->sport?->name,
                     'court' => $session->court?->name,
-                    'start_time' => $session->fresh()->start_time?->toISOString(),
-                    'end_time' => $session->fresh()->end_time?->toISOString(),
-                    'session_status' => $session->fresh()->status,
+                    'start_time' => $session->start_time?->toISOString(),
+                    'end_time' => $session->end_time?->toISOString(),
+                    'session_status' => $session->status,
                 ],
             ]);
         }
@@ -210,7 +214,7 @@ class DeviceAccessController extends Controller
             $paymentIsPaid = $transaction?->payment_status === 'fully_paid';
             $participantConfirmed = in_array($participant?->status, ['confirmed', 'attended'], true);
             $scheduleMatchesDevice = $classSportId && (int) $device->sport_id === (int) $classSportId;
-            $insideSchedule = $startAt && $endAt && now()->betweenIncluded($startAt, $endAt);
+            $insideSchedule = $startAt && $endAt && now()->gte($startAt) && now()->lte($endAt);
 
             if (! $transaction || ! $participant || ! $paymentIsPaid || ! $participantConfirmed || ! $scheduleMatchesDevice || ! $insideSchedule) {
                 return $this->deny(
