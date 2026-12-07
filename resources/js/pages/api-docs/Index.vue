@@ -17,8 +17,23 @@ const midtransOrderId = ref('');
 const memberId = ref('1');
 const faceFile = ref<File | null>(null);
 const faceFileInput = ref<HTMLInputElement | null>(null);
-const accessPayload = ref(JSON.stringify({ device_id: 'DEVICE_CODE', device_type: 'member', member_code: 'MEMBER_CODE' }, null, 2));
 const accessExample = ref<'member' | 'qrcode' | 'face'>('member');
+const accessDeviceId = ref('DEVICE_CODE');
+const accessMemberCode = ref('MEMBER_CODE');
+const accessScanCode = ref('BK-000001');
+const faceDeviceId = ref('DEVICE_CODE');
+const faceMemberCode = ref('MEMBER_CODE');
+const faceVerifyStatus = ref('1');
+const faceSimilarity = ref('95.5');
+const accessPayload = computed(() => JSON.stringify(
+    accessExample.value === 'member'
+        ? { device_id: accessDeviceId.value, device_type: 'member', member_code: accessMemberCode.value }
+        : accessExample.value === 'qrcode'
+            ? { device_id: accessDeviceId.value, device_type: 'qrcode', scan_code: accessScanCode.value }
+            : { operator: 'VerifyPush', info: { DeviceID: faceDeviceId.value, IdCard: faceMemberCode.value, VerifyStatus: faceVerifyStatus.value, Similarity1: faceSimilarity.value } },
+    null,
+    2,
+));
 const copied = ref('');
 const activeSection = ref('members');
 let sectionObserver: IntersectionObserver | null = null;
@@ -47,10 +62,6 @@ onBeforeUnmount(() => {
     sectionObserver = null;
 });
 
-const accessPayloadError = computed(() => {
-    try { JSON.parse(accessPayload.value); return ''; }
-    catch (error) { return error instanceof Error ? error.message : 'JSON tidak valid'; }
-});
 function pretty(raw: string) {
     try { return JSON.stringify(JSON.parse(raw), null, 2); }
     catch { return raw || '(response kosong)'; }
@@ -88,12 +99,6 @@ function jsonHeaders() {
 }
 function setAccessExample(key: 'member' | 'qrcode' | 'face') {
     accessExample.value = key;
-    const examples = {
-        member: { device_id: 'DEVICE_CODE', device_type: 'member', member_code: 'MEMBER_CODE' },
-        qrcode: { device_id: 'DEVICE_CODE', device_type: 'qrcode', scan_code: 'BK-000001' },
-        face: { operator: 'VerifyPush', info: { DeviceID: 'DEVICE_CODE', IdCard: 'MEMBER_CODE', VerifyStatus: '1', Similarity1: '95.5' } },
-    };
-    accessPayload.value = JSON.stringify(examples[key], null, 2);
 }
 async function sendMembers() {
     await runRequest(membersResult.value, membersLoading, '/api/members', { headers: { Accept: 'application/json' } });
@@ -234,12 +239,31 @@ function curl(method: string, path: string, body?: string) {
                     <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-blue-50 px-2.5 py-1 font-mono text-xs font-bold text-blue-700">POST</span><code class="text-sm text-slate-800">/api/device/access</code><span class="text-xs text-slate-500">JSON · No Laravel throttle</span></div>
                     <div class="mt-4 grid gap-5 lg:grid-cols-2">
                         <div class="space-y-3">
-                            <h3 class="text-sm font-semibold">Request body</h3>
+                            <h3 class="text-sm font-semibold">Request parameters</h3>
                             <div class="flex flex-wrap gap-2"><button v-for="item in (['member','qrcode','face'] as const)" :key="item" class="rounded-lg border px-3 py-2 text-xs font-semibold" :class="accessExample === item ? 'border-emerald-600/50 bg-emerald-600/10 text-emerald-700' : 'border-slate-200 text-slate-500'" @click="setAccessExample(item)">{{ item === 'member' ? 'Member scan' : item === 'qrcode' ? 'QR booking' : 'Face callback' }}</button></div>
-                            <textarea v-model="accessPayload" spellcheck="false" class="min-h-56 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-5 text-emerald-800 outline-none focus:border-emerald-600"></textarea>
-                            <p v-if="accessPayloadError" class="text-xs text-rose-700">{{ accessPayloadError }}</p>
-                            <div class="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500"><strong class="text-slate-400">Field penting</strong><br>Member: device_id, device_type=member, member_code.<br>QR: device_id, device_type=qrcode, scan_code.<br>Face: operator=VerifyPush, info.DeviceID, info.IdCard, info.VerifyStatus, info.Similarity1.</div>
-                            <button :disabled="accessLoading || !!accessPayloadError" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
+                            <template v-if="accessExample !== 'face'">
+                                <label class="block text-xs text-slate-500">Device ID / Device Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="accessDeviceId" type="text" placeholder="Contoh: GATE-001 atau 1" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                                <div v-if="accessExample === 'member'">
+                                    <label class="block text-xs text-slate-500">Device type <span class="font-semibold text-rose-600">Wajib</span><select disabled class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm text-slate-700"><option>member</option></select></label>
+                                    <label class="mt-3 block text-xs text-slate-500">Member Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="accessMemberCode" type="text" placeholder="Contoh: MBR-0001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                                </div>
+                                <div v-else>
+                                    <label class="block text-xs text-slate-500">Device type <span class="font-semibold text-rose-600">Wajib</span><select disabled class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm text-slate-700"><option>qrcode</option></select></label>
+                                    <label class="mt-3 block text-xs text-slate-500">Scan Code / Booking QR <span class="font-semibold text-rose-600">Wajib</span><input v-model="accessScanCode" type="text" placeholder="Contoh: BK-000001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                                </div>
+                            </template>
+                            <template v-else>
+                                <div class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">Callback otomatis memakai <code>operator=VerifyPush</code>. Parameter berikut dipetakan dari object <code>info</code> milik perangkat FaceRec.</div>
+                                <label class="block text-xs text-slate-500">DeviceID <span class="font-semibold text-rose-600">Wajib</span><input v-model="faceDeviceId" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                                <label class="block text-xs text-slate-500">IdCard / Member Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="faceMemberCode" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label class="block text-xs text-slate-500">VerifyStatus <select v-model="faceVerifyStatus" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800"><option value="1">1 · Berhasil</option><option value="0">0 · Gagal</option></select></label>
+                                    <label class="block text-xs text-slate-500">Similarity1 (0–100)<input v-model="faceSimilarity" type="number" min="0" max="100" step="0.001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                                </div>
+                                <p class="text-xs text-slate-500">Similarity minimum default: 80. Nilai di bawah batas akan ditolak.</p>
+                            </template>
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="mb-2 flex items-center justify-between"><span class="text-xs font-semibold text-slate-600">Generated JSON body</span><button class="text-xs font-semibold text-emerald-700" @click="copyText('access-json', accessPayload)">{{ copied === 'access-json' ? 'Tersalin ✓' : 'Salin JSON' }}</button></div><pre class="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-5 text-emerald-800">{{ accessPayload }}</pre></div>
+                            <button :disabled="accessLoading || (accessExample === 'member' ? !accessDeviceId.trim() || !accessMemberCode.trim() : accessExample === 'qrcode' ? !accessDeviceId.trim() || !accessScanCode.trim() : !faceDeviceId.trim() || !faceMemberCode.trim())" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
                         </div>
                         <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
                             <div class="flex items-center justify-between border-b border-slate-200 p-3"><strong class="text-sm">Response · Device access</strong><span v-if="accessResult.status" class="font-mono text-xs" :class="accessResult.status < 300 ? 'text-emerald-700' : 'text-rose-700'">HTTP {{ accessResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
