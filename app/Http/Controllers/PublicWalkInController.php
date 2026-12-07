@@ -154,13 +154,44 @@ class PublicWalkInController extends Controller
         $pricing = $this->calculatePrice($sport, $start, (int) $data['duration_minutes']);
         $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
         $courts = $sport->courts->where('status', 'available')->map(function ($court) use ($start, $end, $sport) {
-            $available = ! $this->courtHasConflict($sport, (int) $court->id, $start, $end);
+            $courtId = (int) $court->id;
+            $available = ! $this->courtHasConflict($sport, $courtId, $start, $end);
+
+            $bookings = Booking::query()
+                ->where('court_id', $courtId)
+                ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
+                ->whereNotIn('status', ['cancelled'])
+                ->get(['date', 'start_time', 'end_time'])
+                ->map(fn (Booking $booking) => [
+                    'start_time' => substr((string) $booking->start_time, 0, 5),
+                    'end_time' => substr((string) $booking->end_time, 0, 5),
+                    'date' => Carbon::parse($booking->date)->toDateString(),
+                    'type' => 'Booking',
+                ]);
+
+            $walkIns = FacilityUsageSession::query()
+                ->where('court_id', $courtId)
+                ->whereIn('status', ['pending', 'active'])
+                ->where('start_time', '<', $end)
+                ->where('end_time', '>', $start->copy()->startOfDay())
+                ->get(['start_time', 'end_time'])
+                ->map(fn (FacilityUsageSession $session) => [
+                    'start_time' => Carbon::parse($session->start_time)->format('H:i'),
+                    'end_time' => Carbon::parse($session->end_time)->format('H:i'),
+                    'date' => Carbon::parse($session->start_time)->toDateString(),
+                    'type' => 'Walk-in',
+                ]);
+
+            $bookedTimes = $bookings->concat($walkIns)
+                ->sortBy(fn (array $item) => $item['date'].' '.$item['start_time'])
+                ->values();
 
             return [
                 'id' => $court->id,
                 'name' => $court->name,
                 'price_adjustment' => (float) $court->price_adjustment,
                 'is_available' => $available,
+                'booked_times' => $bookedTimes,
             ];
         })->values();
 
