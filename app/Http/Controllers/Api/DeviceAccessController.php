@@ -288,6 +288,37 @@ class DeviceAccessController extends Controller
                 && $bookingIsInSchedule
                 && $bookingDeviceMatches;
 
+            $denialReasons = [];
+            if (! $transaction) {
+                $denialReasons[] = 'Transaksi booking tidak ditemukan.';
+            } elseif (! $transactionBookingApproved) {
+                $denialReasons[] = 'Status transaksi belum disetujui.';
+            }
+            if (! $booking) {
+                $denialReasons[] = 'Data booking tidak ditemukan.';
+            } else {
+                if (! $dateMatches) {
+                    $denialReasons[] = 'Tanggal akses tidak sesuai dengan tanggal booking.';
+                }
+                if (! $startTimeMatches) {
+                    $denialReasons[] = 'Waktu scan belum memasuki jam mulai booking.';
+                }
+                if (! $endTimeMatches) {
+                    $denialReasons[] = 'Waktu scan sudah melewati jam selesai booking.';
+                }
+                if (! $bookingDeviceMatches) {
+                    $denialReasons[] = 'Booking tidak terhubung dengan perangkat yang digunakan.';
+                }
+            }
+
+            $accessTiming = [
+                'access_date' => $bookingDate,
+                'access_start_time' => $bookingStartTime ? (string) $bookingStartTime : null,
+                'access_end_time' => $bookingEndTime ? (string) $bookingEndTime : null,
+                'server_received_at' => $now->toDateTimeString(),
+                'server_timezone' => config('app.timezone'),
+            ];
+
             Log::info('Device QR access validation', [
                 'booking_id' => $bookingId,
                 'transaction_id' => $transaction?->id,
@@ -335,9 +366,16 @@ class DeviceAccessController extends Controller
                 'qrcode',
                 $identifier,
                 $source,
-                'QR tiket tidak valid, transaksi belum disetujui, di luar jadwal, atau bukan untuk perangkat ini.',
+                'Akses QR booking ditolak.',
                 null,
-                $customer ?? $transaction?->user
+                $customer ?? $transaction?->user,
+                [
+                    'reasons' => $denialReasons ?: ['Validasi QR booking gagal.'],
+                    'transaction_status' => $transaction?->booking_status,
+                    'payment_status' => $transaction?->payment_status,
+                    ...$accessTiming,
+                    'server_current_time' => $now->format('H:i:s'),
+                ]
             );
         }
 
@@ -354,6 +392,12 @@ class DeviceAccessController extends Controller
                 'customer_name' => $customerName,
                 'transaction_id' => $transaction->id,
                 'booking_id' => $booking?->id,
+                'transaction_status' => $transaction->booking_status,
+                'payment_status' => $transaction->payment_status,
+                ...($bookingId !== null ? $accessTiming : [
+                    'server_received_at' => now()->toDateTimeString(),
+                    'server_timezone' => config('app.timezone'),
+                ]),
             ],
         ]);
     }
@@ -384,7 +428,8 @@ class DeviceAccessController extends Controller
         string $source,
         string $reason,
         ?float $similarity = null,
-        ?User $user = null
+        ?User $user = null,
+        array $extraData = []
     ): JsonResponse {
 
         // Business-level denials return HTTP 200 so simple gate controllers can read allowed=false.
@@ -395,6 +440,7 @@ class DeviceAccessController extends Controller
             'data' => [
                 'type' => $type,
                 'device_id' => $device?->id,
+                ...$extraData,
             ],
         ]);
     }
