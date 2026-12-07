@@ -89,7 +89,7 @@ function setAttendance(id:number,status:'attended'|'no_show'){router.put('/sessi
                       <span class="rounded-full px-1.5 py-0.5 text-[9px] font-medium" :class="s.is_active?'bg-emerald-500/10 text-emerald-600':'bg-muted text-muted-foreground'">{{s.is_active?'Aktif':'Off'}}</span>
                     </div>
                     <p class="mt-1 text-[11px] font-medium leading-tight">{{s.trainer||'Trainer belum ditentukan'}}</p>
-                    <p class="mt-1 text-[10px] leading-relaxed text-muted-foreground">{{s.registered_count}} peserta · {{money(s.price)}}</p>
+                    <p class="mt-1 text-[10px] leading-relaxed text-muted-foreground">{{s.registered_count}} / {{s.effective_capacity}} kapasitas · {{money(s.price)}}</p>
                     <div class="mt-2 flex flex-wrap gap-1 border-t pt-1.5">
                       <Button size="sm" variant="outline" class="h-6 px-1.5 text-[10px]" @click="openSchedule(item,s)">Edit</Button>
                       <Button size="sm" variant="outline" class="h-6 px-1.5 text-[10px]" @click="setActive(s,!s.is_active)">{{s.is_active?'Off':'Aktifkan'}}</Button>
@@ -135,9 +135,9 @@ function setAttendance(id:number,status:'attended'|'no_show'){router.put('/sessi
 
 <div v-if="scheduleDialog" class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" @click.self="scheduleDialog=false">
   <form class="w-full max-w-lg space-y-4 rounded-2xl border bg-background p-6 shadow-xl" @submit.prevent="saveSchedule">
-    <div><h3 class="text-lg font-semibold">{{editingSchedule?'Edit jadwal rutin':'Tambah jadwal rutin'}}</h3><p class="text-sm text-muted-foreground">Jadwal ini akan berulang setiap minggu. Jam selesai otomatis mengikuti durasi master kelas.</p></div>
+    <div><h3 class="text-lg font-semibold">{{editingSchedule?'Edit jadwal rutin':'Tambah jadwal rutin'}}</h3><p class="text-sm text-muted-foreground">Jadwal ini berulang setiap minggu. Pilih jam mulai dan jam selesai sesuai kebutuhan.</p></div>
     <div class="space-y-1"><Label>Hari</Label><select v-model="scheduleForm.day" class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option v-for="d in days" :key="d.value" :value="d.value">{{d.label}}</option></select><p v-if="scheduleForm.errors.day" class="text-xs text-destructive">{{scheduleForm.errors.day}}</p></div>
-    <div class="grid grid-cols-2 gap-2"><div class="space-y-1"><Label>Mulai</Label><Input v-model="scheduleForm.start_time" type="time" required @update:model-value="updateEnd"/></div><div class="space-y-1"><Label>Selesai</Label><Input v-model="scheduleForm.end_time" type="time" readonly required/></div></div>
+    <div class="grid grid-cols-2 gap-2"><div class="space-y-1"><Label>Mulai</Label><Input v-model="scheduleForm.start_time" type="time" required/></div><div class="space-y-1"><Label>Selesai</Label><Input v-model="scheduleForm.end_time" type="time" required/></div></div>
     <div class="space-y-1"><Label>Trainer</Label><select v-model="scheduleForm.trainer_id" class="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="">Belum ditentukan</option><option v-for="t in trainers" :key="t.id" :value="String(t.id)">{{t.name}}</option></select><p v-if="scheduleForm.errors.trainer_id" class="text-xs text-destructive">{{scheduleForm.errors.trainer_id}}</p></div>
     <div class="grid grid-cols-2 gap-2"><div class="space-y-1"><Label>Kapasitas</Label><Input v-model="scheduleForm.capacity" type="number" min="1" placeholder="Default"/></div><div class="space-y-1"><Label>Harga (Rp)</Label><Input v-model="scheduleForm.price" type="number" min="0" required/></div></div>
     <label class="flex items-center gap-2 text-sm"><input v-model="scheduleForm.is_active" type="checkbox"/> Jadwal aktif setiap minggu</label>
