@@ -14,7 +14,7 @@ type Selection = {
 type CurrentUser = { name: string; email: string } | null;
 
 const props = defineProps<{ selection: Selection; currentUser: CurrentUser }>();
-const showPhotoNotice = ref(true);
+const showPhotoNotice = ref(false);
 const form = useForm({
     purchase_type: props.selection.purchase_type,
     package_id: props.selection.package?.id ?? null as number | null,
@@ -58,6 +58,11 @@ const switchToMemberLogin = () => {
 };
 
 const submit = () => {
+    showPhotoNotice.value = true;
+};
+
+const confirmSubmit = () => {
+    showPhotoNotice.value = false;
     form.post('/membership/register', {
         preserveScroll: true,
         onSuccess: () => localStorage.removeItem('sport-center-membership-selection-v1'),
