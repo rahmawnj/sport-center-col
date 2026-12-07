@@ -271,8 +271,9 @@ class DeviceAccessController extends Controller
                 && (string) $bookingStartTime <= $currentTime;
             $endTimeMatches = $bookingEndTime !== null
                 && (string) $bookingEndTime >= $currentTime;
-            $paymentIsPaid = $transaction?->payment_status === 'fully_paid';
-            $bookingIsConfirmed = $booking?->status === 'confirmed';
+            // QR Booking mengikuti status operasional transaksi. Pembayaran lunas
+            // tidak otomatis berarti tiket sudah disetujui untuk masuk.
+            $transactionBookingApproved = $transaction?->booking_status === 'approved';
             $bookingDeviceMatches = ! $booking?->device_id
                 || (int) $booking->device_id === (int) $device->id;
             // Device ownership is stored on the booking, not on transactions.
@@ -283,8 +284,7 @@ class DeviceAccessController extends Controller
 
             $validTicket = $transaction
                 && $booking
-                && $paymentIsPaid
-                && $bookingIsConfirmed
+                && $transactionBookingApproved
                 && $bookingIsInSchedule
                 && $bookingDeviceMatches;
 
@@ -303,9 +303,8 @@ class DeviceAccessController extends Controller
                 'transaction_found' => (bool) $transaction,
                 'booking_found' => (bool) $booking,
                 'payment_status' => $transaction?->payment_status,
-                'payment_is_paid' => $paymentIsPaid,
-                'booking_status' => $booking?->status,
-                'booking_is_confirmed' => $bookingIsConfirmed,
+                'transaction_booking_status' => $transaction?->booking_status,
+                'transaction_booking_approved' => $transactionBookingApproved,
                 'date_matches_today' => $dateMatches,
                 'start_time_matches' => $startTimeMatches,
                 'end_time_matches' => $endTimeMatches,
@@ -319,7 +318,6 @@ class DeviceAccessController extends Controller
         } else {
             // Backward compatibility for legacy tickets created from transaction details.
             $validTicket = $transaction
-                && $transaction->payment_status === 'fully_paid'
                 && $transaction->booking_status === 'approved'
                 && DB::table('transaction_details')
                     ->where('transaction_id', $transaction->id)
@@ -337,7 +335,7 @@ class DeviceAccessController extends Controller
                 'qrcode',
                 $identifier,
                 $source,
-                'QR tiket tidak valid, pembayaran belum lunas, booking belum dikonfirmasi, di luar jadwal, atau bukan untuk perangkat ini.',
+                'QR tiket tidak valid, transaksi belum disetujui, di luar jadwal, atau bukan untuk perangkat ini.',
                 null,
                 $customer ?? $transaction?->user
             );
