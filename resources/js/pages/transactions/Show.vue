@@ -32,6 +32,7 @@ type Props = {
             type: string | null;
             device_code: string | null;
             court_name: string | null;
+            sport_name: string | null;
             status: string;
         }>;
     };
@@ -224,10 +225,11 @@ function formatDateTime(value: string | null) {
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold">{{ device.name }}</p>
                                 <p class="mt-0.5 text-xs text-muted-foreground">
-                                    {{ device.court_name || 'Perangkat umum fasilitas' }}
+                                    Device ID: <span class="font-mono font-semibold">#{{ device.id }}</span>
+                                    <span v-if="device.court_name"> · {{ device.court_name }}</span>
                                     <span v-if="device.type"> · {{ device.type }}</span>
                                 </p>
-                                <p v-if="device.device_code" class="mt-1 font-mono text-xs text-muted-foreground">{{ device.device_code }}</p>
+                                <p v-if="device.device_code" class="mt-1 font-mono text-xs text-muted-foreground">Kode: {{ device.device_code }}</p>
                             </div>
                             <span class="shrink-0 rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-600">Aktif</span>
                         </div>
