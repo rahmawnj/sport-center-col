@@ -122,7 +122,7 @@ class PublicWalkInController extends Controller
                 ])->values() : [],
             'step' => $request->routeIs('walk-in.form') ? 'form' : 'select',
             'initialSportId' => $initialSport['id'] ?? null,
-            'initialCourtId' => $initialCourt['id'] ?? null,
+            'initialUnitId' => $initialCourt['id'] ?? null,
             'initialSelectionLabel' => $initialCourt
                 ? $initialSport['name'].' · '.$initialCourt['name']
                 : null,
@@ -207,7 +207,7 @@ class PublicWalkInController extends Controller
             'breakdown' => $pricing['breakdown'],
             'min_duration_minutes' => $pricing['min_duration_minutes'],
             'venues' => $courts,
-            'requires_court' => $courts->isNotEmpty(),
+            'requires_unit' => $courts->isNotEmpty(),
             'bookings' => ! empty($data['venue_id']) ? Booking::query()
                 ->where('venue_id', $data['venue_id'])
                 ->whereDate('date', now()->toDateString())
