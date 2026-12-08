@@ -265,11 +265,6 @@ function formatDate(value: string | null) {
                                 <div class="truncate font-semibold">
                                     {{ row.name }}
                                 </div>
-                                <div
-                                    class="truncate font-mono text-xs text-muted-foreground"
-                                >
-                                    /{{ row.slug }}
-                                </div>
                             </div>
                             <span
                                 class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
