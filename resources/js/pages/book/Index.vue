@@ -447,7 +447,7 @@ function formatIDR(value: number) {
                                 </template>
 
                                 <div class="space-y-3 border-t border-slate-100 pt-5">
-                                    <div><h3 class="font-semibold">Pilih lapangan</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
+                                    <div><h3 class="font-semibold">Pilih unit</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
                                     <div v-if="displayUnits.length" class="grid gap-3 sm:grid-cols-2">
                                         <button v-for="item in displayUnits" :key="item.id" type="button" :disabled="!item.is_available"
                                             class="flex items-center gap-3 rounded-xl border p-4 text-left transition-colors"
