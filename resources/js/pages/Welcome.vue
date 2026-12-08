@@ -96,18 +96,6 @@ const props = defineProps<{
 }>();
 
 const featuredSports = computed(() => props.sports);
-const trainerPackageSports = computed(() =>
-    Array.from(new Set(props.trainerPackages.flatMap((item) => item.sports).filter(Boolean))).sort((a, b) =>
-        a.localeCompare(b, 'id'),
-    ),
-);
-const selectedTrainerSport = ref('Semua');
-const visibleTrainerPackages = computed(() =>
-    selectedTrainerSport.value === 'Semua'
-        ? props.trainerPackages
-        : props.trainerPackages.filter((item) => item.sports.includes(selectedTrainerSport.value)),
-);
-
 const selectedMembershipPackage = ref<MembershipPackage | null>(null);
 const selectedMembershipTrainerPackage = ref<TrainerPackageItem | null>(null);
 const selectedMembershipTrainer = ref<TrainerItem | null>(null);
@@ -144,32 +132,6 @@ const continueMembershipCheckout = () => {
     }
 
     router.get(`/membership/register?${params.toString()}`);
-};
-
-const selectedTrainerPackage = ref<TrainerPackageItem | null>(null);
-const selectedTrainer = ref<TrainerItem | null>(null);
-const trainerModalOpen = ref(false);
-const trainerPaymentMethod = ref<'bank_transfer' | 'cash'>('bank_transfer');
-const openTrainerCheckout = (item: TrainerPackageItem) => {
-    selectedTrainerPackage.value = item;
-    selectedTrainer.value = null;
-    trainerPaymentMethod.value = 'bank_transfer';
-    trainerModalOpen.value = true;
-};
-const closeTrainerCheckout = () => {
-    trainerModalOpen.value = false;
-};
-const continueTrainerCheckout = () => {
-    if (!selectedTrainerPackage.value || !selectedTrainer.value) {
-        return;
-    }
-
-    router.get('/membership/register', {
-        purchase_type: 'trainer',
-        trainer_package_id: selectedTrainerPackage.value.id,
-        trainer_id: selectedTrainer.value.id,
-        payment_method: trainerPaymentMethod.value,
-    });
 };
 
 
@@ -539,97 +501,6 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
             </section>
 
 
-            <section v-if="trainerPackages.length" id="paket-trainer" class="bg-[#f6f8f2]">
-                <div class="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
-                    <div class="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-                        <div class="max-w-2xl">
-                            <p class="section-kicker">Program latihan personal</p>
-                            <h2 class="section-title">Latihan lebih fokus bersama <span>personal trainer</span></h2>
-                            <p class="mt-3 text-sm leading-7 text-slate-500 sm:text-base">Pilih program sesuai targetmu, lalu tentukan pelatih yang ingin mendampingimu.</p>
-                        </div>
-                        <div class="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-medium text-slate-600 shadow-sm">
-                            <i class="fa-solid fa-layer-group text-[#789900]"></i>
-                            <span>{{ trainerPackages.length }} paket tersedia</span>
-                        </div>
-                    </div>
-
-                    <div v-if="trainerPackageSports.length > 1" class="mb-7">
-                        <p class="mb-3 text-xs font-medium uppercase tracking-[.14em] text-slate-500">Filter olahraga</p>
-                        <div class="inline-flex max-w-full gap-1 overflow-x-auto rounded-xl bg-white p-1.5 shadow-sm" aria-label="Saring paket trainer berdasarkan olahraga">
-                            <button
-                                type="button"
-                                @click="selectedTrainerSport = 'Semua'"
-                                :aria-pressed="selectedTrainerSport === 'Semua'"
-                                class="shrink-0 rounded-lg px-4 py-2.5 text-sm font-medium transition"
-                                :class="selectedTrainerSport === 'Semua' ? 'bg-[#001428] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-[#001428]'"
-                            >Semua</button>
-                            <button
-                                v-for="sport in trainerPackageSports"
-                                :key="sport"
-                                type="button"
-                                @click="selectedTrainerSport = sport"
-                                :aria-pressed="selectedTrainerSport === sport"
-                                class="shrink-0 rounded-lg px-4 py-2.5 text-sm font-medium transition"
-                                :class="selectedTrainerSport === sport ? 'bg-[#001428] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-[#001428]'"
-                            >{{ sport }}</button>
-                        </div>
-                    </div>
-
-                    <div v-if="visibleTrainerPackages.length" class="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
-                        <article v-for="item in visibleTrainerPackages" :key="item.id" class="flex h-full flex-col overflow-hidden rounded-2xl bg-white p-6 shadow-[0_8px_30px_rgba(0,20,40,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(0,20,40,0.12)]">
-                            <div class="flex items-center justify-between gap-3">
-                                <span class="inline-flex items-center gap-2 rounded-lg bg-lime-50 px-3 py-2 text-xs font-medium text-lime-900">
-                                    <i class="fa-solid fa-dumbbell"></i>
-                                    {{ item.sports[0] || 'Personal Trainer' }}
-                                </span>
-                                <span class="text-xs font-medium text-slate-400">Program latihan</span>
-                            </div>
-
-                            <div class="mt-5">
-                                <h3 class="text-xl font-medium leading-snug text-[#001428]">{{ item.name }}</h3>
-                                <p class="mt-2 min-h-[3rem] text-sm leading-6 text-slate-500">{{ item.description || 'Program latihan personal yang disesuaikan dengan target kebugaranmu.' }}</p>
-                            </div>
-
-                            <div class="mt-5 grid grid-cols-2 gap-3">
-                                <div class="rounded-xl bg-[#f6f8f2] p-4">
-                                    <i class="fa-regular fa-calendar-check text-sm text-[#789900]"></i>
-                                    <p class="mt-2 text-xs font-medium text-slate-500">Jumlah latihan</p>
-                                    <p class="mt-1 text-lg font-medium text-[#001428]">{{ item.total_sessions }} <span class="text-xs font-medium text-slate-500">sesi</span></p>
-                                </div>
-                                <div class="rounded-xl bg-[#f6f8f2] p-4">
-                                    <i class="fa-regular fa-clock text-sm text-[#789900]"></i>
-                                    <p class="mt-2 text-xs font-medium text-slate-500">Masa berlaku</p>
-                                    <p class="mt-1 text-lg font-medium text-[#001428]">{{ item.duration_days }} <span class="text-xs font-medium text-slate-500">hari</span></p>
-                                </div>
-                            </div>
-
-                            <div class="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                                <i class="fa-solid fa-user-group text-[#789900]"></i>
-                                <span v-if="item.trainers.length">{{ item.trainers.length }} pelatih tersedia<span v-if="item.trainers.length <= 2"> · {{ item.trainers.map((trainer) => trainer.name).join(', ') }}</span></span>
-                                <span v-else>Pelatih akan dikonfirmasi</span>
-                            </div>
-
-                            <div class="mt-auto pt-5">
-                                <p class="text-xs font-medium text-slate-500">Harga paket</p>
-                                <div class="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-                                    <p class="text-2xl font-medium tracking-tight text-[#001428]">{{ formatCurrency(item.price) }}</p>
-                                    <p v-if="item.total_sessions > 0" class="text-xs font-medium text-slate-400">{{ formatCurrency(item.price / item.total_sessions) }} / sesi</p>
-                                </div>
-                                <button type="button" @click="openTrainerCheckout(item)" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-5 py-3.5 text-sm font-medium text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
-                                    Pilih paket <i class="fa-solid fa-arrow-right"></i>
-                                </button>
-                            </div>
-                        </article>
-                    </div>
-                    <div v-else class="rounded-2xl bg-white px-6 py-12 text-center shadow-sm">
-                        <i class="fa-solid fa-filter-circle-xmark text-2xl text-slate-300"></i>
-                        <p class="mt-3 font-medium text-[#001428]">Belum ada paket untuk olahraga ini</p>
-                        <p class="mt-1 text-sm text-slate-500">Pilih filter olahraga lain untuk melihat paket yang tersedia.</p>
-                    </div>
-                </div>
-            </section>
-
-
             <section v-if="classes.length" id="kelas" class="bg-[#f6f8f2]">
                 <div class="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
                     <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -734,42 +605,6 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                 <p class="text-2xl font-medium text-[#001428]">{{ formatCurrency((selectedMembershipPackage.price ?? 0) + (selectedMembershipTrainerPackage?.price || 0)) }}</p>
                             </div>
                             <button type="button" :disabled="!!selectedMembershipTrainerPackage && (!selectedMembershipTrainer || !selectedMembershipTrainerPackage.trainers.length)" @click="continueMembershipCheckout" class="rounded-full bg-[#a4da01] px-6 py-3 font-medium text-[#001428] disabled:cursor-not-allowed disabled:opacity-40">Lanjut checkout <i class="fa-solid fa-arrow-right ml-1"></i></button>
-                        </div>
-                    </section>
-                </div>
-            </Transition>
-
-            <Transition name="membership-modal">
-                <div v-if="trainerModalOpen && selectedTrainerPackage" class="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-[#001428]/75 px-4 py-6 backdrop-blur-sm" @click.self="closeTrainerCheckout">
-                    <section role="dialog" aria-modal="true" class="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-                        <div class="flex items-start justify-between gap-4">
-                            <div>
-                                <p class="text-xs font-medium uppercase tracking-[.18em] text-[#789900]">Checkout personal trainer</p>
-                                <h2 class="mt-2 text-2xl font-medium text-[#001428]">{{ selectedTrainerPackage.name }}</h2>
-                                <p class="mt-1 text-sm text-slate-500">{{ selectedTrainerPackage.sports[0] }} · {{ selectedTrainerPackage.total_sessions }} sesi · {{ selectedTrainerPackage.duration_days }} hari</p>
-                            </div>
-                            <button type="button" @click="closeTrainerCheckout" class="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200" aria-label="Tutup modal"><i class="fa-solid fa-xmark"></i></button>
-                        </div>
-                        <div class="mt-7">
-                            <h3 class="font-medium text-[#001428]">1. Pilih trainer</h3>
-                            <div v-if="selectedTrainerPackage.trainers.length" class="mt-3 grid gap-3 sm:grid-cols-2">
-                                <button v-for="trainer in selectedTrainerPackage.trainers" :key="trainer.id" type="button" @click="selectedTrainer = trainer" class="rounded-2xl border p-4 text-left transition" :class="selectedTrainer?.id === trainer.id ? 'border-[#a4da01] bg-[#f7fbe9] ring-2 ring-[#a4da01]/30' : 'border-slate-200 hover:border-slate-300'">
-                                    <span class="font-medium text-[#001428]">{{ trainer.name }}</span>
-                                    <span class="mt-1 block text-sm text-slate-500">{{ trainer.specialty || 'Personal trainer' }}</span>
-                                </button>
-                            </div>
-                            <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada trainer yang tersedia untuk fasilitas ini.</p>
-                        </div>
-                        <div class="mt-7">
-                            <h3 class="font-medium text-[#001428]">2. Metode pembayaran</h3>
-                            <div class="mt-3 grid grid-cols-2 gap-3">
-                                <button type="button" @click="trainerPaymentMethod = 'bank_transfer'" class="rounded-2xl border p-4 text-left" :class="trainerPaymentMethod === 'bank_transfer' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-building-columns"></i><span class="mt-2 block text-sm font-medium">Transfer bank</span></button>
-                                <button type="button" @click="trainerPaymentMethod = 'cash'" class="rounded-2xl border p-4 text-left" :class="trainerPaymentMethod === 'cash' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-cash-register"></i><span class="mt-2 block text-sm font-medium">Bayar di kasir</span></button>
-                            </div>
-                        </div>
-                        <div class="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
-                            <div><p class="text-xs text-slate-500">Total checkout</p><p class="text-2xl font-medium text-[#001428]">{{ formatCurrency(selectedTrainerPackage.price) }}</p></div>
-                            <button type="button" :disabled="!selectedTrainer || !selectedTrainerPackage.trainers.length" @click="continueTrainerCheckout" class="rounded-full bg-[#a4da01] px-6 py-3 font-medium text-[#001428] disabled:cursor-not-allowed disabled:opacity-40">Lanjut checkout <i class="fa-solid fa-arrow-right ml-1"></i></button>
                         </div>
                     </section>
                 </div>
