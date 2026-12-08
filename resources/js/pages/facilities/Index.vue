@@ -42,7 +42,7 @@ type Sport = {
     has_session: boolean;
     turnaround_minutes: number;
     status: SportStatus;
-    courts_count: number;
+    venues_count: number;
     packages_count: number;
     created_at: string | null;
 };
@@ -273,7 +273,7 @@ function formatDate(value: string | null) {
                                 class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/10 px-2 py-1 text-xs font-medium text-sky-700 dark:text-sky-400"
                             >
                                 <MapPin class="size-3.5" />
-                                {{ row.courts_count }} lapangan
+                                {{ row.venues_count }} lapangan
                             </span>
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-lg bg-violet-500/10 px-2 py-1 text-xs font-medium text-violet-700 dark:text-violet-400"
@@ -349,7 +349,7 @@ function formatDate(value: string | null) {
                                         <DropdownMenuItem
                                             variant="destructive"
                                             :disabled="
-                                                row.courts_count > 0 ||
+                                                row.venues_count > 0 ||
                                                 row.packages_count > 0
                                             "
                                             @click="removeSport(row)"
