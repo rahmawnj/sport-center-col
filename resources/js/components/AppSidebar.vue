@@ -62,7 +62,7 @@ const reportItems: (NavItem | NavGroup)[] = [
             { title: 'Pembelian Paket Trainer', href: '/reports/trainer', icon: Dumbbell },
             { title: 'Pembelian Booking Lapangan', href: '/reports/booking', icon: MapPin },
             { title: 'Pembelian Kelas', href: '/reports/class', icon: Users },
-            { title: 'Walk-in', href: '/reports/walkin', icon: MapPin },
+            { title: 'Pembelian Walk-in', href: '/reports/walkin', icon: MapPin },
         ],
     },
 ];
