@@ -197,7 +197,6 @@ const activeServices = computed(() => {
     ];
 });
 const visiblePackages = computed(() => {
-    if (membershipPurchaseMode.value === 'trainer') return [];
     // Paket hanya ditampilkan untuk transaksi Membership.
     // Sesi/Kelas menggunakan pilihan kelas dan jadwal, bukan kartu paket.
     if (activeService.value !== 'membership') return [];
@@ -832,12 +831,8 @@ function formatDate(value: Date) {
                 <section v-if="activeService === 'membership'" class="space-y-3 rounded-2xl border bg-card p-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div><h3 class="font-semibold">Paket Trainer</h3><p class="text-xs text-muted-foreground">Bisa dibeli terpisah tanpa membeli membership baru.</p></div>
-                        <div class="inline-flex rounded-lg bg-muted p-1">
-                            <button type="button" class="rounded-md px-3 py-1.5 text-xs font-semibold" :class="membershipPurchaseMode === 'membership' ? 'bg-background shadow-sm' : 'text-muted-foreground'" @click="membershipPurchaseMode = 'membership'; trainerPackageId = null; trainerId = null">Membership</button>
-                            <button type="button" class="rounded-md px-3 py-1.5 text-xs font-semibold" :class="membershipPurchaseMode === 'trainer' ? 'bg-background shadow-sm' : 'text-muted-foreground'" @click="membershipPurchaseMode = 'trainer'; selected = null">Paket Trainer saja</button>
-                        </div>
                     </div>
-                    <div v-if="membershipPurchaseMode === 'trainer'" class="grid gap-3 sm:grid-cols-2">
+                    <div class="grid gap-3 sm:grid-cols-2">
                         <button v-for="item in visibleTrainerPackages" :key="item.id" type="button" class="rounded-xl border p-3 text-left transition-all hover:border-primary" :class="trainerPackageId === item.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : ''" @click="trainerPackageId = item.id">
                             <div class="font-semibold">{{ item.name }}</div><div class="mt-1 text-xs text-muted-foreground">{{ item.total_sessions }} sesi · {{ item.duration_days }} hari</div><div class="mt-2 text-sm font-semibold">{{ formatIDR(item.price) }}</div>
                         </button>
