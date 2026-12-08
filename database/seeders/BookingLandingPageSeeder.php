@@ -28,8 +28,8 @@ class BookingLandingPageSeeder extends Seeder
                 ['name' => 'Billiard', 'slug' => 'billiard', 'icon' => '🎱', 'online' => false, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
                 ['name' => 'Gym', 'slug' => 'gym', 'icon' => '🏋️', 'online' => false, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
                 ['name' => 'Ice Skating', 'slug' => 'ice-skating', 'icon' => '⛸️', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
-                ['name' => 'Yoga', 'slug' => 'yoga', 'icon' => '🧘', 'online' => true, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
-                ['name' => 'Pilates', 'slug' => 'pilates', 'icon' => '🤸', 'online' => true, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
+                ['name' => 'Yoga', 'slug' => 'yoga', 'icon' => '🧘', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
+                ['name' => 'Pilates', 'slug' => 'pilates', 'icon' => '🤸', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
                 ['name' => 'Spinning', 'slug' => 'spinning', 'icon' => '🚴', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
             ];
 
@@ -115,12 +115,20 @@ class BookingLandingPageSeeder extends Seeder
                     'open' => '06:00:00', 'close' => '22:00:00',
                     'spaces' => [['name' => 'Gym Floor', 'capacity' => 20]],
                     'packages' => [
-                        ['name' => 'Gym Iuran Bulanan', 'type' => 'membership', 'minutes' => 60, 'days' => 30,
+                        ['name' => 'Gym Membership 1 Bulan', 'type' => 'membership', 'minutes' => 0, 'days' => 30,
                             'rules' => [['all', null, null, 250000, 10]]],
+                        ['name' => 'Gym Membership 2 Bulan', 'type' => 'membership', 'minutes' => 0, 'days' => 60,
+                            'rules' => [['all', null, null, 475000, 10]]],
+                        ['name' => 'Gym Membership 3 Bulan', 'type' => 'membership', 'minutes' => 0, 'days' => 90,
+                            'rules' => [['all', null, null, 675000, 10]]],
+                        ['name' => 'Gym Membership 6 Bulan', 'type' => 'membership', 'minutes' => 0, 'days' => 180,
+                            'rules' => [['all', null, null, 1200000, 10]]],
+                        ['name' => 'Gym Membership 9 Bulan', 'type' => 'membership', 'minutes' => 0, 'days' => 270,
+                            'rules' => [['all', null, null, 1650000, 10]]],
+                        ['name' => 'Gym Membership 12 Bulan', 'type' => 'membership', 'minutes' => 0, 'days' => 365,
+                            'rules' => [['all', null, null, 2000000, 10]]],
                         ['name' => 'Gym Iuran Harian', 'type' => 'entry', 'minutes' => 60, 'days' => null,
                             'rules' => [['all', null, null, 50000, 10]]],
-                        ['name' => 'Gym Akses Jam Tertentu Bulanan', 'type' => 'membership', 'minutes' => 60, 'days' => 30,
-                            'rules' => [['all', '06:00', '10:00', 180000, 20]]],
                         ['name' => 'Gym Akses Jam Tertentu Harian', 'type' => 'entry', 'minutes' => 60, 'days' => null,
                             'rules' => [['all', '06:00', '10:00', 30000, 20]]],
                     ],
@@ -227,6 +235,15 @@ class BookingLandingPageSeeder extends Seeder
                     }
                 }
             }
+
+            // Membership hanya tersedia untuk Gym. Paket olahraga lain yang
+            // belum pernah dipakai member dihapus; yang sudah terikat histori
+            // member dipertahankan agar relasi transaksi tidak rusak.
+            Package::query()
+                ->where('type', 'membership')
+                ->whereHas('sport', fn ($query) => $query->where('slug', '!=', 'gym'))
+                ->whereDoesntHave('userMemberships')
+                ->delete();
 
             // Bersihkan aturan harga lama milik membership. Harga membership
             // sekarang hanya disimpan pada packages.price.
