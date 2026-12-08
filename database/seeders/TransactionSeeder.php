@@ -97,7 +97,7 @@ class TransactionSeeder extends Seeder
                     $amount = (float) ($package->price ?: $package->pricingRules()->orderByDesc('priority')->value('price') ?: 0);
                 } elseif ($type === 'booking') {
                     $package = $bookingPackages[($index - 1) % $bookingPackages->count()];
-                    $sport = Sport::query()->findOrFail($package->sport_id);
+                    $sport = $sports->firstWhere('id', $package->sport_id) ?? Sport::query()->findOrFail($package->sport_id);
                     $court = $courts->first(fn (Court $court) => (int) $court->sport_id === (int) $sport->id)
                         ?? $courts->first();
                     $amount = (float) ($package->price ?: 100000) + (float) $court->price_adjustment;
@@ -151,7 +151,7 @@ class TransactionSeeder extends Seeder
                 $statusIsPaid = $paymentStatus === 'fully_paid';
 
                 if ($type === 'membership') {
-                    $package = Package::query()->where('type', 'membership')->orderBy('id')->skip(($index - 1) % max(1, Package::query()->where('type', 'membership')->count()))->firstOrFail();
+                    $package = $membershipPackages[($index - 1) % $membershipPackages->count()];
                     $endDate = $createdAt->copy()->addDays(max(1, (int) ($package->duration_days ?? 30)));
                     UserMembership::query()->create([
                         'user_id' => $member->id,
@@ -164,12 +164,12 @@ class TransactionSeeder extends Seeder
                         'updated_at' => $createdAt,
                     ]);
                 } elseif ($type === 'booking') {
-                    $package = Package::query()->where('type', 'session')->orderBy('id')->skip(($index - 1) % max(1, Package::query()->where('type', 'session')->count()))->firstOrFail();
+                    $package = $bookingPackages[($index - 1) % $bookingPackages->count()];
                     $court = $courts->first(fn (Court $court) => (int) $court->sport_id === (int) $package->sport_id)
                         ?? $courts->first();
                     $bookingDate = $createdAt->toDateString();
                     $startHour = random_int(7, 19);
-                    $booking = Booking::query()->create([
+                    Booking::query()->create([
                         'user_id' => $userId,
                         'guest_name' => $guestName,
                         'guest_email' => $userId ? $member->email : null,
@@ -182,8 +182,8 @@ class TransactionSeeder extends Seeder
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ]);
-                    } elseif ($type === 'trainer_package') {
-                    $package = TrainerPackage::query()->where('is_active', true)->orderBy('id')->skip(($index - 1) % max(1, TrainerPackage::query()->where('is_active', true)->count()))->firstOrFail();
+                } elseif ($type === 'trainer_package') {
+                    $package = $trainerPackages[($index - 1) % $trainerPackages->count()];
                     $trainer = $trainers->first(fn (Trainer $trainer) => $trainer->sports->contains('id', (int) $package->sport_id))
                         ?? $trainers->first();
                     $durationDays = max(1, (int) $package->duration_days);
