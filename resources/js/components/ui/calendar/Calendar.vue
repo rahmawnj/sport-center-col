@@ -33,6 +33,7 @@ const emit = defineEmits<{
         :min-value="minValue"
         :locale="locale ?? 'id-ID'"
         fixed-weeks
+        prevent-deselect
         @update:model-value="(value) => value && emit('update:modelValue', value)"
     >
         <CalendarHeader class="flex items-center justify-between gap-2">
