@@ -33,7 +33,6 @@ const initials = computed(() => {
             </Link>
 
             <nav class="hidden flex-1 items-center justify-center gap-6 text-sm font-semibold lg:flex xl:gap-8" aria-label="Navigasi utama">
-                <Link href="/#olahraga" class="public-nav-link">Olahraga</Link>
                 <Link href="/#membership" class="public-nav-link">Paket</Link>
                 <Link href="/book" class="public-nav-link">Booking</Link>
                 <Link href="/walk-in" class="public-nav-link">Walk-in</Link>
