@@ -46,6 +46,7 @@ type DayType = 'weekday' | 'weekend' | 'all';
 type Court = {
     id: number;
     name: string;
+    capacity: number | null;
     image: string | null;
     amenities: string[];
     price_adjustment: number;
@@ -1250,6 +1251,9 @@ function promoRange(rule: PricingRule) {
                                     <span class="block truncate font-medium">{{
                                         court.name
                                     }}</span>
+                                    <span class="mt-0.5 block text-xs font-medium text-primary">
+                                        {{ court.capacity ? `${court.capacity} orang` : 'Kapasitas belum diatur' }}
+                                    </span>
                                     <span
                                         v-if="court.amenities?.length"
                                         class="mt-0.5 block truncate text-xs text-muted-foreground"
