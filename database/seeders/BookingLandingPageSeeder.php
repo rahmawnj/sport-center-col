@@ -181,15 +181,30 @@ class BookingLandingPageSeeder extends Seeder
             foreach ($sportCatalog as $sport) {
                 // Booking and walk-in use venues as bookable units.
                 foreach ($sport['units'] as $unitData) {
-                    DB::table('venues')->updateOrInsert(
-                        ['sport_id' => $sportsBySlug[$sport['slug']]->id, 'name' => $unitData['name']],
-                        [
-                            'capacity' => $unitData['capacity'] ?? null,
-                            'status' => 'available',
-                            'amenities' => json_encode($amenitiesBySport[$sport['slug']] ?? []),
-                            'updated_at' => now(),
-                        ]
-                    );
+                    $venueQuery = DB::table('venues')
+                        ->where('sport_id', $sportsBySlug[$sport['slug']]->id)
+                        ->where('name', $unitData['name']);
+
+                    $venueAttributes = [
+                        'status' => 'available',
+                        'amenities' => json_encode($amenitiesBySport[$sport['slug']] ?? []),
+                        'updated_at' => now(),
+                    ];
+
+                    if ($venueQuery->exists()) {
+                        // Preserve capacity edits made by the sport center admin.
+                        $venueQuery->update($venueAttributes);
+                    } else {
+                        DB::table('venues')->insert(array_merge(
+                            [
+                                'sport_id' => $sportsBySlug[$sport['slug']]->id,
+                                'name' => $unitData['name'],
+                                'capacity' => $unitData['capacity'] ?? null,
+                                'created_at' => now(),
+                            ],
+                            $venueAttributes
+                        ));
+                    }
                 }
 
                 // Reconcile stale venue units from older seed data per sport.
@@ -282,7 +297,7 @@ class BookingLandingPageSeeder extends Seeder
                 ->whereHas('package', fn ($query) => $query->where('type', 'membership'))
                 ->delete();
 
-            // Controllers: one per room for per-court sports, one per venue otherwise.
+            // Controllers: one per unit for per-venue sports, one per sport otherwise.
             $devicePlan = [
                 'padel' => ['per_venue' => true],
                 'billiard' => ['per_venue' => true],
