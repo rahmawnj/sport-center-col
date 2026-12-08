@@ -236,9 +236,26 @@ class BookingLandingPageSeeder extends Seeder
                 }
             }
 
-            // Membership hanya tersedia untuk Gym. Paket olahraga lain yang
-            // belum pernah dipakai member dihapus; yang sudah terikat histori
-            // member dipertahankan agar relasi transaksi tidak rusak.
+            // Membership hanya tersedia untuk Gym. Pertahankan tepat enam
+            // paket aktif yang didefinisikan di katalog seed.
+            $gymMembershipNames = [
+                'Gym Membership 1 Bulan',
+                'Gym Membership 2 Bulan',
+                'Gym Membership 3 Bulan',
+                'Gym Membership 6 Bulan',
+                'Gym Membership 9 Bulan',
+                'Gym Membership 12 Bulan',
+            ];
+
+            Package::query()
+                ->where('type', 'membership')
+                ->whereHas('sport', fn ($query) => $query->where('slug', 'gym'))
+                ->whereNotIn('name', $gymMembershipNames)
+                ->whereDoesntHave('userMemberships')
+                ->delete();
+
+            // Paket membership olahraga lain dihapus jika belum pernah dibeli.
+            // Paket yang sudah terikat member dipertahankan untuk histori.
             Package::query()
                 ->where('type', 'membership')
                 ->whereHas('sport', fn ($query) => $query->where('slug', '!=', 'gym'))
