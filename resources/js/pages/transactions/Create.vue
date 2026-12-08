@@ -818,7 +818,12 @@ function formatDate(value: Date) {
                             </div>
                             <div class="text-xs text-muted-foreground">
                                 {{ packageTypeLabel[item.type] }} ·
-                                {{ item.duration_minutes }} menit
+                                <template v-if="item.type === 'membership'">
+                                    {{ item.duration_days ?? 30 }} hari
+                                </template>
+                                <template v-else>
+                                    {{ item.duration_minutes }} menit
+                                </template>
                             </div>
                             <div class="mt-1.5 text-sm font-semibold">
                                 {{ packageMinPrice(item) }}
