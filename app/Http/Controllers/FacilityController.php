@@ -194,7 +194,7 @@ class FacilityController extends Controller
                     'device_code' => $device->device_code,
                     'mqtt_topic' => $device->mqtt_topic,
                     'venue_id' => $device->venue_id,
-                    'court_name' => $device->court?->name,
+                    'unit_name' => $device->court?->name,
                     'status' => $device->status,
                 ])->values(),
             ],
