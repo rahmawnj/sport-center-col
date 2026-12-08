@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { AlertTriangle, BadgeCheck, Dumbbell, Search, Users, Eye } from '@lucide/vue';
+import { AlertTriangle, BadgeCheck, Dumbbell, Search, Users, Eye, CalendarX } from '@lucide/vue';
 import { ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -34,6 +34,7 @@ const props = defineProps<{
     stats: {
         active_trainers: number;
         membership_ended: number;
+        membership_expired: number;
         membership_active: number;
     };
 }>();
@@ -91,7 +92,7 @@ const membershipMeta: Record<MembershipStatus, { label: string; className: strin
         />
 
 
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-2xl border bg-card p-5 shadow-sm">
                 <div class="flex items-center justify-between">
                     <p class="text-sm text-muted-foreground">Trainer aktif</p>
@@ -107,6 +108,14 @@ const membershipMeta: Record<MembershipStatus, { label: string; className: strin
                 </div>
                 <p class="mt-3 text-3xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">{{ stats.membership_ended }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Perlu ditindaklanjuti admin</p>
+            </div>
+            <div class="rounded-2xl border bg-card p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm text-muted-foreground">Membership habis</p>
+                    <CalendarX class="size-5 text-rose-500" />
+                </div>
+                <p class="mt-3 text-3xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">{{ stats.membership_expired }}</p>
+                <p class="mt-1 text-xs text-muted-foreground">Memiliki riwayat membership yang sudah berakhir</p>
             </div>
             <div class="rounded-2xl border bg-card p-5 shadow-sm">
                 <div class="flex items-center justify-between">
