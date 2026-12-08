@@ -508,6 +508,9 @@ watch(date, () => {
 }, { immediate: true });
 
 function choosePackage(item: SellPackage) {
+    membershipPurchaseMode.value = 'membership';
+    trainerPackageId.value = null;
+    trainerId.value = '';
     selected.value = item;
     ruleId.value = item.type === 'membership' ? '' : String(item.pricing_rules[0]?.id ?? '');
 }
@@ -833,7 +836,7 @@ function formatDate(value: Date) {
                         <div><h3 class="font-semibold">Paket Trainer</h3><p class="text-xs text-muted-foreground">Bisa dibeli terpisah tanpa membeli membership baru.</p></div>
                     </div>
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <button v-for="item in visibleTrainerPackages" :key="item.id" type="button" class="rounded-xl border p-3 text-left transition-all hover:border-primary" :class="trainerPackageId === item.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : ''" @click="trainerPackageId = item.id">
+                        <button v-for="item in visibleTrainerPackages" :key="item.id" type="button" class="rounded-xl border p-3 text-left transition-all hover:border-primary" :class="trainerPackageId === item.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : ''" @click="membershipPurchaseMode = 'trainer'; selected = null; trainerPackageId = item.id">
                             <div class="font-semibold">{{ item.name }}</div><div class="mt-1 text-xs text-muted-foreground">{{ item.total_sessions }} sesi · {{ item.duration_days }} hari</div><div class="mt-2 text-sm font-semibold">{{ formatIDR(item.price) }}</div>
                         </button>
                         <p v-if="!visibleTrainerPackages.length" class="text-sm text-muted-foreground">Belum ada paket trainer aktif untuk olahraga ini.</p>
