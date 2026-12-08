@@ -68,6 +68,7 @@ class CourtController extends Controller
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:65535'],
             'image' => ['nullable', 'image', 'max:5120'],
             'price_adjustment' => ['nullable', 'numeric', 'min:0'],
             'status' => ['required', Rule::in(['available', 'maintenance', 'inactive'])],
