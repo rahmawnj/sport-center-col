@@ -4,6 +4,7 @@ import {
     Activity,
     BadgeCheck,
     Building2,
+    ContactRound,
     Dumbbell,
     FileChartColumn,
     LayoutGrid,
@@ -12,6 +13,7 @@ import {
     ShoppingCart,
     ShieldCheck,
     Users,
+    UsersRound,
 } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -40,10 +42,10 @@ const operationalItems: NavItem[] = [
 
 const managementItems: (NavItem | NavGroup)[] = [
     { title: 'Olahraga', href: '/sports', icon: Building2 },
-    { title: 'Accounts', href: '/accounts', icon: Users },
+    { title: 'Accounts', href: '/accounts', icon: ContactRound },
     {
         title: 'Users',
-        icon: Users,
+        icon: UsersRound,
         items: [
             { title: 'Admin', href: '/admins', icon: ShieldCheck },
             { title: 'Member', href: '/members', icon: Users },
