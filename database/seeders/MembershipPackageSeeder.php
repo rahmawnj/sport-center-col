@@ -23,13 +23,17 @@ class MembershipPackageSeeder extends Seeder
         }
 
         DB::transaction(function (): void {
-            Package::query()
+            $packages = Package::query()
                 ->with('sport')
                 ->where('type', 'membership')
                 ->whereNotNull('duration_days')
-                ->orderBy('id')
-                ->get()
-                ->each(function (Package $package): void {
+                ->whereHas('sport', fn ($query) => $query->where('slug', 'gym'))
+                ->orderBy('duration_days')
+                ->get();
+
+            $activeNames = $packages->pluck('name')->all();
+
+            $packages->each(function (Package $package): void {
                     preg_match('/(\d+)\s*sesi/i', $package->name, $matches);
                     $sessionQuota = isset($matches[1]) ? (int) $matches[1] : null;
                     $sportName = $package->sport?->name;
@@ -52,6 +56,12 @@ class MembershipPackageSeeder extends Seeder
                         ]
                     );
                 });
+
+            // Sembunyikan katalog membership lama non-Gym dan paket lama Gym
+            // yang sudah tidak dipakai. Soft delete menjaga histori legacy.
+            MembershipPackage::withTrashed()
+                ->whereNotIn('name', $activeNames)
+                ->update(['deleted_at' => now()]);
         });
     }
 }
