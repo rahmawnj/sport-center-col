@@ -28,7 +28,7 @@ class BookingLandingPageSeeder extends Seeder
                 ['name' => 'Ice Skating', 'slug' => 'ice-skating', 'unit_type' => 'rink', 'icon' => '⛸️', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
                 ['name' => 'Yoga', 'slug' => 'yoga', 'unit_type' => 'room', 'icon' => '🧘', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
                 ['name' => 'Pilates', 'slug' => 'pilates', 'unit_type' => 'room', 'icon' => '🤸', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
-                ['name' => 'Spinning', 'slug' => 'spinning', 'unit_type' => 'bike', 'icon' => '🚴', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
+                ['name' => 'Spinning', 'slug' => 'spinning', 'unit_type' => 'bike', 'icon' => '🚴', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 10],
             ];
 
             // Amenities belong to a venue unit, not to the sport itself.
@@ -193,7 +193,10 @@ class BookingLandingPageSeeder extends Seeder
                     ];
 
                     if ($venueQuery->exists()) {
-                        // Preserve capacity edits made by the sport center admin.
+                        // Preserve admin capacity edits, except the seeded Spinning limit.
+                        if ($sport['slug'] === 'spinning') {
+                            $venueAttributes['capacity'] = 20;
+                        }
                         $venueQuery->update($venueAttributes);
                     } else {
                         DB::table('venues')->insert(array_merge(
