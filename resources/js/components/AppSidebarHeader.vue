@@ -29,7 +29,6 @@ const breadcrumbLabels: Record<string, string> = {
     dashboard: 'Dashboard',
     sports: 'Olahraga',
     facilities: 'Olahraga',
-    transactions: 'Transaksi',
     create: 'Kasir',
     members: 'Member',
     users: 'Pengguna',
@@ -52,7 +51,6 @@ const breadcrumbLabels: Record<string, string> = {
     categories: 'Kategori',
     pricing: 'Harga',
     devices: 'Perangkat',
-    transactions: 'Transaksi',
     income: 'Pendapatan',
     detail: 'Detail',
     edit: 'Edit',
@@ -82,7 +80,7 @@ const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
     }
 
     let href = '';
-    segments.forEach((segment, index) => {
+    segments.forEach((segment) => {
         href += `/${segment}`;
 
         // Numeric route parameters represent a detail page, not a useful label.
