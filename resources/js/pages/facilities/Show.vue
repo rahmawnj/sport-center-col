@@ -29,7 +29,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 type SportStatus = 'active' | 'maintenance' | 'inactive';
-type CourtStatus = 'available' | 'maintenance' | 'inactive';
+type UnitStatus = 'available' | 'maintenance' | 'inactive';
 type DeviceStatus = 'active' | 'maintenance' | 'inactive';
 type Device = {
     id: number;
@@ -37,20 +37,20 @@ type Device = {
     type: string | null;
     device_code: string | null;
     mqtt_topic: string | null;
-    court_id: number | null;
-    court_name: string | null;
+    venue_id: number | null;
+    unit_name: string | null;
     status: DeviceStatus;
 };
 type PackageType = 'session' | 'membership' | 'entry';
 type DayType = 'weekday' | 'weekend' | 'all';
-type Court = {
+type Unit = {
     id: number;
     name: string;
     capacity: number | null;
     image: string | null;
     amenities: string[];
     price_adjustment: number;
-    status: CourtStatus;
+    status: UnitStatus;
 };
 type PricingRule = {
     id: number;
@@ -102,7 +102,7 @@ type Props = {
         turnaround_minutes: number;
         status: SportStatus;
         created_at: string | null;
-        courts: Court[];
+        venues: Unit[];
         packages: Package[];
         trainers: Trainer[];
         classes: { id:number; sport_id:number; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:{ id:number; trainer_id:number|null; trainer:string|null; day:string; start_time:string; end_time:string; capacity:number|null; effective_capacity:number; registered_count:number; price:number; is_active:boolean; participants:{id:number;name:string;session_date:string;status:string}[] }[] }[];
@@ -310,7 +310,7 @@ const statusMeta: Record<
     },
 };
 
-const courtStatusMeta: Record<CourtStatus, { label: string; badge: string }> = {
+const unitStatusMeta: Record<UnitStatus, { label: string; badge: string }> = {
     available: {
         label: 'Tersedia',
         badge: 'bg-emerald-500/10 text-emerald-600',
@@ -594,61 +594,61 @@ function formatTrainerPackagePrice(value: number) {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
 }
 
-const showCourtForm = ref(false);
-const editingCourt = ref<Court | null>(null);
-const courtFormKey = ref(0);
-const courtForm = ref({ status: 'available' });
-const courtStatusOptions = [
+const showUnitForm = ref(false);
+const editingUnit = ref<Unit | null>(null);
+const unitFormKey = ref(0);
+const unitForm = ref({ status: 'available' });
+const unitStatusOptions = [
     { value: 'available', label: 'Tersedia' },
     { value: 'maintenance', label: 'Perawatan' },
     { value: 'inactive', label: 'Tidak aktif' },
 ];
-const courtFormTitle = computed(() =>
-    editingCourt.value ? 'Edit lapangan' : 'Tambah lapangan',
+const unitFormTitle = computed(() =>
+    editingUnit.value ? 'Edit lapangan' : 'Tambah lapangan',
 );
-const courtFormAction = computed(() =>
-    editingCourt.value
-        ? `/courts/${editingCourt.value.id}`
-        : `/sports/${props.sport.id}/courts`,
+const unitFormAction = computed(() =>
+    editingUnit.value
+        ? `/venues/${editingUnit.value.id}`
+        : `/sports/${props.sport.id}/venues`,
 );
-const courtFormMethod = computed(() => (editingCourt.value ? 'put' : 'post'));
+const unitFormMethod = computed(() => (editingUnit.value ? 'put' : 'post'));
 
-function openCourtCreate() {
-    editingCourt.value = null;
-    courtForm.value = { status: 'available' };
-    courtFormKey.value++;
-    showCourtForm.value = true;
+function openUnitCreate() {
+    editingUnit.value = null;
+    unitForm.value = { status: 'available' };
+    unitFormKey.value++;
+    showUnitForm.value = true;
 }
 
-function openCourtEdit(court: Court) {
-    editingCourt.value = court;
-    courtForm.value = { status: court.status };
-    courtFormKey.value++;
-    showCourtForm.value = true;
+function openUnitEdit(unit: Unit) {
+    editingUnit.value = unit;
+    unitForm.value = { status: unit.status };
+    unitFormKey.value++;
+    showUnitForm.value = true;
 }
 
-function closeCourtForm() {
-    showCourtForm.value = false;
-    editingCourt.value = null;
+function closeUnitForm() {
+    showUnitForm.value = false;
+    editingUnit.value = null;
 }
 
-function removeCourt(court: Court) {
-    if (!window.confirm(`Hapus lapangan ${court.name}?`)) {
+function removeUnit(unit: Unit) {
+    if (!window.confirm(`Hapus lapangan ${unit.name}?`)) {
         return;
     }
 
-    router.delete(`/courts/${court.id}`, { preserveScroll: true });
+    router.delete(`/venues/${unit.id}`, { preserveScroll: true });
 }
 
 const showDeviceForm = ref(false);
 const editingDevice = ref<Device | null>(null);
 const deviceFormKey = ref(0);
-const deviceForm = ref({ status: 'active', court_id: 'none' });
-const deviceCourtOptions = computed(() => [
+const deviceForm = ref({ status: 'active', venue_id: 'none' });
+const deviceUnitOptions = computed(() => [
     { value: 'none', label: 'Seluruh olahraga (tanpa lapangan)' },
-    ...props.sport.courts.map((court) => ({
-        value: String(court.id),
-        label: court.name,
+    ...props.sport.venues.map((unit) => ({
+        value: String(unit.id),
+        label: unit.name,
     })),
 ]);
 const deviceStatusOptions = [
@@ -688,7 +688,7 @@ const deviceFormMethod = computed(() => (editingDevice.value ? 'put' : 'post'));
 
 function openDeviceCreate() {
     editingDevice.value = null;
-    deviceForm.value = { status: 'active', court_id: 'none' };
+    deviceForm.value = { status: 'active', venue_id: 'none' };
     deviceFormKey.value++;
     showDeviceForm.value = true;
 }
@@ -697,7 +697,7 @@ function openDeviceEdit(device: Device) {
     editingDevice.value = device;
     deviceForm.value = {
         status: device.status,
-        court_id: device.court_id ? String(device.court_id) : 'none',
+        venue_id: device.venue_id ? String(device.venue_id) : 'none',
     };
     deviceFormKey.value++;
     showDeviceForm.value = true;
@@ -1222,42 +1222,42 @@ function promoRange(rule: PricingRule) {
                             <LayoutGrid class="size-4 text-primary" />
                             <h2 class="font-semibold">Lapangan</h2>
                             <span class="text-sm text-muted-foreground"
-                                >({{ props.sport.courts.length }})</span
+                                >({{ props.sport.venues.length }})</span
                             >
                         </div>
-                        <Button size="sm" @click="openCourtCreate">
+                        <Button size="sm" @click="openUnitCreate">
                             <Plus class="mr-2 size-4" />
                             Tambah lapangan
                         </Button>
                     </div>
         
                     <div
-                        v-if="props.sport.courts.length"
+                        v-if="props.sport.venues.length"
                         class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
                     >
                         <div
-                            v-for="court in props.sport.courts"
-                            :key="court.id"
+                            v-for="unit in props.sport.venues"
+                            :key="unit.id"
                             class="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm"
                         >
                             <div class="flex min-w-0 items-center gap-3">
                                 <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-                                    <img v-if="court.image" :src="court.image" :alt="court.name" class="size-full object-cover" />
+                                    <img v-if="unit.image" :src="unit.image" :alt="unit.name" class="size-full object-cover" />
                                     <div v-else class="flex size-full items-center justify-center text-primary">
                                         <Building2 class="size-5" />
                                     </div>
                                 </div>
                                 <div class="min-w-0">
                                     <span class="block truncate font-medium">{{
-                                        court.name
+                                        unit.name
                                     }}</span>
                                     <span class="mt-0.5 block text-xs font-medium text-primary">
-                                        {{ court.capacity ? `${court.capacity} orang` : 'Kapasitas belum diatur' }}
+                                        {{ unit.capacity ? `${unit.capacity} orang` : 'Kapasitas belum diatur' }}
                                     </span>
                                     <span
-                                        v-if="court.amenities?.length"
+                                        v-if="unit.amenities?.length"
                                         class="mt-0.5 block truncate text-xs text-muted-foreground"
-                                        >{{ court.amenities.join(' · ') }}</span
+                                        >{{ unit.amenities.join(' · ') }}</span
                                     >
                                     <span
                                         v-else
@@ -1265,18 +1265,18 @@ function promoRange(rule: PricingRule) {
                                         >Tanpa fasilitas</span
                                     >
                                     <span
-                                        v-if="court.price_adjustment"
+                                        v-if="unit.price_adjustment"
                                         class="mt-0.5 block text-xs font-medium text-emerald-700"
-                                        >+{{ formatIDR(court.price_adjustment) }}</span
+                                        >+{{ formatIDR(unit.price_adjustment) }}</span
                                     >
                                 </div>
                             </div>
                             <div class="flex shrink-0 items-center gap-2">
                                 <span
                                     class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
-                                    :class="courtStatusMeta[court.status].badge"
+                                    :class="unitStatusMeta[unit.status].badge"
                                 >
-                                    {{ courtStatusMeta[court.status].label }}
+                                    {{ unitStatusMeta[unit.status].label }}
                                 </span>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger :as-child="true">
@@ -1290,14 +1290,14 @@ function promoRange(rule: PricingRule) {
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end" class="w-40">
-                                        <DropdownMenuItem @click="openCourtEdit(court)">
+                                        <DropdownMenuItem @click="openUnitEdit(unit)">
                                             <Pencil class="size-4" />
                                             Edit
                                         </DropdownMenuItem>
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem
                                             variant="destructive"
-                                            @click="removeCourt(court)"
+                                            @click="removeUnit(unit)"
                                         >
                                             <Trash2 class="size-4" />
                                             Hapus
@@ -1355,7 +1355,7 @@ function promoRange(rule: PricingRule) {
                                         {{ device.device_code || device.type || '—' }}
                                     </div>
                                     <div class="truncate text-xs text-muted-foreground">
-                                        {{ device.court_name || 'Semua lapangan' }}
+                                        {{ device.unit_name || 'Semua lapangan' }}
                                     </div>
                                     <div
                                         v-if="device.mqtt_topic"
@@ -1794,9 +1794,9 @@ function promoRange(rule: PricingRule) {
     </div>
 
     <div
-        v-if="showCourtForm"
+        v-if="showUnitForm"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        @click.self="closeCourtForm"
+        @click.self="closeUnitForm"
     >
         <div
             class="w-full max-w-md overflow-hidden rounded-2xl border bg-background shadow-2xl"
@@ -1807,28 +1807,28 @@ function promoRange(rule: PricingRule) {
                         Manajemen lapangan
                     </p>
                     <h2 class="mt-1 text-xl font-semibold">
-                        {{ courtFormTitle }}
+                        {{ unitFormTitle }}
                     </h2>
                 </div>
-                <Button variant="ghost" size="icon" @click="closeCourtForm"
+                <Button variant="ghost" size="icon" @click="closeUnitForm"
                     ><X class="size-4"
                 /></Button>
             </div>
             <Form
-                :key="courtFormKey"
-                :action="courtFormAction"
-                :method="courtFormMethod"
+                :key="unitFormKey"
+                :action="unitFormAction"
+                :method="unitFormMethod"
                 class="space-y-5 p-5"
-                @success="closeCourtForm"
+                @success="closeUnitForm"
                 v-slot="{ errors, processing }"
             >
                 <div class="grid gap-4">
                     <div class="grid gap-2">
-                        <Label for="court-name">Nama lapangan</Label>
+                        <Label for="unit-name">Nama lapangan</Label>
                         <Input
-                            id="court-name"
+                            id="unit-name"
                             name="name"
-                            :default-value="editingCourt?.name"
+                            :default-value="editingUnit?.name"
                             required
                             placeholder="e.g. Lapangan 1"
                         />
@@ -1837,14 +1837,14 @@ function promoRange(rule: PricingRule) {
                         </p>
                     </div>
                     <div class="grid gap-2">
-                        <Label for="court-capacity">Kapasitas maksimal (orang)</Label>
+                        <Label for="unit-capacity">Kapasitas maksimal (orang)</Label>
                         <Input
-                            id="court-capacity"
+                            id="unit-capacity"
                             name="capacity"
                             type="number"
                             min="1"
                             max="65535"
-                            :default-value="editingCourt?.capacity ?? ''"
+                            :default-value="editingUnit?.capacity ?? ''"
                             required
                             placeholder="Contoh: 4"
                         />
@@ -1852,29 +1852,29 @@ function promoRange(rule: PricingRule) {
                         <p class="text-xs text-muted-foreground">Jumlah maksimal orang yang dapat menggunakan lapangan atau ruangan ini.</p>
                     </div>
                     <div class="grid gap-2">
-                        <Label for="court-image">Foto lapangan</Label>
+                        <Label for="unit-image">Foto lapangan</Label>
                         <input
-                            id="court-image"
+                            id="unit-image"
                             type="file"
                             name="image"
                             accept="image/*"
                             class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium"
                         />
                         <img
-                            v-if="editingCourt?.image"
-                            :src="editingCourt.image"
-                            :alt="editingCourt.name"
+                            v-if="editingUnit?.image"
+                            :src="editingUnit.image"
+                            :alt="editingUnit.name"
                             class="mt-1 h-28 w-40 rounded-lg border object-cover"
                         />
                         <p v-if="errors.image" class="text-xs text-destructive">{{ errors.image }}</p>
                         <p class="text-xs text-muted-foreground">Opsional. Format gambar JPG, PNG, atau WebP, maksimal 5 MB. Kosongkan saat edit jika tidak ingin mengganti foto.</p>
                     </div>
                     <div class="grid gap-2">
-                        <Label for="court-amenities">Fasilitas ruangan</Label>
+                        <Label for="unit-amenities">Fasilitas ruangan</Label>
                         <Input
-                            id="court-amenities"
+                            id="unit-amenities"
                             name="amenities"
-                            :default-value="editingCourt?.amenities?.join(', ')"
+                            :default-value="editingUnit?.amenities?.join(', ')"
                             placeholder="AC, Free WiFi, Loker"
                         />
                         <p class="text-xs text-muted-foreground">
@@ -1882,15 +1882,15 @@ function promoRange(rule: PricingRule) {
                         </p>
                     </div>
                     <div class="grid gap-2">
-                        <Label for="court-price-adjustment">Tambahan harga</Label>
+                        <Label for="unit-price-adjustment">Tambahan harga</Label>
                         <Input
-                            id="court-price-adjustment"
+                            id="unit-price-adjustment"
                             name="price_adjustment"
                             type="number"
                             min="0"
                             step="1000"
                             :default-value="
-                                Number(editingCourt?.price_adjustment ?? 0)
+                                Number(editingUnit?.price_adjustment ?? 0)
                             "
                             placeholder="0"
                         />
@@ -1900,12 +1900,12 @@ function promoRange(rule: PricingRule) {
                         </p>
                     </div>
                     <div class="grid gap-2">
-                        <Label for="court-status">Status</Label>
+                        <Label for="unit-status">Status</Label>
                         <FormSelect
-                            id="court-status"
-                            v-model="courtForm.status"
+                            id="unit-status"
+                            v-model="unitForm.status"
                             name="status"
-                            :options="courtStatusOptions"
+                            :options="unitStatusOptions"
                         />
                         <p
                             v-if="errors.status"
@@ -1919,14 +1919,14 @@ function promoRange(rule: PricingRule) {
                     <Button
                         type="button"
                         variant="ghost"
-                        @click="closeCourtForm"
+                        @click="closeUnitForm"
                         >Batal</Button
                     >
                     <Button type="submit" :disabled="processing">
                         {{
                             processing
                                 ? 'Menyimpan...'
-                                : editingCourt
+                                : editingUnit
                                   ? 'Simpan perubahan'
                                   : 'Tambah lapangan'
                         }}
@@ -2012,18 +2012,18 @@ function promoRange(rule: PricingRule) {
                         </div>
                     </div>
                     <div class="grid gap-2">
-                        <Label for="device-court">Lapangan</Label>
+                        <Label for="device-unit">Lapangan</Label>
                         <FormSelect
-                            id="device-court"
-                            v-model="deviceForm.court_id"
-                            name="court_id"
-                            :options="deviceCourtOptions"
+                            id="device-unit"
+                            v-model="deviceForm.venue_id"
+                            name="venue_id"
+                            :options="deviceUnitOptions"
                         />
                         <p
-                            v-if="errors.court_id"
+                            v-if="errors.venue_id"
                             class="text-xs text-destructive"
                         >
-                            {{ errors.court_id }}
+                            {{ errors.venue_id }}
                         </p>
                         <p class="text-xs text-muted-foreground">
                             Pilih lapangan untuk perangkat per-ruangan, atau
