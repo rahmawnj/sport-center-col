@@ -730,6 +730,40 @@ class TransactionController extends Controller
         return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil diperbarui.');
     }
 
+    /**
+     * Resolve the devices displayed for a transaction.
+     * A recorded device_id takes precedence; otherwise show every active device
+     * configured for the sport, including devices attached to individual venues.
+     */
+    private function resolveAccessDevices(?int $sportId, ?int $deviceId = null)
+    {
+        $query = Device::query()->with('venue:id,name,sport_id');
+
+        if ($deviceId) {
+            $query->whereKey($deviceId);
+        } elseif ($sportId) {
+            $query->where('status', 'active')
+                ->where(function ($devices) use ($sportId) {
+                    $devices->where('sport_id', $sportId)
+                        ->orWhereHas('venue', fn ($venue) => $venue->where('sport_id', $sportId));
+                });
+        } else {
+            return collect();
+        }
+
+        return $query->orderBy('name')
+            ->get(['id', 'sport_id', 'venue_id', 'name', 'type', 'device_code', 'status'])
+            ->map(fn (Device $device) => [
+                'id' => (int) $device->id,
+                'name' => $device->name,
+                'type' => $device->type,
+                'device_code' => $device->device_code,
+                'unit_name' => $device->venue?->name,
+                'sport_name' => $device->sport?->name,
+                'status' => $device->status,
+            ])->values();
+    }
+
     public function show(Transaction $transaction): Response
     {
         $transaction->load(['inputBy:id,name', 'handledBy:id,name', 'sessionParticipants.schedule.sportClass.sport', 'sessionParticipants.schedule.trainer']);
@@ -748,12 +782,15 @@ class TransactionController extends Controller
                 : null;
 
             if ($booking) {
+                $accessDevices = $this->resolveAccessDevices(
+                    $booking->court?->sport_id ? (int) $booking->court->sport_id : null,
+                    $booking->device_id ? (int) $booking->device_id : null,
+                );
                 $itemName = 'Booking Lapangan';
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Booking lapangan'],
                     ['label' => 'Fasilitas / olahraga', 'value' => $booking->court?->sport?->name ?? 'Belum ditentukan'],
                     ['label' => 'Lapangan', 'value' => $booking->court?->name ?? 'Belum ditentukan'],
-                    ['label' => 'Device ID', 'value' => (string) ($booking->device_id ?? Device::forVenue($booking->venue_id)?->id ?? 'Belum terhubung')],
                     ['label' => 'Tanggal bermain', 'value' => $booking->date?->translatedFormat('l, d F Y')],
                     ['label' => 'Jam bermain', 'value' => $booking->start_time && $booking->end_time
                         ? substr((string) $booking->start_time, 0, 5).' - '.substr((string) $booking->end_time, 0, 5)
@@ -792,25 +829,7 @@ class TransactionController extends Controller
 
             if ($membership) {
                 $sportId = (int) ($membership->package?->sport_id ?? 0);
-                $accessDevices = Device::query()
-                    ->with('venue:id,name,sport_id')
-                    ->where('status', 'active')
-                    ->where(function ($query) use ($sportId) {
-                        $query->where('sport_id', $sportId)
-                            ->orWhereHas('venue', fn ($courtQuery) => $courtQuery->where('sport_id', $sportId));
-                    })
-                    ->orderByRaw('venue_id IS NULL')
-                    ->orderBy('name')
-                    ->get(['id', 'sport_id', 'venue_id', 'name', 'type', 'device_code', 'status'])
-                    ->map(fn (Device $device) => [
-                        'id' => (int) $device->id,
-                        'name' => $device->name,
-                        'type' => $device->type,
-                        'device_code' => $device->device_code,
-                        'unit_name' => $device->venue?->name,
-                        'sport_name' => $membership->package?->sport?->name,
-                        'status' => $device->status,
-                    ])->values();
+                $accessDevices = $this->resolveAccessDevices($sportId ?: null);
                 $itemName = 'Membership';
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Membership'],
@@ -848,6 +867,8 @@ class TransactionController extends Controller
                 ->first();
 
             if ($trainerPurchase) {
+                $sportId = (int) ($trainerPurchase->sport_id ?: $trainerPurchase->trainerPackage?->sport_id);
+                $accessDevices = $this->resolveAccessDevices($sportId ?: null);
                 $itemName = 'Paket Personal Trainer';
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Paket personal trainer'],
@@ -868,6 +889,8 @@ class TransactionController extends Controller
             $classSchedule = $classParticipant?->schedule;
 
             if ($classSchedule) {
+                $sportId = (int) ($classSchedule->sportClass?->sport_id ?? 0);
+                $accessDevices = $this->resolveAccessDevices($sportId ?: null);
                 $itemName = 'Pendaftaran Kelas';
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Pendaftaran kelas'],
@@ -888,12 +911,15 @@ class TransactionController extends Controller
                 ->first();
 
             if ($session) {
+                $accessDevices = $this->resolveAccessDevices(
+                    $session->sport_id ? (int) $session->sport_id : null,
+                    $session->device_id ? (int) $session->device_id : null,
+                );
                 $itemName = 'Walk-in';
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Penggunaan fasilitas Walk-in'],
                     ['label' => 'Fasilitas', 'value' => $session->sport?->name ?? '—'],
                     ['label' => 'Lapangan', 'value' => $session->court?->name ?? 'Tidak ditentukan'],
-                    ['label' => 'Device ID', 'value' => (string) ($session->device_id ?? Device::forVenue($session->venue_id)?->id ?? 'Belum terhubung')],
                     ['label' => 'Tanggal penggunaan', 'value' => $session->start_time?->translatedFormat('l, d F Y')],
                     ['label' => 'Waktu penggunaan', 'value' => $session->start_time && $session->end_time
                         ? $session->start_time->format('H:i').' - '.$session->end_time->format('H:i')
