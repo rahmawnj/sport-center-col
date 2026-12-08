@@ -37,6 +37,11 @@ use Inertia\Inertia;
 
 Route::get('/', [PublicHomeController::class, 'index'])->name('home');
 Route::get('pelatih/{trainer}', [PublicHomeController::class, 'showTrainer'])->name('public.trainers.show');
+
+// Read-only availability endpoints are shared by public booking pages and the cashier.
+// Purchase restrictions remain on the actual customer-facing checkout routes.
+    Route::get('book/availability', [PublicBookingController::class, 'availability'])->name('booking.availability');
+    Route::get('walk-in/availability', [PublicWalkInController::class, 'availability'])->name('walk-in.availability');
 Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
     Route::get('membership/register', [PublicMembershipRegistrationController::class, 'create'])->name('membership.register');
     Route::post('membership/register', [PublicMembershipRegistrationController::class, 'store'])->name('membership.register.store');
@@ -51,7 +56,6 @@ Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
 
     Route::get('walk-in', [PublicWalkInController::class, 'index'])->name('walk-in.index');
     Route::get('walk-in/form', [PublicWalkInController::class, 'index'])->name('walk-in.form');
-    Route::get('walk-in/availability', [PublicWalkInController::class, 'availability'])->name('walk-in.availability');
     Route::post('walk-in', [PublicWalkInController::class, 'store'])->name('walk-in.store');
 
 });
@@ -62,7 +66,6 @@ Route::get('walk-in/receipt/{transaction}', [PublicWalkInController::class, 'rec
 
 Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
     Route::get('book', [PublicBookingController::class, 'index'])->name('booking.index');
-    Route::get('book/availability', [PublicBookingController::class, 'availability'])->name('booking.availability');
     Route::post('book', [PublicBookingController::class, 'store'])->name('booking.store');
     Route::get('booking/receipt/{booking}', [PublicBookingController::class, 'receipt'])->name('booking.receipt');
 
