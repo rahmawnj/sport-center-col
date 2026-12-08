@@ -1046,7 +1046,7 @@ class TransactionController extends Controller
             return redirect()->route('transactions.index')->with('success', 'Booking dan transaksi pembayaran berhasil disimpan.');
         }
 
-        if (! empty($data['trainer_package_id'])) {
+        if (! empty($data['trainer_package_id']) && empty($data['package_id'])) {
             $trainerPackage = TrainerPackage::query()
                 ->where('is_active', true)
                 ->whereHas('sport', fn ($query) => $query->where('has_membership', true)->where('status', 'active'))
