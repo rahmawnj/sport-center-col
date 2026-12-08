@@ -190,7 +190,7 @@ class PublicHomeController extends Controller
             'trainerPackages' => $trainerPackages,
             'stats' => [
                 'sports' => $sports->count(),
-                'venues' => DB::table('venues')
+                'courts' => DB::table('venues')
                     ->where('status', 'available')
                     ->whereIn('sport_id', $sports->pluck('id'))
                     ->count(),
