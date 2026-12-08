@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Sport = { id: number; name: string; slug: string };
-type Court = {
+type Unit = {
     id: number;
     name: string;
     amenities?: string[];
@@ -20,7 +20,7 @@ type Slot = {
     start_time: string;
     end_time: string;
     price: number;
-    courts: Court[];
+    venues: Unit[];
 };
 
 const props = defineProps<{
@@ -61,18 +61,18 @@ const calendarMonths = computed(() => [0, 1].map((offset) => {
     };
 }));
 const slots = ref<Slot[]>([]);
-const courts = ref<Court[]>([]);
+const venues = ref<Unit[]>([]);
 const loadingSlots = ref(false);
 const hasOperationalSchedule = ref(false);
 const availabilityError = ref(false);
 const slot = ref<Slot | null>(null);
 const selectedSlots = ref<string[]>([]);
-const courtId = ref<number | null>(null);
+const unitId = ref<number | null>(null);
 const termsAccepted = ref(false);
 
 const form = useForm({
     sport_id: (sport.value?.id ?? null) as number | null,
-    court_id: null as number | null,
+    venue_id: null as number | null,
     date: '',
     start_time: '',
     duration_hours: 1,
@@ -93,19 +93,19 @@ const steps = [
 
 const selectedDurationHours = computed(() => selectedSlots.value.length);
 const selectedDurationLabel = computed(() => selectedDurationHours.value === 1 ? '1 jam' : `${selectedDurationHours.value} jam`);
-const displayCourts = computed(() => courts.value.map((court) => ({
-    ...court,
-    is_available: !!slot.value && !!slot.value.courts.find((option) => option.id === court.id)?.is_available,
+const displayUnits = computed(() => venues.value.map((unit) => ({
+    ...unit,
+    is_available: !!slot.value && !!slot.value.venues.find((option) => option.id === unit.id)?.is_available,
 })));
-const selectedCourt = computed(() => displayCourts.value.find((court) => court.id === courtId.value) ?? null);
+const selectedUnit = computed(() => displayUnits.value.find((unit) => unit.id === unitId.value) ?? null);
 const displayPrice = computed(() => slot.value
-    ? slot.value.price + (selectedCourt.value?.price_adjustment ?? 0)
+    ? slot.value.price + (selectedUnit.value?.price_adjustment ?? 0)
     : null);
 
 const canNext = computed(() => {
     switch (step.value) {
         case 1: return !!sport.value;
-        case 2: return !!date.value && !!slot.value && selectedSlots.value.length > 0 && !!courtId.value;
+        case 2: return !!date.value && !!slot.value && selectedSlots.value.length > 0 && !!unitId.value;
         case 3:
             return !!form.guest_phone.trim() && (props.currentUser !== null || (
                 !!form.guest_name.trim()
@@ -136,7 +136,7 @@ function isDateDisabled(value: string) {
 }
 
 function isSlotAvailable(item: Slot) {
-    return item.courts.some((court) => court.is_available);
+    return item.venues.some((unit) => unit.is_available);
 }
 
 function loadAvailability() {
@@ -144,9 +144,9 @@ function loadAvailability() {
     hasOperationalSchedule.value = false;
     availabilityError.value = false;
     selectedSlots.value = [];
-    courtId.value = null;
+    unitId.value = null;
     slots.value = [];
-    courts.value = [];
+    venues.value = [];
 
     if (!sport.value || !date.value) return;
 
@@ -160,12 +160,12 @@ function loadAvailability() {
         })
         .then((data) => {
             slots.value = data.slots ?? [];
-            courts.value = data.courts ?? [];
+            venues.value = data.venues ?? [];
             hasOperationalSchedule.value = !!data.has_operational_schedule;
         })
         .catch(() => {
             slots.value = [];
-            courts.value = [];
+            venues.value = [];
             availabilityError.value = true;
         })
         .finally(() => { loadingSlots.value = false; });
@@ -178,10 +178,10 @@ function chooseSport(item: Sport) {
     form.sport_id = item.id;
     date.value = today;
     slots.value = [];
-    courts.value = [];
+    venues.value = [];
     slot.value = null;
     selectedSlots.value = [];
-    courtId.value = null;
+    unitId.value = null;
     step.value = 2;
     loadAvailability();
 }
@@ -226,16 +226,16 @@ function chooseSlot(item: Slot) {
         .filter((entry): entry is Slot => !!entry)
         .sort((a, b) => a.start_time.localeCompare(b.start_time));
 
-    const commonCourts = chosen.length
-        ? chosen[0].courts
-            .filter((court) => court.is_available)
-            .filter((court) => chosen.every((entry) =>
-                entry.courts.some((option) => option.id === court.id && option.is_available)
+    const commonUnits = chosen.length
+        ? chosen[0].venues
+            .filter((unit) => unit.is_available)
+            .filter((unit) => chosen.every((entry) =>
+                entry.venues.some((option) => option.id === unit.id && option.is_available)
             ))
         : [];
 
     selectedSlots.value = chosen.map((entry) => entry.start_time);
-    courtId.value = null;
+    unitId.value = null;
 
     if (!chosen.length) {
         slot.value = null;
@@ -247,15 +247,15 @@ function chooseSlot(item: Slot) {
         start_time: chosen[0].start_time,
         end_time: chosen[chosen.length - 1].end_time,
         price: chosen.reduce((total, entry) => total + entry.price, 0),
-        courts: chosen[0].courts.map((court) => ({
-            ...court,
-            is_available: commonCourts.some((available) => available.id === court.id),
+        venues: chosen[0].venues.map((unit) => ({
+            ...unit,
+            is_available: commonUnits.some((available) => available.id === unit.id),
         })),
     };
 }
 
-function chooseCourt(id: number) {
-    courtId.value = id;
+function chooseUnit(id: number) {
+    unitId.value = id;
 }
 
 function next() {
@@ -268,7 +268,7 @@ function next() {
             const item = slots.value.find((entry) => entry.start_time === time)!;
             return { start_time: item.start_time, end_time: item.end_time };
         });
-        form.court_id = courtId.value;
+        form.venue_id = unitId.value;
     }
     step.value = Math.min(5, step.value + 1);
 }
@@ -287,7 +287,7 @@ function submit() {
         const item = slots.value.find((entry) => entry.start_time === time)!;
         return { start_time: item.start_time, end_time: item.end_time };
     });
-    form.court_id = courtId.value;
+    form.venue_id = unitId.value;
     form.post('/book', { preserveScroll: true });
 }
 
@@ -438,7 +438,7 @@ function formatIDR(value: number) {
                                                     <span class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold"
                                                         :class="isSlotAvailable(item) ? 'bg-lime-100 text-emerald-800' : 'bg-rose-100 text-rose-700'">
                                                         <span class="size-1.5 rounded-full" :class="isSlotAvailable(item) ? 'bg-[#a4da01]' : 'bg-rose-500'"></span>
-                                                        {{ isSlotAvailable(item) ? `${item.courts.filter((court) => court.is_available).length} lapangan tersedia` : 'Penuh' }}
+                                                        {{ isSlotAvailable(item) ? `${item.venues.filter((unit) => unit.is_available).length} lapangan tersedia` : 'Penuh' }}
                                                     </span>
                                                 </span>
                                             </label>
@@ -448,11 +448,11 @@ function formatIDR(value: number) {
 
                                 <div class="space-y-3 border-t border-slate-100 pt-5">
                                     <div><h3 class="font-semibold">Pilih lapangan</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
-                                    <div v-if="displayCourts.length" class="grid gap-3 sm:grid-cols-2">
-                                        <button v-for="item in displayCourts" :key="item.id" type="button" :disabled="!item.is_available"
+                                    <div v-if="displayUnits.length" class="grid gap-3 sm:grid-cols-2">
+                                        <button v-for="item in displayUnits" :key="item.id" type="button" :disabled="!item.is_available"
                                             class="flex items-center gap-3 rounded-xl border p-4 text-left transition-colors"
-                                            :class="courtId === item.id ? 'border-[#a4da01] bg-lime-100 ring-2 ring-inset ring-[#a4da01]' : item.is_available ? 'border-slate-100 bg-slate-50 hover:bg-lime-50' : 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-60'"
-                                            @click="chooseCourt(item.id)">
+                                            :class="unitId === item.id ? 'border-[#a4da01] bg-lime-100 ring-2 ring-inset ring-[#a4da01]' : item.is_available ? 'border-slate-100 bg-slate-50 hover:bg-lime-50' : 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-60'"
+                                            @click="chooseUnit(item.id)">
                                             <MapPin class="size-4 shrink-0" :class="item.is_available ? 'text-primary' : 'text-slate-400'" />
                                             <div class="min-w-0 flex-1">
                                                 <span class="block font-medium" :class="item.is_available ? 'text-slate-800' : 'text-slate-500'">{{ item.name }}</span>
@@ -461,7 +461,7 @@ function formatIDR(value: number) {
                                                 <span v-if="slot && !item.is_available" class="mt-1 block text-xs font-semibold text-rose-600">Sudah dibooking pada jam ini</span>
                                                 <span v-else-if="slot && item.is_available" class="mt-1 block text-xs font-semibold text-emerald-700">Tersedia</span>
                                             </div>
-                                            <Check v-if="courtId === item.id" class="ml-auto size-4 shrink-0 text-primary" />
+                                            <Check v-if="unitId === item.id" class="ml-auto size-4 shrink-0 text-primary" />
                                         </button>
                                     </div>
                                 </div>
@@ -474,7 +474,7 @@ function formatIDR(value: number) {
                                     <div><p class="text-slate-500">Tanggal</p><p class="mt-1 font-semibold">{{ date || 'Belum dipilih' }}</p></div>
                                     <div><p class="text-slate-500">Jam mulai – selesai</p><p class="mt-1 font-semibold">{{ slot ? slot.start_time + '–' + slot.end_time : 'Belum dipilih' }}</p></div>
                                     <div><p class="text-slate-500">Durasi</p><p class="mt-1 font-semibold">{{ slot && selectedDurationHours ? selectedDurationLabel : 'Belum dipilih' }}</p></div>
-                                    <div><p class="text-slate-500">Lapangan</p><p class="mt-1 font-semibold">{{ selectedCourt?.name || 'Belum dipilih' }}</p></div>
+                                    <div><p class="text-slate-500">Lapangan</p><p class="mt-1 font-semibold">{{ selectedUnit?.name || 'Belum dipilih' }}</p></div>
                                     <div class="border-t border-slate-200 pt-4"><p class="text-slate-500">Total</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</p></div>
                                 </div>
                             </aside>
@@ -486,7 +486,7 @@ function formatIDR(value: number) {
                             <div class="rounded-xl bg-slate-50 p-4 text-sm">
                                 <div class="flex justify-between gap-2"><span class="text-muted-foreground">Olahraga</span><span class="font-medium">{{ sport?.name }}</span></div>
                                 <div class="mt-1 flex justify-between gap-2"><span class="text-muted-foreground">Jadwal</span><span class="font-medium">{{ date }} · {{ slot?.start_time }}–{{ slot?.end_time }}</span></div>
-                                <div class="mt-1 flex justify-between gap-2"><span class="text-muted-foreground">Lapangan</span><span class="font-medium">{{ selectedCourt?.name }}</span></div>
+                                <div class="mt-1 flex justify-between gap-2"><span class="text-muted-foreground">Lapangan</span><span class="font-medium">{{ selectedUnit?.name }}</span></div>
                                 <div class="mt-2 flex justify-between gap-2 border-t pt-2"><span class="text-muted-foreground">Total</span><span class="font-semibold text-primary">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</span></div>
                             </div>
                             <div v-if="props.currentUser" class="rounded-2xl border border-lime-200 bg-lime-50/70 p-5">
@@ -512,7 +512,7 @@ function formatIDR(value: number) {
                                     <div><p class="text-sm text-slate-500">Nama pemesan</p><p class="mt-1 font-semibold">{{ props.currentUser?.name || form.guest_name }}</p></div>
                                     <div><p class="text-sm text-slate-500">Email</p><p class="mt-1 break-all font-semibold">{{ props.currentUser?.email || form.guest_email }}</p></div>
                                     <div><p class="text-sm text-slate-500">Nomor HP</p><p class="mt-1 font-semibold">{{ form.guest_phone || '—' }}</p></div>
-                                    <div><p class="text-sm text-slate-500">Lapangan</p><p class="mt-1 font-semibold">{{ selectedCourt?.name }}</p></div>
+                                    <div><p class="text-sm text-slate-500">Lapangan</p><p class="mt-1 font-semibold">{{ selectedUnit?.name }}</p></div>
                                     <div><p class="text-sm text-slate-500">Durasi</p><p class="mt-1 font-semibold">{{ selectedDurationLabel }}</p></div>
                                 </div>
                                 <div class="flex items-center justify-between border-t border-slate-200 pt-4"><div><p class="font-semibold">Total pesanan</p></div><p class="text-2xl font-bold">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</p></div>
@@ -530,7 +530,7 @@ function formatIDR(value: number) {
                                 <input v-model="termsAccepted" type="checkbox" class="mt-1 size-4 accent-[#8dbb00]" />
                                 <span class="text-sm leading-6 text-slate-700">Saya telah memeriksa detail pesanan dan menyetujui syarat serta ketentuan booking olahraga.</span>
                             </label>
-                            <p v-if="form.errors.start_time || form.errors.court_id || form.errors.sport_id" class="text-sm text-destructive">{{ form.errors.start_time || form.errors.court_id || form.errors.sport_id }}</p>
+                            <p v-if="form.errors.start_time || form.errors.venue_id || form.errors.sport_id" class="text-sm text-destructive">{{ form.errors.start_time || form.errors.venue_id || form.errors.sport_id }}</p>
                         </section>
 
                         <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
