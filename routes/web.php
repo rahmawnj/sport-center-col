@@ -180,7 +180,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::post('sports/{sport}/venues', [CourtController::class, 'store'])->name('venues.store');
         Route::put('venues/{court}', [CourtController::class, 'update'])->name('venues.update');
-        Route::delete('courts/{court}', [CourtController::class, 'destroy'])->name('venues.destroy');
+        Route::delete('venues/{court}', [CourtController::class, 'destroy'])->name('venues.destroy');
 
         Route::post('sports/{sport}/devices', [DeviceController::class, 'store'])->name('devices.store');
         Route::put('devices/{device}', [DeviceController::class, 'update'])->name('devices.update');
