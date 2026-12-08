@@ -18,8 +18,8 @@ return new class extends Migration
         });
 
         Schema::table('sport_usage_sessions', function (Blueprint $table) {
-            $table->dropIndex('sport_usage_court_status_window_idx');
             $table->dropForeign(['court_id']);
+            $table->dropIndex('sport_usage_court_status_window_idx');
         });
 
         Schema::rename('courts', 'venues');
