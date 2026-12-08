@@ -21,7 +21,39 @@ class BookingTimeSlotSeeder extends Seeder
             ->update(['is_active' => false]);
 
         Sport::query()
+            ->where('slug', 'spinning')
             ->where('has_booking', true)
+            ->each(function (Sport $sport): void {
+                // Spinning hanya membuka slot satu jam tertentu yang sama setiap hari.
+                // Hapus slot lama agar tidak ada jam operasional generik yang ikut tampil.
+                BookingTimeSlot::query()->where('sport_id', $sport->id)->delete();
+
+                $dailySlots = [
+                    ['08:00', '09:00'],
+                    ['10:00', '11:00'],
+                    ['13:00', '14:00'],
+                    ['15:00', '16:00'],
+                    ['17:00', '18:00'],
+                    ['19:00', '20:00'],
+                ];
+
+                foreach (self::DAYS as $day) {
+                    foreach ($dailySlots as [$start, $end]) {
+                        BookingTimeSlot::create([
+                            'sport_id' => $sport->id,
+                            'day' => $day,
+                            'start_time' => $start,
+                            'end_time' => $end,
+                            'price' => 50000,
+                            'is_active' => true,
+                        ]);
+                    }
+                }
+            });
+
+        Sport::query()
+            ->where('has_booking', true)
+            ->where('slug', '!=', 'spinning')
             ->each(function (Sport $sport): void {
                 $basePrice = $this->basePriceFor($sport->name);
                 $turnaround = max(0, (int) $sport->turnaround_minutes);
