@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('sport_id')->constrained()->cascadeOnDelete();
             $table->string('name');
+            $table->string('image')->nullable();
             $table->enum('status', ['available', 'maintenance', 'inactive'])->default('available');
             $table->timestamps();
         });
