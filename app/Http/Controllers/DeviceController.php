@@ -21,17 +21,17 @@ class DeviceController extends Controller
 
     public function update(Request $request, Device $device): RedirectResponse
     {
-        $this->normalizeCourtId($request);
+        $this->normalizeVenueId($request);
 
         $device->update($request->validate($this->rules($device->sport, $device)));
 
         return back()->with('success', 'Perangkat berhasil diperbarui.');
     }
 
-    private function normalizeCourtId(Request $request): void
+    private function normalizeVenueId(Request $request): void
     {
-        if ($request->input('venue_id') === 'none') {
-            $request->merge(['court_id' => null]);
+        if ($request->input('venue_id') === 'none' || $request->input('venue_id') === '') {
+            $request->merge(['venue_id' => null]);
         }
     }
 
@@ -50,7 +50,7 @@ class DeviceController extends Controller
         return [
             'name' => ['required', 'string', 'max:255'],
             'type' => ['nullable', 'string', 'max:100'],
-            'court_id' => [
+            'venue_id' => [
                 'nullable',
                 'integer',
                 Rule::exists('venues', 'id')->where('sport_id', $sport->id),
