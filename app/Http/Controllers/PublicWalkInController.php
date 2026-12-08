@@ -300,7 +300,7 @@ class PublicWalkInController extends Controller
                 'transaction_id' => $transaction->id,
                 'sport_id' => $sport->id,
                 'venue_id' => $court?->id,
-                'device_id' => $court ? Device::forCourt($court->id)?->id : null,
+                'device_id' => $court ? Device::forVenue($court->id)?->id : null,
                 'start_time' => $startMode === 'scheduled' ? $start : null,
                 'end_time' => $startMode === 'scheduled' ? $end : null,
                 'duration_minutes' => (int) $data['duration_minutes'],
