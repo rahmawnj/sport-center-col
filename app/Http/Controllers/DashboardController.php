@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
-use App\Models\Court;
+use App\Models\Venue;
 use App\Models\Transaction;
 use App\Models\SessionParticipant;
 use Illuminate\Http\Request;
@@ -160,10 +160,10 @@ class DashboardController extends Controller
             ->sortBy('start_time')
             ->values();
 
-        $venueMonitor = Court::with('sport:id,name')
+        $venueMonitor = Venue::with('sport:id,name')
             ->orderBy('name')
             ->get()
-            ->map(function (Court $court) use ($selectedBookings, $nowTime, $isToday) {
+            ->map(function (Venue $court) use ($selectedBookings, $nowTime, $isToday) {
                 $current = $isToday
                     ? $selectedBookings->first(fn (Booking $booking) => $booking->venue_id === $court->id
                         && substr((string) $booking->start_time, 0, 5) <= $nowTime
