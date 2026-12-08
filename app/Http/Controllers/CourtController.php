@@ -6,6 +6,7 @@ use App\Models\Court;
 use App\Models\Sport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class CourtController extends Controller
@@ -15,6 +16,7 @@ class CourtController extends Controller
         $data = $request->validate($this->rules());
         $data['amenities'] = $this->normalizeAmenities($request->input('amenities'));
         $data['price_adjustment'] = $data['price_adjustment'] ?? 0;
+        $data['image'] = $request->file('image')?->store('courts', 'public');
 
         $sport->courts()->create($data);
 
@@ -26,6 +28,16 @@ class CourtController extends Controller
         $data = $request->validate($this->rules());
         $data['amenities'] = $this->normalizeAmenities($request->input('amenities'));
         $data['price_adjustment'] = $data['price_adjustment'] ?? 0;
+
+        if ($request->hasFile('image')) {
+            if ($court->image) {
+                Storage::disk('public')->delete($court->image);
+            }
+
+            $data['image'] = $request->file('image')->store('courts', 'public');
+        } else {
+            unset($data['image']);
+        }
 
         $court->update($data);
 
@@ -40,6 +52,10 @@ class CourtController extends Controller
             'Lapangan tidak dapat dihapus karena sudah memiliki booking.',
         );
 
+        if ($court->image) {
+            Storage::disk('public')->delete($court->image);
+        }
+
         $court->delete();
 
         return back()->with('success', 'Lapangan berhasil dihapus.');
@@ -52,6 +68,7 @@ class CourtController extends Controller
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'max:5120'],
             'price_adjustment' => ['nullable', 'numeric', 'min:0'],
             'status' => ['required', Rule::in(['available', 'maintenance', 'inactive'])],
         ];
