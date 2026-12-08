@@ -3,6 +3,7 @@ import { Form, Head, Link, router } from '@inertiajs/vue3';
 import {
     Building2,
     CheckCircle2,
+    ChevronRight,
     EllipsisVertical,
     Eye,
     Globe,
@@ -218,6 +219,11 @@ function formatDate(value: string | null) {
 <template>
     <Head title="Olahraga" />
     <div class="space-y-6 p-4 md:p-6">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-muted-foreground">
+            <Link href="/dashboard" class="transition-colors hover:text-foreground">Dashboard</Link>
+            <ChevronRight class="size-3.5" />
+            <span aria-current="page" class="font-medium text-foreground">Olahraga</span>
+        </nav>
         <PageHeader
             eyebrow="Data Master"
             title="Olahraga"
