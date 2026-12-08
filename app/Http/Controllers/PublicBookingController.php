@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\BookingTimeSlot;
-use App\Models\Court;
+use App\Models\Venue;
 use App\Models\Device;
 use App\Models\Sport;
 use App\Models\Package;
@@ -245,7 +245,7 @@ class PublicBookingController extends Controller
     private function courtAdjustment(mixed $courtId): float
     {
         return $courtId
-            ? (float) Court::query()->whereKey($courtId)->value('price_adjustment')
+            ? (float) Venue::query()->whereKey($courtId)->value('price_adjustment')
             : 0.0;
     }
 
