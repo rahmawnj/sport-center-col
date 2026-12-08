@@ -66,31 +66,62 @@ const toTitle = (segment: string) =>
         .replace(/[-_]/g, ' ')
         .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+const sidebarRouteGroups: Record<string, { group?: string; title: string; href: string }> = {
+    '/admins': { group: 'Users', title: 'Admin', href: '/admins' },
+    '/members': { group: 'Users', title: 'Member', href: '/members' },
+    '/trainers': { group: 'Users', title: 'Trainer', href: '/trainers' },
+    '/reports/membership': { group: 'Laporan', title: 'Pembelian Membership', href: '/reports/membership' },
+    '/reports/trainer': { group: 'Laporan', title: 'Pembelian Paket Trainer', href: '/reports/trainer' },
+    '/reports/booking': { group: 'Laporan', title: 'Pembelian Booking Lapangan', href: '/reports/booking' },
+    '/reports/class': { group: 'Laporan', title: 'Pembelian Kelas', href: '/reports/class' },
+    '/reports/walkin': { group: 'Laporan', title: 'Walk-in', href: '/reports/walkin' },
+};
+
 const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
-    const pathname = page.url.split('?')[0].split('#')[0];
+    const pathname = page.url.split('?')[0].split('#')[0].replace(/\/$/, '') || '/';
     const segments = pathname.split('/').filter(Boolean);
 
-    if (segments.length === 0) {
+    if (pathname === '/' || pathname === '/dashboard') {
         return [{ title: 'Dashboard', href: '/dashboard' }];
     }
 
-    const items: BreadcrumbItem[] = [];
-    if (segments[0] !== 'dashboard') {
-        items.push({ title: 'Dashboard', href: '/dashboard' });
+    const items: BreadcrumbItem[] = [
+        { title: 'Dashboard', href: '/dashboard' },
+    ];
+
+    // Kasir is a separate sidebar item, not a child of Transaksi.
+    if (pathname === '/transactions/create') {
+        items.push({ title: 'Kasir', href: '/transactions/create' });
+        return items;
+    }
+
+    const sidebarRoute = Object.entries(sidebarRouteGroups)
+        .sort(([a], [b]) => b.length - a.length)
+        .find(([route]) => pathname === route || pathname.startsWith(`${route}/`));
+
+    if (sidebarRoute) {
+        const [, config] = sidebarRoute;
+        if (config.group) {
+            items.push({ title: config.group, href: config.group === 'Users' ? '/members' : '/reports/membership' });
+        }
+        items.push({ title: config.title, href: config.href });
+
+        const remainder = pathname.slice(config.href.length).split('/').filter(Boolean);
+        remainder.forEach((segment) => {
+            items.push({
+                title: /^\d+$/.test(segment) ? 'Detail' : toTitle(segment),
+                href: `${config.href}/${remainder.slice(0, remainder.indexOf(segment) + 1).join('/')}`,
+            });
+        });
+
+        return items;
     }
 
     let href = '';
     segments.forEach((segment) => {
         href += `/${segment}`;
-
-        // Numeric route parameters represent a detail page, not a useful label.
-        if (/^\d+$/.test(segment)) {
-            items.push({ title: 'Detail', href });
-            return;
-        }
-
         items.push({
-            title: toTitle(segment),
+            title: /^\d+$/.test(segment) ? 'Detail' : toTitle(segment),
             href,
         });
     });
