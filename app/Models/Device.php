@@ -22,7 +22,7 @@ class Device extends Model
         return $this->belongsTo(Sport::class);
     }
 
-    public function court(): BelongsTo
+    public function venue(): BelongsTo
     {
         return $this->belongsTo(Venue::class, 'venue_id');
     }
