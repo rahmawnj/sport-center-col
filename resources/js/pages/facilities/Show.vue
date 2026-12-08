@@ -93,6 +93,7 @@ type Props = {
         id: number;
         name: string;
         slug: string;
+        unit_type: 'court' | 'table' | 'area' | 'rink' | 'room';
         is_bookable_online: boolean;
         has_booking: boolean;
         has_walk_in: boolean;
@@ -603,8 +604,15 @@ const unitStatusOptions = [
     { value: 'maintenance', label: 'Perawatan' },
     { value: 'inactive', label: 'Tidak aktif' },
 ];
+const unitTypeLabels = computed(() => ({
+    court: { singular: 'lapangan', plural: 'lapangan' },
+    table: { singular: 'meja', plural: 'meja' },
+    area: { singular: 'area', plural: 'area' },
+    rink: { singular: 'arena', plural: 'arena' },
+    room: { singular: 'ruangan', plural: 'ruangan' },
+}[props.sport.unit_type] ?? { singular: 'unit', plural: 'unit' }));
 const unitFormTitle = computed(() =>
-    editingUnit.value ? 'Edit lapangan' : 'Tambah lapangan',
+    editingUnit.value ? `Edit ${unitTypeLabels.value.singular}` : `Tambah ${unitTypeLabels.value.singular}`,
 );
 const unitFormAction = computed(() =>
     editingUnit.value
@@ -633,7 +641,7 @@ function closeUnitForm() {
 }
 
 function removeUnit(unit: Unit) {
-    if (!window.confirm(`Hapus lapangan ${unit.name}?`)) {
+    if (!window.confirm(`Hapus ${unitTypeLabels.singular} ${unit.name}?`)) {
         return;
     }
 
@@ -1220,14 +1228,14 @@ function promoRange(rule: PricingRule) {
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <LayoutGrid class="size-4 text-primary" />
-                            <h2 class="font-semibold">Lapangan</h2>
+                            <h2 class="font-semibold">{{ unitTypeLabels.plural }}</h2>
                             <span class="text-sm text-muted-foreground"
                                 >({{ props.sport.venues.length }})</span
                             >
                         </div>
                         <Button size="sm" @click="openUnitCreate">
                             <Plus class="mr-2 size-4" />
-                            Tambah lapangan
+                            Tambah {{ unitTypeLabels.singular }}
                         </Button>
                     </div>
         
@@ -1312,7 +1320,7 @@ function promoRange(rule: PricingRule) {
                         v-else
                         class="rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm"
                     >
-                        Belum ada lapangan pada olahraga ini.
+                        Belum ada {{ unitTypeLabels.singular }} pada olahraga ini.
                     </div>
                 </section>
 <section class="space-y-3">
@@ -1804,7 +1812,7 @@ function promoRange(rule: PricingRule) {
             <div class="flex items-start justify-between border-b p-5">
                 <div>
                     <p class="text-sm font-medium text-primary">
-                        Manajemen lapangan
+                        Manajemen {{ unitTypeLabels.singular }}
                     </p>
                     <h2 class="mt-1 text-xl font-semibold">
                         {{ unitFormTitle }}
@@ -1824,13 +1832,13 @@ function promoRange(rule: PricingRule) {
             >
                 <div class="grid gap-4">
                     <div class="grid gap-2">
-                        <Label for="unit-name">Nama lapangan</Label>
+                        <Label for="unit-name">Nama {{ unitTypeLabels.singular }}</Label>
                         <Input
                             id="unit-name"
                             name="name"
                             :default-value="editingUnit?.name"
                             required
-                            placeholder="e.g. Lapangan 1"
+                             :placeholder="`Contoh: ${unitTypeLabels.singular} 1`"
                         />
                         <p v-if="errors.name" class="text-xs text-destructive">
                             {{ errors.name }}
@@ -1849,10 +1857,10 @@ function promoRange(rule: PricingRule) {
                             placeholder="Contoh: 4"
                         />
                         <p v-if="errors.capacity" class="text-xs text-destructive">{{ errors.capacity }}</p>
-                        <p class="text-xs text-muted-foreground">Jumlah maksimal orang yang dapat menggunakan lapangan atau ruangan ini.</p>
+                        <p class="text-xs text-muted-foreground">Jumlah maksimal orang yang dapat menggunakan {{ unitTypeLabels.singular }} ini.</p>
                     </div>
                     <div class="grid gap-2">
-                        <Label for="unit-image">Foto lapangan</Label>
+                        <Label for="unit-image">Foto {{ unitTypeLabels.singular }}</Label>
                         <input
                             id="unit-image"
                             type="file"
@@ -1895,7 +1903,7 @@ function promoRange(rule: PricingRule) {
                             placeholder="0"
                         />
                         <p class="text-xs text-muted-foreground">
-                            Surcharge per booking untuk lapangan ini (0 jika
+                            Surcharge per booking untuk {{ unitTypeLabels.singular }} ini (0 jika
                             tidak ada).
                         </p>
                     </div>
@@ -2012,7 +2020,7 @@ function promoRange(rule: PricingRule) {
                         </div>
                     </div>
                     <div class="grid gap-2">
-                        <Label for="device-unit">Lapangan</Label>
+                        <Label for="device-unit">{{ unitTypeLabels.singular }}</Label>
                         <FormSelect
                             id="device-unit"
                             v-model="deviceForm.venue_id"
@@ -2026,7 +2034,7 @@ function promoRange(rule: PricingRule) {
                             {{ errors.venue_id }}
                         </p>
                         <p class="text-xs text-muted-foreground">
-                            Pilih lapangan untuk perangkat per-ruangan, atau
+                            Pilih {{ unitTypeLabels.singular }} untuk perangkat per-unit, atau
                             biarkan kosong untuk satu perangkat per olahraga.
                         </p>
                     </div>
