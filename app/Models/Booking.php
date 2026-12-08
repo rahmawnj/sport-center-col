@@ -13,7 +13,7 @@ class Booking extends Model
         'guest_name',
         'guest_email',
         'guest_phone',
-        'court_id',
+        'venue_id',
         'device_id',
         'date',
         'start_time',
@@ -35,7 +35,7 @@ class Booking extends Model
 
     public function court(): BelongsTo
     {
-        return $this->belongsTo(Court::class);
+        return $this->belongsTo(Court::class, 'venue_id');
     }
 
     public function trainerAddon(): HasOne
