@@ -101,7 +101,7 @@ const memberId = ref<string>('');
 const membershipMemberType = ref<'existing' | 'new'>('existing');
 const membershipPurchaseMode = ref<'membership' | 'trainer'>('membership');
 const trainerPackageId = ref<number | null>(null);
-const trainerId = ref<number | null>(null);
+const trainerId = ref<string>('');
 const activeService = ref<'booking' | 'session' | 'membership' | 'walk_in'>(props.sports[0]?.has_booking ? 'booking' : props.sports[0]?.has_session ? 'session' : props.sports[0]?.has_walk_in ? 'walk_in' : 'membership');
 const walkInDuration = ref(60);
 const walkInDurationOptions = [{"value":30,"label":"30 menit"},{"value":60,"label":"1 jam"},{"value":90,"label":"1 jam 30 menit"},{"value":120,"label":"2 jam"},{"value":150,"label":"2 jam 30 menit"},{"value":180,"label":"3 jam"},{"value":210,"label":"3 jam 30 menit"},{"value":240,"label":"4 jam"},{"value":270,"label":"4 jam 30 menit"},{"value":300,"label":"5 jam"}];
@@ -197,6 +197,7 @@ const activeServices = computed(() => {
     ];
 });
 const visiblePackages = computed(() => {
+    if (membershipPurchaseMode.value === 'trainer') return [];
     // Paket hanya ditampilkan untuk transaksi Membership.
     // Sesi/Kelas menggunakan pilihan kelas dan jadwal, bukan kartu paket.
     if (activeService.value !== 'membership') return [];
@@ -347,7 +348,7 @@ watch(sportId, () => {
     membershipMemberType.value = 'existing';
     membershipPurchaseMode.value = 'membership';
     trainerPackageId.value = null;
-    trainerId.value = null;
+    trainerId.value = '';
     form.trainer_package_id = null;
     form.trainer_id = null;
     form.membership_member_type = 'existing';
