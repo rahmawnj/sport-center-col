@@ -373,15 +373,15 @@ class TransactionController extends Controller
                 $sport = $booking->court?->sport;
                 $item['fields'] = [
                     'sport_name' => $sport?->name,
-                    'court_id' => $booking->court_id,
+                    'venue_id' => $booking->venue_id,
                     'court_name' => $booking->court?->name,
                     'date' => $booking->date?->toDateString(),
                     'start_time' => substr((string) $booking->start_time, 0, 5),
                     'end_time' => substr((string) $booking->end_time, 0, 5),
                     'trainer_name' => $booking->trainerAddon?->trainer?->name,
                 ];
-                $item['options']['courts'] = $sport
-                    ? $sport->courts()->where(fn ($query) => $query->where('status', 'available')->orWhere('id', $booking->court_id))->orderBy('name')->get(['id', 'name'])
+                $item['options']['venues'] = $sport
+                    ? $sport->venues()->where(fn ($query) => $query->where('status', 'available')->orWhere('id', $booking->venue_id))->orderBy('name')->get(['id', 'name'])
                     : collect();
             }
         } elseif ($transaction->transactionable_type === 'class') {
@@ -435,7 +435,7 @@ class TransactionController extends Controller
             'payment_review_status' => ['required', Rule::in(['pending', 'accepted', 'rejected'])],
             'item_package_id' => ['nullable', 'integer'],
             'item_trainer_package_id' => ['nullable', 'integer'],
-            'item_court_id' => ['nullable', 'integer', 'exists:courts,id'],
+            'item_venue_id' => ['nullable', 'integer', 'exists:venues,id'],
             'item_date' => ['nullable', 'date', 'after_or_equal:today'],
             'item_start_time' => ['nullable', 'date_format:H:i'],
             'item_end_time' => ['nullable', 'date_format:H:i', 'after:item_start_time'],
@@ -489,12 +489,12 @@ class TransactionController extends Controller
                         : $purchase->expires_at,
                 ]);
                 $data['amount'] = (float) $trainerPackage->price;
-            } elseif ($locked->transactionable_type === 'booking' && ! empty($data['item_court_id'])) {
+            } elseif ($locked->transactionable_type === 'booking' && ! empty($data['item_venue_id'])) {
                 $bookingId = preg_match('/^BK-(\d+)$/', (string) $locked->invoice_number, $matches) ? (int) $matches[1] : null;
                 $booking = $bookingId ? Booking::query()->with('court.sport')->lockForUpdate()->findOrFail($bookingId) : null;
                 if ($booking) {
                     $court = \App\Models\Court::query()->where('sport_id', $booking->court?->sport_id)
-                        ->where('status', 'available')->findOrFail($data['item_court_id']);
+                        ->where('status', 'available')->findOrFail($data['item_venue_id']);
                     $date = Carbon::parse($data['item_date'] ?? $booking->date)->startOfDay();
                     $start = $this->toMinutes($data['item_start_time'] ?? substr((string) $booking->start_time, 0, 5));
                     $end = $this->toMinutes($data['item_end_time'] ?? substr((string) $booking->end_time, 0, 5));
@@ -524,17 +524,17 @@ class TransactionController extends Controller
                         }
                         $slotPrices[] = (float) $window->price;
                     }
-                    $conflict = Booking::query()->where('court_id', $court->id)->whereDate('date', $date->toDateString())
+                    $conflict = Booking::query()->where('venue_id', $court->id)->whereDate('date', $date->toDateString())
                         ->where('id', '!=', $booking->id)->whereNotIn('status', ['cancelled'])->lockForUpdate()->get()
                         ->contains(fn (Booking $other) => $this->windowsOverlap(
                             $start, $end, $this->toMinutes((string) $other->start_time),
                             $this->toMinutes((string) $other->end_time), $turnaround
                         ));
                     if ($conflict) {
-                        throw ValidationException::withMessages(['item_court_id' => 'Lapangan sudah terisi pada rentang waktu tersebut.']);
+                        throw ValidationException::withMessages(['item_venue_id' => 'Lapangan sudah terisi pada rentang waktu tersebut.']);
                     }
                     $booking->update([
-                        'court_id' => $court->id, 'date' => $date->toDateString(),
+                        'venue_id' => $court->id, 'date' => $date->toDateString(),
                         'start_time' => $this->toTime($start), 'end_time' => $this->toTime($end),
                     ]);
                     $data['amount'] = array_sum($slotPrices) + (float) $court->price_adjustment + (float) ($booking->trainerAddon?->price ?? 0);
@@ -753,7 +753,7 @@ class TransactionController extends Controller
                     ['label' => 'Jenis pesanan', 'value' => 'Booking lapangan'],
                     ['label' => 'Fasilitas / olahraga', 'value' => $booking->court?->sport?->name ?? 'Belum ditentukan'],
                     ['label' => 'Lapangan', 'value' => $booking->court?->name ?? 'Belum ditentukan'],
-                    ['label' => 'Device ID', 'value' => (string) ($booking->device_id ?? Device::forCourt($booking->court_id)?->id ?? 'Belum terhubung')],
+                    ['label' => 'Device ID', 'value' => (string) ($booking->device_id ?? Device::forVenue($booking->venue_id)?->id ?? 'Belum terhubung')],
                     ['label' => 'Tanggal bermain', 'value' => $booking->date?->translatedFormat('l, d F Y')],
                     ['label' => 'Jam bermain', 'value' => $booking->start_time && $booking->end_time
                         ? substr((string) $booking->start_time, 0, 5).' - '.substr((string) $booking->end_time, 0, 5)
@@ -799,9 +799,9 @@ class TransactionController extends Controller
                         $query->where('sport_id', $sportId)
                             ->orWhereHas('court', fn ($courtQuery) => $courtQuery->where('sport_id', $sportId));
                     })
-                    ->orderByRaw('court_id IS NULL')
+                    ->orderByRaw('venue_id IS NULL')
                     ->orderBy('name')
-                    ->get(['id', 'sport_id', 'court_id', 'name', 'type', 'device_code', 'status'])
+                    ->get(['id', 'sport_id', 'venue_id', 'name', 'type', 'device_code', 'status'])
                     ->map(fn (Device $device) => [
                         'id' => (int) $device->id,
                         'name' => $device->name,
@@ -893,7 +893,7 @@ class TransactionController extends Controller
                     ['label' => 'Jenis pesanan', 'value' => 'Penggunaan fasilitas Walk-in'],
                     ['label' => 'Fasilitas', 'value' => $session->sport?->name ?? '—'],
                     ['label' => 'Lapangan', 'value' => $session->court?->name ?? 'Tidak ditentukan'],
-                    ['label' => 'Device ID', 'value' => (string) ($session->device_id ?? Device::forCourt($session->court_id)?->id ?? 'Belum terhubung')],
+                    ['label' => 'Device ID', 'value' => (string) ($session->device_id ?? Device::forVenue($session->venue_id)?->id ?? 'Belum terhubung')],
                     ['label' => 'Tanggal penggunaan', 'value' => $session->start_time?->translatedFormat('l, d F Y')],
                     ['label' => 'Waktu penggunaan', 'value' => $session->start_time && $session->end_time
                         ? $session->start_time->format('H:i').' - '.$session->end_time->format('H:i')
@@ -995,7 +995,7 @@ class TransactionController extends Controller
             'amount' => ['required', 'numeric', 'min:0'],
             'is_free' => ['nullable', 'boolean'],
             'free_reason' => ['required_if:is_free,1', 'nullable', 'string', 'max:1000'],
-            'court_id' => ['nullable', 'integer', 'exists:courts,id'],
+            'venue_id' => ['nullable', 'integer', 'exists:venues,id'],
             'date' => ['nullable', 'date', 'after_or_equal:today'],
             'membership_start_date' => ['nullable', 'date'],
             'membership_member_type' => ['nullable', Rule::in(['existing', 'new'])],
@@ -1013,12 +1013,12 @@ class TransactionController extends Controller
         }
 
         if (! empty($data['sport_id']) && empty($data['package_id']) && empty($data['trainer_package_id'])) {
-            $sport = Sport::query()->with('courts')->findOrFail($data['sport_id']);
+            $sport = Sport::query()->with('venues')->findOrFail($data['sport_id']);
 
             Log::info('Kasir booking: submit diterima.', [
                 'sport_id' => $sport->id,
                 'date' => $data['date'] ?? null,
-                'court_id' => $data['court_id'] ?? null,
+                'venue_id' => $data['venue_id'] ?? null,
                 'start_time' => $data['start_time'] ?? null,
                 'end_time' => $data['end_time'] ?? null,
                 'selected_slots' => $data['selected_slots'] ?? [],
@@ -1352,9 +1352,9 @@ class TransactionController extends Controller
      */
     private function storeBooking(Package $package, array $data): void
     {
-        if (empty($data['court_id']) || empty($data['date']) || empty($data['start_time'])) {
+        if (empty($data['venue_id']) || empty($data['date']) || empty($data['start_time'])) {
             throw ValidationException::withMessages([
-                'court_id' => 'Lapangan, tanggal, dan jam wajib dipilih untuk paket sesi.',
+                'venue_id' => 'Lapangan, tanggal, dan jam wajib dipilih untuk paket sesi.',
             ]);
         }
 
@@ -1398,13 +1398,13 @@ class TransactionController extends Controller
         DB::transaction(function () use ($package, $data, $date, $startTime, $endTime, $startMinutes, $endMinutes, $turnaround, $durationMinutes) {
             $court = \App\Models\Court::query()
                 ->lockForUpdate()
-                ->whereKey($data['court_id'])
+                ->whereKey($data['venue_id'])
                 ->where('sport_id', $package->sport_id)
                 ->where('status', 'available')
                 ->firstOrFail();
 
             $conflict = Booking::query()
-                ->where('court_id', $court->id)
+                ->where('venue_id', $court->id)
                 ->whereDate('date', $date->toDateString())
                 ->whereNotIn('status', ['cancelled'])
                 ->lockForUpdate()
@@ -1437,8 +1437,8 @@ class TransactionController extends Controller
             $paid = ($data['payment_status'] ?? 'paid') === 'paid';
             $booking = Booking::create([
                 'guest_name' => $data['customer_name'] ?? 'Umum',
-                'court_id' => $court->id,
-                'device_id' => Device::forCourt($court->id)?->id,
+                'venue_id' => $court->id,
+                'device_id' => Device::forVenue($court->id)?->id,
                 'date' => $date->toDateString(),
                 'start_time' => $startTime,
                 'end_time' => $endTime,
@@ -1476,8 +1476,8 @@ class TransactionController extends Controller
         abort_unless($sport->status === 'active' && $sport->has_booking, 422, 'Booking untuk olahraga ini sedang dinonaktifkan.');
 
         $selectedSlots = collect($data['selected_slots'] ?? []);
-        if (empty($data['court_id']) || empty($data['date']) || $selectedSlots->isEmpty()) {
-            throw ValidationException::withMessages(['court_id' => 'Pilih minimal satu slot jam dan lapangan.']);
+        if (empty($data['venue_id']) || empty($data['date']) || $selectedSlots->isEmpty()) {
+            throw ValidationException::withMessages(['venue_id' => 'Pilih minimal satu slot jam dan lapangan.']);
         }
 
         $selectedSlots = $selectedSlots
@@ -1564,13 +1564,13 @@ class TransactionController extends Controller
         DB::transaction(function () use ($sport, $data, $date, $startMinutes, $endMinutes, $turnaround, $slotPrices) {
             $court = \App\Models\Court::query()
                 ->lockForUpdate()
-                ->whereKey($data['court_id'])
+                ->whereKey($data['venue_id'])
                 ->where('sport_id', $sport->id)
                 ->where('status', 'available')
                 ->firstOrFail();
 
             $conflict = Booking::query()
-                ->where('court_id', $court->id)
+                ->where('venue_id', $court->id)
                 ->whereDate('date', $date->toDateString())
                 ->whereNotIn('status', ['cancelled'])
                 ->lockForUpdate()
@@ -1591,8 +1591,8 @@ class TransactionController extends Controller
             $paid = $isFree || ($data['payment_status'] ?? 'paid') === 'paid';
             $booking = Booking::create([
                 'guest_name' => $data['customer_name'] ?: 'Umum',
-                'court_id' => $court->id,
-                'device_id' => Device::forCourt($court->id)?->id,
+                'venue_id' => $court->id,
+                'device_id' => Device::forVenue($court->id)?->id,
                 'date' => $date->toDateString(),
                 'start_time' => $this->toTime($startMinutes),
                 'end_time' => $this->toTime($endMinutes),
