@@ -10,6 +10,8 @@ import {
     ShoppingCart,
 } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { parseDate, type DateValue } from '@internationalized/date';
+import { Calendar } from '@/components/ui/calendar';
 import FormSelect from '@/components/FormSelect.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -125,6 +127,13 @@ const classScheduleId = ref<number | null>(null);
 const selectedClassId = ref<number | null>(null);
 
 const date = ref(today);
+const bookingCalendarDate = computed<DateValue>({
+    get: () => parseDate(date.value),
+    set: (value) => {
+        date.value = value.toString();
+    },
+});
+const bookingCalendarMinDate = parseDate(today);
 const slots = ref<Slot[]>([]);
 const existingBookings = ref<ExistingBooking[]>([]);
 const loadingSlots = ref(false);
@@ -1028,13 +1037,13 @@ function formatDate(value: Date) {
                         <h2 class="font-semibold">{{ isBooking ? 'Jadwal booking' : 'Jadwal & lapangan' }}</h2>
                     </div>
 
-                    <div class="grid max-w-xs gap-2">
-                        <Label for="pos-date">Tanggal</Label>
-                        <Input
-                            id="pos-date"
-                            v-model="date"
-                            type="date"
-                            :min="today"
+                    <div class="grid max-w-sm gap-2">
+                        <Label>Tanggal booking</Label>
+                        <Calendar
+                            v-model="bookingCalendarDate"
+                            :min-value="bookingCalendarMinDate"
+                            locale="id-ID"
+                            class="w-fit rounded-xl border bg-card p-3"
                         />
                     </div>
 
