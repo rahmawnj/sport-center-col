@@ -11,9 +11,11 @@ class EnsureUserRole
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        if (! $request->user() || $request->user()->role?->name !== $role) {
+        $allowedRoles = explode(',', $role);
+
+        if (! $request->user() || ! in_array($request->user()->role?->name, $allowedRoles, true)) {
             Log::warning('Role middleware denied access.', [
-                'required_role' => $role,
+                'required_roles' => $allowedRoles,
                 'user_id' => $request->user()?->id,
                 'actual_role' => $request->user()?->role?->name,
                 'path' => $request->path(),
