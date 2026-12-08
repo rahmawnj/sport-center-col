@@ -174,10 +174,6 @@ function setAttendance(id: number, status: 'attended' | 'no_show') {
 
     <div class="rounded-xl border bg-card p-3 sm:p-4">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-                <p class="text-sm font-semibold">Jadwal berdasarkan hari</p>
-                <p class="text-xs text-muted-foreground">Pilih hari untuk melihat sesi yang tersedia.</p>
-            </div>
             <span class="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                 {{ totalSessionsForDay }} sesi
             </span>
