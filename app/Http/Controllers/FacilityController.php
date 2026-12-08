@@ -22,7 +22,7 @@ class FacilityController extends Controller
         $status = $request->input('status', 'all');
 
         $sports = Sport::query()
-            ->withCount(['courts', 'packages'])
+            ->withCount(['venues', 'packages'])
             ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
             ->latest()
@@ -40,7 +40,7 @@ class FacilityController extends Controller
                 'has_session' => (bool) $sport->has_session,
                 'turnaround_minutes' => $sport->turnaround_minutes,
                 'status' => $sport->status,
-                'courts_count' => $sport->courts_count,
+                'venues_count' => $sport->venues_count,
                 'packages_count' => $sport->packages_count,
                 'created_at' => $sport->created_at?->toISOString(),
             ]);
@@ -60,7 +60,7 @@ class FacilityController extends Controller
     {
         $sport->load([
             'walkInPricingRules' => fn ($query) => $query->orderByRaw("CASE day_of_week WHEN 'monday' THEN 1 WHEN 'tuesday' THEN 2 WHEN 'wednesday' THEN 3 WHEN 'thursday' THEN 4 WHEN 'friday' THEN 5 WHEN 'saturday' THEN 6 WHEN 'sunday' THEN 7 END")->orderByRaw("CASE pricing_type WHEN 'promo' THEN 1 WHEN 'regular' THEN 2 ELSE 3 END")->orderBy('start_time'),
-            'courts' => fn ($query) => $query->orderBy('name'),
+            'venues' => fn ($query) => $query->orderBy('name'),
             'packages' => fn ($query) => $query->orderBy('name'),
             'packages.pricingRules',
             'packages.trainerAddons.sports',
@@ -85,7 +85,7 @@ class FacilityController extends Controller
                 'turnaround_minutes' => $sport->turnaround_minutes,
                 'status' => $sport->status,
                 'created_at' => $sport->created_at?->toISOString(),
-                'courts' => $sport->courts->map(fn ($court) => [
+                'venues' => $sport->venues->map(fn ($court) => [
                     'id' => $court->id,
                     'name' => $court->name,
                     'capacity' => $court->capacity,
@@ -193,7 +193,7 @@ class FacilityController extends Controller
                     'type' => $device->type,
                     'device_code' => $device->device_code,
                     'mqtt_topic' => $device->mqtt_topic,
-                    'court_id' => $device->court_id,
+                    'venue_id' => $device->venue_id,
                     'court_name' => $device->court?->name,
                     'status' => $device->status,
                 ])->values(),
@@ -251,7 +251,7 @@ class FacilityController extends Controller
     public function destroy(Sport $sport): RedirectResponse
     {
         abort_if(
-            $sport->courts()->exists() || $sport->packages()->exists(),
+            $sport->venues()->exists() || $sport->packages()->exists(),
             422,
             'Olahraga tidak dapat dihapus karena masih memiliki lapangan atau paket.',
         );
