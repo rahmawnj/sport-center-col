@@ -117,7 +117,7 @@ function getWalkInInitialTime() {
     return `${String(initial.getHours()).padStart(2, '0')}:${String(initial.getMinutes()).padStart(2, '0')}`;
 }
 const walkInStartTime = ref(getWalkInInitialTime());
-const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; venues: { id: number; name: string; image?: string | null; amenities?: string[]; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_unit: boolean } | null>(null);
+const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; venues: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_unit: boolean } | null>(null);
 const loadingWalkInQuote = ref(false);
 const walkInQuoteError = ref('');
 const classDate = ref(today);
@@ -917,6 +917,7 @@ function formatDate(value: Date) {
                                         <img v-if="unit.image" :src="unit.image" :alt="unit.name" class="mb-2 h-28 w-full rounded-md object-cover" />
                                         <div v-else class="mb-2 flex h-28 items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">Foto belum tersedia</div>
                                         <span class="block font-medium">{{ unit.name }}</span>
+                                        <span class="mt-1 block text-xs font-semibold text-muted-foreground">Maks. kapasitas: {{ unit.capacity ?? 'Tidak dibatasi' }}{{ unit.capacity ? ' orang' : '' }}</span>
                                         <span v-if="unit.amenities?.length" class="mt-1 block text-xs text-muted-foreground">{{ unit.amenities.join(' · ') }}</span>
                                         <span v-else class="mt-1 block text-xs text-muted-foreground">Tanpa fasilitas tambahan</span>
                                         <span class="text-xs" :class="unit.is_available ? 'text-emerald-600' : 'text-destructive'">
