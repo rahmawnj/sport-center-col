@@ -29,6 +29,7 @@ use App\Http\Controllers\TrainerPackageController;
 use App\Http\Controllers\TrainerSessionController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\VerifyController;
+use App\Http\Middleware\EnsurePublicPurchaseAllowed;
 use App\Http\Middleware\EnsureUserRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
