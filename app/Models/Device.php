@@ -32,7 +32,7 @@ class Device extends Model
      */
     public static function forVenue(?int $venueId): ?self
     {
-        return $courtId
+        return $venueId
             ? static::query()->where('venue_id', $venueId)->first()
             : null;
     }
