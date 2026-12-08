@@ -134,6 +134,16 @@ Route::middleware(['auth'])->group(function () {
         Route::put('profile', [TrainerDashboardController::class, 'updateProfile'])->name('profile.update');
     });
 
+    Route::middleware([EnsureUserRole::class.':Superadmin,Admin'])->group(function () {
+
+        Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
+        Route::get('transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
+        Route::post('transactions', [TransactionController::class, 'store'])->name('transactions.store');
+        Route::get('transactions/{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
+        Route::put('transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
+        Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
+    });
+
     Route::middleware([EnsureUserRole::class.':Superadmin'])->group(function () {
         Route::get('accounts', [AccountsController::class, 'index'])->name('accounts.index');
         Route::post('accounts/{user}/impersonate', [ImpersonationController::class, 'start'])->whereNumber('user')->name('accounts.impersonate');
@@ -217,13 +227,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('trainer-packages/{memberTrainerPackage}/use-session', [TrainerPackageController::class, 'useSession'])->name('trainer-packages.use-session');
 
 
-
-        Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
-        Route::get('transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
-        Route::post('transactions', [TransactionController::class, 'store'])->name('transactions.store');
-        Route::get('transactions/{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
-        Route::put('transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
-        Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
     });
 });
 
