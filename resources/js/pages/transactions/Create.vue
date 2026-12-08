@@ -2,12 +2,20 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
+    Bike,
     Check,
+    CircleDot,
     Clock,
+    Dumbbell,
     Loader2,
     MapPin,
     Package as PackageIcon,
+    PersonStanding,
     ShoppingCart,
+    Snowflake,
+    Table2,
+    Trophy,
+    Waves,
 } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import FormSelect from '@/components/FormSelect.vue';
@@ -96,6 +104,20 @@ function isSlotPast(slot: Slot) {
         hours * 60 + minutes <=
         clock.value.getHours() * 60 + clock.value.getMinutes()
     );
+}
+
+function sportIcon(name: string) {
+    const normalized = name.toLowerCase();
+
+    if (normalized.includes('gym') || normalized.includes('fitness')) return Dumbbell;
+    if (normalized.includes('swim') || normalized.includes('renang')) return Waves;
+    if (normalized.includes('ice') || normalized.includes('skating')) return Snowflake;
+    if (normalized.includes('yoga') || normalized.includes('pilates')) return PersonStanding;
+    if (normalized.includes('cycling') || normalized.includes('spinning') || normalized.includes('sepeda')) return Bike;
+    if (normalized.includes('billiard') || normalized.includes('billiar') || normalized.includes('pingpong') || normalized.includes('tenis meja')) return Table2;
+    if (normalized.includes('padel') || normalized.includes('tennis') || normalized.includes('tenis')) return CircleDot;
+
+    return Trophy;
 }
 
 const sportId = ref<number | null>(props.sports[0]?.id ?? null);
@@ -771,10 +793,11 @@ function formatDate(value: Date) {
                         <div class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Pilih olahraga</div>
                         <div class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border bg-muted/50 p-1">
                             <button v-for="item in props.sports" :key="item.id" type="button"
-                                class="min-w-24 rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-all"
+                                class="inline-flex min-w-24 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all"
                                 :class="sportId === item.id ? 'bg-background text-foreground shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-background/60 hover:text-foreground'"
                                 @click="sportId = item.id">
-                                {{ item.name }}
+                                <component :is="sportIcon(item.name)" class="size-4 shrink-0" />
+                                <span>{{ item.name }}</span>
                             </button>
                         </div>
                     </div>
