@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Booking;
-use App\Models\Court;
 use App\Models\Package;
 use App\Models\Transaction;
 use App\Models\User;
@@ -99,28 +97,28 @@ class ReportDemoSeeder extends Seeder
                     ]);
                 }
 
-                // Court booking
+                // Venue booking
                 $bookingInvoice = sprintf('RPT-BKG-%03d', $index + 1);
 
                 if (! Transaction::query()->where('invoice_number', $bookingInvoice)->exists()) {
                     $package = $bookingPackages[$index % $bookingPackages->count()];
-                    $court = Court::query()
+                    $venue = DB::table('venues')
                         ->where('sport_id', $package->sport_id)
                         ->where('status', 'available')
                         ->orderBy('id')
                         ->first();
 
-                    if (! $court) {
-                        throw new \RuntimeException("No available court found for package {$package->name}.");
+                    if (! $venue) {
+                        throw new \RuntimeException("No available unit found for package {$package->name}.");
                     }
 
                     $bookingDate = $createdAt->copy()->addDays(1);
-                    $booking = Booking::query()->create([
+                    $booking = DB::table('bookings')->insert([
                         'user_id' => $member->id,
                         'guest_name' => $member->name,
                         'guest_email' => $member->email,
                         'guest_phone' => $member->phone,
-                        'court_id' => $court->id,
+                        'venue_id' => $venue->id,
                         'date' => $bookingDate->toDateString(),
                         'start_time' => sprintf('%02d:00:00', 9 + $index),
                         'end_time' => sprintf('%02d:00:00', 10 + $index),
