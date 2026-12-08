@@ -995,17 +995,28 @@ function formatDate(value: Date) {
                         </div>
                     </div>
                     <div v-if="selectedClassId" class="space-y-3 border-t pt-3">
-                        <div class="grid max-w-xs gap-2">
-                            <Label for="cashier-class-date">Tanggal kelas</Label>
-                            <Input
-                                id="cashier-class-date"
-                                v-model="classDate"
-                                type="date"
-                                :min="today"
-                                :max="classDateMax"
-                                class="w-full"
-                                @update:model-value="classScheduleId = null"
-                            />
+                        <div class="grid gap-2">
+                            <Label>Tanggal kelas</Label>
+                            <div class="grid grid-cols-4 gap-2 sm:grid-cols-7">
+                                <label
+                                    v-for="option in classDates"
+                                    :key="option.value"
+                                    class="cursor-pointer rounded-xl border p-2 text-center transition-colors"
+                                    :class="classDate === option.value ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary' : 'border-border bg-card hover:bg-muted/60'"
+                                >
+                                    <input
+                                        v-model="classDate"
+                                        type="radio"
+                                        name="cashier-class-date"
+                                        :value="option.value"
+                                        class="sr-only"
+                                        @change="classScheduleId = null"
+                                    />
+                                    <span class="block text-xs font-medium">{{ option.label }}</span>
+                                    <span class="my-1 block text-xl font-semibold">{{ Number(option.shortDate.split(' ')[0]) }}</span>
+                                    <span class="block text-xs text-muted-foreground">{{ option.shortDate.split(' ').slice(1).join(' ') }}</span>
+                                </label>
+                            </div>
                         </div>
                         <p v-if="!classDates.length" class="text-xs text-muted-foreground">
                             Tidak ada jadwal kelas dalam 7 hari ke depan.
