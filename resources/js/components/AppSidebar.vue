@@ -8,7 +8,8 @@ import {
     FileChartColumn,
     LayoutGrid,
     MapPin,
-    Receipt,
+    ReceiptText,
+    ShoppingCart,
     ShieldCheck,
     Users,
 } from '@lucide/vue';
@@ -33,8 +34,8 @@ const overviewItems: NavItem[] = [
 ];
 
 const operationalItems: NavItem[] = [
-    { title: 'Kasir', href: '/transactions/create', icon: Receipt },
-    { title: 'Transaksi', href: '/transactions', icon: Receipt },
+    { title: 'Kasir', href: '/transactions/create', icon: ShoppingCart },
+    { title: 'Transaksi', href: '/transactions', icon: ReceiptText },
 ];
 
 const managementItems: (NavItem | NavGroup)[] = [
