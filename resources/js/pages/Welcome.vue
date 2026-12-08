@@ -457,7 +457,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                     <p class="text-xs font-medium text-slate-500">Mulai dari</p>
                                     <p class="mt-1 text-lg font-medium text-[#001428]">{{ lowestPrice(sport) !== null ? formatCurrency(lowestPrice(sport) ?? 0) : 'Cek tarif' }}<span v-if="lowestPrice(sport) !== null" class="text-xs font-medium text-slate-400"> {{ priceUnit(sport) }}</span></p>
                                 </div>
-                                <div class="flex flex-wrap justify-end gap-2"><Link v-if="sport.can_walk_in" :href="`/walk-in?sport=${sport.id}`" class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 hover:bg-amber-100">Walk-in <i class="fa-solid fa-arrow-right"></i></Link><Link v-if="sport.can_book" :href="`/book?sport=${encodeURIComponent(sport.slug)}`" class="btn-lime inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-medium">Pesan <i class="fa-solid fa-arrow-right"></i></Link><span v-if="!sport.can_book && !sport.can_walk_in" class="rounded-full bg-slate-100 px-4 py-3 text-xs font-medium text-slate-500">Informasi olahraga</span></div>
+                                <div class="flex flex-wrap items-center justify-end gap-2"><Link v-if="sport.can_walk_in" :href="`/walk-in?sport=${sport.id}`" class="sport-cta-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-[15px] border px-4 py-3 text-sm font-semibold">Walk-in <i class="fa-solid fa-arrow-right text-xs"></i></Link><Link v-if="sport.can_book" :href="`/book?sport=${encodeURIComponent(sport.slug)}`" class="sport-cta-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-[15px] border px-4 py-3 text-sm font-semibold">Pesan <i class="fa-solid fa-arrow-right text-xs"></i></Link><span v-if="!sport.can_book && !sport.can_walk_in" class="rounded-full bg-slate-100 px-4 py-3 text-xs font-medium text-slate-500">Informasi olahraga</span></div>
                             </div>
                         </div>
                     </article>
@@ -795,6 +795,10 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .btn-lime { border-radius: 15px; background: var(--lime); color: var(--navy); transition: transform .2s ease, background .2s ease; }
 .dream-home button, .dream-home .public-action-button, .dream-home a[class*="px-"][class*="py-"] { border-radius: 15px !important; }
 .btn-lime:hover { background: #b8ec24; transform: translateY(-2px); }
+.sport-cta-primary { border-color: var(--lime); background: var(--lime); color: var(--navy); transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
+.sport-cta-primary:hover { background: #b8ec24; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(164,218,1,.24); }
+.sport-cta-secondary { border-color: #dce8b5; background: white; color: var(--navy); transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+.sport-cta-secondary:hover { border-color: var(--lime); background: #f7fbe9; transform: translateY(-2px); }
 .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: var(--lime); color: var(--navy); font-size: 18px; }
 .nav-link { position: relative; padding: 10px 0; transition: color .2s ease; }
 .nav-link:hover { color: #729700; }
