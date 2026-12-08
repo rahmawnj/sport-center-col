@@ -36,21 +36,24 @@ use Inertia\Inertia;
 
 Route::get('/', [PublicHomeController::class, 'index'])->name('home');
 Route::get('pelatih/{trainer}', [PublicHomeController::class, 'showTrainer'])->name('public.trainers.show');
-Route::get('membership/register', [PublicMembershipRegistrationController::class, 'create'])->name('membership.register');
-Route::post('membership/register', [PublicMembershipRegistrationController::class, 'store'])->name('membership.register.store');
-Route::post('membership/register/switch-account', function (Request $request) {
-    Illuminate\Support\Facades\Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
+Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
+    Route::get('membership/register', [PublicMembershipRegistrationController::class, 'create'])->name('membership.register');
+    Route::post('membership/register', [PublicMembershipRegistrationController::class, 'store'])->name('membership.register.store');
+    Route::post('membership/register/switch-account', function (Request $request) {
+        Illuminate\Support\Facades\Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-    return redirect()->route('login');
-})->name('membership.register.switch-account');
-Route::get('membership/{package}', [PublicMembershipController::class, 'show'])->whereNumber('package')->name('membership.show');
+        return redirect()->route('login');
+    })->name('membership.register.switch-account');
+    Route::get('membership/{package}', [PublicMembershipController::class, 'show'])->whereNumber('package')->name('membership.show');
 
-Route::get('walk-in', [PublicWalkInController::class, 'index'])->name('walk-in.index');
-Route::get('walk-in/form', [PublicWalkInController::class, 'index'])->name('walk-in.form');
-Route::get('walk-in/availability', [PublicWalkInController::class, 'availability'])->name('walk-in.availability');
-Route::post('walk-in', [PublicWalkInController::class, 'store'])->name('walk-in.store');
+    Route::get('walk-in', [PublicWalkInController::class, 'index'])->name('walk-in.index');
+    Route::get('walk-in/form', [PublicWalkInController::class, 'index'])->name('walk-in.form');
+    Route::get('walk-in/availability', [PublicWalkInController::class, 'availability'])->name('walk-in.availability');
+    Route::post('walk-in', [PublicWalkInController::class, 'store'])->name('walk-in.store');
+
+});
 Route::post('payments/midtrans/notification', [PublicWalkInController::class, 'midtransNotification'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
     ->name('payments.midtrans.notification');
