@@ -793,11 +793,11 @@ class TransactionController extends Controller
             if ($membership) {
                 $sportId = (int) ($membership->package?->sport_id ?? 0);
                 $accessDevices = Device::query()
-                    ->with('court:id,name,sport_id')
+                    ->with('venue:id,name,sport_id')
                     ->where('status', 'active')
                     ->where(function ($query) use ($sportId) {
                         $query->where('sport_id', $sportId)
-                            ->orWhereHas('court', fn ($courtQuery) => $courtQuery->where('sport_id', $sportId));
+                            ->orWhereHas('venue', fn ($courtQuery) => $courtQuery->where('sport_id', $sportId));
                     })
                     ->orderByRaw('venue_id IS NULL')
                     ->orderBy('name')
@@ -807,7 +807,7 @@ class TransactionController extends Controller
                         'name' => $device->name,
                         'type' => $device->type,
                         'device_code' => $device->device_code,
-                        'court_name' => $device->court?->name,
+                        'unit_name' => $device->venue?->name,
                         'sport_name' => $membership->package?->sport?->name,
                         'status' => $device->status,
                     ])->values();
