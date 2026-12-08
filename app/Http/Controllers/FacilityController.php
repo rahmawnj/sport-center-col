@@ -220,7 +220,7 @@ class FacilityController extends Controller
         $data = $request->validate($this->rules());
         $data['slug'] = $this->uniqueSlug($data['name'], $sport->id);
         $data['is_bookable_online'] = (bool) ($data['is_bookable_online'] ?? false);
-        $data['has_membership'] = (bool) ($data['has_membership'] ?? false);
+        $data['has_membership'] = (bool) ($data['has_membership'] ?? $sport->has_membership);
         $data['has_booking'] = (bool) ($data['has_booking'] ?? $sport->has_booking);
         $data['has_walk_in'] = (bool) ($data['has_walk_in'] ?? $sport->has_walk_in);
         $data['has_session'] = (bool) ($data['has_session'] ?? $sport->has_session);
