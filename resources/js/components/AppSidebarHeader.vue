@@ -64,7 +64,7 @@ const toTitle = (segment: string) =>
     breadcrumbLabels[segment.toLowerCase()] ??
     decodeURIComponent(segment)
         .replace(/[-_]/g, ' ')
-        .replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
     const pathname = page.url.split('?')[0].split('#')[0];
@@ -84,7 +84,7 @@ const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
         href += `/${segment}`;
 
         // Numeric route parameters represent a detail page, not a useful label.
-        if (/^\\d+$/.test(segment)) {
+        if (/^\d+$/.test(segment)) {
             items.push({ title: 'Detail', href });
             return;
         }
