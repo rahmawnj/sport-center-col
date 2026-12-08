@@ -227,6 +227,11 @@ const selectedClassDays = computed(() => new Set(
         .filter((item) => item.sport_id === sportId.value && item.class_id === selectedClassId.value)
         .map((item) => item.day),
 ));
+const classDateMax = computed(() => {
+    const maxDate = new Date(`${today}T12:00:00`);
+    maxDate.setDate(maxDate.getDate() + 6);
+    return `${maxDate.getFullYear()}-${String(maxDate.getMonth() + 1).padStart(2, '0')}-${String(maxDate.getDate()).padStart(2, '0')}`;
+});
 const classDates = computed(() => {
     if (!selectedClassId.value) return [];
 
@@ -972,22 +977,21 @@ function formatDate(value: Date) {
                         </div>
                     </div>
                     <div v-if="selectedClassId" class="space-y-3 border-t pt-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <Label>Pilih tanggal kelas</Label>
-                            <span class="text-xs text-muted-foreground">7 hari ke depan</span>
+                        <div class="grid max-w-xs gap-2">
+                            <Label for="cashier-class-date">Tanggal kelas</Label>
+                            <Input
+                                id="cashier-class-date"
+                                v-model="classDate"
+                                type="date"
+                                :min="today"
+                                :max="classDateMax"
+                                class="w-full"
+                                @update:model-value="classScheduleId = null"
+                            />
                         </div>
-                        <div v-if="!classDates.length" class="text-sm text-muted-foreground">
+                        <p v-if="!classDates.length" class="text-xs text-muted-foreground">
                             Tidak ada jadwal kelas dalam 7 hari ke depan.
-                        </div>
-                        <div v-else class="flex gap-2 overflow-x-auto pb-2 whitespace-nowrap scroll-smooth">
-                            <button v-for="item in classDates" :key="item.value" type="button"
-                                class="min-w-[76px] shrink-0 rounded-xl border px-3 py-2 text-center transition-colors"
-                                :class="classDate === item.value ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:border-primary'"
-                                @click="chooseClassDate(item.value)">
-                                <span class="block text-xs font-medium">{{ item.label }}</span>
-                                <span class="block text-sm font-bold">{{ item.shortDate }}</span>
-                            </button>
-                        </div>
+                        </p>
                     </div>
                     <div v-if="classDate && selectedClassId" class="space-y-2 border-t pt-3">
                         <Label>Pilih jam kelas · {{ new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${classDate}T12:00:00`)) }}</Label>
