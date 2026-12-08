@@ -46,6 +46,7 @@ type DayType = 'weekday' | 'weekend' | 'all';
 type Court = {
     id: number;
     name: string;
+    image: string | null;
     amenities: string[];
     price_adjustment: number;
     status: CourtStatus;
@@ -1340,10 +1341,11 @@ function promoRange(rule: PricingRule) {
                             class="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm"
                         >
                             <div class="flex min-w-0 items-center gap-3">
-                                <div
-                                    class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-semibold text-primary"
-                                >
-                                    <Building2 class="size-4" />
+                                <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                                    <img v-if="court.image" :src="court.image" :alt="court.name" class="size-full object-cover" />
+                                    <div v-else class="flex size-full items-center justify-center text-primary">
+                                        <Building2 class="size-5" />
+                                    </div>
                                 </div>
                                 <div class="min-w-0">
                                     <span class="block truncate font-medium">{{
@@ -1829,6 +1831,24 @@ function promoRange(rule: PricingRule) {
                         <p v-if="errors.name" class="text-xs text-destructive">
                             {{ errors.name }}
                         </p>
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="court-image">Foto lapangan</Label>
+                        <input
+                            id="court-image"
+                            type="file"
+                            name="image"
+                            accept="image/*"
+                            class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium"
+                        />
+                        <img
+                            v-if="editingCourt?.image"
+                            :src="editingCourt.image"
+                            :alt="editingCourt.name"
+                            class="mt-1 h-28 w-40 rounded-lg border object-cover"
+                        />
+                        <p v-if="errors.image" class="text-xs text-destructive">{{ errors.image }}</p>
+                        <p class="text-xs text-muted-foreground">Opsional. Format gambar JPG, PNG, atau WebP, maksimal 5 MB. Kosongkan saat edit jika tidak ingin mengganti foto.</p>
                     </div>
                     <div class="grid gap-2">
                         <Label for="court-amenities">Fasilitas ruangan</Label>
