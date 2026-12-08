@@ -737,7 +737,7 @@ class TransactionController extends Controller
      */
     private function resolveAccessDevices(?int $sportId, ?int $deviceId = null)
     {
-        $query = Device::query()->with('venue:id,name,sport_id');
+        $query = Device::query()->with(['venue:id,name,sport_id', 'sport:id,name']);
 
         if ($deviceId) {
             $query->whereKey($deviceId);
