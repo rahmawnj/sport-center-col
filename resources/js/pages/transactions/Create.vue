@@ -36,6 +36,8 @@ type Sport = {
     packages: SellPackage[];
 };
 type Member = { id: number; name: string };
+type CashierTrainerPackage = { id: number; sport_id: number; name: string; price: number; total_sessions: number; duration_days: number };
+type CashierTrainer = { id: number; name: string; sport_ids: number[] };
 type CashierClassSchedule = { id: number; class_id: number; class_name: string; sport_id: number; day: string; start_time: string; end_time: string; trainer: string | null; capacity: number; registered_count: number; registered_by_date: Record<string, number>; price: number };
 type Slot = {
     window_id?: number;
@@ -53,7 +55,7 @@ type ExistingBooking = {
     customer_name: string | null;
 };
 
-const props = withDefaults(defineProps<{ sports: Sport[]; members: Member[]; classSchedules?: CashierClassSchedule[] }>(), { classSchedules: () => [] });
+const props = withDefaults(defineProps<{ sports: Sport[]; members: Member[]; trainerPackages?: CashierTrainerPackage[]; trainers?: CashierTrainer[]; classSchedules?: CashierClassSchedule[] }>(), { trainerPackages: () => [], trainers: () => [], classSchedules: () => [] });
 
 const page = usePage();
 const flash = computed(() => (page.props.flash ?? {}) as { success?: string | null; error?: string | null });
@@ -97,6 +99,9 @@ const selected = ref<SellPackage | null>(null);
 const ruleId = ref<string>('');
 const memberId = ref<string>('');
 const membershipMemberType = ref<'existing' | 'new'>('existing');
+const membershipPurchaseMode = ref<'membership' | 'trainer'>('membership');
+const trainerPackageId = ref<number | null>(null);
+const trainerId = ref<number | null>(null);
 const activeService = ref<'booking' | 'session' | 'membership' | 'walk_in'>(props.sports[0]?.has_booking ? 'booking' : props.sports[0]?.has_session ? 'session' : props.sports[0]?.has_walk_in ? 'walk_in' : 'membership');
 const walkInDuration = ref(60);
 const walkInDurationOptions = [{"value":30,"label":"30 menit"},{"value":60,"label":"1 jam"},{"value":90,"label":"1 jam 30 menit"},{"value":120,"label":"2 jam"},{"value":150,"label":"2 jam 30 menit"},{"value":180,"label":"3 jam"},{"value":210,"label":"3 jam 30 menit"},{"value":240,"label":"4 jam"},{"value":270,"label":"4 jam 30 menit"},{"value":300,"label":"5 jam"}];
@@ -125,6 +130,8 @@ const courtId = ref<number | null>(null);
 
 const form = useForm({
     package_id: null as number | null,
+    trainer_package_id: null as number | null,
+    trainer_id: null as number | null,
     sport_id: null as number | null,
     quantity: 1,
     pricing_rule_id: null as number | null,
@@ -177,6 +184,9 @@ const activeSport = computed(
 );
 const isClassSport = computed(() => Boolean(activeSport.value?.has_session));
 const isWalkIn = computed(() => activeService.value === 'walk_in');
+const isTrainerPurchase = computed(() => activeService.value === 'membership' && membershipPurchaseMode.value === 'trainer');
+const visibleTrainerPackages = computed(() => props.trainerPackages.filter((item) => item.sport_id === sportId.value));
+const visibleTrainers = computed(() => props.trainers.filter((item) => item.sport_ids.includes(sportId.value ?? -1)));
 const activeServices = computed(() => {
     if (!activeSport.value) return [];
     return [
@@ -193,6 +203,7 @@ const visiblePackages = computed(() => {
 
     return activeSport.value?.packages.filter((item) => item.type === 'membership') ?? [];
 });
+const selectedTrainerPackage = computed(() => props.trainerPackages.find((item) => item.id === trainerPackageId.value) ?? null);
 const participantNames = computed(() => [form.customer_name.trim() || 'Umum']);
 const classOptions = computed(() => {
     if (!activeSport.value) return [];
@@ -298,6 +309,7 @@ const canSubmit = computed(() => {
     if (isWalkIn.value) return !!walkInQuote.value && (!walkInQuote.value.requires_court || !!courtId.value) && !loadingWalkInQuote.value;
     if (isBooking.value) return !!date.value && selectedSlots.value.length > 0 && !!courtId.value;
     if (isClassRegistration.value) return !!classScheduleId.value && !!classDate.value && classRemaining.value >= 1;
+    if (isTrainerPurchase.value) return !!trainerPackageId.value && !!trainerId.value && !!memberId.value;
     if (!selected.value) return false;
 
     if (isSession.value) {
@@ -333,6 +345,11 @@ watch(sportId, () => {
     ruleId.value = '';
     memberId.value = '';
     membershipMemberType.value = 'existing';
+    membershipPurchaseMode.value = 'membership';
+    trainerPackageId.value = null;
+    trainerId.value = null;
+    form.trainer_package_id = null;
+    form.trainer_id = null;
     form.membership_member_type = 'existing';
     form.new_member_name = '';
     form.new_member_email = '';
@@ -627,7 +644,21 @@ function submit() {
         form.post('/transactions');
         return;
     }
+    if (isTrainerPurchase.value) {
+        form.package_id = null;
+        form.sport_id = sportId.value;
+        form.trainer_package_id = trainerPackageId.value;
+        form.trainer_id = trainerId.value ? Number(trainerId.value) : null;
+        form.user_id = memberId.value ? Number(memberId.value) : null;
+        form.customer_name = props.members.find((member) => String(member.id) === memberId.value)?.name ?? '';
+        form.amount = selectedTrainerPackage.value?.price ?? 0;
+        form.class_schedule_id = null;
+        form.post('/transactions', { onError: (errors) => console.error('[KASIR] Pembelian paket trainer gagal:', errors) });
+        return;
+    }
     if (!selected.value) return;
+    form.trainer_package_id = null;
+    form.trainer_id = null;
     form.sport_id = null;
     form.class_schedule_id = null;
     form.participants = [];
@@ -797,6 +828,21 @@ function formatDate(value: Date) {
                 <p v-else-if="activeService === 'membership'" class="text-sm text-muted-foreground">
                     Belum ada paket untuk layanan ini.
                 </p>
+                <section v-if="activeService === 'membership'" class="space-y-3 rounded-2xl border bg-card p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div><h3 class="font-semibold">Paket Trainer</h3><p class="text-xs text-muted-foreground">Bisa dibeli terpisah tanpa membeli membership baru.</p></div>
+                        <div class="inline-flex rounded-lg bg-muted p-1">
+                            <button type="button" class="rounded-md px-3 py-1.5 text-xs font-semibold" :class="membershipPurchaseMode === 'membership' ? 'bg-background shadow-sm' : 'text-muted-foreground'" @click="membershipPurchaseMode = 'membership'; trainerPackageId = null; trainerId = null">Membership</button>
+                            <button type="button" class="rounded-md px-3 py-1.5 text-xs font-semibold" :class="membershipPurchaseMode === 'trainer' ? 'bg-background shadow-sm' : 'text-muted-foreground'" @click="membershipPurchaseMode = 'trainer'; selected = null">Paket Trainer saja</button>
+                        </div>
+                    </div>
+                    <div v-if="membershipPurchaseMode === 'trainer'" class="grid gap-3 sm:grid-cols-2">
+                        <button v-for="item in visibleTrainerPackages" :key="item.id" type="button" class="rounded-xl border p-3 text-left transition-all hover:border-primary" :class="trainerPackageId === item.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : ''" @click="trainerPackageId = item.id">
+                            <div class="font-semibold">{{ item.name }}</div><div class="mt-1 text-xs text-muted-foreground">{{ item.total_sessions }} sesi · {{ item.duration_days }} hari</div><div class="mt-2 text-sm font-semibold">{{ formatIDR(item.price) }}</div>
+                        </button>
+                        <p v-if="!visibleTrainerPackages.length" class="text-sm text-muted-foreground">Belum ada paket trainer aktif untuk olahraga ini.</p>
+                    </div>
+                </section>
 
                 <section v-if="isWalkIn" class="space-y-4 rounded-2xl border bg-card p-4 shadow-sm">
                     <div class="flex items-center gap-2">
@@ -1150,6 +1196,16 @@ function formatDate(value: Date) {
                     </template>
                     <div class="flex justify-between border-t pt-2 font-semibold"><span>Total</span><span :class="form.is_free ? 'text-emerald-600' : ''">{{ formatIDR(checkoutTotal) }}</span></div>
                     <Button class="w-full" :disabled="form.processing || !canSubmit" @click="submit">{{ form.processing ? 'Menyimpan...' : 'Simpan transaksi' }}</Button>
+                </div>
+
+                <div v-else-if="isTrainerPurchase" class="space-y-4 pt-4">
+                    <div class="font-semibold">{{ selectedTrainerPackage?.name ?? 'Paket Trainer' }}</div>
+                    <div class="grid gap-2"><Label class="text-xs">Member</Label><FormSelect v-model="memberId" placeholder="Pilih member" :options="memberOptions" /><p v-if="form.errors.user_id" class="text-xs text-destructive">{{ form.errors.user_id }}</p></div>
+                    <div class="grid gap-2"><Label class="text-xs">Pelatih</Label><FormSelect v-model="trainerId" placeholder="Pilih pelatih" :options="visibleTrainers.map((trainer) => ({ value: String(trainer.id), label: trainer.name }))" /><p v-if="form.errors.trainer_id" class="text-xs text-destructive">{{ form.errors.trainer_id }}</p></div>
+                    <div class="grid gap-2"><Label class="text-xs">Metode pembayaran</Label><FormSelect v-model="form.payment_method" :options="methodOptions" /></div>
+                    <div class="grid gap-2"><Label class="text-xs">Status pembayaran</Label><FormSelect v-model="form.payment_status" :options="statusOptions" /></div>
+                    <div class="flex justify-between border-t pt-2 font-semibold"><span>Total</span><span>{{ formatIDR(selectedTrainerPackage?.price ?? 0) }}</span></div>
+                    <Button class="w-full" :disabled="form.processing || !canSubmit" @click="submit">{{ form.processing ? 'Menyimpan...' : 'Simpan pembelian trainer' }}</Button>
                 </div>
 
                 <div v-else-if="isWalkIn" class="space-y-4 pt-4">
