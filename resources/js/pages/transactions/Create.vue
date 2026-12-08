@@ -903,7 +903,7 @@ function formatDate(value: Date) {
                             </div>
                         </div>
                         <div v-if="walkInQuote.requires_unit" class="space-y-2">
-                            <Label>Pilih lapangan</Label>
+                            <Label>Pilih unit</Label>
                             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                                 <div v-for="unit in walkInQuote.venues" :key="unit.id" class="rounded-lg border p-3 text-sm transition-all"
                                     :class="[
@@ -1104,7 +1104,7 @@ function formatDate(value: Date) {
                                         <MapPin class="size-4" />
                                     </div>
                                     <span class="font-semibold"
-                                        >Pilih lapangan</span
+                                        >Pilih unit</span
                                     >
                                     <span
                                         v-if="unitId === null"
