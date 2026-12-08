@@ -270,7 +270,7 @@ class FacilityController extends Controller
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'unit_type' => ['required', Rule::in(['court', 'table', 'area', 'rink', 'room'])],
+            'unit_type' => ['required', Rule::in(['court', 'table', 'area', 'rink', 'room', 'bike'])],
             'status' => ['required', Rule::in(['active', 'maintenance', 'inactive'])],
             'is_bookable_online' => ['boolean'],
             'has_membership' => ['boolean'],
