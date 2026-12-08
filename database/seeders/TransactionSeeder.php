@@ -2,10 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Booking;
 use App\Models\ClassSchedule;
-use App\Models\Court;
-use App\Models\FacilityUsageSession;
 use App\Models\MemberTrainerPackage;
 use App\Models\Package;
 use App\Models\SessionParticipant;
@@ -33,15 +30,15 @@ class TransactionSeeder extends Seeder
         $bookingPackages = Package::query()->where('type', 'session')->orderBy('id')->get();
         $entryPackages = Package::query()->where('type', 'entry')->orderBy('id')->get();
         $trainerPackages = TrainerPackage::query()->where('is_active', true)->orderBy('id')->get();
-        $courts = Court::query()->where('status', 'available')->orderBy('id')->get();
+        $venues = DB::table('venues')->where('status', 'available')->orderBy('id')->get();
         $classSchedules = ClassSchedule::query()->where('is_active', true)->with('sportClass')->orderBy('id')->get();
         $sports = Sport::query()->where('status', 'active')->orderBy('id')->get();
 
         if ($members->isEmpty() || $membershipPackages->isEmpty() || $bookingPackages->isEmpty()
-            || $entryPackages->isEmpty() || $trainerPackages->isEmpty() || $courts->isEmpty()
+            || $entryPackages->isEmpty() || $trainerPackages->isEmpty() || $venues->isEmpty()
             || $classSchedules->isEmpty() || $sports->isEmpty()) {
             throw new RuntimeException(
-                'TransactionSeeder membutuhkan member, paket membership/session/entry, paket trainer, lapangan, jadwal kelas aktif, dan olahraga aktif. Jalankan seeder katalog terlebih dahulu.'
+                'TransactionSeeder membutuhkan member, paket membership/session/entry, paket trainer, unit, jadwal kelas aktif, dan olahraga aktif. Jalankan seeder katalog terlebih dahulu.'
             );
         }
 
@@ -87,7 +84,7 @@ class TransactionSeeder extends Seeder
                 $index, $invoice, $createdAt, $member, $userId, $guestName, $type,
                 $paymentStatus, $paymentMethod, &$created,
                 $membershipPackages, $bookingPackages, $entryPackages, $trainerPackages,
-                $courts, $classSchedules, $sports, $trainers
+                $venues, $classSchedules, $sports, $trainers
             ): void {
                 $sport = null;
                 $amount = 0.0;
@@ -98,9 +95,9 @@ class TransactionSeeder extends Seeder
                 } elseif ($type === 'booking') {
                     $package = $bookingPackages[($index - 1) % $bookingPackages->count()];
                     $sport = $sports->firstWhere('id', $package->sport_id) ?? Sport::query()->findOrFail($package->sport_id);
-                    $court = $courts->first(fn (Court $court) => (int) $court->sport_id === (int) $sport->id)
-                        ?? $courts->first();
-                    $amount = (float) ($package->price ?: 100000) + (float) $court->price_adjustment;
+                    $venue = $venues->first(fn ($venue) => (int) $venue->sport_id === (int) $sport->id)
+                        ?? $venues->first();
+                    $amount = (float) ($package->price ?: 100000) + (float) $venue->price_adjustment;
                 } elseif ($type === 'trainer_package') {
                     $package = $trainerPackages[($index - 1) % $trainerPackages->count()];
                     $sport = $sports->firstWhere('id', $package->sport_id) ?? $sports->first();
@@ -165,16 +162,16 @@ class TransactionSeeder extends Seeder
                     ]);
                 } elseif ($type === 'booking') {
                     $package = $bookingPackages[($index - 1) % $bookingPackages->count()];
-                    $court = $courts->first(fn (Court $court) => (int) $court->sport_id === (int) $package->sport_id)
-                        ?? $courts->first();
+                    $venue = $venues->first(fn ($venue) => (int) $venue->sport_id === (int) $package->sport_id)
+                        ?? $venues->first();
                     $bookingDate = $createdAt->toDateString();
                     $startHour = random_int(7, 19);
-                    Booking::query()->create([
+                    DB::table('bookings')->insert([
                         'user_id' => $userId,
                         'guest_name' => $guestName,
                         'guest_email' => $userId ? $member->email : null,
                         'guest_phone' => $userId ? $member->phone : null,
-                        'court_id' => $court->id,
+                        'venue_id' => $venue->id,
                         'date' => $bookingDate,
                         'start_time' => sprintf('%02d:00:00', $startHour),
                         'end_time' => sprintf('%02d:00:00', min(23, $startHour + 1)),
@@ -225,22 +222,22 @@ class TransactionSeeder extends Seeder
                         'updated_at' => $createdAt,
                     ]);
                 } elseif ($type === 'walk_in') {
-                    $court = $courts->first(fn (Court $court) => (int) $court->sport_id === (int) $sport->id);
+                    $venue = $venues->first(fn ($venue) => (int) $venue->sport_id === (int) $sport->id);
                     $startAt = $createdAt->copy()->setTime(random_int(7, 20), 0);
                     if ($startAt->greaterThan(now())) {
                         $startAt->subDay();
                     }
                     $durationMinutes = random_int(60, 300);
-                    FacilityUsageSession::query()->create([
+                    DB::table('sport_usage_sessions')->insert([
                         'transaction_id' => $transaction->id,
                         'sport_id' => $sport->id,
-                        'court_id' => $court?->id,
+                        'venue_id' => $venue?->id,
                         'device_id' => null,
                         'start_time' => $startAt,
                         'end_time' => $startAt->copy()->addMinutes($durationMinutes),
                         'duration_minutes' => $durationMinutes,
                         'subtotal' => $amount,
-                        'pricing_breakdown' => [['label' => 'Demo rate', 'amount' => $amount]],
+                        'pricing_breakdown' => json_encode([['label' => 'Demo rate', 'amount' => $amount]]),
                         'started_at' => $statusIsPaid ? $startAt : null,
                         'finished_at' => $statusIsPaid ? $startAt->copy()->addMinutes($durationMinutes) : null,
                         'status' => in_array($paymentStatus, ['failed', 'refunded'], true) ? 'cancelled' : ($statusIsPaid ? 'completed' : 'pending'),
