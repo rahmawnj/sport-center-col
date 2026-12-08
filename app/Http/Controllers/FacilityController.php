@@ -32,6 +32,7 @@ class FacilityController extends Controller
                 'id' => $sport->id,
                 'name' => $sport->name,
                 'slug' => $sport->slug,
+                'icon' => $sport->icon,
                 'is_bookable_online' => (bool) $sport->is_bookable_online,
                 'has_membership' => (bool) $sport->has_membership,
                 'has_booking' => (bool) $sport->has_booking,
