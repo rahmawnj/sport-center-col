@@ -25,7 +25,15 @@ defineProps<{
     label?: string;
 }>();
 
-const { isCurrentOrParentUrl } = useCurrentUrl();
+const { currentUrl, isCurrentOrParentUrl } = useCurrentUrl();
+
+const isItemActive = (item: NavItem) => {
+    if (item.href === '/transactions' && currentUrl.value === '/transactions/create') {
+        return false;
+    }
+
+    return isCurrentOrParentUrl(item.href);
+};
 
 const isGroupActive = (group: NavGroup) =>
     group.items.some((child) => isCurrentOrParentUrl(child.href));
@@ -46,7 +54,7 @@ const isGroupActive = (group: NavGroup) =>
                     <SidebarMenuButton
                         v-if="!isNavGroup(item)"
                         as-child
-                        :is-active="isCurrentOrParentUrl(item.href)"
+                        :is-active="isItemActive(item)"
                         :tooltip="item.title"
                     >
                         <Link :href="item.href">
@@ -75,9 +83,7 @@ const isGroupActive = (group: NavGroup) =>
                                 >
                                     <SidebarMenuSubButton
                                         as-child
-                                        :is-active="
-                                            isCurrentOrParentUrl(child.href)
-                                        "
+                                        :is-active="isCurrentOrParentUrl(child.href)"
                                     >
                                         <Link :href="child.href">
                                             <span>{{ child.title }}</span>
