@@ -160,12 +160,12 @@ class DashboardController extends Controller
             ->sortBy('start_time')
             ->values();
 
-        $courtMonitor = Court::with('sport:id,name')
+        $venueMonitor = Court::with('sport:id,name')
             ->orderBy('name')
             ->get()
             ->map(function (Court $court) use ($selectedBookings, $nowTime, $isToday) {
                 $current = $isToday
-                    ? $selectedBookings->first(fn (Booking $booking) => $booking->court_id === $court->id
+                    ? $selectedBookings->first(fn (Booking $booking) => $booking->venue_id === $court->id
                         && substr((string) $booking->start_time, 0, 5) <= $nowTime
                         && substr((string) $booking->end_time, 0, 5) > $nowTime)
                     : null;
@@ -212,7 +212,7 @@ class DashboardController extends Controller
             'generatedAt' => now()->format('H:i:s'),
             'selectedDate' => $selectedDate,
             'isToday' => $isToday,
-            'courtMonitor' => $courtMonitor,
+            'venueMonitor' => $courtMonitor,
             'bookings' => $bookings,
             'todaysClasses' => $selectedClasses,
             'recentTransactions' => $recentTransactions,
