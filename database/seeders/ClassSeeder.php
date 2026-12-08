@@ -1,22 +1,32 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\\Seeders;
 
-use App\Models\ClassSchedule;
-use App\Models\Sport;
-use App\Models\SportClass;
-use Illuminate\Database\Seeder;
+use App\\Models\\ClassSchedule;
+use App\\Models\\Sport;
+use App\\Models\\SportClass;
+use Illuminate\\Database\\Seeder;
 
 class ClassSeeder extends Seeder
 {
     /**
-     * Seed contoh kelas dan jadwal mingguan.
+     * Seed contoh kelas dan 21 jadwal mingguan untuk setiap kelas.
      *
-     * Aman dijalankan berulang kali: kelas dan jadwal diperbarui
-     * berdasarkan sport, nama kelas, hari, dan jam mulai.
+     * Aman dijalankan berulang kali: jadwal di-upsert berdasarkan
+     * kelas, hari, dan jam mulai tanpa menghapus data peserta.
      */
     public function run(): void
     {
+        $days = [
+            'monday',
+            'tuesday',
+            'wednesday',
+            'thursday',
+            'friday',
+            'saturday',
+            'sunday',
+        ];
+
         $classes = [
             [
                 'sport' => 'yoga',
@@ -24,10 +34,8 @@ class ClassSeeder extends Seeder
                 'description' => 'Latihan yoga dinamis untuk meningkatkan fleksibilitas, keseimbangan, dan kekuatan tubuh.',
                 'duration' => 60,
                 'capacity' => 15,
-                'schedules' => [
-                    ['monday', '07:00', '08:00', 50000],
-                    ['wednesday', '07:00', '08:00', 50000],
-                ],
+                'price' => 50000,
+                'times' => ['06:00', '10:00', '16:00'],
             ],
             [
                 'sport' => 'yoga',
@@ -35,9 +43,8 @@ class ClassSeeder extends Seeder
                 'description' => 'Sesi yoga santai di pagi hari untuk membantu tubuh lebih rileks dan siap beraktivitas.',
                 'duration' => 60,
                 'capacity' => 18,
-                'schedules' => [
-                    ['saturday', '08:00', '09:00', 60000],
-                ],
+                'price' => 60000,
+                'times' => ['07:30', '11:30', '17:30'],
             ],
             [
                 'sport' => 'pilates',
@@ -45,10 +52,8 @@ class ClassSeeder extends Seeder
                 'description' => 'Latihan mat pilates yang berfokus pada core strength, postur, dan kontrol gerakan.',
                 'duration' => 60,
                 'capacity' => 12,
-                'schedules' => [
-                    ['tuesday', '17:00', '18:00', 75000],
-                    ['thursday', '17:00', '18:00', 75000],
-                ],
+                'price' => 75000,
+                'times' => ['07:00', '12:00', '18:00'],
             ],
             [
                 'sport' => 'spinning',
@@ -56,17 +61,21 @@ class ClassSeeder extends Seeder
                 'description' => 'Latihan kardio bersepeda indoor dengan kombinasi tempo dan intensitas yang bervariasi.',
                 'duration' => 45,
                 'capacity' => 20,
-                'schedules' => [
-                    ['monday', '18:00', '18:45', 45000],
-                    ['wednesday', '18:00', '18:45', 45000],
-                    ['friday', '18:00', '18:45', 45000],
-                ],
+                'price' => 45000,
+                'times' => ['08:00', '13:00', '19:00'],
             ],
-
+            [
+                'sport' => 'ice-skating',
+                'name' => 'Ice Skating Basics',
+                'description' => 'Kelas dasar ice skating untuk melatih keseimbangan, teknik meluncur, dan keselamatan di arena.',
+                'duration' => 60,
+                'capacity' => 10,
+                'price' => 85000,
+                'times' => ['09:00', '14:00', '20:00'],
+            ],
         ];
 
-        // Gym is configured for membership + personal trainer appointments,
-        // not public group-class schedules. Deactivate the old demo class safely.
+        // Gym menggunakan membership dan personal trainer, bukan kelas grup publik.
         $gym = Sport::query()->where('slug', 'gym')->first();
         if ($gym) {
             $legacyGymClass = SportClass::query()
@@ -90,14 +99,15 @@ class ClassSeeder extends Seeder
                 ->first();
 
             if (! $sport) {
-                $this->command?->warn("Class seeder melewati fasilitas '{$data['sport']}' karena tidak ditemukan atau tidak aktif.");
+                $this->command?->warn("Class seeder melewati olahraga '{$data['sport']}' karena tidak ditemukan atau tidak aktif.");
 
                 continue;
             }
 
-            $trainerId = $sport->trainers()
+            $trainerIds = $sport->trainers()
                 ->orderBy('trainers.id')
-                ->value('trainers.id');
+                ->pluck('trainers.id')
+                ->all();
 
             $class = SportClass::updateOrCreate(
                 [
@@ -112,22 +122,38 @@ class ClassSeeder extends Seeder
                 ]
             );
 
-            foreach ($data['schedules'] as [$day, $start, $end, $price]) {
-                ClassSchedule::updateOrCreate(
-                    [
-                        'class_id' => $class->id,
-                        'day' => $day,
-                        'start_time' => $start,
-                    ],
-                    [
-                        'trainer_id' => $trainerId,
-                        'end_time' => $end,
-                        'capacity' => $data['capacity'],
-                        'price' => $price,
-                        'is_active' => true,
-                    ]
-                );
+            $scheduleCount = 0;
+
+            foreach ($days as $dayIndex => $day) {
+                foreach ($data['times'] as $timeIndex => $start) {
+                    [$hours, $minutes] = array_map('intval', explode(':', $start));
+                    $endMinutes = ($hours * 60) + $minutes + $data['duration'];
+                    $end = sprintf('%02d:%02d', intdiv($endMinutes, 60), $endMinutes % 60);
+
+                    $trainerId = empty($trainerIds)
+                        ? null
+                        : $trainerIds[($dayIndex + $timeIndex) % count($trainerIds)];
+
+                    ClassSchedule::updateOrCreate(
+                        [
+                            'class_id' => $class->id,
+                            'day' => $day,
+                            'start_time' => $start,
+                        ],
+                        [
+                            'trainer_id' => $trainerId,
+                            'end_time' => $end,
+                            'capacity' => $data['capacity'],
+                            'price' => $data['price'],
+                            'is_active' => true,
+                        ]
+                    );
+
+                    $scheduleCount++;
+                }
             }
+
+            $this->command?->info("{$data['name']}: {$scheduleCount} jadwal mingguan berhasil disiapkan.");
         }
     }
 }
