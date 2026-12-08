@@ -93,7 +93,7 @@ type Props = {
         id: number;
         name: string;
         slug: string;
-        unit_type: 'court' | 'table' | 'area' | 'rink' | 'room';
+        unit_type: 'court' | 'table' | 'area' | 'rink' | 'room' | 'bike';
         is_bookable_online: boolean;
         has_booking: boolean;
         has_walk_in: boolean;
@@ -610,6 +610,7 @@ const unitTypeLabels = computed(() => ({
     area: { singular: 'area', plural: 'area' },
     rink: { singular: 'arena', plural: 'arena' },
     room: { singular: 'ruangan', plural: 'ruangan' },
+    bike: { singular: 'sepeda spinning', plural: 'sepeda spinning' },
 }[props.sport.unit_type] ?? { singular: 'unit', plural: 'unit' }));
 const unitFormTitle = computed(() =>
     editingUnit.value ? `Edit ${unitTypeLabels.value.singular}` : `Tambah ${unitTypeLabels.value.singular}`,
