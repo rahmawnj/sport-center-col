@@ -1278,7 +1278,7 @@ function formatDate(value: Date) {
                     <Button class="w-full" :disabled="form.processing || !canSubmit" @click="submit">{{ form.processing ? 'Menyimpan...' : 'Simpan booking' }}</Button>
                 </div>
 
-                <div v-else-if="selected || isTrainerPurchase" class="space-y-4 pt-4">
+                <div v-else-if="selected" class="space-y-4 pt-4">
                     <div>
                         <div class="font-medium">{{ selected.name }}</div>
                         <div class="text-xs text-muted-foreground">
