@@ -967,6 +967,7 @@ class TransactionController extends Controller
     {
         $isCashierBooking = $request->filled('sport_id')
             && ! $request->filled('package_id')
+            && ! $request->filled('trainer_package_id')
             && ! $request->filled('class_schedule_id');
 
         $data = $request->validate([
@@ -1010,7 +1011,7 @@ class TransactionController extends Controller
             return redirect()->route('transactions.index')->with('success', 'Pendaftaran kelas berhasil disimpan.');
         }
 
-        if (! empty($data['sport_id']) && empty($data['package_id'])) {
+        if (! empty($data['sport_id']) && empty($data['package_id']) && empty($data['trainer_package_id'])) {
             $sport = Sport::query()->with('courts')->findOrFail($data['sport_id']);
 
             Log::info('Kasir booking: submit diterima.', [
