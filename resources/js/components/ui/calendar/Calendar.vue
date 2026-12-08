@@ -9,8 +9,8 @@ import {
     CalendarHeadCell,
     CalendarHeader,
     CalendarHeading,
-    CalendarNextButton,
-    CalendarPrevButton,
+    CalendarNext,
+    CalendarPrev,
     CalendarRoot,
 } from 'reka-ui';
 import type { DateValue } from '@internationalized/date';
@@ -36,9 +36,9 @@ const emit = defineEmits<{
         @update:model-value="(value) => value && emit('update:modelValue', value)"
     >
         <CalendarHeader class="flex items-center justify-between gap-2">
-            <CalendarPrevButton class="inline-flex size-8 items-center justify-center rounded-md border transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40" />
+            <CalendarPrev class="inline-flex size-8 items-center justify-center rounded-md border transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40" >‹</CalendarPrev>
             <CalendarHeading class="text-sm font-semibold" />
-            <CalendarNextButton class="inline-flex size-8 items-center justify-center rounded-md border transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40" />
+            <CalendarNext class="inline-flex size-8 items-center justify-center rounded-md border transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40" >›</CalendarNext>
         </CalendarHeader>
         <div v-for="month in grid" :key="month.value.toString()" class="mt-3">
             <CalendarGrid class="w-full border-collapse select-none space-y-1">
