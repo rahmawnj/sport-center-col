@@ -16,6 +16,7 @@ use App\Models\PackagePricingRule;
 use App\Models\SessionParticipant;
 use App\Models\Transaction;
 use App\Models\TrainerPackage;
+use App\Models\Trainer;
 use App\Models\User;
 use App\Models\UserMembership;
 use Illuminate\Http\RedirectResponse;
@@ -222,6 +223,31 @@ class TransactionController extends Controller
                 ])->values(),
             ]);
 
+        $trainerPackages = TrainerPackage::query()
+            ->where('is_active', true)
+            ->whereHas('sport', fn ($query) => $query->where('status', 'active')->where('has_membership', true))
+            ->orderBy('name')
+            ->get(['id', 'sport_id', 'name', 'price', 'total_sessions', 'duration_days'])
+            ->map(fn (TrainerPackage $package) => [
+                'id' => $package->id,
+                'sport_id' => (int) $package->sport_id,
+                'name' => $package->name,
+                'price' => (float) $package->price,
+                'total_sessions' => (int) $package->total_sessions,
+                'duration_days' => (int) $package->duration_days,
+            ]);
+
+        $trainers = Trainer::query()
+            ->whereHas('sports', fn ($query) => $query->where('sports.status', 'active')->where('sports.has_membership', true))
+            ->with(['sports:id'])
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(fn (Trainer $trainer) => [
+                'id' => $trainer->id,
+                'name' => $trainer->name,
+                'sport_ids' => $trainer->sports->pluck('id')->map(fn ($id) => (int) $id)->values(),
+            ]);
+
         $members = User::query()
             ->whereHas('memberProfile')
             ->orderBy('name')
@@ -269,6 +295,8 @@ class TransactionController extends Controller
         return Inertia::render('transactions/Create', [
             'sports' => $sports,
             'members' => $members,
+            'trainerPackages' => $trainerPackages,
+            'trainers' => $trainers,
             'classSchedules' => $classSchedules,
         ]);
     }
@@ -943,6 +971,8 @@ class TransactionController extends Controller
 
         $data = $request->validate([
             'package_id' => ['nullable', 'required_without_all:class_schedule_id,sport_id', 'integer', 'exists:packages,id'],
+            'trainer_package_id' => ['nullable', 'integer', 'exists:trainer_packages,id'],
+            'trainer_id' => ['nullable', 'integer', 'exists:trainers,id'],
             'sport_id' => ['nullable', 'required_without_all:package_id,class_schedule_id', 'integer', 'exists:sports,id'],
             'end_time' => ['nullable', 'date_format:H:i'],
             // Slot hanya diwajibkan untuk transaksi booking. Form kasir
@@ -1013,6 +1043,76 @@ class TransactionController extends Controller
             Log::info('Kasir booking: submit berhasil.', ['sport_id' => $sport->id]);
 
             return redirect()->route('transactions.index')->with('success', 'Booking dan transaksi pembayaran berhasil disimpan.');
+        }
+
+        if (! empty($data['trainer_package_id'])) {
+            $trainerPackage = TrainerPackage::query()
+                ->where('is_active', true)
+                ->whereHas('sport', fn ($query) => $query->where('has_membership', true)->where('status', 'active'))
+                ->findOrFail($data['trainer_package_id']);
+
+            abort_unless(
+                ! empty($data['user_id']) && ! empty($data['trainer_id']),
+                422,
+                'Pilih member dan pelatih untuk paket trainer.'
+            );
+
+            abort_unless(
+                (int) $trainerPackage->sport_id === (int) ($data['sport_id'] ?? 0),
+                422,
+                'Olahraga tidak sesuai dengan paket trainer.'
+            );
+
+            Trainer::query()
+                ->whereHas('sports', fn ($query) => $query->where('sports.id', $trainerPackage->sport_id))
+                ->findOrFail($data['trainer_id']);
+
+            DB::transaction(function () use ($data, $trainerPackage) {
+                $member = User::query()->whereHas('memberProfile')->lockForUpdate()->findOrFail($data['user_id']);
+                $paid = $data['payment_status'] === 'paid';
+
+                $latestPackage = MemberTrainerPackage::query()
+                    ->where('user_id', $member->id)
+                    ->where('sport_id', $trainerPackage->sport_id)
+                    ->where('status', 'active')
+                    ->whereColumn('used_sessions', '<', 'total_sessions')
+                    ->whereDate('expires_at', '>=', today())
+                    ->orderByDesc('expires_at')
+                    ->lockForUpdate()
+                    ->first();
+
+                $start = $latestPackage ? $latestPackage->expires_at->copy()->addDay() : today();
+                $expires = $start->copy()->addDays(max(1, (int) $trainerPackage->duration_days) - 1);
+
+                $transaction = Transaction::create([
+                    'booking_source' => 'cashier',
+                    'input_by' => auth()->id(),
+                    'input_by_automatic' => false,
+                    'handled_by_automatic' => true,
+                    'user_id' => $member->id,
+                    'transactionable_type' => 'trainer_package',
+                    'customer_name' => $member->name,
+                    'amount' => $trainerPackage->price,
+                    'payment_method' => $data['payment_method'],
+                    'payment_status' => $paid ? 'fully_paid' : 'unpaid',
+                ]);
+
+                MemberTrainerPackage::create([
+                    'user_id' => $member->id,
+                    'transaction_id' => $transaction->id,
+                    'trainer_package_id' => $trainerPackage->id,
+                    'trainer_id' => $data['trainer_id'],
+                    'sport_id' => $trainerPackage->sport_id,
+                    'start_date' => $start->toDateString(),
+                    'expires_at' => $expires->toDateString(),
+                    'total_sessions' => $trainerPackage->total_sessions,
+                    'used_sessions' => 0,
+                    'trainer_share_percentage' => $trainerPackage->trainer_share_percentage,
+                    'status' => $paid ? 'active' : 'pending',
+                ]);
+            });
+
+            return redirect()->route('transactions.index')->with('success', 'Pembelian paket trainer berhasil disimpan.');
         }
 
         $package = Package::with('sport')->findOrFail($data['package_id']);
