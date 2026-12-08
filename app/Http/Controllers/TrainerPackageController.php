@@ -152,6 +152,7 @@ class TrainerPackageController extends Controller
                             ->where('user_memberships.status', '!=', 'active')
                             ->orWhereNull('user_memberships.status')
                             ->orWhereDate('user_memberships.end_date', '<', today())
+                            ->orWhereNull('user_memberships.end_date')
                             ->orWhere(function ($dateQuery) {
                                 $dateQuery
                                     ->whereDate('user_memberships.start_date', '>', today())
