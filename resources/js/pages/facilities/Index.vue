@@ -79,20 +79,9 @@ const statusOptions = [
     { value: 'inactive', label: 'Tidak aktif' },
 ];
 const sportStatusOptions = statusOptions.filter((o) => o.value !== 'all');
-const membershipOptions = [
-    { value: '1', label: 'Ya — membership dibuka' },
-    { value: '0', label: 'Tidak — membership ditutup' },
-];
-const featureOptions = [
-    { value: '1', label: 'Enable — fitur dibuka' },
-    { value: '0', label: 'Disable — fitur ditutup' },
-];
 const form = ref({
     status: 'active',
     is_bookable_online: '1',
-    has_membership: '1',
-    has_booking: '1',
-    has_session: '1',
     turnaround_minutes: '5',
 });
 const statCards = computed(() => [
@@ -148,9 +137,6 @@ function openCreate() {
     form.value = {
         status: 'active',
         is_bookable_online: '1',
-        has_membership: '1',
-        has_booking: '1',
-        has_session: '1',
         turnaround_minutes: '5',
     };
     formKey.value++;
@@ -162,9 +148,6 @@ function openEdit(sport: Sport) {
     form.value = {
         status: sport.status,
         is_bookable_online: sport.is_bookable_online ? '1' : '0',
-        has_membership: sport.has_membership ? '1' : '0',
-        has_booking: sport.has_booking ? '1' : '0',
-        has_session: sport.has_session ? '1' : '0',
         turnaround_minutes: String(sport.turnaround_minutes ?? 5),
     };
     formKey.value++;
@@ -491,28 +474,6 @@ function formatDate(value: string | null) {
                             >
                                 {{ errors.status }}
                             </p>
-                        </div>
-                        <div class="grid gap-2">
-                            <Label for="sport-membership">Membership</Label>
-                            <FormSelect
-                                id="sport-membership"
-                                v-model="form.has_membership"
-                                name="has_membership"
-                                :options="membershipOptions"
-                            />
-                            <p v-if="errors.has_membership" class="text-xs text-destructive">
-                                {{ errors.has_membership }}
-                            </p>
-                        </div>
-                        <div class="grid gap-2">
-                            <Label for="sport-booking">Booking</Label>
-                            <FormSelect id="sport-booking" v-model="form.has_booking" name="has_booking" :options="featureOptions" />
-                            <p v-if="errors.has_booking" class="text-xs text-destructive">{{ errors.has_booking }}</p>
-                        </div>
-                        <div class="grid gap-2">
-                            <Label for="sport-session">Sesi</Label>
-                            <FormSelect id="sport-session" v-model="form.has_session" name="has_session" :options="featureOptions" />
-                            <p v-if="errors.has_session" class="text-xs text-destructive">{{ errors.has_session }}</p>
                         </div>
                         <div class="grid gap-2">
                             <Label for="sport-turnaround"
