@@ -493,7 +493,7 @@ class TransactionController extends Controller
                 $bookingId = preg_match('/^BK-(\d+)$/', (string) $locked->invoice_number, $matches) ? (int) $matches[1] : null;
                 $booking = $bookingId ? Booking::query()->with('court.sport')->lockForUpdate()->findOrFail($bookingId) : null;
                 if ($booking) {
-                    $court = \App\Models\Court::query()->where('sport_id', $booking->court?->sport_id)
+                    $court = \App\Models\Venue::query()->where('sport_id', $booking->court?->sport_id)
                         ->where('status', 'available')->findOrFail($data['item_venue_id']);
                     $date = Carbon::parse($data['item_date'] ?? $booking->date)->startOfDay();
                     $start = $this->toMinutes($data['item_start_time'] ?? substr((string) $booking->start_time, 0, 5));
@@ -1396,7 +1396,7 @@ class TransactionController extends Controller
         }
 
         DB::transaction(function () use ($package, $data, $date, $startTime, $endTime, $startMinutes, $endMinutes, $turnaround, $durationMinutes) {
-            $court = \App\Models\Court::query()
+            $court = \App\Models\Venue::query()
                 ->lockForUpdate()
                 ->whereKey($data['venue_id'])
                 ->where('sport_id', $package->sport_id)
@@ -1562,7 +1562,7 @@ class TransactionController extends Controller
         }
 
         DB::transaction(function () use ($sport, $data, $date, $startMinutes, $endMinutes, $turnaround, $slotPrices) {
-            $court = \App\Models\Court::query()
+            $court = \App\Models\Venue::query()
                 ->lockForUpdate()
                 ->whereKey($data['venue_id'])
                 ->where('sport_id', $sport->id)
