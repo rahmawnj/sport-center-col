@@ -35,7 +35,7 @@ type Sport = {
     id: number;
     name: string;
     slug: string;
-    unit_type: 'court' | 'table' | 'area' | 'rink' | 'room';
+    unit_type: 'court' | 'table' | 'area' | 'rink' | 'room' | 'bike';
     icon: string | null;
     is_bookable_online: boolean;
     has_membership: boolean;
@@ -86,9 +86,10 @@ const unitTypeOptions = [
     { value: 'area', label: 'Area' },
     { value: 'rink', label: 'Arena / Rink' },
     { value: 'room', label: 'Ruangan' },
+    { value: 'bike', label: 'Sepeda Spinning' },
 ];
 function unitTypeLabel(type: Sport['unit_type']) {
-    return ({ court: 'lapangan', table: 'meja', area: 'area', rink: 'arena', room: 'ruangan' })[type] ?? 'unit';
+    return ({ court: 'lapangan', table: 'meja', area: 'area', rink: 'arena', room: 'ruangan', bike: 'sepeda spinning' })[type] ?? 'unit';
 }
 const form = ref({
     unit_type: 'court',
