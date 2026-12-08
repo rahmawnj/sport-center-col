@@ -138,6 +138,9 @@ const bookingDateOptions = computed(() => Array.from({ length: 7 }, (_, offset) 
             month: 'long',
             year: 'numeric',
         }).format(optionDate),
+        weekday: new Intl.DateTimeFormat('id-ID', { weekday: 'short' }).format(optionDate),
+        day: optionDate.getDate(),
+        month: new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(optionDate),
     };
 }));
 const slots = ref<Slot[]>([]);
@@ -1040,17 +1043,24 @@ function formatDate(value: Date) {
                 >
                     <div class="flex items-center gap-2">
                         <Clock class="size-4 text-primary" />
-                        <h2 class="font-semibold">{{ isBooking ? 'Jadwal booking' : 'Jadwal & lapangan' }}</h2>
+                        <h2 class="font-semibold">{{ isBooking ? 'Jadwal booking' : 'Jadwal & unit' }}</h2>
                     </div>
 
-                    <div class="grid max-w-sm gap-2">
-                        <Label for="booking-date">Tanggal booking</Label>
-                        <FormSelect
-                            id="booking-date"
-                            v-model="date"
-                            :options="bookingDateOptions"
-                            placeholder="Pilih tanggal booking"
-                        />
+                    <div class="grid gap-2">
+                        <Label>Tanggal booking</Label>
+                        <div class="grid grid-cols-4 gap-2 sm:grid-cols-7">
+                            <label
+                                v-for="option in bookingDateOptions"
+                                :key="option.value"
+                                class="cursor-pointer rounded-xl border p-2 text-center transition-colors"
+                                :class="date === option.value ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary' : 'border-border bg-card hover:bg-muted/60'"
+                            >
+                                <input v-model="date" type="radio" name="booking-date" :value="option.value" class="sr-only" />
+                                <span class="block text-xs font-medium">{{ option.weekday }}</span>
+                                <span class="my-1 block text-xl font-semibold">{{ option.day }}</span>
+                                <span class="block text-xs text-muted-foreground">{{ option.month }}</span>
+                            </label>
+                        </div>
                     </div>
 
                     <div
@@ -1092,7 +1102,7 @@ function formatDate(value: Date) {
                                         <span
                                             class="block text-xs"
                                             :class="!item.venues.some((unit) => unit.is_available !== false) ? 'text-slate-400' : 'text-muted-foreground'"
-                                        >{{ item.venues.filter((unit) => unit.is_available !== false).length }} lapangan tersedia</span>
+                                        >{{ item.venues.filter((unit) => unit.is_available !== false).length }} unit tersedia</span>
                                     </span>
                                 </label>
                             </div>
@@ -1292,7 +1302,7 @@ function formatDate(value: Date) {
                     </div>
                     <div class="space-y-1 rounded-xl bg-muted/40 p-3 text-sm">
                         <div class="flex justify-between gap-2"><span class="text-muted-foreground">Jam</span><span class="font-medium">{{ isBooking ? (selectedSlots.length ? `${bookingStartTime}–${bookingEndTime}` : '—') : (selectedSlot ? `${selectedSlot.start_time}–${selectedSlot.end_time}` : '—') }}</span></div>
-                        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Lapangan / meja</span><span class="font-medium">{{ (isBooking ? bookingUnits : (selectedSlot?.venues ?? [])).find((unit) => unit.id === unitId)?.name ?? '—' }}</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Unit</span><span class="font-medium">{{ (isBooking ? bookingUnits : (selectedSlot?.venues ?? [])).find((unit) => unit.id === unitId)?.name ?? '—' }}</span></div>
                     </div>
                     <div class="grid gap-2">
                         <Label for="pos-customer-booking" class="text-xs">Nama pelanggan (opsional)</Label>
@@ -1421,7 +1431,7 @@ function formatDate(value: Date) {
                             </span>
                         </div>
                         <div class="flex justify-between gap-2">
-                            <span class="text-muted-foreground">Lapangan</span>
+                            <span class="text-muted-foreground">Unit</span>
                             <span class="font-medium">
                                 {{
                                     selectedSlot?.venues.find(
