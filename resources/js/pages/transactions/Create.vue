@@ -233,7 +233,7 @@ const classDates = computed(() => {
     const dates: { value: string; day: string; label: string; shortDate: string }[] = [];
     const start = new Date(`${today}T12:00:00`);
 
-    for (let offset = 0; offset < 30; offset++) {
+    for (let offset = 0; offset < 7; offset++) {
         const dateValue = new Date(start);
         dateValue.setDate(start.getDate() + offset);
         const day = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][dateValue.getDay()];
@@ -973,14 +973,14 @@ function formatDate(value: Date) {
                     <div v-if="selectedClassId" class="space-y-3 border-t pt-3">
                         <div class="flex items-center justify-between gap-2">
                             <Label>Pilih tanggal kelas</Label>
-                            <span class="text-xs text-muted-foreground">30 hari ke depan</span>
+                            <span class="text-xs text-muted-foreground">7 hari ke depan</span>
                         </div>
                         <div v-if="!classDates.length" class="text-sm text-muted-foreground">
-                            Tidak ada jadwal kelas dalam 30 hari ke depan.
+                            Tidak ada jadwal kelas dalam 7 hari ke depan.
                         </div>
-                        <div v-else class="flex flex-wrap gap-2">
+                        <div v-else class="flex gap-2 overflow-x-auto pb-2 whitespace-nowrap scroll-smooth">
                             <button v-for="item in classDates" :key="item.value" type="button"
-                                class="min-w-[76px] rounded-xl border px-3 py-2 text-center transition-colors"
+                                class="min-w-[76px] shrink-0 rounded-xl border px-3 py-2 text-center transition-colors"
                                 :class="classDate === item.value ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:border-primary'"
                                 @click="chooseClassDate(item.value)">
                                 <span class="block text-xs font-medium">{{ item.label }}</span>
