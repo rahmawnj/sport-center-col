@@ -2,20 +2,12 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import {
     ArrowLeft,
-    Bike,
     Check,
-    CircleDot,
     Clock,
-    Dumbbell,
     Loader2,
     MapPin,
     Package as PackageIcon,
-    PersonStanding,
     ShoppingCart,
-    Snowflake,
-    Table2,
-    Trophy,
-    Waves,
 } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import FormSelect from '@/components/FormSelect.vue';
@@ -37,6 +29,7 @@ type SellPackage = {
 type Sport = {
     id: number;
     name: string;
+    icon: string | null;
     has_booking: boolean;
     has_session: boolean;
     has_membership: boolean;
@@ -106,19 +99,6 @@ function isSlotPast(slot: Slot) {
     );
 }
 
-function sportIcon(name: string) {
-    const normalized = name.toLowerCase();
-
-    if (normalized.includes('gym') || normalized.includes('fitness')) return Dumbbell;
-    if (normalized.includes('swim') || normalized.includes('renang')) return Waves;
-    if (normalized.includes('ice') || normalized.includes('skating')) return Snowflake;
-    if (normalized.includes('yoga') || normalized.includes('pilates')) return PersonStanding;
-    if (normalized.includes('cycling') || normalized.includes('spinning') || normalized.includes('sepeda')) return Bike;
-    if (normalized.includes('billiard') || normalized.includes('billiar') || normalized.includes('pingpong') || normalized.includes('tenis meja')) return Table2;
-    if (normalized.includes('padel') || normalized.includes('tennis') || normalized.includes('tenis')) return CircleDot;
-
-    return Trophy;
-}
 
 const sportId = ref<number | null>(props.sports[0]?.id ?? null);
 const selected = ref<SellPackage | null>(null);
@@ -796,7 +776,7 @@ function formatDate(value: Date) {
                                 class="inline-flex min-w-24 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all"
                                 :class="sportId === item.id ? 'bg-background text-foreground shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-background/60 hover:text-foreground'"
                                 @click="sportId = item.id">
-                                <component :is="sportIcon(item.name)" class="size-4 shrink-0" />
+                                <span v-if="item.icon" class="shrink-0 text-base leading-none">{{ item.icon }}</span>
                                 <span>{{ item.name }}</span>
                             </button>
                         </div>
