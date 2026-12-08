@@ -50,7 +50,7 @@ class TransactionSeeder extends Seeder
             throw new RuntimeException('TransactionSeeder membutuhkan minimal satu trainer.');
         }
 
-        $from = Carbon::parse('2025-12-08')->startOfDay();
+        $from = now()->copy()->subYear()->startOfDay();
         $until = now()->copy()->endOfDay();
         $created = 0;
         $skipped = 0;
