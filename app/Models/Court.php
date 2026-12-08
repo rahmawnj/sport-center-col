@@ -11,6 +11,7 @@ class Court extends Model
     protected $fillable = [
         'sport_id',
         'name',
+        'capacity',
         'image',
         'amenities',
         'price_adjustment',
