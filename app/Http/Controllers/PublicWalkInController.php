@@ -78,7 +78,7 @@ class PublicWalkInController extends Controller
                 || collect($sportAliases)->contains(fn ($alias) => $alias !== '' && (str_contains($slug, $alias) || str_contains($name, $alias)));
         });
 
-        $requestedCourt = trim((string) $request->query('court', ''));
+        $requestedCourt = trim((string) $request->query('unit', $request->query('court', '')));
         $requestedTable = trim((string) $request->query('table', ''));
 
         $initialCourt = $initialSport && ($requestedCourt !== '' || $requestedTable !== '')
