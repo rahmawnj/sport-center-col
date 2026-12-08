@@ -35,7 +35,7 @@ class Booking extends Model
 
     public function court(): BelongsTo
     {
-        return $this->belongsTo(Court::class, 'venue_id');
+        return $this->belongsTo(Venue::class, 'venue_id');
     }
 
     public function trainerAddon(): HasOne
