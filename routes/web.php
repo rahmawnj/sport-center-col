@@ -59,14 +59,18 @@ Route::post('payments/midtrans/notification', [PublicWalkInController::class, 'm
     ->name('payments.midtrans.notification');
 Route::get('walk-in/receipt/{transaction}', [PublicWalkInController::class, 'receipt'])->whereNumber('transaction')->name('walk-in.receipt');
 
-Route::get('book', [PublicBookingController::class, 'index'])->name('booking.index');
-Route::get('book/availability', [PublicBookingController::class, 'availability'])->name('booking.availability');
-Route::post('book', [PublicBookingController::class, 'store'])->name('booking.store');
-Route::get('booking/receipt/{booking}', [PublicBookingController::class, 'receipt'])->name('booking.receipt');
+Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
+    Route::get('book', [PublicBookingController::class, 'index'])->name('booking.index');
+    Route::get('book/availability', [PublicBookingController::class, 'availability'])->name('booking.availability');
+    Route::post('book', [PublicBookingController::class, 'store'])->name('booking.store');
+    Route::get('booking/receipt/{booking}', [PublicBookingController::class, 'receipt'])->name('booking.receipt');
 
-Route::get('kelas', [MemberClassController::class, 'publicIndex'])->name('classes.public');
-Route::post('kelas/{schedule}/register', [MemberClassController::class, 'storePublic'])->name('classes.public.register');
-Route::get('kelas/receipt/{transaction}', [MemberClassController::class, 'receipt'])->whereNumber('transaction')->name('classes.receipt');
+    Route::get('kelas', [MemberClassController::class, 'publicIndex'])->name('classes.public');
+    Route::post('kelas/{schedule}/register', [MemberClassController::class, 'storePublic'])->name('classes.public.register');
+    Route::get('kelas/receipt/{transaction}', [MemberClassController::class, 'receipt'])->whereNumber('transaction')->name('classes.receipt');
+
+
+});
 
 Route::get('verify', [VerifyController::class, 'show'])->name('verify');
 
