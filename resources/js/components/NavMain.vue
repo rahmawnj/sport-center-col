@@ -80,7 +80,6 @@ const isGroupActive = (group: NavGroup) =>
                                         "
                                     >
                                         <Link :href="child.href">
-                                            <component :is="child.icon" />
                                             <span>{{ child.title }}</span>
                                         </Link>
                                     </SidebarMenuSubButton>
