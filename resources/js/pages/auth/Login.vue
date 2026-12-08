@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, router } from '@inertiajs/vue3';
+import { Form, Head, router, usePage } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -23,8 +23,20 @@ defineProps<{
     canResetPassword: boolean;
 }>();
 
+const page = usePage();
+
 const continuePendingMembershipCheckout = () => {
     const key = 'sport-center-membership-selection-v1';
+    const auth = page.props.auth as { user?: { role?: { name?: string } } } | undefined;
+    const role = auth?.user?.role?.name;
+
+    // Pending public checkout may only continue for a Member account.
+    // Clear stale browser state for other roles so it cannot hijack their login.
+    if (role !== 'Member') {
+        localStorage.removeItem(key);
+        return;
+    }
+
     const raw = localStorage.getItem(key);
 
     if (!raw) return;
@@ -38,7 +50,10 @@ const continuePendingMembershipCheckout = () => {
             purchase_type?: 'membership' | 'trainer';
         };
 
-        if (!selection.package_id && !selection.trainer_package_id) return;
+        if (!selection.package_id && !selection.trainer_package_id) {
+            localStorage.removeItem(key);
+            return;
+        }
 
         const params = new URLSearchParams();
         if (selection.package_id) params.set('package_id', String(selection.package_id));
@@ -47,9 +62,10 @@ const continuePendingMembershipCheckout = () => {
         if (selection.payment_method) params.set('payment_method', selection.payment_method);
         if (selection.purchase_type) params.set('purchase_type', selection.purchase_type);
 
+        localStorage.removeItem(key);
         router.visit(`/membership/register?${params.toString()}`);
     } catch {
-        // Keep malformed temporary data untouched for manual recovery.
+        localStorage.removeItem(key);
     }
 };
 </script>
