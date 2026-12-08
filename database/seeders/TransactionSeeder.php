@@ -1,23 +1,23 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\Booking;
-use App\\Models\\ClassSchedule;
-use App\\Models\\Court;
-use App\\Models\\FacilityUsageSession;
-use App\\Models\\MemberTrainerPackage;
-use App\\Models\\Package;
-use App\\Models\\SessionParticipant;
-use App\\Models\\Sport;
-use App\\Models\\Transaction;
-use App\\Models\\Trainer;
-use App\\Models\\TrainerPackage;
-use App\\Models\\User;
-use App\\Models\\UserMembership;
-use Illuminate\\Database\\Seeder;
-use Illuminate\\Support\\Carbon;
-use Illuminate\\Support\\Facades\\DB;
+use App\Models\Booking;
+use App\Models\ClassSchedule;
+use App\Models\Court;
+use App\Models\FacilityUsageSession;
+use App\Models\MemberTrainerPackage;
+use App\Models\Package;
+use App\Models\SessionParticipant;
+use App\Models\Sport;
+use App\Models\Transaction;
+use App\Models\Trainer;
+use App\Models\TrainerPackage;
+use App\Models\User;
+use App\Models\UserMembership;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class TransactionSeeder extends Seeder
