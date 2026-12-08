@@ -641,7 +641,7 @@ function closeUnitForm() {
 }
 
 function removeUnit(unit: Unit) {
-    if (!window.confirm(`Hapus ${unitTypeLabels.singular} ${unit.name}?`)) {
+    if (!window.confirm(`Hapus ${unitTypeLabels.value.singular} ${unit.name}?`)) {
         return;
     }
 
@@ -653,7 +653,7 @@ const editingDevice = ref<Device | null>(null);
 const deviceFormKey = ref(0);
 const deviceForm = ref({ status: 'active', venue_id: 'none' });
 const deviceUnitOptions = computed(() => [
-    { value: 'none', label: 'Seluruh olahraga (tanpa lapangan)' },
+    { value: 'none', label: 'Seluruh olahraga (tanpa unit)' },
     ...props.sport.venues.map((unit) => ({
         value: String(unit.id),
         label: unit.name,
@@ -1363,7 +1363,7 @@ function promoRange(rule: PricingRule) {
                                         {{ device.device_code || device.type || '—' }}
                                     </div>
                                     <div class="truncate text-xs text-muted-foreground">
-                                        {{ device.unit_name || 'Semua lapangan' }}
+                                        {{ device.unit_name || 'Semua unit' }}
                                     </div>
                                     <div
                                         v-if="device.mqtt_topic"
@@ -1936,7 +1936,7 @@ function promoRange(rule: PricingRule) {
                                 ? 'Menyimpan...'
                                 : editingUnit
                                   ? 'Simpan perubahan'
-                                  : 'Tambah lapangan'
+                                  : `Tambah ${unitTypeLabels.singular}`
                         }}
                     </Button>
                 </div>
