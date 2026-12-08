@@ -83,15 +83,9 @@ class TransactionSeeder extends Seeder
 
             $paymentStatus = $this->paymentStatus();
             $paymentMethod = ['cash', 'bank_transfer', 'qris'][random_int(0, 2)];
-            $paidAmount = match ($paymentStatus) {
-                'fully_paid', 'refunded' => 0, // Filled with the final amount after pricing is known.
-                'dp_paid' => null,
-                default => 0,
-            };
-
             DB::transaction(function () use (
                 $index, $invoice, $createdAt, $member, $userId, $guestName, $type,
-                $paymentStatus, $paymentMethod, &$created, &$paidAmount
+                $paymentStatus, $paymentMethod, &$created
             ): void {
                 $sport = null;
                 $amount = 0.0;
@@ -155,7 +149,7 @@ class TransactionSeeder extends Seeder
                     'updated_at' => $createdAt,
                 ]);
 
-                $statusIsPaid = in_array($paymentStatus, ['fully_paid', 'refunded'], true);
+                $statusIsPaid = $paymentStatus === 'fully_paid';
 
                 if ($type === 'membership') {
                     $package = Package::query()->where('type', 'membership')->orderBy('id')->skip(($index - 1) % max(1, Package::query()->where('type', 'membership')->count()))->firstOrFail();
@@ -166,7 +160,7 @@ class TransactionSeeder extends Seeder
                         'package_id' => $package->id,
                         'start_date' => $createdAt->toDateString(),
                         'end_date' => $endDate->toDateString(),
-                        'status' => $paymentStatus === 'unpaid' || $paymentStatus === 'failed' ? 'pending' : ($endDate->isPast() ? 'expired' : 'active'),
+                        'status' => match ($paymentStatus) { 'fully_paid' => ($endDate->isPast() ? 'expired' : 'active'), 'failed', 'refunded' => 'cancelled', default => 'pending' },
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ]);
@@ -185,7 +179,7 @@ class TransactionSeeder extends Seeder
                         'date' => $bookingDate,
                         'start_time' => sprintf('%02d:00:00', $startHour),
                         'end_time' => sprintf('%02d:00:00', min(23, $startHour + 1)),
-                        'status' => $paymentStatus === 'failed' ? 'cancelled' : ($statusIsPaid ? 'confirmed' : 'pending'),
+                        'status' => in_array($paymentStatus, ['failed', 'refunded'], true) ? 'cancelled' : ($statusIsPaid ? 'confirmed' : 'pending'),
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ]);
@@ -205,7 +199,7 @@ class TransactionSeeder extends Seeder
                         'total_sessions' => max(1, (int) $package->total_sessions),
                         'used_sessions' => 0,
                         'trainer_share_percentage' => (float) $package->trainer_share_percentage,
-                        'status' => $statusIsPaid ? 'active' : 'pending',
+                        'status' => $statusIsPaid ? 'active' : (in_array($paymentStatus, ['failed', 'refunded'], true) ? 'cancelled' : 'pending'),
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ]);
@@ -227,7 +221,7 @@ class TransactionSeeder extends Seeder
                         'guest_phone' => null,
                         'transaction_id' => $transaction->id,
                         'price' => $amount,
-                        'status' => $statusIsPaid ? 'confirmed' : 'pending',
+                        'status' => in_array($paymentStatus, ['failed', 'refunded'], true) ? 'cancelled' : ($statusIsPaid ? 'confirmed' : 'pending'),
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ]);
@@ -250,7 +244,7 @@ class TransactionSeeder extends Seeder
                         'pricing_breakdown' => [['label' => 'Demo rate', 'amount' => $amount]],
                         'started_at' => $statusIsPaid ? $startAt : null,
                         'finished_at' => $statusIsPaid ? $startAt->copy()->addMinutes($durationMinutes) : null,
-                        'status' => $paymentStatus === 'failed' ? 'cancelled' : ($statusIsPaid ? 'completed' : 'pending'),
+                        'status' => in_array($paymentStatus, ['failed', 'refunded'], true) ? 'cancelled' : ($statusIsPaid ? 'completed' : 'pending'),
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ]);
