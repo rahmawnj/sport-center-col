@@ -25,6 +25,16 @@ withDefaults(
 
 const page = usePage();
 const auth = computed(() => page.props.auth);
+const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
+    if (page.url.split('?')[0] === '/sports') {
+        return [
+            { title: 'Dashboard', href: '/dashboard' },
+            { title: 'Olahraga', href: '/sports' },
+        ];
+    }
+
+    return [];
+});
 const { resolvedAppearance, updateAppearance } = useAppearance();
 
 const toggleAppearance = () => {
@@ -38,8 +48,8 @@ const toggleAppearance = () => {
     >
         <div class="flex items-center gap-2">
             <SidebarTrigger class="-ml-1" />
-            <template v-if="breadcrumbs && breadcrumbs.length > 0">
-                <Breadcrumbs :breadcrumbs="breadcrumbs" />
+            <template v-if="activeBreadcrumbs.length > 0 || breadcrumbs.length > 0">
+                <Breadcrumbs :breadcrumbs="activeBreadcrumbs.length ? activeBreadcrumbs : breadcrumbs" />
             </template>
         </div>
 
