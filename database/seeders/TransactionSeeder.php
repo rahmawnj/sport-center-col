@@ -66,10 +66,6 @@ class TransactionSeeder extends Seeder
             $createdAt = Carbon::createFromTimestamp(random_int($from->timestamp, $until->timestamp));
             $member = $members[($index - 1) % $members->count()];
             $customerName = $member->name;
-            $customerType = $index % 5 === 0 ? 'guest' : 'member';
-            $userId = $customerType === 'member' ? $member->id : null;
-            $guestName = $customerType === 'guest' ? 'Pelanggan Umum '.str_pad((string) $index, 4, '0', STR_PAD_LEFT) : $customerName;
-
             // Spread the demo data across all transaction categories used by the app.
             $type = match (($index - 1) % 10) {
                 0, 1 => 'membership',
@@ -79,6 +75,11 @@ class TransactionSeeder extends Seeder
                 8 => 'entry',
                 default => 'walk_in',
             };
+            $customerType = in_array($type, ['membership', 'trainer_package'], true)
+                ? 'member'
+                : ($index % 5 === 0 ? 'guest' : 'member');
+            $userId = $customerType === 'member' ? $member->id : null;
+            $guestName = $customerType === 'guest' ? 'Pelanggan Umum '.str_pad((string) $index, 4, '0', STR_PAD_LEFT) : $customerName;
 
             $paymentStatus = $this->paymentStatus();
             $paymentMethod = ['cash', 'bank_transfer', 'qris'][random_int(0, 2)];
@@ -188,8 +189,7 @@ class TransactionSeeder extends Seeder
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ]);
-                    $transaction->update(['invoice_number' => 'DEMO-2026-BK-'.str_pad((string) $booking->id, 7, '0', STR_PAD_LEFT)]);
-                } elseif ($type === 'trainer_package') {
+                    } elseif ($type === 'trainer_package') {
                     $package = TrainerPackage::query()->where('is_active', true)->orderBy('id')->skip(($index - 1) % max(1, TrainerPackage::query()->where('is_active', true)->count()))->firstOrFail();
                     $trainer = Trainer::query()->whereHas('sports', fn ($query) => $query->where('sports.id', $package->sport_id))->orderBy('id')->first()
                         ?? Trainer::query()->orderBy('id')->firstOrFail();
