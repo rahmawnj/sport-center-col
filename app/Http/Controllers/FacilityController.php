@@ -88,6 +88,7 @@ class FacilityController extends Controller
                 'courts' => $sport->courts->map(fn ($court) => [
                     'id' => $court->id,
                     'name' => $court->name,
+                    'image' => $court->image ? asset('storage/'.$court->image) : null,
                     'amenities' => $court->amenities ?? [],
                     'price_adjustment' => (float) $court->price_adjustment,
                     'status' => $court->status,
