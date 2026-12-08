@@ -307,7 +307,7 @@ class PublicBookingController extends Controller
                 'guest_email' => $user ? $user->email : $data['guest_email'],
                 'guest_phone' => $data['guest_phone'],
                 'venue_id' => $data['venue_id'],
-                'device_id' => Device::forCourt($data['venue_id'])?->id,
+                'device_id' => Device::forVenue($data['venue_id'])?->id,
                 'date' => $date->toDateString(),
                 'start_time' => $this->toTime($startMinutes),
                 'end_time' => $this->toTime($endMinutes),
