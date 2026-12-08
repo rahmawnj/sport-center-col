@@ -25,15 +25,79 @@ withDefaults(
 
 const page = usePage();
 const auth = computed(() => page.props.auth);
+const breadcrumbLabels: Record<string, string> = {
+    dashboard: 'Dashboard',
+    sports: 'Olahraga',
+    facilities: 'Olahraga',
+    transactions: 'Transaksi',
+    create: 'Kasir',
+    members: 'Member',
+    users: 'Pengguna',
+    trainers: 'Trainer',
+    courts: 'Lapangan',
+    packages: 'Paket',
+    memberships: 'Membership',
+    bookings: 'Booking',
+    'walk-in': 'Walk-in',
+    walkin: 'Walk-in',
+    classes: 'Kelas',
+    schedules: 'Jadwal',
+    reports: 'Laporan',
+    settings: 'Pengaturan',
+    profile: 'Profil',
+    security: 'Keamanan',
+    appearance: 'Tampilan',
+    payments: 'Pembayaran',
+    payment: 'Pembayaran',
+    categories: 'Kategori',
+    pricing: 'Harga',
+    devices: 'Perangkat',
+    transactions: 'Transaksi',
+    income: 'Pendapatan',
+    detail: 'Detail',
+    edit: 'Edit',
+    show: 'Detail',
+    new: 'Baru',
+    api: 'API',
+    'api-docs': 'Dokumentasi API',
+};
+
+const toTitle = (segment: string) =>
+    breadcrumbLabels[segment.toLowerCase()] ??
+    decodeURIComponent(segment)
+        .replace(/[-_]/g, ' ')
+        .replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+
 const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
-    if (page.url.split('?')[0] === '/sports') {
-        return [
-            { title: 'Dashboard', href: '/dashboard' },
-            { title: 'Olahraga', href: '/sports' },
-        ];
+    const pathname = page.url.split('?')[0].split('#')[0];
+    const segments = pathname.split('/').filter(Boolean);
+
+    if (segments.length === 0) {
+        return [{ title: 'Dashboard', href: '/dashboard' }];
     }
 
-    return [];
+    const items: BreadcrumbItem[] = [];
+    if (segments[0] !== 'dashboard') {
+        items.push({ title: 'Dashboard', href: '/dashboard' });
+    }
+
+    let href = '';
+    segments.forEach((segment, index) => {
+        href += `/${segment}`;
+
+        // Numeric route parameters represent a detail page, not a useful label.
+        if (/^\\d+$/.test(segment)) {
+            items.push({ title: 'Detail', href });
+            return;
+        }
+
+        items.push({
+            title: toTitle(segment),
+            href,
+        });
+    });
+
+    return items;
 });
 const { resolvedAppearance, updateAppearance } = useAppearance();
 
@@ -48,9 +112,7 @@ const toggleAppearance = () => {
     >
         <div class="flex items-center gap-2">
             <SidebarTrigger class="-ml-1" />
-            <template v-if="activeBreadcrumbs.length > 0 || breadcrumbs.length > 0">
-                <Breadcrumbs :breadcrumbs="activeBreadcrumbs.length ? activeBreadcrumbs : breadcrumbs" />
-            </template>
+            <Breadcrumbs :breadcrumbs="breadcrumbs.length ? breadcrumbs : activeBreadcrumbs" />
         </div>
 
         <div class="ml-auto flex items-center gap-2">
