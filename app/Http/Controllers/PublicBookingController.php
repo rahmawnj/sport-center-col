@@ -373,6 +373,7 @@ class PublicBookingController extends Controller
                         return [
                             'id' => $court->id,
                             'name' => $court->name,
+                            'image' => $court->image ? asset('storage/'.$court->image) : null,
                             'amenities' => $court->amenities ?? [],
                             'price_adjustment' => (float) $court->price_adjustment,
                             'is_available' => $isAvailable,
