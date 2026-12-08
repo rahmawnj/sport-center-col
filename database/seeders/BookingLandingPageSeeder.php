@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Court;
-use App\Models\Device;
 use App\Models\Sport;
 use App\Models\Package;
 use App\Models\PackagePricingRule;
@@ -33,7 +31,7 @@ class BookingLandingPageSeeder extends Seeder
                 ['name' => 'Spinning', 'slug' => 'spinning', 'icon' => '🚴', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
             ];
 
-            // Amenities belong to a room (court), not to the sport itself.
+            // Amenities belong to a venue unit, not to the sport itself.
             $amenitiesBySport = [
                 'padel' => ['AC', 'Free WiFi', 'Loker'],
                 'billiard' => ['AC', 'Free WiFi'],
@@ -47,7 +45,9 @@ class BookingLandingPageSeeder extends Seeder
             // Remove legacy amenity rows that older seeds stored as sports.
             Sport::query()
                 ->whereIn('slug', ['ac', 'free-wifi', 'loker'])
-                ->whereDoesntHave('courts')
+                ->whereNotExists(function ($query) {
+                    $query->selectRaw('1')->from('venues')->whereColumn('venues.sport_id', 'sports.id');
+                })
                 ->whereDoesntHave('packages')
                 ->delete();
 
@@ -78,9 +78,9 @@ class BookingLandingPageSeeder extends Seeder
             // Each price rule is [day_type, start_time, end_time, price, priority].
             $sportCatalog = [
                 [
-                    'name' => 'Padel', 'slug' => 'padel', 'model' => 'per_space',
+                    'name' => 'Padel', 'slug' => 'padel', 'model' => 'per_unit',
                     'open' => '08:00:00', 'close' => '23:00:00',
-                    'spaces' => [
+                    'units' => [
                         ['name' => 'Padel Court A', 'capacity' => 4],
                         ['name' => 'Padel Court B', 'capacity' => 4],
                     ],
@@ -99,7 +99,7 @@ class BookingLandingPageSeeder extends Seeder
                 [
                     'name' => 'Billiard', 'slug' => 'billiard', 'model' => 'per_table',
                     'open' => '10:00:00', 'close' => '23:00:00',
-                    'spaces' => [
+                    'units' => [
                         ['name' => 'Billiard Table 1', 'capacity' => 4],
                         ['name' => 'Billiard Table 2', 'capacity' => 4],
                     ],
@@ -113,7 +113,7 @@ class BookingLandingPageSeeder extends Seeder
                 [
                     'name' => 'Gym', 'slug' => 'gym', 'model' => 'per_person',
                     'open' => '06:00:00', 'close' => '22:00:00',
-                    'spaces' => [['name' => 'Gym Floor', 'capacity' => 20]],
+                    'units' => [['name' => 'Gym Floor', 'capacity' => 20]],
                     'packages' => [
                         ['name' => 'Gym Membership 1 Bulan', 'type' => 'membership', 'minutes' => 0, 'days' => 30,
                             'rules' => [['all', null, null, 250000, 10]]],
@@ -134,9 +134,9 @@ class BookingLandingPageSeeder extends Seeder
                     ],
                 ],
                 [
-                    'name' => 'Ice Skating', 'slug' => 'ice-skating', 'model' => 'per_space',
+                    'name' => 'Ice Skating', 'slug' => 'ice-skating', 'model' => 'per_unit',
                     'open' => '09:00:00', 'close' => '22:00:00',
-                    'spaces' => [['name' => 'Ice Rink', 'capacity' => 30]],
+                    'units' => [['name' => 'Ice Rink', 'capacity' => 30]],
                     'packages' => [
                         ['name' => 'Ice Skating per Jam', 'type' => 'entry', 'minutes' => 60, 'days' => null,
                             'rules' => [
@@ -152,7 +152,7 @@ class BookingLandingPageSeeder extends Seeder
                 [
                     'name' => 'Yoga', 'slug' => 'yoga', 'model' => 'per_trainer_session',
                     'open' => '08:00:00', 'close' => '20:00:00',
-                    'spaces' => [['name' => 'Yoga Studio', 'capacity' => 20]],
+                    'units' => [['name' => 'Yoga Studio', 'capacity' => 20]],
                     'packages' => [
                         ['name' => 'Yoga Member Paket 8 Sesi', 'type' => 'membership', 'minutes' => 60, 'days' => 30,
                             'rules' => [['all', null, null, 500000, 10]]],
@@ -161,16 +161,16 @@ class BookingLandingPageSeeder extends Seeder
                 [
                     'name' => 'Pilates', 'slug' => 'pilates', 'model' => 'per_trainer_session',
                     'open' => '08:00:00', 'close' => '20:00:00',
-                    'spaces' => [['name' => 'Pilates Studio', 'capacity' => 12]],
+                    'units' => [['name' => 'Pilates Studio', 'capacity' => 12]],
                     'packages' => [
                         ['name' => 'Pilates Member Paket 8 Sesi', 'type' => 'membership', 'minutes' => 60, 'days' => 30,
                             'rules' => [['all', null, null, 700000, 10]]],
                     ],
                 ],
                 [
-                    'name' => 'Spinning', 'slug' => 'spinning', 'model' => 'per_space',
+                    'name' => 'Spinning', 'slug' => 'spinning', 'model' => 'per_unit',
                     'open' => '08:00:00', 'close' => '21:00:00',
-                    'spaces' => [['name' => 'Spinning Studio', 'capacity' => 20]],
+                    'units' => [['name' => 'Spinning Studio', 'capacity' => 20]],
                     'packages' => [
                         ['name' => 'Spinning 1x Masuk Ruang', 'type' => 'entry', 'minutes' => 60, 'days' => null,
                             'rules' => [['all', '08:00', '21:00', 50000, 10]]],
@@ -179,24 +179,38 @@ class BookingLandingPageSeeder extends Seeder
             ];
 
             foreach ($sportCatalog as $sport) {
-                // The booking wizard uses courts as bookable units.
-                foreach ($sport['spaces'] as $spaceData) {
-                    Court::updateOrCreate(
-                        ['sport_id' => $sportsBySlug[$sport['slug']]->id, 'name' => $spaceData['name']],
+                // Booking and walk-in use venues as bookable units.
+                foreach ($sport['units'] as $unitData) {
+                    DB::table('venues')->updateOrInsert(
+                        ['sport_id' => $sportsBySlug[$sport['slug']]->id, 'name' => $unitData['name']],
                         [
+                            'capacity' => $unitData['capacity'] ?? null,
                             'status' => 'available',
-                            'amenities' => $amenitiesBySport[$sport['slug']] ?? [],
+                            'amenities' => json_encode($amenitiesBySport[$sport['slug']] ?? []),
+                            'updated_at' => now(),
                         ]
                     );
                 }
 
-                // Reconcile stale court rows from older seed data per sport.
-                $expectedCourtNames = collect($sport['spaces'])->pluck('name')->all();
-                $staleCourts = Court::query()
+                // Reconcile stale venue units from older seed data per sport.
+                $expectedUnitNames = collect($sport['units'])->pluck('name')->all();
+                $staleVenues = DB::table('venues')
                     ->where('sport_id', $sportsBySlug[$sport['slug']]->id)
-                    ->whereNotIn('name', $expectedCourtNames);
-                (clone $staleCourts)->whereDoesntHave('bookings')->delete();
-                $staleCourts->whereHas('bookings')->update(['status' => 'inactive']);
+                    ->whereNotIn('name', $expectedUnitNames)
+                    ->get();
+
+                foreach ($staleVenues as $staleVenue) {
+                    $hasBookings = DB::table('bookings')->where('venue_id', $staleVenue->id)->exists();
+
+                    if ($hasBookings) {
+                        DB::table('venues')->where('id', $staleVenue->id)->update([
+                            'status' => 'inactive',
+                            'updated_at' => now(),
+                        ]);
+                    } else {
+                        DB::table('venues')->where('id', $staleVenue->id)->delete();
+                    }
+                }
 
                 foreach ($sport['packages'] as $packageData) {
                     $package = Package::updateOrCreate(
@@ -270,10 +284,10 @@ class BookingLandingPageSeeder extends Seeder
 
             // Controllers: one per room for per-court sports, one per venue otherwise.
             $devicePlan = [
-                'padel' => ['per_court' => true],
-                'billiard' => ['per_court' => true],
-                'gym' => ['per_court' => false],
-                'ice-skating' => ['per_court' => false],
+                'padel' => ['per_venue' => true],
+                'billiard' => ['per_venue' => true],
+                'gym' => ['per_venue' => false],
+                'ice-skating' => ['per_venue' => false],
             ];
 
             foreach ($devicePlan as $slug => $plan) {
@@ -285,21 +299,21 @@ class BookingLandingPageSeeder extends Seeder
 
                 $prefix = strtoupper(str_replace('-', '', $slug));
 
-                if ($plan['per_court']) {
-                    $courts = Court::query()
+                if ($plan['per_venue']) {
+                    $venues = DB::table('venues')
                         ->where('sport_id', $sport->id)
                         ->orderBy('name')
                         ->get();
 
-                    foreach ($courts as $index => $court) {
+                    foreach ($venues as $index => $venue) {
                         $code = $prefix.'-'.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
 
-                        Device::updateOrCreate(
+                        DB::table('devices')->updateOrInsert(
                             ['device_code' => $code],
                             [
                                 'sport_id' => $sport->id,
-                                'court_id' => $court->id,
-                                'name' => $court->name.' Controller',
+                                'venue_id' => $venue->id,
+                                'name' => $venue->name.' Controller',
                                 'type' => 'controller',
                                 'mqtt_topic' => 'sportcenter/'.$code.'/command',
                                 'status' => 'active',
@@ -312,11 +326,11 @@ class BookingLandingPageSeeder extends Seeder
 
                 $code = $prefix.'-01';
 
-                Device::updateOrCreate(
+                DB::table('devices')->updateOrInsert(
                     ['device_code' => $code],
                     [
                         'sport_id' => $sport->id,
-                        'court_id' => null,
+                        'venue_id' => null,
                         'name' => $sport->name.' Controller',
                         'type' => 'controller',
                         'mqtt_topic' => 'sportcenter/'.$code.'/command',
