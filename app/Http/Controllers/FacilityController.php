@@ -32,6 +32,7 @@ class FacilityController extends Controller
                 'id' => $sport->id,
                 'name' => $sport->name,
                 'slug' => $sport->slug,
+                'unit_type' => $sport->unit_type,
                 'icon' => $sport->icon,
                 'is_bookable_online' => (bool) $sport->is_bookable_online,
                 'has_membership' => (bool) $sport->has_membership,
@@ -77,6 +78,7 @@ class FacilityController extends Controller
                 'id' => $sport->id,
                 'name' => $sport->name,
                 'slug' => $sport->slug,
+                'unit_type' => $sport->unit_type,
                 'is_bookable_online' => (bool) $sport->is_bookable_online,
                 'has_booking' => (bool) $sport->has_booking,
                 'has_walk_in' => (bool) $sport->has_walk_in,
@@ -268,6 +270,7 @@ class FacilityController extends Controller
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'unit_type' => ['required', Rule::in(['court', 'table', 'area', 'rink', 'room'])],
             'status' => ['required', Rule::in(['active', 'maintenance', 'inactive'])],
             'is_bookable_online' => ['boolean'],
             'has_membership' => ['boolean'],
