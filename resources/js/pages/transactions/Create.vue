@@ -11,7 +11,7 @@ import {
 } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { parseDate, type DateValue } from '@internationalized/date';
-import { Calendar } from '@/components/ui/calendar';
+import Calendar from '@/components/ui/calendar/Calendar.vue';
 import FormSelect from '@/components/FormSelect.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
