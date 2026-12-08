@@ -133,12 +133,48 @@ class TrainerPackageController extends Controller
             })
             ->count();
 
+        $membershipExpired = (clone $activeTrainers)
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('user_memberships')
+                    ->join('packages', 'packages.id', '=', 'user_memberships.package_id')
+                    ->whereColumn('user_memberships.user_id', 'member_trainer_packages.user_id')
+                    ->whereColumn('packages.sport_id', 'member_trainer_packages.sport_id')
+                    ->whereRaw('user_memberships.end_date = (
+                        SELECT MAX(latest_memberships.end_date)
+                        FROM user_memberships AS latest_memberships
+                        INNER JOIN packages AS latest_packages ON latest_packages.id = latest_memberships.package_id
+                        WHERE latest_memberships.user_id = member_trainer_packages.user_id
+                            AND latest_packages.sport_id = member_trainer_packages.sport_id
+                    )')
+                    ->where(function ($statusQuery) {
+                        $statusQuery
+                            ->where('user_memberships.status', '!=', 'active')
+                            ->orWhereNull('user_memberships.status')
+                            ->orWhereDate('user_memberships.end_date', '<', today())
+                            ->orWhere(function ($dateQuery) {
+                                $dateQuery
+                                    ->whereDate('user_memberships.start_date', '>', today())
+                                    ->whereDate('user_memberships.end_date', '<', today());
+                            });
+                    })
+                    ->where(function ($notUpcoming) {
+                        $notUpcoming
+                            ->where('user_memberships.status', '!=', 'active')
+                            ->orWhereNull('user_memberships.status')
+                            ->orWhereDate('user_memberships.start_date', '<=', today())
+                            ->orWhereNull('user_memberships.start_date');
+                    });
+            })
+            ->count();
+
         return Inertia::render('membership-trainers/Index', [
             'rows' => $rows,
             'filters' => ['search' => $search],
             'stats' => [
                 'active_trainers' => (clone $activeTrainers)->count(),
                 'membership_ended' => $withoutMembership,
+                'membership_expired' => $membershipExpired,
                 'membership_active' => (clone $activeTrainers)->count() - $withoutMembership,
             ],
         ]);
