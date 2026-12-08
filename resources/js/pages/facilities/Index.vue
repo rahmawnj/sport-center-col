@@ -35,6 +35,7 @@ type Sport = {
     id: number;
     name: string;
     slug: string;
+    icon: string | null;
     is_bookable_online: boolean;
     has_membership: boolean;
     has_booking: boolean;
@@ -212,63 +213,7 @@ function formatDate(value: string | null) {
     }).format(new Date(value));
 }
 
-function sportImage(sport: Sport) {
-    const name = `${sport.name} ${sport.slug}`.toLowerCase();
-
-    const photos: Array<{ pattern: RegExp; image: string }> = [
-        {
-            pattern: /(badminton|bulu tangkis)/,
-            image: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(basket|bola basket)/,
-            image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(futsal)/,
-            image: 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(sepak bola|football|soccer)/,
-            image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(voli|volleyball)/,
-            image: 'https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(tenis|tennis)/,
-            image: 'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(renang|swimming|pool)/,
-            image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(gym|fitness|fitnes|kebugaran|angkat beban)/,
-            image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(tenis meja|ping.?pong|table tennis)/,
-            image: 'https://images.unsplash.com/photo-1611251135345-18c56206b863?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(tinju|boxing)/,
-            image: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(yoga|pilates)/,
-            image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=1000&q=85',
-        },
-        {
-            pattern: /(lari|running|atletik)/,
-            image: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1000&q=85',
-        },
-    ];
-
-    return photos.find((photo) => photo.pattern.test(name))?.image
-        ?? 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1000&q=85';
-}</script>
+</script>
 
 <template>
     <Head title="Olahraga" />
@@ -312,8 +257,9 @@ function sportImage(sport: Sport) {
                         class="relative flex aspect-video items-center justify-center overflow-hidden bg-gradient-to-br"
                         :class="headerGradient[row.status]"
                     >
-                        <img :src="sportImage(row)" :alt="`Fasilitas ${row.name}`" class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                        <div class="absolute inset-0 bg-black/5"></div>
+                        <span v-if="row.icon" class="relative drop-shadow-sm text-7xl leading-none" :aria-label="`Ikon ${row.name}`">{{ row.icon }}</span>
+                        <Building2 v-else class="relative size-16 text-white/90" />
                     </div>
                     <div class="flex flex-1 flex-col gap-3 p-4">
                         <div class="flex items-start justify-between gap-2">
