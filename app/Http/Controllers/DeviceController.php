@@ -12,7 +12,7 @@ class DeviceController extends Controller
 {
     public function store(Request $request, Sport $sport): RedirectResponse
     {
-        $this->normalizeCourtId($request);
+        $this->normalizeVenueId($request);
 
         $sport->devices()->create($request->validate($this->rules($sport)));
 
@@ -30,7 +30,7 @@ class DeviceController extends Controller
 
     private function normalizeCourtId(Request $request): void
     {
-        if ($request->input('court_id') === 'none') {
+        if ($request->input('venue_id') === 'none') {
             $request->merge(['court_id' => null]);
         }
     }
@@ -53,7 +53,7 @@ class DeviceController extends Controller
             'court_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('courts', 'id')->where('sport_id', $sport->id),
+                Rule::exists('venues', 'id')->where('sport_id', $sport->id),
             ],
             'device_code' => [
                 'nullable',
