@@ -905,8 +905,12 @@ function formatDate(value: Date) {
                         <div v-if="walkInQuote.requires_court" class="space-y-2">
                             <Label>Pilih lapangan</Label>
                             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                <div v-for="court in walkInQuote.courts" :key="court.id" class="rounded-lg border p-3 text-sm"
-                                    :class="courtId === court.id ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border'">
+                                <div v-for="court in walkInQuote.courts" :key="court.id" class="rounded-lg border p-3 text-sm transition-all"
+                                    :class="[
+                                        courtId === court.id ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border',
+                                        court.is_available ? 'cursor-pointer hover:border-primary hover:bg-primary/5' : 'cursor-not-allowed opacity-60',
+                                    ]"
+                                    @click="court.is_available && (courtId = court.id)">
                                     <button type="button" :disabled="!court.is_available"
                                         class="w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
                                         @click="courtId = court.id">
@@ -1118,7 +1122,7 @@ function formatDate(value: Date) {
                                     v-for="court in (isBooking ? bookingCourts : (selectedSlot?.courts ?? []))"
                                     :key="court.id"
                                     type="button"
-                                    class="rounded-xl border-2 p-2 text-left text-sm transition-all"
+                                    class="flex w-full flex-col rounded-xl border-2 p-2 text-left text-sm transition-all"
                                     :disabled="!isCourtAvailable(court.id)"
                                     :class="[
                                         courtId === court.id
