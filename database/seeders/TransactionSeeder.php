@@ -45,7 +45,7 @@ class TransactionSeeder extends Seeder
             );
         }
 
-        $trainers = Trainer::query()->orderBy('id')->get();
+        $trainers = Trainer::query()->with('sports:id')->orderBy('id')->get();
         if ($trainers->isEmpty()) {
             throw new RuntimeException('TransactionSeeder membutuhkan minimal satu trainer.');
         }
@@ -85,37 +85,36 @@ class TransactionSeeder extends Seeder
             $paymentMethod = ['cash', 'bank_transfer', 'qris'][random_int(0, 2)];
             DB::transaction(function () use (
                 $index, $invoice, $createdAt, $member, $userId, $guestName, $type,
-                $paymentStatus, $paymentMethod, &$created
+                $paymentStatus, $paymentMethod, &$created,
+                $membershipPackages, $bookingPackages, $entryPackages, $trainerPackages,
+                $courts, $classSchedules, $sports, $trainers
             ): void {
                 $sport = null;
                 $amount = 0.0;
-                $related = null;
-
                 if ($type === 'membership') {
-                    $package = Package::query()->where('type', 'membership')->orderBy('id')->skip(($index - 1) % max(1, Package::query()->where('type', 'membership')->count()))->firstOrFail();
-                    $sport = Sport::query()->findOrFail($package->sport_id);
+                    $package = $membershipPackages[($index - 1) % $membershipPackages->count()];
+                    $sport = $sports->firstWhere('id', $package->sport_id) ?? Sport::query()->findOrFail($package->sport_id);
                     $amount = (float) ($package->price ?: $package->pricingRules()->orderByDesc('priority')->value('price') ?: 0);
                 } elseif ($type === 'booking') {
-                    $package = Package::query()->where('type', 'session')->orderBy('id')->skip(($index - 1) % max(1, Package::query()->where('type', 'session')->count()))->firstOrFail();
+                    $package = $bookingPackages[($index - 1) % $bookingPackages->count()];
                     $sport = Sport::query()->findOrFail($package->sport_id);
-                    $court = Court::query()->where('sport_id', $sport->id)->where('status', 'available')->orderBy('id')->first()
-                        ?? Court::query()->where('status', 'available')->orderBy('id')->firstOrFail();
+                    $court = $courts->first(fn (Court $court) => (int) $court->sport_id === (int) $sport->id)
+                        ?? $courts->first();
                     $amount = (float) ($package->price ?: 100000) + (float) $court->price_adjustment;
                 } elseif ($type === 'trainer_package') {
-                    $package = TrainerPackage::query()->where('is_active', true)->orderBy('id')->skip(($index - 1) % max(1, TrainerPackage::query()->where('is_active', true)->count()))->firstOrFail();
-                    $sport = Sport::query()->find($package->sport_id) ?? Sport::query()->firstOrFail();
+                    $package = $trainerPackages[($index - 1) % $trainerPackages->count()];
+                    $sport = $sports->firstWhere('id', $package->sport_id) ?? $sports->first();
                     $amount = (float) $package->price;
                 } elseif ($type === 'class') {
-                    $schedule = ClassSchedule::query()->where('is_active', true)->with('sportClass')->orderBy('id')->skip(($index - 1) % max(1, ClassSchedule::query()->where('is_active', true)->count()))->firstOrFail();
+                    $schedule = $classSchedules[($index - 1) % $classSchedules->count()];
                     $sport = $schedule->sportClass?->sport ?? Sport::query()->firstOrFail();
                     $amount = (float) $schedule->price;
                 } elseif ($type === 'entry') {
-                    $package = Package::query()->where('type', 'entry')->orderBy('id')->skip(($index - 1) % max(1, Package::query()->where('type', 'entry')->count()))->firstOrFail();
+                    $package = $entryPackages[($index - 1) % $entryPackages->count()];
                     $sport = Sport::query()->findOrFail($package->sport_id);
                     $amount = (float) $package->price;
                 } else {
-                    $sport = Sport::query()->where('has_walk_in', true)->orderBy('id')->first()
-                        ?? Sport::query()->firstOrFail();
+                    $sport = $sports->firstWhere('has_walk_in', true) ?? $sports->first();
                     $amount = (float) random_int(50000, 250000);
                 }
 
@@ -166,8 +165,8 @@ class TransactionSeeder extends Seeder
                     ]);
                 } elseif ($type === 'booking') {
                     $package = Package::query()->where('type', 'session')->orderBy('id')->skip(($index - 1) % max(1, Package::query()->where('type', 'session')->count()))->firstOrFail();
-                    $court = Court::query()->where('sport_id', $package->sport_id)->where('status', 'available')->orderBy('id')->first()
-                        ?? Court::query()->where('status', 'available')->orderBy('id')->firstOrFail();
+                    $court = $courts->first(fn (Court $court) => (int) $court->sport_id === (int) $package->sport_id)
+                        ?? $courts->first();
                     $bookingDate = $createdAt->toDateString();
                     $startHour = random_int(7, 19);
                     $booking = Booking::query()->create([
@@ -185,8 +184,8 @@ class TransactionSeeder extends Seeder
                     ]);
                     } elseif ($type === 'trainer_package') {
                     $package = TrainerPackage::query()->where('is_active', true)->orderBy('id')->skip(($index - 1) % max(1, TrainerPackage::query()->where('is_active', true)->count()))->firstOrFail();
-                    $trainer = Trainer::query()->whereHas('sports', fn ($query) => $query->where('sports.id', $package->sport_id))->orderBy('id')->first()
-                        ?? Trainer::query()->orderBy('id')->firstOrFail();
+                    $trainer = $trainers->first(fn (Trainer $trainer) => $trainer->sports->contains('id', (int) $package->sport_id))
+                        ?? $trainers->first();
                     $durationDays = max(1, (int) $package->duration_days);
                     MemberTrainerPackage::query()->create([
                         'user_id' => $member->id,
@@ -204,7 +203,7 @@ class TransactionSeeder extends Seeder
                         'updated_at' => $createdAt,
                     ]);
                 } elseif ($type === 'class') {
-                    $schedule = ClassSchedule::query()->where('is_active', true)->orderBy('id')->skip(($index - 1) % max(1, ClassSchedule::query()->where('is_active', true)->count()))->firstOrFail();
+                    $schedule = $classSchedules[($index - 1) % $classSchedules->count()];
                     $sessionDate = $createdAt->copy();
                     while (strtolower($sessionDate->englishDayOfWeek) !== strtolower((string) $schedule->day)) {
                         $sessionDate->addDay();
@@ -226,7 +225,7 @@ class TransactionSeeder extends Seeder
                         'updated_at' => $createdAt,
                     ]);
                 } elseif ($type === 'walk_in') {
-                    $court = Court::query()->where('sport_id', $sport->id)->where('status', 'available')->orderBy('id')->first();
+                    $court = $courts->first(fn (Court $court) => (int) $court->sport_id === (int) $sport->id);
                     $startAt = $createdAt->copy()->setTime(random_int(7, 20), 0);
                     if ($startAt->greaterThan(now())) {
                         $startAt->subDay();
