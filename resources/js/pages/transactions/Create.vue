@@ -99,7 +99,6 @@ const selected = ref<SellPackage | null>(null);
 const ruleId = ref<string>('');
 const memberId = ref<string>('');
 const membershipMemberType = ref<'existing' | 'new'>('existing');
-const membershipPurchaseMode = ref<'membership' | 'trainer'>('membership');
 const trainerPackageId = ref<number | null>(null);
 const trainerId = ref<string>('');
 const activeService = ref<'booking' | 'session' | 'membership' | 'walk_in'>(props.sports[0]?.has_booking ? 'booking' : props.sports[0]?.has_session ? 'session' : props.sports[0]?.has_walk_in ? 'walk_in' : 'membership');
@@ -184,7 +183,7 @@ const activeSport = computed(
 );
 const isClassSport = computed(() => Boolean(activeSport.value?.has_session));
 const isWalkIn = computed(() => activeService.value === 'walk_in');
-const isTrainerPurchase = computed(() => activeService.value === 'membership' && membershipPurchaseMode.value === 'trainer');
+const isTrainerPurchase = computed(() => activeService.value === 'membership' && !selected.value && !!trainerPackageId.value);
 const visibleTrainerPackages = computed(() => props.trainerPackages.filter((item) => item.sport_id === sportId.value));
 const visibleTrainers = computed(() => props.trainers.filter((item) => item.sport_ids.includes(sportId.value ?? -1)));
 const activeServices = computed(() => {
@@ -295,7 +294,7 @@ const unitPrice = computed(() => {
     if (isBooking.value) return selectedSlots.value.reduce((sum, slot) => sum + slot.price, 0) + (selectedSlots.value[0]?.courts.find((court) => court.id === courtId.value)?.price_adjustment ?? 0);
     if (activeService.value === 'session' && isClassSport.value) return selectedClassSchedule.value?.price ?? 0;
     if (isSession.value) return (selectedSlot.value?.price ?? 0) + (selectedSlot.value?.courts.find((court) => court.id === courtId.value)?.price_adjustment ?? 0);
-    if (isMembership.value) return selected.value?.price ?? 0;
+    if (isMembership.value) return (selected.value?.price ?? 0) + (selectedTrainerPackage.value?.price ?? 0);
     return activeRule.value?.price ?? 0;
 });
 const total = computed(() => activeService.value === 'session' && isClassSport.value
@@ -317,12 +316,13 @@ const canSubmit = computed(() => {
     }
 
     if (isMembership.value) {
-        return membershipMemberType.value === 'existing'
+        const memberReady = membershipMemberType.value === 'existing'
             ? !!memberId.value
             : !!form.new_member_name.trim()
                 && !!form.new_member_email.trim()
                 && !!form.new_member_phone.trim()
                 && form.new_member_password.length >= 8;
+        return memberReady && (!trainerPackageId.value || !!trainerId.value);
     }
 
     return !!activeRule.value;
@@ -345,7 +345,6 @@ watch(sportId, () => {
     ruleId.value = '';
     memberId.value = '';
     membershipMemberType.value = 'existing';
-    membershipPurchaseMode.value = 'membership';
     trainerPackageId.value = null;
     trainerId.value = '';
     form.trainer_package_id = null;
@@ -508,9 +507,6 @@ watch(date, () => {
 }, { immediate: true });
 
 function choosePackage(item: SellPackage) {
-    membershipPurchaseMode.value = 'membership';
-    trainerPackageId.value = null;
-    trainerId.value = '';
     selected.value = item;
     ruleId.value = item.type === 'membership' ? '' : String(item.pricing_rules[0]?.id ?? '');
 }
@@ -676,6 +672,8 @@ function submit() {
         ? (selectedSlot.value?.start_time ?? '')
         : '';
     form.membership_member_type = membershipMemberType.value;
+    form.trainer_package_id = isMembership.value && trainerPackageId.value ? trainerPackageId.value : null;
+    form.trainer_id = isMembership.value && trainerPackageId.value && trainerId.value ? Number(trainerId.value) : null;
     form.user_id = isMembership.value && membershipMemberType.value === 'existing' && memberId.value
         ? Number(memberId.value)
         : null;
@@ -836,7 +834,7 @@ function formatDate(value: Date) {
                         <div><h3 class="font-semibold">Paket Trainer</h3><p class="text-xs text-muted-foreground">Bisa dibeli terpisah tanpa membeli membership baru.</p></div>
                     </div>
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <button v-for="item in visibleTrainerPackages" :key="item.id" type="button" class="rounded-xl border p-3 text-left transition-all hover:border-primary" :class="trainerPackageId === item.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : ''" @click="membershipPurchaseMode = 'trainer'; selected = null; trainerPackageId = item.id">
+                        <button v-for="item in visibleTrainerPackages" :key="item.id" type="button" class="rounded-xl border p-3 text-left transition-all hover:border-primary" :class="trainerPackageId === item.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : ''" @click="trainerPackageId = trainerPackageId === item.id ? null : item.id; trainerId = ''">
                             <div class="font-semibold">{{ item.name }}</div><div class="mt-1 text-xs text-muted-foreground">{{ item.total_sessions }} sesi · {{ item.duration_days }} hari</div><div class="mt-2 text-sm font-semibold">{{ formatIDR(item.price) }}</div>
                         </button>
                         <p v-if="!visibleTrainerPackages.length" class="text-sm text-muted-foreground">Belum ada paket trainer aktif untuk olahraga ini.</p>
@@ -1280,7 +1278,7 @@ function formatDate(value: Date) {
                     <Button class="w-full" :disabled="form.processing || !canSubmit" @click="submit">{{ form.processing ? 'Menyimpan...' : 'Simpan booking' }}</Button>
                 </div>
 
-                <div v-else-if="selected" class="space-y-4 pt-4">
+                <div v-else-if="selected || isTrainerPurchase" class="space-y-4 pt-4">
                     <div>
                         <div class="font-medium">{{ selected.name }}</div>
                         <div class="text-xs text-muted-foreground">
@@ -1341,6 +1339,15 @@ function formatDate(value: Date) {
                         </div>
                     </div>
 
+                    <div v-if="isMembership && trainerPackageId" class="space-y-3 rounded-xl border p-3">
+                        <div class="font-medium">Paket Trainer · {{ selectedTrainerPackage?.name }}</div>
+                        <div class="text-xs text-muted-foreground">{{ selectedTrainerPackage?.total_sessions }} sesi · {{ selectedTrainerPackage?.duration_days }} hari · {{ formatIDR(selectedTrainerPackage?.price ?? 0) }}</div>
+                        <div class="grid gap-2">
+                            <Label class="text-xs">Pelatih</Label>
+                            <FormSelect v-model="trainerId" placeholder="Pilih pelatih" :options="visibleTrainers.map((trainer) => ({ value: String(trainer.id), label: trainer.name }))" />
+                            <p v-if="form.errors.trainer_id" class="text-xs text-destructive">{{ form.errors.trainer_id }}</p>
+                        </div>
+                    </div>
                     <div
                         v-if="isSession"
                         class="space-y-1 rounded-xl bg-muted/40 p-3 text-sm"
