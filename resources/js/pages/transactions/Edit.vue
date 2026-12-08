@@ -13,7 +13,7 @@ type Item = {
     options: {
         packages?: Option[];
         trainer_packages?: Option[];
-        courts?: Option[];
+        venues?: Option[];
         schedules?: Option[];
     };
 };
@@ -41,7 +41,7 @@ const form = useForm({
     payment_review_status: props.transaction.payment_review_status,
     item_package_id: fields.package_id ? String(fields.package_id) : '',
     item_trainer_package_id: fields.trainer_package_id ? String(fields.trainer_package_id) : '',
-    item_court_id: fields.court_id ? String(fields.court_id) : '',
+    item_venue_id: fields.venue_id ? String(fields.venue_id) : '',
     item_date: fields.date ?? '',
     item_start_time: fields.start_time ?? '',
     item_end_time: fields.end_time ?? '',
@@ -256,11 +256,11 @@ function submit() {
                         <p class="mt-1 font-medium">{{ fields.trainer_name || 'Tidak ada' }}</p>
                     </div>
                     <div class="space-y-2">
-                        <label for="item_court_id" class="text-sm font-medium">Lapangan</label>
-                        <select id="item_court_id" v-model="form.item_court_id" class="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm">
-                            <option v-for="court in item.options.courts || []" :key="court.id" :value="String(court.id)">{{ court.name }}</option>
+                        <label for="item_venue_id" class="text-sm font-medium">Lapangan</label>
+                        <select id="item_venue_id" v-model="form.item_venue_id" class="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm">
+                            <option v-for="unit in item.options.venues || []" :key="unit.id" :value="String(unit.id)">{{ unit.name }}</option>
                         </select>
-                        <p v-if="form.errors.item_court_id" class="text-sm text-destructive">{{ form.errors.item_court_id }}</p>
+                        <p v-if="form.errors.item_venue_id" class="text-sm text-destructive">{{ form.errors.item_venue_id }}</p>
                     </div>
                     <div class="space-y-2">
                         <label for="item_date" class="text-sm font-medium">Tanggal booking</label>
