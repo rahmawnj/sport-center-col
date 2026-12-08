@@ -59,6 +59,10 @@ const props = withDefaults(defineProps<{ sports: Sport[]; members: Member[]; tra
 
 const page = usePage();
 const flash = computed(() => (page.props.flash ?? {}) as { success?: string | null; error?: string | null });
+const showSuccessModal = ref(Boolean(flash.value.success));
+watch(() => flash.value.success, (message) => {
+    showSuccessModal.value = Boolean(message);
+});
 const validationErrors = computed(() => Object.entries(form.errors)
     .filter(([, message]) => Boolean(message))
     .map(([field, message]) => ({ field: field.replaceAll('_', ' '), message })));
@@ -725,11 +729,7 @@ function formatDate(value: Date) {
             description="Catat penjualan langsung (on the spot) di counter."
         />
 
-        <div v-if="flash.success || flash.error || validationErrors.length" class="space-y-2" aria-live="polite">
-            <div v-if="flash.success" class="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
-                <Check class="mt-0.5 size-4 shrink-0" />
-                <span>{{ flash.success }}</span>
-            </div>
+        <div v-if="flash.error || validationErrors.length" class="space-y-2" aria-live="polite">
             <div v-if="flash.error" class="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
                 {{ flash.error }}
             </div>
@@ -740,6 +740,26 @@ function formatDate(value: Date) {
                         <span class="font-medium capitalize">{{ item.field }}:</span> {{ item.message }}
                     </li>
                 </ul>
+            </div>
+        </div>
+
+        <div
+            v-if="showSuccessModal && flash.success"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="transaction-success-title"
+            @click.self="showSuccessModal = false"
+        >
+            <div class="w-full max-w-sm rounded-2xl bg-background p-6 text-center shadow-xl">
+                <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+                    <Check class="size-7" />
+                </div>
+                <h2 id="transaction-success-title" class="mt-4 text-lg font-semibold">Transaksi berhasil</h2>
+                <p class="mt-2 text-sm text-muted-foreground">{{ flash.success }}</p>
+                <Button class="mt-6 w-full" @click="showSuccessModal = false">
+                    Tutup
+                </Button>
             </div>
         </div>
 
