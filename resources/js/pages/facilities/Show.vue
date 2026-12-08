@@ -1218,6 +1218,102 @@ function promoRange(rule: PricingRule) {
         <section class="space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
+                            <LayoutGrid class="size-4 text-primary" />
+                            <h2 class="font-semibold">Lapangan</h2>
+                            <span class="text-sm text-muted-foreground"
+                                >({{ props.sport.courts.length }})</span
+                            >
+                        </div>
+                        <Button size="sm" @click="openCourtCreate">
+                            <Plus class="mr-2 size-4" />
+                            Tambah lapangan
+                        </Button>
+                    </div>
+        
+                    <div
+                        v-if="props.sport.courts.length"
+                        class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+                    >
+                        <div
+                            v-for="court in props.sport.courts"
+                            :key="court.id"
+                            class="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm"
+                        >
+                            <div class="flex min-w-0 items-center gap-3">
+                                <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                                    <img v-if="court.image" :src="court.image" :alt="court.name" class="size-full object-cover" />
+                                    <div v-else class="flex size-full items-center justify-center text-primary">
+                                        <Building2 class="size-5" />
+                                    </div>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="block truncate font-medium">{{
+                                        court.name
+                                    }}</span>
+                                    <span
+                                        v-if="court.amenities?.length"
+                                        class="mt-0.5 block truncate text-xs text-muted-foreground"
+                                        >{{ court.amenities.join(' · ') }}</span
+                                    >
+                                    <span
+                                        v-else
+                                        class="mt-0.5 block text-xs text-muted-foreground"
+                                        >Tanpa fasilitas</span
+                                    >
+                                    <span
+                                        v-if="court.price_adjustment"
+                                        class="mt-0.5 block text-xs font-medium text-emerald-700"
+                                        >+{{ formatIDR(court.price_adjustment) }}</span
+                                    >
+                                </div>
+                            </div>
+                            <div class="flex shrink-0 items-center gap-2">
+                                <span
+                                    class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
+                                    :class="courtStatusMeta[court.status].badge"
+                                >
+                                    {{ courtStatusMeta[court.status].label }}
+                                </span>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger :as-child="true">
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            title="Aksi"
+                                            class="hover:bg-primary/10 hover:text-primary"
+                                        >
+                                            <EllipsisVertical class="size-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end" class="w-40">
+                                        <DropdownMenuItem @click="openCourtEdit(court)">
+                                            <Pencil class="size-4" />
+                                            Edit
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
+                                            variant="destructive"
+                                            @click="removeCourt(court)"
+                                        >
+                                            <Trash2 class="size-4" />
+                                            Hapus
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div
+                        v-else
+                        class="rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm"
+                    >
+                        Belum ada lapangan pada olahraga ini.
+                    </div>
+                </section>
+<section class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
                             <Cpu class="size-4 text-primary" />
                             <h2 class="font-semibold">Perangkat</h2>
                             <span class="text-sm text-muted-foreground"
@@ -1316,103 +1412,7 @@ function promoRange(rule: PricingRule) {
                     </div>
                 </section>
 
-        <section class="space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <LayoutGrid class="size-4 text-primary" />
-                            <h2 class="font-semibold">Lapangan</h2>
-                            <span class="text-sm text-muted-foreground"
-                                >({{ props.sport.courts.length }})</span
-                            >
-                        </div>
-                        <Button size="sm" @click="openCourtCreate">
-                            <Plus class="mr-2 size-4" />
-                            Tambah lapangan
-                        </Button>
-                    </div>
-        
-                    <div
-                        v-if="props.sport.courts.length"
-                        class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
-                    >
-                        <div
-                            v-for="court in props.sport.courts"
-                            :key="court.id"
-                            class="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm"
-                        >
-                            <div class="flex min-w-0 items-center gap-3">
-                                <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-                                    <img v-if="court.image" :src="court.image" :alt="court.name" class="size-full object-cover" />
-                                    <div v-else class="flex size-full items-center justify-center text-primary">
-                                        <Building2 class="size-5" />
-                                    </div>
-                                </div>
-                                <div class="min-w-0">
-                                    <span class="block truncate font-medium">{{
-                                        court.name
-                                    }}</span>
-                                    <span
-                                        v-if="court.amenities?.length"
-                                        class="mt-0.5 block truncate text-xs text-muted-foreground"
-                                        >{{ court.amenities.join(' · ') }}</span
-                                    >
-                                    <span
-                                        v-else
-                                        class="mt-0.5 block text-xs text-muted-foreground"
-                                        >Tanpa fasilitas</span
-                                    >
-                                    <span
-                                        v-if="court.price_adjustment"
-                                        class="mt-0.5 block text-xs font-medium text-emerald-700"
-                                        >+{{ formatIDR(court.price_adjustment) }}</span
-                                    >
-                                </div>
-                            </div>
-                            <div class="flex shrink-0 items-center gap-2">
-                                <span
-                                    class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
-                                    :class="courtStatusMeta[court.status].badge"
-                                >
-                                    {{ courtStatusMeta[court.status].label }}
-                                </span>
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger :as-child="true">
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            title="Aksi"
-                                            class="hover:bg-primary/10 hover:text-primary"
-                                        >
-                                            <EllipsisVertical class="size-4" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end" class="w-40">
-                                        <DropdownMenuItem @click="openCourtEdit(court)">
-                                            <Pencil class="size-4" />
-                                            Edit
-                                        </DropdownMenuItem>
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuItem
-                                            variant="destructive"
-                                            @click="removeCourt(court)"
-                                        >
-                                            <Trash2 class="size-4" />
-                                            Hapus
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </div>
-                        </div>
-                    </div>
-        
-                    <div
-                        v-else
-                        class="rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm"
-                    >
-                        Belum ada lapangan pada olahraga ini.
-                    </div>
                 </section>
-        </section>
     </div>
 
     <div
