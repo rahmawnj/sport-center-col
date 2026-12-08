@@ -1837,6 +1837,21 @@ function promoRange(rule: PricingRule) {
                         </p>
                     </div>
                     <div class="grid gap-2">
+                        <Label for="court-capacity">Kapasitas maksimal (orang)</Label>
+                        <Input
+                            id="court-capacity"
+                            name="capacity"
+                            type="number"
+                            min="1"
+                            max="65535"
+                            :default-value="editingCourt?.capacity ?? ''"
+                            required
+                            placeholder="Contoh: 4"
+                        />
+                        <p v-if="errors.capacity" class="text-xs text-destructive">{{ errors.capacity }}</p>
+                        <p class="text-xs text-muted-foreground">Jumlah maksimal orang yang dapat menggunakan lapangan atau ruangan ini.</p>
+                    </div>
+                    <div class="grid gap-2">
                         <Label for="court-image">Foto lapangan</Label>
                         <input
                             id="court-image"
