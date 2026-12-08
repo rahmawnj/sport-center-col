@@ -273,7 +273,7 @@ function durationLabel(value: number) {
                         </div>
 
                         <div v-if="!isFormStep && sport && sport.venues.length > 0" class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">2. Pilih lapangan</h2>
+                            <h2 class="text-lg font-extrabold">2. Pilih unit</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="unit in sport.venues" :key="unit.id" type="button"
                                     class="rounded-xl border p-4 text-left transition"
