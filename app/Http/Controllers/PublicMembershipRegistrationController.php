@@ -355,7 +355,6 @@ class PublicMembershipRegistrationController extends Controller
             ->whereNotNull('duration_days')
             ->whereHas('sport', fn ($query) => $query
                 ->where('status', 'active')
-                ->where('is_bookable_online', true)
                 ->where('has_membership', true));
     }
 }
