@@ -168,7 +168,6 @@ class PublicHomeController extends Controller
             ->whereNotNull('duration_days')
             ->whereHas('sport', fn ($query) => $query
                 ->where('status', 'active')
-                ->where('is_bookable_online', true)
                 ->where('has_membership', true))
             ->with('sport:id,name,slug')
             ->orderBy('duration_days')
@@ -199,7 +198,7 @@ class PublicHomeController extends Controller
                 'membershipPackages' => Package::query()
                     ->where('type', 'membership')
                     ->whereNotNull('duration_days')
-                    ->whereHas('sport', fn ($query) => $query->where('status', 'active')->where('is_bookable_online', true)->where('has_membership', true))
+                    ->whereHas('sport', fn ($query) => $query->where('status', 'active')->where('has_membership', true))
                     ->count(),
             ],
         ]);
