@@ -35,6 +35,7 @@ type Sport = {
     id: number;
     name: string;
     slug: string;
+    unit_type: 'court' | 'table' | 'area' | 'rink' | 'room';
     icon: string | null;
     is_bookable_online: boolean;
     has_membership: boolean;
@@ -79,7 +80,18 @@ const statusOptions = [
     { value: 'inactive', label: 'Tidak aktif' },
 ];
 const sportStatusOptions = statusOptions.filter((o) => o.value !== 'all');
+const unitTypeOptions = [
+    { value: 'court', label: 'Lapangan' },
+    { value: 'table', label: 'Meja' },
+    { value: 'area', label: 'Area' },
+    { value: 'rink', label: 'Arena / Rink' },
+    { value: 'room', label: 'Ruangan' },
+];
+function unitTypeLabel(type: Sport['unit_type']) {
+    return ({ court: 'lapangan', table: 'meja', area: 'area', rink: 'arena', room: 'ruangan' })[type] ?? 'unit';
+}
 const form = ref({
+    unit_type: 'court',
     status: 'active',
     is_bookable_online: '1',
     turnaround_minutes: '5',
@@ -135,6 +147,7 @@ const headerGradient: Record<SportStatus, string> = {
 function openCreate() {
     editing.value = null;
     form.value = {
+        unit_type: 'court',
         status: 'active',
         is_bookable_online: '1',
         turnaround_minutes: '5',
@@ -146,6 +159,7 @@ function openCreate() {
 function openEdit(sport: Sport) {
     editing.value = sport;
     form.value = {
+        unit_type: sport.unit_type,
         status: sport.status,
         is_bookable_online: sport.is_bookable_online ? '1' : '0',
         turnaround_minutes: String(sport.turnaround_minutes ?? 5),
@@ -273,7 +287,7 @@ function formatDate(value: string | null) {
                                 class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/10 px-2 py-1 text-xs font-medium text-sky-700 dark:text-sky-400"
                             >
                                 <MapPin class="size-3.5" />
-                                {{ row.venues_count }} lapangan
+                                {{ row.venues_count }} {{ unitTypeLabel(row.unit_type) }}
                             </span>
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-lg bg-violet-500/10 px-2 py-1 text-xs font-medium text-violet-700 dark:text-violet-400"
@@ -460,6 +474,16 @@ function formatDate(value: string | null) {
                         </p>
                     </div>
                     <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="grid gap-2">
+                            <Label for="sport-unit-type">Tipe unit</Label>
+                            <FormSelect
+                                id="sport-unit-type"
+                                v-model="form.unit_type"
+                                name="unit_type"
+                                :options="unitTypeOptions"
+                            />
+                            <p v-if="errors.unit_type" class="text-xs text-destructive">{{ errors.unit_type }}</p>
+                        </div>
                         <div class="grid gap-2">
                             <Label for="sport-status">Status</Label>
                             <FormSelect
