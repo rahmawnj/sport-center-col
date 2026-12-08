@@ -45,7 +45,7 @@ type Slot = {
     start_time: string;
     end_time: string;
     price: number;
-    courts: { id: number; name: string; price_adjustment?: number; is_available?: boolean }[];
+    courts: { id: number; name: string; image?: string | null; amenities?: string[]; price_adjustment?: number; is_available?: boolean }[];
 };
 type ExistingBooking = {
     court_id: number;
@@ -117,7 +117,7 @@ function getWalkInInitialTime() {
     return `${String(initial.getHours()).padStart(2, '0')}:${String(initial.getMinutes()).padStart(2, '0')}`;
 }
 const walkInStartTime = ref(getWalkInInitialTime());
-const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; courts: { id: number; name: string; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_court: boolean } | null>(null);
+const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; courts: { id: number; name: string; image?: string | null; amenities?: string[]; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_court: boolean } | null>(null);
 const loadingWalkInQuote = ref(false);
 const walkInQuoteError = ref('');
 const classDate = ref(today);
@@ -910,7 +910,11 @@ function formatDate(value: Date) {
                                     <button type="button" :disabled="!court.is_available"
                                         class="w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
                                         @click="courtId = court.id">
+                                        <img v-if="court.image" :src="court.image" :alt="court.name" class="mb-2 h-28 w-full rounded-md object-cover" />
+                                        <div v-else class="mb-2 flex h-28 items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">Foto belum tersedia</div>
                                         <span class="block font-medium">{{ court.name }}</span>
+                                        <span v-if="court.amenities?.length" class="mt-1 block text-xs text-muted-foreground">{{ court.amenities.join(' · ') }}</span>
+                                        <span v-else class="mt-1 block text-xs text-muted-foreground">Tanpa fasilitas tambahan</span>
                                         <span class="text-xs" :class="court.is_available ? 'text-emerald-600' : 'text-destructive'">
                                             {{ court.is_available ? 'Tersedia pada jam yang dipilih' : 'Bentrok dengan jadwal penggunaan' }}
                                         </span>
@@ -1114,27 +1118,25 @@ function formatDate(value: Date) {
                                     v-for="court in (isBooking ? bookingCourts : (selectedSlot?.courts ?? []))"
                                     :key="court.id"
                                     type="button"
-                                    class="flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2.5 text-sm font-medium transition-all"
+                                    class="rounded-xl border-2 p-2 text-left text-sm transition-all"
                                     :disabled="!isCourtAvailable(court.id)"
                                     :class="[
                                         courtId === court.id
-                                            ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                                            ? 'border-primary bg-primary/5 shadow-sm'
                                             : isCourtAvailable(court.id)
                                                 ? 'border-border bg-background hover:border-primary hover:bg-primary/5'
                                                 : 'cursor-not-allowed border-dashed border-slate-200 bg-slate-100/70 text-slate-400 opacity-60',
                                     ]"
                                     @click="chooseCourt(court.id)"
                                 >
-                                    <span
-                                        class="inline-flex items-center gap-1.5"
-                                    >
-                                        <MapPin class="size-3.5" />
-                                        {{ court.name }}
+                                    <img v-if="court.image" :src="court.image" :alt="court.name" class="mb-2 h-24 w-full rounded-md object-cover" />
+                                    <div v-else class="mb-2 flex h-24 items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">Foto belum tersedia</div>
+                                    <span class="flex items-center justify-between gap-1 font-medium">
+                                        <span class="inline-flex items-center gap-1"><MapPin class="size-3.5" />{{ court.name }}</span>
+                                        <Check v-if="courtId === court.id" class="size-4 shrink-0 text-primary" />
                                     </span>
-                                    <Check
-                                        v-if="courtId === court.id"
-                                        class="size-4"
-                                    />
+                                    <span v-if="court.amenities?.length" class="mt-1 block text-xs text-muted-foreground">{{ court.amenities.join(' · ') }}</span>
+                                    <span v-else class="mt-1 block text-xs text-muted-foreground">Tanpa fasilitas tambahan</span>
                                 </button>
                             </div>
                         </div>
