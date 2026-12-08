@@ -212,7 +212,7 @@ class DashboardController extends Controller
             'generatedAt' => now()->format('H:i:s'),
             'selectedDate' => $selectedDate,
             'isToday' => $isToday,
-            'venueMonitor' => $courtMonitor,
+            'courtMonitor' => $venueMonitor,
             'bookings' => $bookings,
             'todaysClasses' => $selectedClasses,
             'recentTransactions' => $recentTransactions,
