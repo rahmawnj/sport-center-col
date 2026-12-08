@@ -31,7 +31,7 @@ type Props = {
             name: string;
             type: string | null;
             device_code: string | null;
-            court_name: string | null;
+            unit_name: string | null;
             sport_name: string | null;
             status: string;
         }>;
@@ -212,30 +212,30 @@ function formatDateTime(value: string | null) {
             </section>
 
             <aside class="space-y-6">
-                <section v-if="meta.transactionable_type === 'membership'" class="rounded-2xl border bg-card p-5 shadow-sm">
+                <section v-if="['booking', 'walk_in', 'membership', 'trainer_package', 'class'].includes(meta.transactionable_type ?? '')" class="rounded-2xl border bg-card p-5 shadow-sm">
                     <div class="flex items-center justify-between gap-3">
-                        <h3 class="font-semibold">Device yang bisa diakses</h3>
+                        <h3 class="font-semibold">Device yang terkait</h3>
                         <span class="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600">
                             {{ meta.access_devices.length }} tersedia
                         </span>
                     </div>
-                    <p class="mt-1 text-xs text-muted-foreground">Daftar perangkat aktif untuk fasilitas membership ini.</p>
+                    <p class="mt-1 text-xs text-muted-foreground">Device transaksi ini. Jika tidak ditentukan secara spesifik, daftar diambil dari seluruh device aktif pada olahraga terkait.</p>
                     <div v-if="meta.access_devices.length" class="mt-4 divide-y">
                         <div v-for="device in meta.access_devices" :key="device.id" class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold">{{ device.name }}</p>
                                 <p class="mt-0.5 text-xs text-muted-foreground">
                                     Device ID: <span class="font-mono font-semibold">#{{ device.id }}</span>
-                                    <span v-if="device.court_name"> · {{ device.court_name }}</span>
+                                    <span v-if="device.unit_name"> · {{ device.unit_name }}</span>
                                     <span v-if="device.type"> · {{ device.type }}</span>
                                 </p>
                                 <p v-if="device.device_code" class="mt-1 font-mono text-xs text-muted-foreground">Kode: {{ device.device_code }}</p>
                             </div>
-                            <span class="shrink-0 rounded-full bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-600">Aktif</span>
+                            <span class="shrink-0 rounded-full px-2 py-1 text-xs font-medium" :class="device.status === 'active' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-muted text-muted-foreground'">{{ device.status === 'active' ? 'Aktif' : 'Tidak aktif' }}</span>
                         </div>
                     </div>
                     <p v-else class="mt-4 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
-                        Belum ada device aktif yang terhubung ke fasilitas membership ini.
+                        Belum ada device aktif yang terhubung dengan olahraga pada transaksi ini.
                     </p>
                 </section>
 
