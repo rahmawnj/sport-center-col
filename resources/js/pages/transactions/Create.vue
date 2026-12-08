@@ -831,7 +831,7 @@ function formatDate(value: Date) {
                 </p>
                 <section v-if="activeService === 'membership'" class="space-y-3 rounded-2xl border bg-card p-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div><h3 class="font-semibold">Paket Trainer</h3><p class="text-xs text-muted-foreground">Bisa dibeli terpisah tanpa membeli membership baru.</p></div>
+                        <div><h3 class="font-semibold">Paket Trainer</h3><p class="text-xs text-muted-foreground">Bisa ditambahkan ke membership atau dibeli secara terpisah.</p></div>
                     </div>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <button v-for="item in visibleTrainerPackages" :key="item.id" type="button" class="rounded-xl border p-3 text-left transition-all hover:border-primary" :class="trainerPackageId === item.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : ''" @click="trainerPackageId = trainerPackageId === item.id ? null : item.id; trainerId = ''">
