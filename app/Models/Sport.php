@@ -11,6 +11,7 @@ class Sport extends Model
     protected $fillable = [
         'name',
         'slug',
+        'unit_type',
         'icon',
         'is_bookable_online',
         'has_membership',
