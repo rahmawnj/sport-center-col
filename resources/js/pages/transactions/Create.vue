@@ -466,7 +466,7 @@ watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
     }
 }, { immediate: true });
 
-watch(date, () => {
+watch([date, sportId, activeService], () => {
     // This watcher also runs during Inertia SSR. Relative fetch URLs only work
     // in the browser, so defer availability requests until client hydration.
     if (typeof window === 'undefined') {
