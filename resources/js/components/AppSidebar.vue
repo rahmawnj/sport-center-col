@@ -8,7 +8,6 @@ import {
     FileChartColumn,
     LayoutGrid,
     MapPin,
-    Package as PackageIcon,
     Receipt,
     ShieldCheck,
     Users,
@@ -28,10 +27,17 @@ import {
 import { dashboard } from '@/routes';
 import type { NavGroup, NavItem } from '@/types';
 
-const items: (NavItem | NavGroup)[] = [
+const overviewItems: NavItem[] = [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
     { title: 'Monitoring', href: '/monitoring', icon: Activity },
+];
+
+const operationalItems: NavItem[] = [
     { title: 'Kasir', href: '/transactions/create', icon: Receipt },
+    { title: 'Transaksi', href: '/transactions', icon: Receipt },
+];
+
+const managementItems: (NavItem | NavGroup)[] = [
     { title: 'Olahraga', href: '/sports', icon: Building2 },
     { title: 'Accounts', href: '/accounts', icon: Users },
     {
@@ -45,7 +51,9 @@ const items: (NavItem | NavGroup)[] = [
     },
     { title: 'Membership', href: '/memberships', icon: BadgeCheck },
     { title: 'Membership Trainer', href: '/membership-trainers', icon: Dumbbell },
-    { title: 'Transaksi', href: '/transactions', icon: Receipt },
+];
+
+const reportItems: (NavItem | NavGroup)[] = [
     {
         title: 'Laporan',
         icon: FileChartColumn,
@@ -72,7 +80,10 @@ const items: (NavItem | NavGroup)[] = [
             </SidebarMenu>
         </SidebarHeader>
         <SidebarContent>
-            <NavMain :items="items" />
+            <NavMain :items="overviewItems" label="Utama" />
+            <NavMain :items="operationalItems" label="Operasional" />
+            <NavMain :items="managementItems" label="Manajemen" />
+            <NavMain :items="reportItems" label="Laporan" />
         </SidebarContent>
         <SidebarFooter>
             <NavUser />
