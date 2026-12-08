@@ -10,8 +10,6 @@ import {
     ShoppingCart,
 } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { parseDate, type DateValue } from '@internationalized/date';
-import Calendar from '@/components/ui/calendar/Calendar.vue';
 import FormSelect from '@/components/FormSelect.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -127,13 +125,21 @@ const classScheduleId = ref<number | null>(null);
 const selectedClassId = ref<number | null>(null);
 
 const date = ref(today);
-const bookingCalendarDate = computed<DateValue>({
-    get: () => parseDate(date.value),
-    set: (value) => {
-        date.value = value.toString();
-    },
-});
-const bookingCalendarMinDate = parseDate(today);
+const bookingDateOptions = computed(() => Array.from({ length: 7 }, (_, offset) => {
+    const optionDate = new Date(`${today}T12:00:00`);
+    optionDate.setDate(optionDate.getDate() + offset);
+    const value = `${optionDate.getFullYear()}-${String(optionDate.getMonth() + 1).padStart(2, '0')}-${String(optionDate.getDate()).padStart(2, '0')}`;
+
+    return {
+        value,
+        label: new Intl.DateTimeFormat('id-ID', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+        }).format(optionDate),
+    };
+}));
 const slots = ref<Slot[]>([]);
 const existingBookings = ref<ExistingBooking[]>([]);
 const loadingSlots = ref(false);
@@ -1038,12 +1044,12 @@ function formatDate(value: Date) {
                     </div>
 
                     <div class="grid max-w-sm gap-2">
-                        <Label>Tanggal booking</Label>
-                        <Calendar
-                            v-model="bookingCalendarDate"
-                            :min-value="bookingCalendarMinDate"
-                            locale="id-ID"
-                            class="w-fit rounded-xl border bg-card p-3"
+                        <Label for="booking-date">Tanggal booking</Label>
+                        <FormSelect
+                            id="booking-date"
+                            v-model="date"
+                            :options="bookingDateOptions"
+                            placeholder="Pilih tanggal booking"
                         />
                     </div>
 
