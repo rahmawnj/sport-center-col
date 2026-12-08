@@ -3,9 +3,9 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
-type Court = { id: number; name: string; price_adjustment: number };
+type Unit = { id: number; name: string; price_adjustment: number };
 type PricingRule = { day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; min_duration_minutes: number };
-type Sport = { id: number; name: string; slug: string; courts: Court[]; has_pricing: boolean; pricing_rules: PricingRule[] };
+type Sport = { id: number; name: string; slug: string; venues: Unit[]; has_pricing: boolean; pricing_rules: PricingRule[] };
 type Quote = {
     server_now: string;
     start_time: string;
@@ -13,15 +13,15 @@ type Quote = {
     total: number;
     min_duration_minutes: number;
     breakdown: { label: string; minutes?: number; amount: number }[];
-    courts: (Court & { is_available: boolean })[];
-    requires_court: boolean;
+    venues: (Unit & { is_available: boolean })[];
+    requires_unit: boolean;
     bookings?: { start_time: string; end_time: string; status: string }[];
 };
 
 const props = defineProps<{
     sports: Sport[];
     initialSportId: number | null;
-    initialCourtId: number | null;
+    initialUnitId: number | null;
     initialSelectionLabel: string | null;
     initialSelectionWarning: string | null;
     currentUser: { name: string; email: string } | null;
@@ -87,7 +87,7 @@ const durationOptions = computed(() => {
 const quote = ref<Quote | null>(null);
 const loading = ref(false);
 const quoteError = ref('');
-const selectedCourtId = ref<number | null>(props.initialCourtId);
+const selectedUnitId = ref<number | null>(props.initialUnitId);
 
 const paymentMethod = ref<'qris' | 'cash'>('qris');
 const startMode = ref<'now' | 'scheduled'>('now');
@@ -97,7 +97,7 @@ let quoteRequest = 0;
 
 const form = useForm({
     sport_id: sport.value?.id ?? null,
-    court_id: null as number | null,
+    venue_id: null as number | null,
     duration_minutes: duration.value,
     start_mode: 'now' as 'now' | 'scheduled',
     scheduled_start_time: null as string | null,
@@ -108,10 +108,10 @@ const form = useForm({
     terms_accepted: false,
 });
 
-const availableCourts = computed(() => quote.value?.courts.filter((court) => court.is_available) ?? []);
-const selectedCourt = computed(() => quote.value?.courts.find((court) => court.id === selectedCourtId.value) ?? null);
-const selectedCourtInfo = computed(() => sport.value?.courts.find((court) => court.id === selectedCourtId.value) ?? selectedCourt.value ?? null);
-const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedCourtInfo.value?.price_adjustment ?? 0)) : 0);
+const availableUnits = computed(() => quote.value?.venues.filter((unit) => unit.is_available) ?? []);
+const selectedUnit = computed(() => quote.value?.venues.find((unit) => unit.id === selectedUnitId.value) ?? null);
+const selectedUnitInfo = computed(() => sport.value?.venues.find((unit) => unit.id === selectedUnitId.value) ?? selectedUnit.value ?? null);
+const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedUnitInfo.value?.price_adjustment ?? 0)) : 0);
 const bookingSchedule = computed(() => props.todayBookings ?? []);
 const timeLabel = (value: string) => {
     const [hour, minute] = value.split(':').map(Number);
@@ -140,15 +140,15 @@ watch([() => sport.value?.id, duration, minuteKey, isFormStep, startMode, schedu
     }
 }, { immediate: true });
 
-const canSubmit = computed(() => !!sport.value && !!selectedCourt.value?.is_available && !!quote.value
+const canSubmit = computed(() => !!sport.value && !!selectedUnit.value?.is_available && !!quote.value
     && (startMode.value === 'now' || !!scheduledStartTime.value)
     && termsAccepted.value && !form.processing && !loading.value);
 
 function navigateToStep(step: 'select' | 'form') {
-    if (step === 'form' && (!sport.value || selectedCourtId.value === null)) return;
+    if (step === 'form' && (!sport.value || selectedUnitId.value === null)) return;
     const url = new URL('/walk-in' + (step === 'form' ? '/form' : ''), window.location.origin);
     if (sport.value) url.searchParams.set('sport', String(sport.value.id));
-    if (selectedCourtId.value !== null) url.searchParams.set('court', String(selectedCourtId.value));
+    if (selectedUnitId.value !== null) url.searchParams.set('unit', String(selectedUnitId.value));
     window.location.href = url.toString();
 }
 
@@ -157,7 +157,7 @@ function selectSport(item: Sport) {
     minimumDuration.value = Math.min(getMinimumDuration(item), 300);
     duration.value = minimumDuration.value;
     quote.value = null;
-    selectedCourtId.value = null;
+    selectedUnitId.value = null;
     quoteError.value = '';
 }
 
@@ -171,7 +171,7 @@ async function checkPrice() {
         return;
     }
     const requestId = ++quoteRequest;
-    const previousCourtId = selectedCourtId.value;
+    const previousUnitId = selectedUnitId.value;
     loading.value = true;
     quoteError.value = '';
     try {
@@ -181,7 +181,7 @@ async function checkPrice() {
             start_mode: startMode.value,
         });
         if (startMode.value === 'scheduled' && scheduledStartTime.value) params.set('scheduled_start_time', scheduledStartTime.value);
-        if (selectedCourtId.value !== null) params.set('court_id', String(selectedCourtId.value));
+        if (selectedUnitId.value !== null) params.set('venue_id', String(selectedUnitId.value));
         const response = await fetch('/walk-in/availability?' + params.toString(), {
             headers: { Accept: 'application/json' },
         });
@@ -195,10 +195,10 @@ async function checkPrice() {
             serverClock.value = { serverMs: new Date(data.server_now).getTime(), clientMs: Date.now() };
         }
         quote.value = data;
-        selectedCourtId.value = data.courts?.some((court: Quote['courts'][number]) => court.id === previousCourtId)
-            ? previousCourtId
+        selectedUnitId.value = data.venues?.some((unit: Quote['venues'][number]) => unit.id === previousUnitId)
+            ? previousUnitId
             : null;
-        if (data.requires_court && !data.courts.some((court: Quote['courts'][number]) => court.is_available)) {
+        if (data.requires_unit && !data.venues.some((unit: Quote['venues'][number]) => unit.is_available)) {
             quoteError.value = 'Tidak ada lapangan yang tersedia pada rentang waktu tersebut.';
         }
     } catch (error) {
@@ -214,7 +214,7 @@ async function checkPrice() {
 function submit() {
     if (!canSubmit.value || !sport.value) return;
     form.sport_id = sport.value.id;
-    form.court_id = selectedCourt.value?.id ?? null;
+    form.venue_id = selectedUnit.value?.id ?? null;
     form.duration_minutes = duration.value;
     form.start_mode = startMode.value;
     form.scheduled_start_time = startMode.value === 'scheduled' ? scheduledStartTime.value : null;
@@ -253,7 +253,7 @@ function durationLabel(value: number) {
                     <p class="text-xs font-bold uppercase tracking-wider text-lime-800">Pilihan sport dan lapangan</p>
                     <div class="mt-2 grid grid-cols-2 gap-3">
                         <div><p class="text-xs text-slate-500">Sport</p><p class="font-extrabold text-slate-900">{{ sport?.name ?? 'Belum dipilih' }}</p></div>
-                        <div><p class="text-xs text-slate-500">Meja / Lapangan</p><p class="font-extrabold text-slate-900">{{ selectedCourtInfo?.name ?? 'Belum dipilih' }}</p></div>
+                        <div><p class="text-xs text-slate-500">Meja / Lapangan</p><p class="font-extrabold text-slate-900">{{ selectedUnitInfo?.name ?? 'Belum dipilih' }}</p></div>
                     </div>
                 </div>
 
@@ -272,14 +272,14 @@ function durationLabel(value: number) {
                             <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada fasilitas yang membuka layanan Walk-in.</p>
                         </div>
 
-                        <div v-if="!isFormStep && sport && sport.courts.length > 0" class="border-t border-slate-100 pt-5">
+                        <div v-if="!isFormStep && sport && sport.venues.length > 0" class="border-t border-slate-100 pt-5">
                             <h2 class="text-lg font-extrabold">2. Pilih lapangan</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                                <button v-for="court in sport.courts" :key="court.id" type="button"
+                                <button v-for="unit in sport.venues" :key="unit.id" type="button"
                                     class="rounded-xl border p-4 text-left transition"
-                                    :class="selectedCourtId === court.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200 hover:border-slate-300'"
-                                    @click="selectedCourtId = court.id">
-                                    <span class="font-bold">{{ court.name }}</span>
+                                    :class="selectedUnitId === unit.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200 hover:border-slate-300'"
+                                    @click="selectedUnitId = unit.id">
+                                    <span class="font-bold">{{ unit.name }}</span>
                                 </button>
                             </div>
                         </div>
@@ -300,19 +300,19 @@ function durationLabel(value: number) {
                                 <p class="mt-2 text-xs text-slate-500">Jam yang sudah lewat otomatis tidak ditampilkan. Pilihan tersedia setiap 15 menit.</p>
                             </div>
                             <p v-else class="mt-2 text-xs text-slate-500">Waktu mulai mengikuti waktu server saat transaksi dibuat. Kolom jadwal mulai dan selesai disimpan kosong.</p>
-                            <div v-if="selectedCourtId !== null && bookingSchedule.length" class="mt-4 rounded-2xl border border-slate-200 p-4">
+                            <div v-if="selectedUnitId !== null && bookingSchedule.length" class="mt-4 rounded-2xl border border-slate-200 p-4">
                                 <h3 class="text-sm font-extrabold">Jadwal booking hari ini</h3>
                                 <div v-for="(booking, index) in bookingSchedule" :key="index" class="mt-2 flex items-center justify-between gap-3 text-sm">
                                     <span class="font-semibold">{{ booking.start_time }} - {{ booking.end_time }}</span>
                                     <span class="text-xs capitalize text-slate-500">{{ booking.status }}</span>
                                 </div>
                             </div>
-                            <p v-else-if="selectedCourtId !== null" class="mt-3 text-xs text-slate-500">Belum ada booking pada lapangan ini hari ini.</p>
+                            <p v-else-if="selectedUnitId !== null" class="mt-3 text-xs text-slate-500">Belum ada booking pada lapangan ini hari ini.</p>
                         </div>
 
                         <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
                             <div class="flex items-center justify-between gap-3">
-                                <h2 class="text-lg font-extrabold">{{ quote?.requires_court ? '3' : '2' }}. Durasi penggunaan</h2>
+                                <h2 class="text-lg font-extrabold">{{ quote?.requires_unit ? '3' : '2' }}. Durasi penggunaan</h2>
                                 <span class="rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">{{ durationLabel(duration) }}</span>
                             </div>
                             <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -367,7 +367,7 @@ function durationLabel(value: number) {
                             </div>
                         </div>
                         <div v-if="!isFormStep" class="border-t border-slate-100 pt-5">
-                            <button type="button" :disabled="!sport || selectedCourtId === null"
+                            <button type="button" :disabled="!sport || selectedUnitId === null"
                                 class="w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50"
                                 @click="navigateToStep('form')">
                                 Lanjut pilih durasi dan pembayaran
@@ -381,7 +381,7 @@ function durationLabel(value: number) {
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ liveDate }}</span></div>
                             <div v-if="isFormStep" class="flex justify-between gap-4"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
-                            <div v-if="selectedCourtInfo" class="flex justify-between gap-4"><span class="text-slate-500">Meja / Lapangan</span><span class="font-semibold">{{ selectedCourtInfo.name }}</span></div>
+                            <div v-if="selectedUnitInfo" class="flex justify-between gap-4"><span class="text-slate-500">Meja / Lapangan</span><span class="font-semibold">{{ selectedUnitInfo.name }}</span></div>
                         </div>
                         <div v-if="isFormStep && quote" class="mt-5 border-t border-dashed border-slate-200 pt-4">
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Rincian tarif</p>
@@ -389,7 +389,7 @@ function durationLabel(value: number) {
                                 <span class="text-slate-600">{{ item.label }}<small v-if="item.minutes" class="block text-xs text-slate-400">{{ item.minutes }} menit</small></span>
                                 <span class="shrink-0 font-semibold" :class="item.amount < 0 ? 'text-emerald-700' : ''">{{ money(item.amount) }}</span>
                             </div>
-                            <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian lapangan</span><span class="font-semibold">{{ money(selectedCourtInfo?.price_adjustment ?? 0) }}</span></div>
+                            <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian lapangan</span><span class="font-semibold">{{ money(selectedUnitInfo?.price_adjustment ?? 0) }}</span></div>
                             <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-bold">Total</span><strong class="text-2xl font-black text-[#001428]">{{ money(total) }}</strong></div>
                         </div>
 
