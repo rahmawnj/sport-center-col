@@ -18,7 +18,7 @@ class VenueController extends Controller
         $data['price_adjustment'] = $data['price_adjustment'] ?? 0;
         $data['image'] = $request->file('image')?->store('venues', 'public');
 
-        $sport->courts()->create($data);
+        $sport->venues()->create($data);
 
         return back()->with('success', 'Unit berhasil dibuat.');
     }
