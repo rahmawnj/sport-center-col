@@ -973,7 +973,7 @@ class TransactionController extends Controller
         $data = $request->validate([
             'package_id' => ['nullable', 'required_without_all:class_schedule_id,sport_id', 'integer', 'exists:packages,id'],
             'trainer_package_id' => ['nullable', 'integer', 'exists:trainer_packages,id'],
-            'trainer_id' => ['nullable', 'integer', 'exists:trainers,id'],
+            'trainer_id' => ['nullable', 'required_with:trainer_package_id', 'integer', 'exists:trainers,id'],
             'sport_id' => ['nullable', 'required_without_all:package_id,class_schedule_id', 'integer', 'exists:sports,id'],
             'end_time' => ['nullable', 'date_format:H:i'],
             // Slot hanya diwajibkan untuk transaksi booking. Form kasir
@@ -1117,6 +1117,18 @@ class TransactionController extends Controller
         }
 
         $package = Package::with('sport')->findOrFail($data['package_id']);
+        $trainerPackage = null;
+        $trainer = null;
+        if ($package->type === 'membership' && ! empty($data['trainer_package_id'])) {
+            $trainerPackage = TrainerPackage::query()
+                ->where('is_active', true)
+                ->where('sport_id', $package->sport_id)
+                ->findOrFail($data['trainer_package_id']);
+            abort_unless($package->sport?->has_membership, 422, 'Membership untuk olahraga ini sedang dinonaktifkan.');
+            $trainer = Trainer::query()
+                ->whereHas('sports', fn ($query) => $query->where('sports.id', $package->sport_id))
+                ->findOrFail($data['trainer_id']);
+        }
         if (! empty($data['is_free']) && $package->type !== 'entry') {
             throw ValidationException::withMessages([
                 'is_free' => 'Pilihan FREE hanya tersedia untuk booking, kelas, dan tiket masuk harian.',
@@ -1131,7 +1143,7 @@ class TransactionController extends Controller
         if ($package->type === 'membership') {
             abort_unless($package->sport?->has_membership, 422, 'Membership untuk olahraga ini sedang dinonaktifkan.');
             $data['amount'] = (float) $package->price;
-            $this->storeMembership($package, $data);
+            $this->storeMembership($package, $data, $trainerPackage, $trainer);
         } else {
             abort_unless($package->sport?->has_session, 422, 'Tiket masuk untuk olahraga ini sedang dinonaktifkan.');
             $rule = ! empty($data['pricing_rule_id'])
@@ -1222,9 +1234,9 @@ class TransactionController extends Controller
     /**
      * @param  array<string, mixed>  $data
      */
-    private function storeMembership(Package $package, array $data): void
+    private function storeMembership(Package $package, array $data, ?TrainerPackage $trainerPackage = null, ?Trainer $trainer = null): void
     {
-        DB::transaction(function () use ($package, $data) {
+        DB::transaction(function () use ($package, $data, $trainerPackage, $trainer) {
             if (($data['membership_member_type'] ?? 'existing') === 'new') {
                 $memberRole = Role::firstOrCreate(['name' => 'Member']);
                 $member = new User([
@@ -1263,7 +1275,7 @@ class TransactionController extends Controller
                 'user_id' => $member->id,
                 'transactionable_type' => 'membership',
                 'customer_name' => $data['customer_name'] ?? null,
-                'amount' => $data['amount'],
+                'amount' => (float) $package->price + (float) ($trainerPackage?->price ?? 0),
                 'payment_method' => $data['payment_method'],
                 'payment_status' => $paid ? 'fully_paid' : 'unpaid',
             ]);
@@ -1283,6 +1295,23 @@ class TransactionController extends Controller
                 'end_date' => $end->toDateString(),
                 'status' => $paid ? 'active' : 'pending',
             ]);
+
+            if ($trainerPackage && $trainer) {
+                $trainerEnd = $start->copy()->addDays(max(1, (int) $trainerPackage->duration_days) - 1);
+                MemberTrainerPackage::create([
+                    'user_id' => $member->id,
+                    'transaction_id' => $transaction->id,
+                    'trainer_package_id' => $trainerPackage->id,
+                    'trainer_id' => $trainer->id,
+                    'sport_id' => $package->sport_id,
+                    'start_date' => $start->toDateString(),
+                    'expires_at' => $trainerEnd->toDateString(),
+                    'total_sessions' => $trainerPackage->total_sessions,
+                    'used_sessions' => 0,
+                    'trainer_share_percentage' => $trainerPackage->trainer_share_percentage,
+                    'status' => $paid ? 'active' : 'pending',
+                ]);
+            }
         });
     }
 
