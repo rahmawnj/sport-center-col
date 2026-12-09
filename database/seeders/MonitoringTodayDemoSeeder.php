@@ -162,15 +162,18 @@ class MonitoringTodayDemoSeeder extends Seeder
                 ]);
             }
 
-            // Two upcoming bookings so the incoming schedule cards are populated.
-            for ($i = 0; $i < 2; $i++) {
+            // Create hourly incoming bookings from the next full hour through 21:00.
+            // Rotate across units so every unit can show a realistic evening timeline.
+            $incomingStart = $now->copy()->addHour()->startOfHour();
+            $eveningEnd = $today->copy()->setTime(21, 0);
+
+            for ($i = 0, $start = $incomingStart->copy(); $start->lessThanOrEqualTo($eveningEnd); $i++, $start->addHour()) {
                 $unit = $units[($i + 6) % $units->count()];
                 $member = $members[($i + 6) % $members->count()];
-                $start = $now->copy()->addMinutes(45 + ($i * 60));
 
                 $bookingId = $makeBooking($unit->id, $member, $start, $start->copy()->addHour(), 'confirmed');
                 $invoice = 'BK-'.str_pad((string) $bookingId, 6, '0', STR_PAD_LEFT);
-                $makeTransaction($member, 'booking', 90000 + ($i * 10000), $invoice);
+                $makeTransaction($member, 'booking', 90000 + (($i % 4) * 10000), $invoice);
                 $transactionNumber++;
             }
 
