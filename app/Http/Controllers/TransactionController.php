@@ -95,7 +95,7 @@ class TransactionController extends Controller
         return match ($type) {
             'membership' => 'Membership',
             'trainer_package' => 'Paket Trainer',
-            'booking' => 'Booking Lapangan',
+            'booking' => 'Booking Unit',
             'class' => 'Kelas',
             'entry' => 'Tiket Masuk',
             'walk_in' => 'Walk-in',
@@ -531,7 +531,7 @@ class TransactionController extends Controller
                             $this->toMinutes((string) $other->end_time), $turnaround
                         ));
                     if ($conflict) {
-                        throw ValidationException::withMessages(['item_unit_id' => 'Lapangan sudah terisi pada rentang waktu tersebut.']);
+                        throw ValidationException::withMessages(['item_unit_id' => 'Unit sudah terisi pada rentang waktu tersebut.']);
                     }
                     $booking->update([
                         'unit_id' => $court->id, 'date' => $date->toDateString(),
@@ -786,11 +786,11 @@ class TransactionController extends Controller
                     $booking->court?->sport_id ? (int) $booking->court->sport_id : null,
                     $booking->device_id ? (int) $booking->device_id : null,
                 );
-                $itemName = 'Booking Lapangan';
+                $itemName = 'Booking Unit';
                 $details = [
-                    ['label' => 'Jenis pesanan', 'value' => 'Booking lapangan'],
+                    ['label' => 'Jenis pesanan', 'value' => 'Booking unit'],
                     ['label' => 'Fasilitas / olahraga', 'value' => $booking->court?->sport?->name ?? 'Belum ditentukan'],
-                    ['label' => 'Lapangan', 'value' => $booking->court?->name ?? 'Belum ditentukan'],
+                    ['label' => 'Unit', 'value' => $booking->court?->name ?? 'Belum ditentukan'],
                     ['label' => 'Tanggal bermain', 'value' => $booking->date?->translatedFormat('l, d F Y')],
                     ['label' => 'Jam bermain', 'value' => $booking->start_time && $booking->end_time
                         ? substr((string) $booking->start_time, 0, 5).' - '.substr((string) $booking->end_time, 0, 5)
@@ -919,7 +919,7 @@ class TransactionController extends Controller
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Penggunaan fasilitas Walk-in'],
                     ['label' => 'Fasilitas', 'value' => $session->sport?->name ?? '—'],
-                    ['label' => 'Lapangan', 'value' => $session->court?->name ?? 'Tidak ditentukan'],
+                    ['label' => 'Unit', 'value' => $session->court?->name ?? 'Tidak ditentukan'],
                     ['label' => 'Tanggal penggunaan', 'value' => $session->start_time?->translatedFormat('l, d F Y')],
                     ['label' => 'Waktu penggunaan', 'value' => $session->start_time && $session->end_time
                         ? $session->start_time->format('H:i').' - '.$session->end_time->format('H:i')
@@ -1380,7 +1380,7 @@ class TransactionController extends Controller
     {
         if (empty($data['unit_id']) || empty($data['date']) || empty($data['start_time'])) {
             throw ValidationException::withMessages([
-                'unit_id' => 'Lapangan, tanggal, dan jam wajib dipilih untuk paket sesi.',
+                'unit_id' => 'Unit, tanggal, dan jam wajib dipilih untuk paket sesi.',
             ]);
         }
 
@@ -1444,7 +1444,7 @@ class TransactionController extends Controller
                 ));
 
             if ($conflict) {
-                throw ValidationException::withMessages(['start_time' => 'Lapangan sudah terisi pada jam tersebut. Pilih jam atau lapangan lain.']);
+                throw ValidationException::withMessages(['start_time' => 'Unit sudah terisi pada jam tersebut. Pilih jam atau unit lain.']);
             }
 
             $window = BookingTimeSlot::query()
@@ -1503,7 +1503,7 @@ class TransactionController extends Controller
 
         $selectedSlots = collect($data['selected_slots'] ?? []);
         if (empty($data['unit_id']) || empty($data['date']) || $selectedSlots->isEmpty()) {
-            throw ValidationException::withMessages(['unit_id' => 'Pilih minimal satu slot jam dan lapangan.']);
+            throw ValidationException::withMessages(['unit_id' => 'Pilih minimal satu slot jam dan unit.']);
         }
 
         $selectedSlots = $selectedSlots
@@ -1610,7 +1610,7 @@ class TransactionController extends Controller
                 ));
 
             if ($conflict) {
-                throw ValidationException::withMessages(['start_time' => 'Lapangan sudah terisi pada rentang jam tersebut. Pilih slot atau lapangan lain.']);
+                throw ValidationException::withMessages(['start_time' => 'Unit sudah terisi pada rentang jam tersebut. Pilih slot atau unit lain.']);
             }
 
             $isFree = (bool) ($data['is_free'] ?? false);
