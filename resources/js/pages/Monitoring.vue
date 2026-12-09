@@ -6,7 +6,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 type Court = {
     id: number; name: string; sport: string | null; sport_id: number | null; status: string;
     in_use: boolean; current: { type: string; state: string; customer: string; start_time: string; end_time: string } | null;
-    upcoming: { type: string; customer: string; start_time: string; end_time: string; status: string } | null;
+    upcoming: { type: string; customer: string; start_time: string; end_time: string; status: string }[];
 };
 type Booking = { id: number; court: string | null; customer: string; start_time: string; end_time: string; status: string };
 type TransactionItem = {
@@ -244,13 +244,20 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                                 <div v-else class="mt-4 border-t border-current/10 pt-3">
                                     <p class="text-xs opacity-75">Perlu pemeriksaan / tidak dapat digunakan</p>
                                 </div>
-                                <div v-if="unit.upcoming" class="mt-3 rounded-lg border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">Jadwal berikutnya · {{ unit.upcoming.type === 'walkin' ? 'Walk-in' : 'Booking' }}</p>
-                                        <span class="text-[10px] font-medium text-sky-700 dark:text-sky-400">{{ statusLabel(unit.upcoming.status) }}</span>
+                                <div v-if="unit.upcoming.length" class="mt-3 rounded-lg border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2.5">
+                                    <div class="mb-2 flex items-center justify-between gap-2">
+                                        <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">Jadwal incoming</p>
+                                        <span class="rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-400">{{ unit.upcoming.length }} jadwal</span>
                                     </div>
-                                    <p class="mt-1 truncate text-sm font-medium">{{ unit.upcoming.customer }}</p>
-                                    <p class="mt-1 font-mono text-xs text-sky-700 dark:text-sky-400">{{ unit.upcoming.start_time }}–{{ unit.upcoming.end_time }}</p>
+                                    <div class="space-y-2">
+                                        <div v-for="(schedule, index) in unit.upcoming" :key="index" class="border-t border-sky-500/15 pt-2 first:border-0 first:pt-0">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-[10px] font-medium uppercase tracking-wide text-sky-700 dark:text-sky-400">{{ schedule.type === 'walkin' ? 'Walk-in' : 'Booking' }} · {{ statusLabel(schedule.status) }}</span>
+                                                <span class="shrink-0 font-mono text-xs font-semibold text-sky-700 dark:text-sky-400">{{ schedule.start_time }}–{{ schedule.end_time }}</span>
+                                            </div>
+                                            <p class="mt-1 truncate text-sm font-medium">{{ schedule.customer }}</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </article>
                         </div>
