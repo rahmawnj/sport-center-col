@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Venue;
+use App\Models\Unit;
 use App\Models\Sport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,25 +16,25 @@ class VenueController extends Controller
         $data = $request->validate($this->rules());
         $data['amenities'] = $this->normalizeAmenities($request->input('amenities'));
         $data['price_adjustment'] = $data['price_adjustment'] ?? 0;
-        $data['image'] = $request->file('image')?->store('venues', 'public');
+        $data['image'] = $request->file('image')?->store('units', 'public');
 
-        $sport->venues()->create($data);
+        $sport->units()->create($data);
 
         return back()->with('success', 'Unit berhasil dibuat.');
     }
 
-    public function update(Request $request, Venue $venue): RedirectResponse
+    public function update(Request $request, Unit $unit): RedirectResponse
     {
         $data = $request->validate($this->rules());
         $data['amenities'] = $this->normalizeAmenities($request->input('amenities'));
         $data['price_adjustment'] = $data['price_adjustment'] ?? 0;
 
         if ($request->hasFile('image')) {
-            if ($venue->image) {
+            if ($unit->image) {
                 Storage::disk('public')->delete($venue->image);
             }
 
-            $data['image'] = $request->file('image')->store('venues', 'public');
+            $data['image'] = $request->file('image')->store('units', 'public');
         } else {
             unset($data['image']);
         }
