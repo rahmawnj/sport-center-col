@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { Activity, CalendarDays, CheckCircle2, Clock3, MapPin, Receipt, RefreshCw } from '@lucide/vue';
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 type Court = {
     id: number; name: string; sport: string | null; status: string;
