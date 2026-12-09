@@ -29,6 +29,22 @@ const refreshing = ref(false);
 let poller: ReturnType<typeof setInterval> | undefined;
 const usedCourts = computed(() => props.courtMonitor.filter(item => item.in_use).length);
 const availableCourts = computed(() => props.courtMonitor.filter(item => item.status === 'available' && !item.in_use).length);
+const unitsBySport = computed(() => {
+    const groups = new Map<string, Court[]>();
+    for (const unit of props.courtMonitor) {
+        const sportName = unit.sport?.trim() || 'Olahraga lainnya';
+        const items = groups.get(sportName) ?? [];
+        items.push(unit);
+        groups.set(sportName, items);
+    }
+
+    return Array.from(groups, ([sport, units]) => ({
+        sport,
+        units,
+        inUse: units.filter(unit => unit.in_use).length,
+        available: units.filter(unit => unit.status === 'available' && !unit.in_use).length,
+    })).sort((a, b) => a.sport.localeCompare(b.sport, 'id'));
+});
 const currentDateLabel = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
 const paymentLabel = (status: string | null) => ({
     fully_paid: 'Lunas', dp_paid: 'DP dibayar', unpaid: 'Belum dibayar',
@@ -117,20 +133,32 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <div><h2 class="font-semibold">Status unit saat ini</h2><p class="text-xs text-muted-foreground">Pantau unit yang sedang digunakan, tersedia, atau tidak tersedia.</p></div>
                 <span class="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600">{{ usedCourts }} unit sedang digunakan</span>
             </div>
-            <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <article v-for="court in courtMonitor" :key="court.id" class="rounded-xl border p-4" :class="court.in_use ? 'border-emerald-500/40 bg-emerald-500/[0.04]' : ''">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0"><p class="truncate font-semibold">{{ court.name }}</p><p class="mt-1 truncate text-xs text-muted-foreground">{{ court.sport || 'Fasilitas tidak diketahui' }}</p></div>
-                        <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold" :class="court.in_use ? 'bg-emerald-500/10 text-emerald-600' : 'bg-muted text-muted-foreground'">{{ court.in_use ? 'Sedang dipakai' : (court.status === 'available' ? 'Tersedia' : court.status) }}</span>
+            <div v-if="unitsBySport.length" class="mt-5 space-y-5">
+                <section v-for="group in unitsBySport" :key="group.sport" class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                        <h3 class="font-semibold">{{ group.sport }}</h3>
+                        <div class="flex items-center gap-3 text-xs text-muted-foreground">
+                            <span>{{ group.units.length }} unit</span>
+                            <span class="text-emerald-600">{{ group.inUse }} digunakan</span>
+                            <span>{{ group.available }} tersedia</span>
+                        </div>
                     </div>
-                    <div v-if="court.current" class="mt-4 border-t pt-3">
-                        <p class="text-sm font-medium">{{ court.current.customer }}</p>
-                        <p class="mt-1 font-mono text-xs text-muted-foreground">{{ court.current.start_time }} – {{ court.current.end_time }}</p>
+                    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                        <article v-for="court in group.units" :key="court.id" class="rounded-xl border p-4" :class="court.in_use ? 'border-emerald-500/40 bg-emerald-500/[0.04]' : ''">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0"><p class="truncate font-semibold">{{ court.name }}</p></div>
+                                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold" :class="court.in_use ? 'bg-emerald-500/10 text-emerald-600' : (court.status === 'available' ? 'bg-muted text-muted-foreground' : 'bg-rose-500/10 text-rose-600')">{{ court.in_use ? 'Sedang dipakai' : (court.status === 'available' ? 'Tersedia' : court.status) }}</span>
+                            </div>
+                            <div v-if="court.current" class="mt-4 border-t pt-3">
+                                <p class="text-sm font-medium">{{ court.current.customer }}</p>
+                                <p class="mt-1 font-mono text-xs text-muted-foreground">{{ court.current.start_time }} – {{ court.current.end_time }}</p>
+                            </div>
+                        </article>
                     </div>
-                </article>
-                <p v-if="!courtMonitor.length" class="col-span-full py-8 text-center text-sm text-muted-foreground">Belum ada data unit.</p>
+                </section>
             </div>
-        </section>
+            <p v-else class="py-8 text-center text-sm text-muted-foreground">Belum ada data unit.</p>
+</section>
 
         <div class="grid gap-4 xl:grid-cols-2">
             <section class="rounded-2xl border bg-card p-5 shadow-sm">
