@@ -133,7 +133,8 @@ class DashboardController extends Controller
             ->whereDate('scanned_at', $selectedDate)
             ->whereNotNull('unit_id')
             ->groupBy('unit_id')
-            ->pluck('scan_count', 'unit_id');
+            ->get()
+            ->keyBy('unit_id');
 
         $sportWideScanCounts = DB::table('device_access_logs')
             ->select('sport_id', DB::raw('COUNT(*) as scan_count'))
@@ -175,7 +176,7 @@ class DashboardController extends Controller
                 $unitBookings = $selectedBookings->where('unit_id', $unit->id);
                 $unitSessions = $usageSessions->where('unit_id', $unit->id);
 
-                $currentSession = $unitSessions->first(fn (FacilityUsageSession $session) => $session->status === 'active'
+                $currentSession = $unitSessions->first(fn (FacilityUsageSession $session) => in_array($session->status, ['pending', 'active'], true)
                     && $session->start_time?->format('H:i') <= $nowTime
                     && $session->end_time?->format('H:i') > $nowTime);
                 $currentBooking = $unitBookings->first(fn (Booking $booking) => substr((string) $booking->start_time, 0, 5) <= $nowTime
@@ -183,11 +184,13 @@ class DashboardController extends Controller
 
                 $current = $currentSession ? [
                     'type' => 'walkin',
+                    'state' => $currentSession->status === 'active' ? 'in_use' : 'scheduled',
                     'customer' => $currentSession->transaction?->user?->name ?? $currentSession->transaction?->guest_name ?? 'Pelanggan umum',
                     'start_time' => $currentSession->start_time?->format('H:i'),
                     'end_time' => $currentSession->end_time?->format('H:i'),
                 ] : ($currentBooking ? [
                     'type' => 'booking',
+                    'state' => 'scheduled',
                     'customer' => $currentBooking->user?->name ?? $currentBooking->guest_name ?? 'Umum',
                     'start_time' => substr((string) $currentBooking->start_time, 0, 5),
                     'end_time' => substr((string) $currentBooking->end_time, 0, 5),
@@ -223,7 +226,7 @@ class DashboardController extends Controller
                     'sport' => $unit->sport?->name,
                     'sport_id' => $unit->sport_id,
                     'status' => $unit->status,
-                    'in_use' => (bool) $current,
+                    'in_use' => ($current['state'] ?? null) === 'in_use',
                     'current' => $current,
                     'upcoming' => $upcoming ? [
                         'type' => $upcoming['type'],
