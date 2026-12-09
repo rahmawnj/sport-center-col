@@ -46,7 +46,7 @@ class BookingLandingPageSeeder extends Seeder
             Sport::query()
                 ->whereIn('slug', ['ac', 'free-wifi', 'loker'])
                 ->whereNotExists(function ($query) {
-                    $query->selectRaw('1')->from('venues')->whereColumn('venues.sport_id', 'sports.id');
+                    $query->selectRaw('1')->from('units')->whereColumn('units.sport_id', 'sports.id');
                 })
                 ->whereDoesntHave('packages')
                 ->delete();
@@ -180,9 +180,9 @@ class BookingLandingPageSeeder extends Seeder
             ];
 
             foreach ($sportCatalog as $sport) {
-                // Booking and walk-in use venues as bookable units.
+                // Booking and walk-in use units as bookable units.
                 foreach ($sport['units'] as $unitData) {
-                    $venueQuery = DB::table('venues')
+                    $venueQuery = DB::table('units')
                         ->where('sport_id', $sportsBySlug[$sport['slug']]->id)
                         ->where('name', $unitData['name']);
 
@@ -199,7 +199,7 @@ class BookingLandingPageSeeder extends Seeder
                         }
                         $venueQuery->update($venueAttributes);
                     } else {
-                        DB::table('venues')->insert(array_merge(
+                        DB::table('units')->insert(array_merge(
                             [
                                 'sport_id' => $sportsBySlug[$sport['slug']]->id,
                                 'name' => $unitData['name'],
@@ -213,21 +213,21 @@ class BookingLandingPageSeeder extends Seeder
 
                 // Reconcile stale venue units from older seed data per sport.
                 $expectedUnitNames = collect($sport['units'])->pluck('name')->all();
-                $staleVenues = DB::table('venues')
+                $staleVenues = DB::table('units')
                     ->where('sport_id', $sportsBySlug[$sport['slug']]->id)
                     ->whereNotIn('name', $expectedUnitNames)
                     ->get();
 
                 foreach ($staleVenues as $staleVenue) {
-                    $hasBookings = DB::table('bookings')->where('venue_id', $staleVenue->id)->exists();
+                    $hasBookings = DB::table('bookings')->where('unit_id', $staleVenue->id)->exists();
 
                     if ($hasBookings) {
-                        DB::table('venues')->where('id', $staleVenue->id)->update([
+                        DB::table('units')->where('id', $staleVenue->id)->update([
                             'status' => 'inactive',
                             'updated_at' => now(),
                         ]);
                     } else {
-                        DB::table('venues')->where('id', $staleVenue->id)->delete();
+                        DB::table('units')->where('id', $staleVenue->id)->delete();
                     }
                 }
 
@@ -319,19 +319,19 @@ class BookingLandingPageSeeder extends Seeder
                 $prefix = strtoupper(str_replace('-', '', $slug));
 
                 if ($plan['per_venue']) {
-                    $venues = DB::table('venues')
+                    $units = DB::table('units')
                         ->where('sport_id', $sport->id)
                         ->orderBy('name')
                         ->get();
 
-                    foreach ($venues as $index => $venue) {
+                    foreach ($units as $index => $venue) {
                         $code = $prefix.'-'.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
 
                         DB::table('devices')->updateOrInsert(
                             ['device_code' => $code],
                             [
                                 'sport_id' => $sport->id,
-                                'venue_id' => $venue->id,
+                                'unit_id' => $venue->id,
                                 'name' => $venue->name.' Controller',
                                 'type' => 'controller',
                                 'mqtt_topic' => 'sportcenter/'.$code.'/command',
@@ -349,7 +349,7 @@ class BookingLandingPageSeeder extends Seeder
                     ['device_code' => $code],
                     [
                         'sport_id' => $sport->id,
-                        'venue_id' => null,
+                        'unit_id' => null,
                         'name' => $sport->name.' Controller',
                         'type' => 'controller',
                         'mqtt_topic' => 'sportcenter/'.$code.'/command',
