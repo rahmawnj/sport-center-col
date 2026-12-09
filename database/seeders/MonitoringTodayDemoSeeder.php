@@ -80,7 +80,7 @@ class MonitoringTodayDemoSeeder extends Seeder
             $createdScans = 0;
 
             $createTransaction = function (User $member, string $category, int $index) use ($today, &$createdTransactions): int {
-                $createdAt = $today->copy()->setTime(8, 0)->addMinutes(min(230, $index * 22));
+                $createdAt = $today->copy()->setTime(8, 0)->addMinutes(min(238, $index * 34));
                 $invoice = self::INVOICE_PREFIX.$today->format('Ymd').'-'.$category.'-'.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT);
 
                 $id = DB::table('transactions')->insertGetId([
