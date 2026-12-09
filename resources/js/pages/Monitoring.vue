@@ -4,8 +4,8 @@ import { Activity, CalendarDays, CheckCircle2, Clock3, MapPin, Receipt, RefreshC
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 type Court = {
-    id: number; name: string; sport: string | null; status: string;
-    in_use: boolean; current: { customer: string; start_time: string; end_time: string } | null;
+    id: number; name: string; sport: string | null; sport_id: number | null; status: string; scan_count: number; successful_scan_count: number;
+    in_use: boolean; current: { type: string; state: string; customer: string; start_time: string; end_time: string } | null;
     upcoming: { customer: string; start_time: string; end_time: string; status: string } | null;
 };
 type Booking = { id: number; court: string | null; customer: string; start_time: string; end_time: string; status: string };
@@ -21,6 +21,7 @@ type ClassItem = {
 const props = defineProps<{
     generatedAt: string;
     courtMonitor: Court[];
+    sportWideScanCounts: Record<string, number>;
     bookings: Booking[];
     todaysClasses: ClassItem[];
     recentTransactions: TransactionItem[];
@@ -74,6 +75,7 @@ const filteredUnitsBySport = computed(() => {
         inUse: units.filter(unit => unit.in_use).length,
         available: units.filter(unit => unit.status === 'available' && !unit.in_use).length,
         unavailable: units.filter(unit => !unit.in_use && unit.status !== 'available').length,
+        sportWideScans: units[0]?.sport_id ? (props.sportWideScanCounts[String(units[0].sport_id)] ?? 0) : 0,
     })).sort((a, b) => a.sport.localeCompare(b.sport, 'id'));
 });
 const unitStatusLabel = (unit: Court) => unit.in_use ? 'Sedang digunakan' : unit.status === 'available' ? 'Tersedia' : 'Tidak tersedia';
@@ -104,7 +106,7 @@ function refresh() {
     if (refreshing.value) return;
     refreshing.value = true;
     router.reload({
-        only: ['generatedAt', 'courtMonitor', 'bookings', 'todaysClasses', 'recentTransactions'],
+        only: ['generatedAt', 'courtMonitor', 'sportWideScanCounts', 'bookings', 'todaysClasses', 'recentTransactions'],
         onFinish: () => { refreshing.value = false; },
     });
 }
@@ -211,6 +213,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                                 <span class="text-emerald-600">{{ group.inUse }} digunakan</span>
                                 <span class="text-muted-foreground">{{ group.available }} tersedia</span>
                                 <span class="text-rose-600">{{ group.unavailable }} tidak tersedia</span>
+                                <span v-if="group.sportWideScans" class="text-sky-600">{{ group.sportWideScans }} scan perangkat umum</span>
                             </div>
                             <span class="text-xs font-medium text-muted-foreground sm:hidden">{{ group.inUse }} digunakan</span>
                             <span class="text-muted-foreground">{{ isSportExpanded(group.sport) ? '−' : '+' }}</span>
@@ -225,11 +228,17 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                             <article v-for="unit in group.units" :key="unit.id" class="flex min-h-32 flex-col justify-between rounded-xl border bg-card p-4 transition-colors" :class="unitStatusClass(unit)">
                                 <div class="flex items-start justify-between gap-2">
-                                    <p class="font-semibold leading-snug">{{ unit.name }}</p>
+                                    <div class="min-w-0">
+                                        <p class="font-semibold leading-snug">{{ unit.name }}</p>
+                                        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                                            <span class="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 font-medium"><Activity class="size-3" /> {{ unit.scan_count }} scan hari ini</span>
+                                            <span>{{ unit.successful_scan_count }} berhasil</span>
+                                        </div>
+                                    </div>
                                     <span class="shrink-0 rounded-full bg-background/80 px-2 py-1 text-[11px] font-semibold">{{ unitStatusLabel(unit) }}</span>
                                 </div>
                                 <div v-if="unit.current" class="mt-4 border-t border-current/10 pt-3">
-                                    <p class="text-[11px] font-semibold uppercase tracking-wide opacity-70">Sedang digunakan</p>
+                                    <div class="flex items-center justify-between gap-2"><p class="text-[11px] font-semibold uppercase tracking-wide opacity-70">{{ unit.current.state === 'in_use' ? 'Sedang digunakan' : 'Jadwal sekarang' }}</p><span class="text-[10px] font-semibold uppercase tracking-wide opacity-60">{{ unit.current.type === 'walkin' ? 'Walk-in' : 'Booking' }}</span></div>
                                     <p class="mt-1 truncate text-sm font-medium">{{ unit.current.customer }}</p>
                                     <p class="mt-1 font-mono text-xs opacity-75">{{ unit.current.start_time }}–{{ unit.current.end_time }}</p>
                                 </div>
@@ -241,7 +250,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                                 </div>
                                 <div v-if="unit.upcoming" class="mt-3 rounded-lg border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2.5">
                                     <div class="flex items-center justify-between gap-2">
-                                        <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">Booking berikutnya hari ini</p>
+                                        <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">Jadwal berikutnya · {{ unit.upcoming.type === 'walkin' ? 'Walk-in' : 'Booking' }}</p>
                                         <span class="text-[10px] font-medium text-sky-700 dark:text-sky-400">{{ statusLabel(unit.upcoming.status) }}</span>
                                     </div>
                                     <p class="mt-1 truncate text-sm font-medium">{{ unit.upcoming.customer }}</p>
