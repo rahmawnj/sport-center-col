@@ -42,8 +42,11 @@ Route::get('pelatih/{trainer}', [PublicHomeController::class, 'showTrainer'])->n
 // Purchase restrictions remain on the actual customer-facing checkout routes.
     Route::get('book/availability', [PublicBookingController::class, 'availability'])->name('booking.availability');
     Route::get('walk-in/availability', [PublicWalkInController::class, 'availability'])->name('walk-in.availability');
+// Form pendaftaran boleh dibuka oleh semua role agar tautan dari homepage
+// selalu menuju multistep form. Pembelian tetap dibatasi oleh middleware pada POST.
+Route::get('membership/register', [PublicMembershipRegistrationController::class, 'create'])->name('membership.register');
+
 Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
-    Route::get('membership/register', [PublicMembershipRegistrationController::class, 'create'])->name('membership.register');
     Route::post('membership/register', [PublicMembershipRegistrationController::class, 'store'])->name('membership.register.store');
     Route::post('membership/register/switch-account', function (Request $request) {
         Illuminate\Support\Facades\Auth::logout();
