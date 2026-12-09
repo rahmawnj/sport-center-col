@@ -9,7 +9,7 @@ class Device extends Model
 {
     protected $fillable = [
         'sport_id',
-        'venue_id',
+        'unit_id',
         'name',
         'type',
         'device_code',
@@ -25,7 +25,7 @@ class Device extends Model
 
     public function venue(): BelongsTo
     {
-        return $this->belongsTo(Venue::class, 'venue_id');
+        return $this->belongsTo(Venue::class, 'unit_id');
     }
 
     /**
@@ -34,7 +34,7 @@ class Device extends Model
     public static function forVenue(?int $venueId): ?self
     {
         return $venueId
-            ? static::query()->where('venue_id', $venueId)->first()
+            ? static::query()->where('unit_id', $venueId)->first()
             : null;
     }
 
