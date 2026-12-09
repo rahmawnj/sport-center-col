@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\FacilityUsageSession;
 use App\Models\Unit;
 use App\Models\Transaction;
 use App\Models\SessionParticipant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -119,6 +121,28 @@ class DashboardController extends Controller
             ->orderBy('start_time')
             ->get();
 
+        // Include paid walk-in sessions in the live unit timeline.
+        $usageSessions = FacilityUsageSession::query()
+            ->with('transaction.user:id,name')
+            ->whereIn('status', ['pending', 'active'])
+            ->whereDate('start_time', $selectedDate)
+            ->get();
+
+        $unitScanCounts = DB::table('device_access_logs')
+            ->select('unit_id', DB::raw('COUNT(*) as scan_count'))
+            ->whereDate('scanned_at', $selectedDate)
+            ->whereNotNull('unit_id')
+            ->groupBy('unit_id')
+            ->pluck('scan_count', 'unit_id');
+
+        $sportWideScanCounts = DB::table('device_access_logs')
+            ->select('sport_id', DB::raw('COUNT(*) as scan_count'))
+            ->whereDate('scanned_at', $selectedDate)
+            ->whereNull('unit_id')
+            ->whereNotNull('sport_id')
+            ->groupBy('sport_id')
+            ->pluck('scan_count', 'sport_id');
+
         $selectedClasses = SessionParticipant::query()
             ->with([
                 'user:id,name',
@@ -147,11 +171,51 @@ class DashboardController extends Controller
         $unitMonitor = Unit::with('sport:id,name')
             ->orderBy('name')
             ->get()
-            ->map(function (Unit $unit) use ($selectedBookings, $nowTime) {
+            ->map(function (Unit $unit) use ($selectedBookings, $usageSessions, $nowTime, $unitScanCounts) {
                 $unitBookings = $selectedBookings->where('unit_id', $unit->id);
-                $current = $unitBookings->first(fn (Booking $booking) => substr((string) $booking->start_time, 0, 5) <= $nowTime
+                $unitSessions = $usageSessions->where('unit_id', $unit->id);
+
+                $currentSession = $unitSessions->first(fn (FacilityUsageSession $session) => $session->status === 'active'
+                    && $session->start_time?->format('H:i') <= $nowTime
+                    && $session->end_time?->format('H:i') > $nowTime);
+                $currentBooking = $unitBookings->first(fn (Booking $booking) => substr((string) $booking->start_time, 0, 5) <= $nowTime
                     && substr((string) $booking->end_time, 0, 5) > $nowTime);
-                $upcoming = $unitBookings->first(fn (Booking $booking) => substr((string) $booking->start_time, 0, 5) > $nowTime);
+
+                $current = $currentSession ? [
+                    'type' => 'walkin',
+                    'customer' => $currentSession->transaction?->user?->name ?? $currentSession->transaction?->guest_name ?? 'Pelanggan umum',
+                    'start_time' => $currentSession->start_time?->format('H:i'),
+                    'end_time' => $currentSession->end_time?->format('H:i'),
+                ] : ($currentBooking ? [
+                    'type' => 'booking',
+                    'customer' => $currentBooking->user?->name ?? $currentBooking->guest_name ?? 'Umum',
+                    'start_time' => substr((string) $currentBooking->start_time, 0, 5),
+                    'end_time' => substr((string) $currentBooking->end_time, 0, 5),
+                ] : null);
+
+                $upcomingItems = collect();
+                foreach ($unitBookings->filter(fn (Booking $booking) => substr((string) $booking->start_time, 0, 5) > $nowTime) as $booking) {
+                    $upcomingItems->push([
+                        'type' => 'booking',
+                        'customer' => $booking->user?->name ?? $booking->guest_name ?? 'Umum',
+                        'start_time' => substr((string) $booking->start_time, 0, 5),
+                        'end_time' => substr((string) $booking->end_time, 0, 5),
+                        'status' => $booking->status,
+                        'sort_time' => substr((string) $booking->start_time, 0, 5),
+                    ]);
+                }
+                foreach ($unitSessions->filter(fn (FacilityUsageSession $session) => $session->status === 'pending'
+                    && $session->start_time?->format('H:i') > $nowTime) as $session) {
+                    $upcomingItems->push([
+                        'type' => 'walkin',
+                        'customer' => $session->transaction?->user?->name ?? $session->transaction?->guest_name ?? 'Pelanggan umum',
+                        'start_time' => $session->start_time?->format('H:i'),
+                        'end_time' => $session->end_time?->format('H:i'),
+                        'status' => 'confirmed',
+                        'sort_time' => $session->start_time?->format('H:i'),
+                    ]);
+                }
+                $upcoming = $upcomingItems->sortBy('sort_time')->first();
 
                 return [
                     'id' => $unit->id,
@@ -159,17 +223,15 @@ class DashboardController extends Controller
                     'sport' => $unit->sport?->name,
                     'status' => $unit->status,
                     'in_use' => (bool) $current,
-                    'current' => $current ? [
-                        'customer' => $current->user?->name ?? $current->guest_name ?? 'Umum',
-                        'start_time' => substr((string) $current->start_time, 0, 5),
-                        'end_time' => substr((string) $current->end_time, 0, 5),
-                    ] : null,
+                    'current' => $current,
                     'upcoming' => $upcoming ? [
-                        'customer' => $upcoming->user?->name ?? $upcoming->guest_name ?? 'Umum',
-                        'start_time' => substr((string) $upcoming->start_time, 0, 5),
-                        'end_time' => substr((string) $upcoming->end_time, 0, 5),
-                        'status' => $upcoming->status,
+                        'type' => $upcoming['type'],
+                        'customer' => $upcoming['customer'],
+                        'start_time' => $upcoming['start_time'],
+                        'end_time' => $upcoming['end_time'],
+                        'status' => $upcoming['status'],
                     ] : null,
+                    'scan_count' => (int) ($unitScanCounts[$unit->id] ?? 0),
                 ];
             })
             ->values();
@@ -200,6 +262,7 @@ class DashboardController extends Controller
         return Inertia::render('Monitoring', [
             'generatedAt' => now()->format('H:i:s'),
             'courtMonitor' => $unitMonitor,
+            'sportWideScanCounts' => $sportWideScanCounts->map(fn ($count) => (int) $count),
             'bookings' => $bookings,
             'todaysClasses' => $selectedClasses,
             'recentTransactions' => $recentTransactions,
