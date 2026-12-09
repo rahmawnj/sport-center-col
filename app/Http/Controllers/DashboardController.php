@@ -93,28 +93,11 @@ class DashboardController extends Controller
             ])
             ->values();
 
-        $transactions = (clone $successfulTransactions)
-            ->with('user:id,name')
-            ->latest('created_at')
-            ->limit(15)
-            ->get()
-            ->map(fn (Transaction $transaction) => [
-                'id' => $transaction->id,
-                'invoice_number' => $transaction->invoice_number,
-                'customer' => $transaction->user?->name ?? $transaction->guest_name ?? 'Pelanggan umum',
-                'type' => $transaction->transactionable_type,
-                'type_label' => $categories[$transaction->transactionable_type] ?? 'Lainnya',
-                'payment_method' => $transaction->payment_method,
-                'amount' => (float) $transaction->total_amount,
-                'created_at' => $transaction->created_at?->format('Y-m-d H:i:s'),
-            ]);
-
         return Inertia::render('Dashboard', [
             'summary' => $summary,
             'categoryRows' => $categoryRows,
             'dailyRows' => $dailyRows,
             'paymentMethods' => $paymentMethods,
-            'transactions' => $transactions,
             'filters' => ['from' => $from, 'to' => $to],
         ]);
     }
