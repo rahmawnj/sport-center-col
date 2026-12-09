@@ -129,7 +129,7 @@ class DashboardController extends Controller
             ->get();
 
         $unitScanCounts = DB::table('device_access_logs')
-            ->select('unit_id', DB::raw('COUNT(*) as scan_count'))
+            ->select('unit_id', DB::raw('COUNT(*) as scan_count'), DB::raw('SUM(CASE WHEN allowed = 1 THEN 1 ELSE 0 END) as successful_scan_count'))
             ->whereDate('scanned_at', $selectedDate)
             ->whereNotNull('unit_id')
             ->groupBy('unit_id')
@@ -221,6 +221,7 @@ class DashboardController extends Controller
                     'id' => $unit->id,
                     'name' => $unit->name,
                     'sport' => $unit->sport?->name,
+                    'sport_id' => $unit->sport_id,
                     'status' => $unit->status,
                     'in_use' => (bool) $current,
                     'current' => $current,
@@ -231,7 +232,8 @@ class DashboardController extends Controller
                         'end_time' => $upcoming['end_time'],
                         'status' => $upcoming['status'],
                     ] : null,
-                    'scan_count' => (int) ($unitScanCounts[$unit->id] ?? 0),
+                    'scan_count' => (int) ($unitScanCounts[$unit->id]->scan_count ?? 0),
+                    'successful_scan_count' => (int) ($unitScanCounts[$unit->id]->successful_scan_count ?? 0),
                 ];
             })
             ->values();
