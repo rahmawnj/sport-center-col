@@ -63,8 +63,8 @@ class MonitoringTodayDemoSeeder extends Seeder
             $transactionNumber = 0;
             $bookingNumber = 0;
 
-            $makeTransaction = function (User $member, string $type, int $amount, string $invoice): int {
-                $createdAt = now();
+            $makeTransaction = function (User $member, string $type, int $amount, string $invoice) use ($today, &$transactionNumber): int {
+                $createdAt = $today->copy()->setTime(8, 0)->addMinutes($transactionNumber * 32);
 
                 return DB::table('transactions')->insertGetId([
                     'invoice_number' => $invoice,
