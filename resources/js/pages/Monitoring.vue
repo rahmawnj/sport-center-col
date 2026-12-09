@@ -33,7 +33,7 @@ const availableCourts = computed(() => props.courtMonitor.filter(item => item.st
 const unavailableCourts = computed(() => props.courtMonitor.filter(item => !item.in_use && item.status !== 'available').length);
 const incomingCourts = computed(() => props.courtMonitor.filter(item => item.upcoming.length > 0).length);
 const selectedUnitStatus = ref<'all' | 'in_use' | 'available' | 'unavailable'>('all');
-const expandedSports = ref<string[]>([]);
+const expandedSports = ref<string[]>([...new Set(props.courtMonitor.map(unit => unit.sport?.trim() || 'Olahraga lainnya'))]);
 function toggleSport(sport: string) {
     expandedSports.value = expandedSports.value.includes(sport)
         ? expandedSports.value.filter(item => item !== sport)
