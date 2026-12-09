@@ -31,6 +31,7 @@ let poller: ReturnType<typeof setInterval> | undefined;
 const usedCourts = computed(() => props.courtMonitor.filter(item => item.in_use).length);
 const availableCourts = computed(() => props.courtMonitor.filter(item => item.status === 'available' && !item.in_use).length);
 const unavailableCourts = computed(() => props.courtMonitor.filter(item => !item.in_use && item.status !== 'available').length);
+const incomingCourts = computed(() => props.courtMonitor.filter(item => item.upcoming.length > 0).length);
 const selectedUnitStatus = ref<'all' | 'in_use' | 'available' | 'unavailable'>('all');
 const expandedSports = ref<string[]>([]);
 function toggleSport(sport: string) {
@@ -74,6 +75,7 @@ const filteredUnitsBySport = computed(() => {
         inUse: units.filter(unit => unit.in_use).length,
         available: units.filter(unit => unit.status === 'available' && !unit.in_use).length,
         unavailable: units.filter(unit => !unit.in_use && unit.status !== 'available').length,
+        incoming: units.filter(unit => unit.upcoming.length > 0).length,
     })).sort((a, b) => a.sport.localeCompare(b.sport, 'id'));
 });
 const unitStatusLabel = (unit: Court) => unit.in_use ? 'Sedang digunakan' : unit.status === 'available' ? 'Tersedia' : 'Tidak tersedia';
@@ -184,8 +186,8 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                         <p class="mt-1 text-xl font-semibold tabular-nums">{{ availableCourts }}</p>
                     </div>
                     <div class="rounded-xl bg-rose-500/10 px-3 py-2.5">
-                        <p class="text-xs text-rose-700 dark:text-rose-400">Tidak tersedia</p>
-                        <p class="mt-1 text-xl font-semibold tabular-nums text-rose-700 dark:text-rose-400">{{ unavailableCourts }}</p>
+                        <p class="text-xs text-sky-700 dark:text-sky-400">Incoming</p>
+                        <p class="mt-1 text-xl font-semibold tabular-nums text-sky-700 dark:text-sky-400">{{ incomingCourts }}</p>
                     </div>
                 </div>
             </div>
@@ -210,7 +212,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                             <div class="hidden items-center gap-3 text-xs sm:flex">
                                 <span class="text-emerald-600">{{ group.inUse }} digunakan</span>
                                 <span class="text-muted-foreground">{{ group.available }} tersedia</span>
-                                <span class="text-rose-600">{{ group.unavailable }} tidak tersedia</span>
+                                <span class="text-sky-600">{{ group.incoming }} incoming</span>
                                 <span v-if="group.sportWideScans" class="text-sky-600">{{ group.sportWideScans }} scan perangkat umum</span>
                             </div>
                             <span class="text-xs font-medium text-muted-foreground sm:hidden">{{ group.inUse }} digunakan</span>
@@ -221,7 +223,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                         <div class="mb-3 flex flex-wrap items-center gap-3 text-xs sm:hidden">
                             <span class="text-emerald-600">{{ group.inUse }} digunakan</span>
                             <span class="text-muted-foreground">{{ group.available }} tersedia</span>
-                            <span class="text-rose-600">{{ group.unavailable }} tidak tersedia</span>
+                            <span class="text-sky-600">{{ group.incoming }} incoming</span>
                         </div>
                         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                             <article v-for="unit in group.units" :key="unit.id" class="flex min-h-32 flex-col justify-between rounded-xl border bg-card p-4 transition-colors" :class="unitStatusClass(unit)">
