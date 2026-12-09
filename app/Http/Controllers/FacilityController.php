@@ -256,7 +256,7 @@ class FacilityController extends Controller
         abort_if(
             $sport->units()->exists() || $sport->packages()->exists(),
             422,
-            'Olahraga tidak dapat dihapus karena masih memiliki lapangan atau paket.',
+            'Olahraga tidak dapat dihapus karena masih memiliki unit atau paket.',
         );
 
         $sport->delete();
