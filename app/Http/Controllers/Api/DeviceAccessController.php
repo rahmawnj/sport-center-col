@@ -147,7 +147,7 @@ class DeviceAccessController extends Controller
                 ->where('transactionable_type', 'walk_in')
                 ->first();
             $session = $transaction
-                ? FacilityUsageSession::query()->with(['sport:id,name', 'court:id,name'])
+                ? FacilityUsageSession::query()->with(['sport:id,name', 'unit:id,name'])
                     ->where('transaction_id', $transaction->id)->first()
                 : null;
 
@@ -190,7 +190,7 @@ class DeviceAccessController extends Controller
                     'transaction_id' => $transaction->id,
                     'session_id' => $session->id,
                     'sport' => $session->sport?->name,
-                    'venue' => $session->venue?->name,
+                    'venue' => $session->unit?->name,
                     // Keep ISO timestamps for integrations that need machine-readable values.
                     'start_time' => $session->start_time?->toISOString(),
                     'end_time' => $session->end_time?->toISOString(),
@@ -438,7 +438,7 @@ class DeviceAccessController extends Controller
     private function findDevice(string $identifier): ?Device
     {
         return Device::query()
-            ->with('court:id,sport_id')
+            ->with('unit:id,sport_id')
             ->where('device_code', $identifier)
             ->when(ctype_digit($identifier), fn ($query) => $query->orWhere('id', (int) $identifier))
             ->first();
@@ -448,7 +448,7 @@ class DeviceAccessController extends Controller
     {
         // Membership mengikuti sport, bukan device tertentu. Sport dapat berasal
         // langsung dari device atau dari court tempat device dipasang.
-        $deviceSportId = $device->sport_id ?: $device->venue?->sport_id;
+        $deviceSportId = $device->sport_id ?: $device->unit?->sport_id;
 
         if (! $deviceSportId) {
             return null;
