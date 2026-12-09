@@ -33,7 +33,7 @@ class DashboardController extends Controller
 
         $summary = [
             'transaction_count' => (clone $successfulTransactions)->count(),
-            'reunit' => (float) (clone $successfulTransactions)->sum('total_amount'),
+            'revenue' => (float) (clone $successfulTransactions)->sum('total_amount'),
             'average_transaction' => (float) ((clone $successfulTransactions)->avg('total_amount') ?? 0),
         ];
 
@@ -45,7 +45,7 @@ class DashboardController extends Controller
         ];
 
         $categoryAggregates = (clone $successfulTransactions)
-            ->selectRaw("COALESCE(NULLIF(transactionable_type, ''), 'other') as type, COUNT(*) as transaction_count, SUM(total_amount) as reunit")
+            ->selectRaw("COALESCE(NULLIF(transactionable_type, ''), 'other') as type, COUNT(*) as transaction_count, SUM(total_amount) as revenue")
             ->groupBy('type')
             ->get()
             ->keyBy('type');
@@ -57,12 +57,12 @@ class DashboardController extends Controller
                 'type' => $type,
                 'label' => $label,
                 'transaction_count' => (int) ($row?->transaction_count ?? 0),
-                'reunit' => (float) ($row?->reunit ?? 0),
+                'revenue' => (float) ($row?->revenue ?? 0),
             ];
         })->values();
 
         $dailyRows = (clone $successfulTransactions)
-            ->selectRaw('DATE(created_at) as date, COUNT(*) as transaction_count, SUM(total_amount) as reunit')
+            ->selectRaw('DATE(created_at) as date, COUNT(*) as transaction_count, SUM(total_amount) as revenue')
             ->groupByRaw('DATE(created_at)')
             ->orderByDesc('date')
             ->limit(31)
@@ -71,14 +71,14 @@ class DashboardController extends Controller
             ->map(fn ($row) => [
                 'date' => (string) $row->date,
                 'transaction_count' => (int) $row->transaction_count,
-                'reunit' => (float) $row->reunit,
+                'revenue' => (float) $row->revenue,
             ])
             ->values();
 
         $paymentMethods = (clone $successfulTransactions)
-            ->selectRaw("COALESCE(NULLIF(payment_method, ''), 'other') as method, COUNT(*) as transaction_count, SUM(total_amount) as reunit")
+            ->selectRaw("COALESCE(NULLIF(payment_method, ''), 'other') as method, COUNT(*) as transaction_count, SUM(total_amount) as revenue")
             ->groupBy('method')
-            ->orderByDesc('reunit')
+            ->orderByDesc('revenue')
             ->get()
             ->map(fn ($row) => [
                 'method' => $row->method,
@@ -89,7 +89,7 @@ class DashboardController extends Controller
                     default => 'Lainnya',
                 },
                 'transaction_count' => (int) $row->transaction_count,
-                'reunit' => (float) $row->reunit,
+                'revenue' => (float) $row->revenue,
             ])
             ->values();
 
