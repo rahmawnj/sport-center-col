@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Activity, CalendarDays, CheckCircle2, Clock3, MapPin, Receipt, RefreshCw } from '@lucide/vue';
+import { CalendarDays, CheckCircle2, Clock3, MapPin, Receipt, RefreshCw } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 type Court = {
-    id: number; name: string; sport: string | null; sport_id: number | null; status: string; scan_count: number; successful_scan_count: number;
+    id: number; name: string; sport: string | null; sport_id: number | null; status: string;
     in_use: boolean; current: { type: string; state: string; customer: string; start_time: string; end_time: string } | null;
     upcoming: { type: string; customer: string; start_time: string; end_time: string; status: string } | null;
 };
@@ -21,7 +21,6 @@ type ClassItem = {
 const props = defineProps<{
     generatedAt: string;
     courtMonitor: Court[];
-    sportWideScanCounts: Record<string, number>;
     bookings: Booking[];
     todaysClasses: ClassItem[];
     recentTransactions: TransactionItem[];
@@ -75,7 +74,6 @@ const filteredUnitsBySport = computed(() => {
         inUse: units.filter(unit => unit.in_use).length,
         available: units.filter(unit => unit.status === 'available' && !unit.in_use).length,
         unavailable: units.filter(unit => !unit.in_use && unit.status !== 'available').length,
-        sportWideScans: units[0]?.sport_id ? (props.sportWideScanCounts[String(units[0].sport_id)] ?? 0) : 0,
     })).sort((a, b) => a.sport.localeCompare(b.sport, 'id'));
 });
 const unitStatusLabel = (unit: Court) => unit.in_use ? 'Sedang digunakan' : unit.status === 'available' ? 'Tersedia' : 'Tidak tersedia';
@@ -106,7 +104,7 @@ function refresh() {
     if (refreshing.value) return;
     refreshing.value = true;
     router.reload({
-        only: ['generatedAt', 'courtMonitor', 'sportWideScanCounts', 'bookings', 'todaysClasses', 'recentTransactions'],
+        only: ['generatedAt', 'courtMonitor', 'bookings', 'todaysClasses', 'recentTransactions'],
         onFinish: () => { refreshing.value = false; },
     });
 }
@@ -231,8 +229,6 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                                     <div class="min-w-0">
                                         <p class="font-semibold leading-snug">{{ unit.name }}</p>
                                         <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                                            <span class="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 font-medium"><Activity class="size-3" /> {{ unit.scan_count }} scan hari ini</span>
-                                            <span>{{ unit.successful_scan_count }} berhasil</span>
                                         </div>
                                     </div>
                                     <span class="shrink-0 rounded-full bg-background/80 px-2 py-1 text-[11px] font-semibold">{{ unitStatusLabel(unit) }}</span>
