@@ -243,27 +243,87 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
             </article>
         </section>
 
-        <section class="rounded-2xl border bg-card p-5 shadow-sm">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div><h2 class="font-semibold">Grafik pemasukan harian</h2><p class="text-xs text-muted-foreground">Pergerakan pemasukan dan jumlah transaksi lunas · maksimal 31 tanggal terbaru pada periode ini.</p></div>
-                <div class="flex gap-4 text-xs text-muted-foreground"><span class="inline-flex items-center gap-1.5"><i class="size-2.5 rounded-sm bg-primary"></i>Pemasukan</span><span class="inline-flex items-center gap-1.5"><i class="size-2.5 rounded-sm bg-emerald-500"></i>Jumlah transaksi</span></div>
-            </div>
-            <div v-if="dailyRows.length" class="mt-6 overflow-x-auto">
-                <div class="flex min-w-max items-end gap-3 border-b pb-3" style="height: 230px">
-                    <div v-for="row in dailyRows" :key="row.date" class="group flex h-full w-12 flex-col items-center justify-end gap-2">
-                        <div class="relative flex h-[178px] w-full items-end justify-center gap-1">
-                            <div class="w-5 rounded-t-md bg-primary/85 transition-all group-hover:bg-primary" :style="{ height: Math.max(3, row.revenue / maxRevenue * 170) + 'px' }" :title="formatIDR(row.revenue)"></div>
-                            <div class="w-2 rounded-t-md bg-emerald-500/80" :style="{ height: Math.max(3, row.transaction_count / maxCount * 170) + 'px' }" :title="row.transaction_count + ' transaksi'"></div>
+        <section class="grid gap-4 xl:grid-cols-2">
+            <article class="min-w-0 rounded-2xl border bg-card p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="font-semibold">Jumlah transaksi</h2>
+                        <p class="mt-1 text-xs text-muted-foreground">Total transaksi lunas per hari.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                        <i class="size-2 rounded-sm bg-primary"></i> Transaksi
+                    </span>
+                </div>
+                <div v-if="dailyRows.length" class="mt-5 overflow-x-auto">
+                    <div class="flex min-w-max items-end gap-3 border-b pb-3" style="height: 230px">
+                        <div v-for="row in dailyRows" :key="row.date" class="group flex h-full w-12 flex-col items-center justify-end gap-2">
+                            <div class="flex h-[178px] w-full items-end justify-center">
+                                <div class="w-7 rounded-t-md bg-primary/85 transition-colors group-hover:bg-primary"
+                                    :style="{ height: Math.max(3, row.transaction_count / maxCount * 170) + 'px' }"
+                                    :title="row.transaction_count + ' transaksi'"></div>
+                            </div>
+                            <span class="text-[10px] text-muted-foreground">{{ formatDate(row.date).split(' ').slice(0, 2).join(' ') }}</span>
                         </div>
-                        <span class="text-[10px] text-muted-foreground">{{ formatDate(row.date).split(' ').slice(0, 2).join(' ') }}</span>
                     </div>
                 </div>
-            </div>
-            <div v-else class="py-12 text-center text-sm text-muted-foreground"><Activity class="mx-auto mb-2 size-8 opacity-40" />Belum ada pemasukan pada periode ini.</div>
-            <div v-if="dailyRows.length" class="mt-4 grid gap-2 sm:grid-cols-2">
-                <div class="rounded-xl bg-muted/40 p-3"><p class="text-xs text-muted-foreground">Pemasukan tertinggi per hari</p><p class="mt-1 font-semibold">{{ formatIDR(Math.max(...dailyRows.map(row => row.revenue))) }}</p></div>
-                <div class="rounded-xl bg-muted/40 p-3"><p class="text-xs text-muted-foreground">Transaksi terbanyak per hari</p><p class="mt-1 font-semibold">{{ Math.max(...dailyRows.map(row => row.transaction_count)) }} transaksi</p></div>
-            </div>
+                <div v-else class="py-12 text-center text-sm text-muted-foreground">
+                    <Receipt class="mx-auto mb-2 size-8 opacity-40" />Belum ada transaksi pada periode ini.
+                </div>
+                <div v-if="dailyRows.length" class="mt-4 rounded-xl bg-muted/40 p-3">
+                    <p class="text-xs text-muted-foreground">Transaksi terbanyak dalam satu hari</p>
+                    <p class="mt-1 font-semibold">{{ Math.max(...dailyRows.map(row => row.transaction_count)) }} transaksi</p>
+                </div>
+            </article>
+
+            <article class="min-w-0 rounded-2xl border bg-card p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="font-semibold">Pemasukan</h2>
+                        <p class="mt-1 text-xs text-muted-foreground">Pergerakan nominal pemasukan per hari.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600">
+                        <i class="size-2 rounded-full bg-emerald-500"></i> Rupiah
+                    </span>
+                </div>
+                <div v-if="dailyRows.length" class="mt-5 overflow-x-auto">
+                    <div class="min-w-[560px]">
+                        <div class="relative h-[178px] border-b">
+                            <div class="absolute inset-x-0 top-0 border-t border-dashed"></div>
+                            <div class="absolute inset-x-0 top-1/2 border-t border-dashed"></div>
+                            <svg viewBox="0 0 900 178" preserveAspectRatio="none" class="h-full w-full overflow-visible">
+                                <polyline
+                                    :points="dailyRows.map((row, index) => {
+                                        const x = dailyRows.length === 1 ? 450 : 24 + index * (852 / (dailyRows.length - 1));
+                                        const y = 158 - (row.revenue / maxRevenue) * 140;
+                                        return x + ',' + y;
+                                    }).join(' ')"
+                                    fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                                    class="text-emerald-500"
+                                />
+                                <circle v-for="(row, index) in dailyRows" :key="row.date"
+                                    :cx="dailyRows.length === 1 ? 450 : 24 + index * (852 / (dailyRows.length - 1))"
+                                    :cy="158 - (row.revenue / maxRevenue) * 140"
+                                    r="4" fill="currentColor" stroke="var(--card)" stroke-width="2"
+                                    class="text-emerald-500">
+                                    <title>{{ formatDate(row.date) }}: {{ formatIDR(row.revenue) }}</title>
+                                </circle>
+                            </svg>
+                        </div>
+                        <div class="mt-3 flex justify-between gap-2">
+                            <span v-for="row in dailyRows" :key="row.date" class="min-w-0 text-[10px] text-muted-foreground">
+                                {{ formatDate(row.date).split(' ').slice(0, 2).join(' ') }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="py-12 text-center text-sm text-muted-foreground">
+                    <CircleDollarSign class="mx-auto mb-2 size-8 opacity-40" />Belum ada pemasukan pada periode ini.
+                </div>
+                <div v-if="dailyRows.length" class="mt-4 rounded-xl bg-muted/40 p-3">
+                    <p class="text-xs text-muted-foreground">Pemasukan tertinggi dalam satu hari</p>
+                    <p class="mt-1 font-semibold">{{ formatIDR(Math.max(...dailyRows.map(row => row.revenue))) }}</p>
+                </div>
+            </article>
         </section>
 
         <section class="space-y-3">
