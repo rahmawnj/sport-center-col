@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
@@ -96,16 +96,6 @@ const props = defineProps<{
 }>();
 
 const featuredSports = computed(() => props.sports);
-const openMembershipCheckout = (item: MembershipPackage) => {
-    const params = new URLSearchParams({
-        package_id: String(item.id),
-        payment_method: 'qris',
-    });
-
-    router.get(`/membership/register?${params.toString()}`);
-};
-
-
 const trainerSlider = ref<HTMLElement | null>(null);
 const activeTrainerIndex = ref(0);
 let trainerAutoSlide: ReturnType<typeof setInterval> | null = null;
@@ -473,9 +463,9 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             </div>
                             <div class="mt-auto pt-6">
                                 <div class="mb-4 flex items-center gap-2 text-xs font-medium text-slate-500"><i class="fa-solid fa-shield-heart text-[#789900]"></i> Aktivasi dan status dapat dipantau dari akun member</div>
-                                <button type="button" @click="openMembershipCheckout(item)" class="membership-buy-cta inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#a4da01] px-5 py-4 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
+                                <Link :href="`/membership/register?package_id=${item.id}&payment_method=qris`" class="membership-buy-cta inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#a4da01] px-5 py-4 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
                                     Beli Membership <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
-                                </button>
+                                </Link>
                             </div>
                         </div>
                     </article>
