@@ -48,7 +48,7 @@ class FacilityUsageSession extends Model
 
     public function court(): BelongsTo
     {
-        return $this->belongsTo(Venue::class, 'unit_id');
+        return $this->belongsTo(Unit::class, 'unit_id');
     }
 
     public function device(): BelongsTo
