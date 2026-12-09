@@ -5,7 +5,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Unit = { id: number; name: string; price_adjustment: number };
 type PricingRule = { day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; min_duration_minutes: number };
-type Sport = { id: number; name: string; slug: string; venues: Unit[]; has_pricing: boolean; pricing_rules: PricingRule[] };
+type Sport = { id: number; name: string; slug: string; units: Unit[]; has_pricing: boolean; pricing_rules: PricingRule[] };
 type Quote = {
     server_now: string;
     start_time: string;
@@ -13,7 +13,7 @@ type Quote = {
     total: number;
     min_duration_minutes: number;
     breakdown: { label: string; minutes?: number; amount: number }[];
-    venues: (Unit & { is_available: boolean })[];
+    units: (Unit & { is_available: boolean })[];
     requires_unit: boolean;
     bookings?: { start_time: string; end_time: string; status: string }[];
 };
@@ -97,7 +97,7 @@ let quoteRequest = 0;
 
 const form = useForm({
     sport_id: sport.value?.id ?? null,
-    venue_id: null as number | null,
+    unit_id: null as number | null,
     duration_minutes: duration.value,
     start_mode: 'now' as 'now' | 'scheduled',
     scheduled_start_time: null as string | null,
@@ -108,9 +108,9 @@ const form = useForm({
     terms_accepted: false,
 });
 
-const availableUnits = computed(() => quote.value?.venues.filter((unit) => unit.is_available) ?? []);
-const selectedUnit = computed(() => quote.value?.venues.find((unit) => unit.id === selectedUnitId.value) ?? null);
-const selectedUnitInfo = computed(() => sport.value?.venues.find((unit) => unit.id === selectedUnitId.value) ?? selectedUnit.value ?? null);
+const availableUnits = computed(() => quote.value?.units.filter((unit) => unit.is_available) ?? []);
+const selectedUnit = computed(() => quote.value?.units.find((unit) => unit.id === selectedUnitId.value) ?? null);
+const selectedUnitInfo = computed(() => sport.value?.units.find((unit) => unit.id === selectedUnitId.value) ?? selectedUnit.value ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedUnitInfo.value?.price_adjustment ?? 0)) : 0);
 const bookingSchedule = computed(() => props.todayBookings ?? []);
 const timeLabel = (value: string) => {
@@ -181,7 +181,7 @@ async function checkPrice() {
             start_mode: startMode.value,
         });
         if (startMode.value === 'scheduled' && scheduledStartTime.value) params.set('scheduled_start_time', scheduledStartTime.value);
-        if (selectedUnitId.value !== null) params.set('venue_id', String(selectedUnitId.value));
+        if (selectedUnitId.value !== null) params.set('unit_id', String(selectedUnitId.value));
         const response = await fetch('/walk-in/availability?' + params.toString(), {
             headers: { Accept: 'application/json' },
         });
@@ -195,10 +195,10 @@ async function checkPrice() {
             serverClock.value = { serverMs: new Date(data.server_now).getTime(), clientMs: Date.now() };
         }
         quote.value = data;
-        selectedUnitId.value = data.venues?.some((unit: Quote['venues'][number]) => unit.id === previousUnitId)
+        selectedUnitId.value = data.units?.some((unit: Quote['units'][number]) => unit.id === previousUnitId)
             ? previousUnitId
             : null;
-        if (data.requires_unit && !data.venues.some((unit: Quote['venues'][number]) => unit.is_available)) {
+        if (data.requires_unit && !data.units.some((unit: Quote['units'][number]) => unit.is_available)) {
             quoteError.value = 'Tidak ada lapangan yang tersedia pada rentang waktu tersebut.';
         }
     } catch (error) {
@@ -214,7 +214,7 @@ async function checkPrice() {
 function submit() {
     if (!canSubmit.value || !sport.value) return;
     form.sport_id = sport.value.id;
-    form.venue_id = selectedUnit.value?.id ?? null;
+    form.unit_id = selectedUnit.value?.id ?? null;
     form.duration_minutes = duration.value;
     form.start_mode = startMode.value;
     form.scheduled_start_time = startMode.value === 'scheduled' ? scheduledStartTime.value : null;
@@ -272,10 +272,10 @@ function durationLabel(value: number) {
                             <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada fasilitas yang membuka layanan Walk-in.</p>
                         </div>
 
-                        <div v-if="!isFormStep && sport && sport.venues.length > 0" class="border-t border-slate-100 pt-5">
+                        <div v-if="!isFormStep && sport && sport.units.length > 0" class="border-t border-slate-100 pt-5">
                             <h2 class="text-lg font-extrabold">2. Pilih unit</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                                <button v-for="unit in sport.venues" :key="unit.id" type="button"
+                                <button v-for="unit in sport.units" :key="unit.id" type="button"
                                     class="rounded-xl border p-4 text-left transition"
                                     :class="selectedUnitId === unit.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200 hover:border-slate-300'"
                                     @click="selectedUnitId = unit.id">
