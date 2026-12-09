@@ -148,9 +148,10 @@ class DashboardController extends Controller
             ->orderBy('name')
             ->get()
             ->map(function (Unit $unit) use ($selectedBookings, $nowTime) {
-                $current = $selectedBookings->first(fn (Booking $booking) => $booking->unit_id === $unit->id
-                    && substr((string) $booking->start_time, 0, 5) <= $nowTime
+                $unitBookings = $selectedBookings->where('unit_id', $unit->id);
+                $current = $unitBookings->first(fn (Booking $booking) => substr((string) $booking->start_time, 0, 5) <= $nowTime
                     && substr((string) $booking->end_time, 0, 5) > $nowTime);
+                $upcoming = $unitBookings->first(fn (Booking $booking) => substr((string) $booking->start_time, 0, 5) > $nowTime);
 
                 return [
                     'id' => $unit->id,
@@ -162,6 +163,12 @@ class DashboardController extends Controller
                         'customer' => $current->user?->name ?? $current->guest_name ?? 'Umum',
                         'start_time' => substr((string) $current->start_time, 0, 5),
                         'end_time' => substr((string) $current->end_time, 0, 5),
+                    ] : null,
+                    'upcoming' => $upcoming ? [
+                        'customer' => $upcoming->user?->name ?? $upcoming->guest_name ?? 'Umum',
+                        'start_time' => substr((string) $upcoming->start_time, 0, 5),
+                        'end_time' => substr((string) $upcoming->end_time, 0, 5),
+                        'status' => $upcoming->status,
                     ] : null,
                 ];
             })
