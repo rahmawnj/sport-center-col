@@ -32,6 +32,15 @@ const usedCourts = computed(() => props.courtMonitor.filter(item => item.in_use)
 const availableCourts = computed(() => props.courtMonitor.filter(item => item.status === 'available' && !item.in_use).length);
 const unavailableCourts = computed(() => props.courtMonitor.filter(item => !item.in_use && item.status !== 'available').length);
 const selectedUnitStatus = ref<'all' | 'in_use' | 'available' | 'unavailable'>('all');
+const expandedSports = ref<string[]>([]);
+function toggleSport(sport: string) {
+    expandedSports.value = expandedSports.value.includes(sport)
+        ? expandedSports.value.filter(item => item !== sport)
+        : [...expandedSports.value, sport];
+}
+function isSportExpanded(sport: string) {
+    return expandedSports.value.includes(sport);
+}
 const unitStatusOptions: { value: 'all' | 'in_use' | 'available' | 'unavailable'; label: string }[] = [
     { value: 'all', label: 'Semua unit' },
     { value: 'in_use', label: 'Sedang digunakan' },
@@ -188,44 +197,58 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             </div>
 
             <div v-if="filteredUnitsBySport.length" class="mt-5 space-y-7">
-                <section v-for="group in filteredUnitsBySport" :key="group.sport" class="space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h3 class="font-semibold">{{ group.sport }}</h3>
-                            <p class="mt-0.5 text-xs text-muted-foreground">{{ group.units.length }} unit dipantau</p>
+                <section v-for="group in filteredUnitsBySport" :key="group.sport" class="overflow-hidden rounded-xl border">
+                    <button type="button" class="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/50" :aria-expanded="isSportExpanded(group.sport)" @click="toggleSport(group.sport)">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">{{ group.units.length }}</span>
+                            <div class="min-w-0">
+                                <h3 class="truncate font-semibold">{{ group.sport }}</h3>
+                                <p class="mt-0.5 text-xs text-muted-foreground">{{ group.units.length }} unit dipantau</p>
+                            </div>
                         </div>
-                        <div class="flex flex-wrap items-center gap-3 text-xs">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="hidden items-center gap-3 text-xs sm:flex">
+                                <span class="text-emerald-600">{{ group.inUse }} digunakan</span>
+                                <span class="text-muted-foreground">{{ group.available }} tersedia</span>
+                                <span class="text-rose-600">{{ group.unavailable }} tidak tersedia</span>
+                            </div>
+                            <span class="text-xs font-medium text-muted-foreground sm:hidden">{{ group.inUse }} digunakan</span>
+                            <span class="text-muted-foreground">{{ isSportExpanded(group.sport) ? '−' : '+' }}</span>
+                        </div>
+                    </button>
+                    <div v-if="isSportExpanded(group.sport)" class="border-t bg-muted/20 p-3 sm:p-4">
+                        <div class="mb-3 flex flex-wrap items-center gap-3 text-xs sm:hidden">
                             <span class="text-emerald-600">{{ group.inUse }} digunakan</span>
                             <span class="text-muted-foreground">{{ group.available }} tersedia</span>
                             <span class="text-rose-600">{{ group.unavailable }} tidak tersedia</span>
                         </div>
-                    </div>
-                    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                        <article v-for="unit in group.units" :key="unit.id" class="flex min-h-32 flex-col justify-between rounded-xl border p-4 transition-colors" :class="unitStatusClass(unit)">
-                            <div class="flex items-start justify-between gap-2">
-                                <p class="font-semibold leading-snug">{{ unit.name }}</p>
-                                <span class="shrink-0 rounded-full bg-background/80 px-2 py-1 text-[11px] font-semibold">{{ unitStatusLabel(unit) }}</span>
-                            </div>
-                            <div v-if="unit.current" class="mt-4 border-t border-current/10 pt-3">
-                                <p class="text-[11px] font-semibold uppercase tracking-wide opacity-70">Sedang digunakan</p>
-                                <p class="mt-1 truncate text-sm font-medium">{{ unit.current.customer }}</p>
-                                <p class="mt-1 font-mono text-xs opacity-75">{{ unit.current.start_time }}–{{ unit.current.end_time }}</p>
-                            </div>
-                            <div v-else-if="unit.status === 'available'" class="mt-4 border-t border-current/10 pt-3">
-                                <p class="text-xs opacity-70">Siap digunakan</p>
-                            </div>
-                            <div v-else class="mt-4 border-t border-current/10 pt-3">
-                                <p class="text-xs opacity-75">Perlu pemeriksaan / tidak dapat digunakan</p>
-                            </div>
-                            <div v-if="unit.upcoming" class="mt-3 rounded-lg border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">Booking berikutnya hari ini</p>
-                                    <span class="text-[10px] font-medium text-sky-700 dark:text-sky-400">{{ statusLabel(unit.upcoming.status) }}</span>
+                        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                            <article v-for="unit in group.units" :key="unit.id" class="flex min-h-32 flex-col justify-between rounded-xl border bg-card p-4 transition-colors" :class="unitStatusClass(unit)">
+                                <div class="flex items-start justify-between gap-2">
+                                    <p class="font-semibold leading-snug">{{ unit.name }}</p>
+                                    <span class="shrink-0 rounded-full bg-background/80 px-2 py-1 text-[11px] font-semibold">{{ unitStatusLabel(unit) }}</span>
                                 </div>
-                                <p class="mt-1 truncate text-sm font-medium">{{ unit.upcoming.customer }}</p>
-                                <p class="mt-1 font-mono text-xs text-sky-700 dark:text-sky-400">{{ unit.upcoming.start_time }}–{{ unit.upcoming.end_time }}</p>
-                            </div>
-                        </article>
+                                <div v-if="unit.current" class="mt-4 border-t border-current/10 pt-3">
+                                    <p class="text-[11px] font-semibold uppercase tracking-wide opacity-70">Sedang digunakan</p>
+                                    <p class="mt-1 truncate text-sm font-medium">{{ unit.current.customer }}</p>
+                                    <p class="mt-1 font-mono text-xs opacity-75">{{ unit.current.start_time }}–{{ unit.current.end_time }}</p>
+                                </div>
+                                <div v-else-if="unit.status === 'available'" class="mt-4 border-t border-current/10 pt-3">
+                                    <p class="text-xs opacity-70">Siap digunakan</p>
+                                </div>
+                                <div v-else class="mt-4 border-t border-current/10 pt-3">
+                                    <p class="text-xs opacity-75">Perlu pemeriksaan / tidak dapat digunakan</p>
+                                </div>
+                                <div v-if="unit.upcoming" class="mt-3 rounded-lg border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">Booking berikutnya hari ini</p>
+                                        <span class="text-[10px] font-medium text-sky-700 dark:text-sky-400">{{ statusLabel(unit.upcoming.status) }}</span>
+                                    </div>
+                                    <p class="mt-1 truncate text-sm font-medium">{{ unit.upcoming.customer }}</p>
+                                    <p class="mt-1 font-mono text-xs text-sky-700 dark:text-sky-400">{{ unit.upcoming.start_time }}–{{ unit.upcoming.end_time }}</p>
+                                </div>
+                            </article>
+                        </div>
                     </div>
                 </section>
             </div>
