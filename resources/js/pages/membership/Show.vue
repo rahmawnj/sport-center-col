@@ -36,7 +36,7 @@ const durationLabel = (days: number) => {
             <section class="relative overflow-hidden bg-[#001428]">
                 <div class="pointer-events-none absolute -right-32 -top-56 h-[620px] w-[620px] rounded-full border border-[#a4da01]/20 shadow-[0_0_0_70px_rgba(164,218,1,.035),0_0_0_140px_rgba(164,218,1,.025)]"></div>
                 <div class="relative mx-auto max-w-7xl px-5 py-16 sm:py-20 lg:px-8 lg:py-24">
-                    <Link href="/membership" class="inline-flex items-center gap-2 text-sm font-bold text-slate-300 transition hover:text-[#b7e934]">
+                    <Link href="/#membership" class="inline-flex items-center gap-2 text-sm font-bold text-slate-300 transition hover:text-[#b7e934]">
                         <i class="fa-solid fa-arrow-left"></i> Semua paket membership
                     </Link>
                     <div class="mt-12 grid items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
@@ -64,8 +64,8 @@ const durationLabel = (days: number) => {
                                 <li class="flex gap-3"><i class="fa-solid fa-circle-check mt-1 text-[#b7e934]"></i><span>Periode membership mengikuti durasi paket dan jadwal aktivasi.</span></li>
                                 <li class="flex gap-3"><i class="fa-solid fa-circle-check mt-1 text-[#b7e934]"></i><span>Status pembelian dan pembayaran dapat dipantau dari akun member.</span></li>
                             </ul>
-                            <Link href="/membership#pilih-paket" class="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#a4da01] px-6 py-4 font-extrabold text-[#001428] transition hover:-translate-y-0.5 hover:bg-[#b8ec24]">
-                                Lihat pilihan & beli paket <i class="fa-solid fa-arrow-right"></i>
+                            <Link  :href="`/membership/register?package_id=${package.id}&payment_method=qris`" class="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#a4da01] px-6 py-4 font-extrabold text-[#001428] transition hover:-translate-y-0.5 hover:bg-[#b8ec24]">
+                                Lanjutkan pendaftaran <i class="fa-solid fa-arrow-right"></i>
                             </Link>
                         </div>
                     </div>
@@ -76,9 +76,9 @@ const durationLabel = (days: number) => {
                     <div>
                         <p class="text-xs font-black uppercase tracking-[.18em] text-[#789900]">Mulai perjalananmu</p>
                         <h2 class="mt-2 text-2xl font-black">Siap lebih konsisten berolahraga?</h2>
-                        <p class="mt-2 text-sm text-slate-500">Kembali ke daftar membership untuk membandingkan paket lainnya.</p>
+                        <p class="mt-2 text-sm text-slate-500">Paket sudah sesuai? Lanjutkan ke formulir pendaftaran untuk membuat akun dan checkout.</p>
                     </div>
-                    <Link href="/membership" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#001428] px-6 py-3.5 font-bold text-white transition hover:bg-[#18334c]">Semua paket <i class="fa-solid fa-arrow-right"></i></Link>
+                    <Link href="/membership" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#001428] px-6 py-3.5 font-bold text-white transition hover:bg-[#18334c]">Daftar membership <i class="fa-solid fa-arrow-right"></i></Link>
                 </div>
             </section>
         </main>
