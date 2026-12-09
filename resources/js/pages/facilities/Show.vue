@@ -37,6 +37,7 @@ type Device = {
     type: string | null;
     device_code: string | null;
     mqtt_topic: string | null;
+    connection_type: 'api' | 'mqtt';
     venue_id: number | null;
     unit_name: string | null;
     status: DeviceStatus;
@@ -652,7 +653,7 @@ function removeUnit(unit: Unit) {
 const showDeviceForm = ref(false);
 const editingDevice = ref<Device | null>(null);
 const deviceFormKey = ref(0);
-const deviceForm = ref({ status: 'active', venue_id: 'none' });
+const deviceForm = ref({ status: 'active', venue_id: 'none', connection_type: 'api' as 'api' | 'mqtt' });
 const deviceUnitOptions = computed(() => [
     { value: 'none', label: 'Seluruh olahraga (tanpa unit)' },
     ...props.sport.venues.map((unit) => ({
@@ -664,6 +665,10 @@ const deviceStatusOptions = [
     { value: 'active', label: 'Aktif' },
     { value: 'maintenance', label: 'Perawatan' },
     { value: 'inactive', label: 'Tidak aktif' },
+];
+const deviceConnectionOptions = [
+    { value: 'api', label: 'API' },
+    { value: 'mqtt', label: 'MQTT' },
 ];
 const deviceStatusMeta: Record<
     DeviceStatus,
@@ -697,7 +702,7 @@ const deviceFormMethod = computed(() => (editingDevice.value ? 'put' : 'post'));
 
 function openDeviceCreate() {
     editingDevice.value = null;
-    deviceForm.value = { status: 'active', venue_id: 'none' };
+    deviceForm.value = { status: 'active', venue_id: 'none', connection_type: 'api' };
     deviceFormKey.value++;
     showDeviceForm.value = true;
 }
@@ -707,6 +712,7 @@ function openDeviceEdit(device: Device) {
     deviceForm.value = {
         status: device.status,
         venue_id: device.venue_id ? String(device.venue_id) : 'none',
+        connection_type: device.connection_type ?? (device.mqtt_topic ? 'mqtt' : 'api'),
     };
     deviceFormKey.value++;
     showDeviceForm.value = true;
@@ -1366,8 +1372,11 @@ function promoRange(rule: PricingRule) {
                                     <div class="truncate text-xs text-muted-foreground">
                                         {{ device.unit_name || 'Semua unit' }}
                                     </div>
+                                    <div class="truncate text-xs font-medium" :class="device.connection_type === 'mqtt' ? 'text-sky-600' : 'text-emerald-600'">
+                                        {{ device.connection_type === 'mqtt' ? 'MQTT' : 'API' }}
+                                    </div>
                                     <div
-                                        v-if="device.mqtt_topic"
+                                        v-if="device.connection_type === 'mqtt' && device.mqtt_topic"
                                         class="truncate font-mono text-xs text-sky-600"
                                     >
                                         {{ device.mqtt_topic }}
@@ -2055,22 +2064,33 @@ function promoRange(rule: PricingRule) {
                         </p>
                     </div>
                     <div class="grid gap-2">
-                        <Label for="device-mqtt-topic">MQTT topic</Label>
+                        <Label for="device-connection-type">Metode komunikasi</Label>
+                        <FormSelect
+                            id="device-connection-type"
+                            v-model="deviceForm.connection_type"
+                            name="connection_type"
+                            :options="deviceConnectionOptions"
+                        />
+                        <p v-if="errors.connection_type" class="text-xs text-destructive">
+                            {{ errors.connection_type }}
+                        </p>
+                        <p class="text-xs text-muted-foreground">
+                            API untuk integrasi melalui endpoint HTTP, atau MQTT untuk komunikasi melalui broker dan topic.
+                        </p>
+                    </div>
+                    <div v-if="deviceForm.connection_type === 'mqtt'" class="grid gap-2">
+                        <Label for="device-mqtt-topic">MQTT Topic</Label>
                         <Input
                             id="device-mqtt-topic"
                             name="mqtt_topic"
                             :default-value="editingDevice?.mqtt_topic ?? ''"
                             placeholder="sportcenter/PADEL-01/command"
                         />
-                        <p
-                            v-if="errors.mqtt_topic"
-                            class="text-xs text-destructive"
-                        >
+                        <p v-if="errors.mqtt_topic" class="text-xs text-destructive">
                             {{ errors.mqtt_topic }}
                         </p>
                         <p class="text-xs text-muted-foreground">
-                            Topic yang di-subscribe controller untuk perangkat
-                            ini.
+                            Topic yang digunakan controller untuk mengirim perintah ke perangkat.
                         </p>
                     </div>
                 </div>
