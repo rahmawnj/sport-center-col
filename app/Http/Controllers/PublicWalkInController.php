@@ -254,15 +254,15 @@ class PublicWalkInController extends Controller
 
         if ($hasCourts) {
             if (empty($data['unit_id'])) {
-                throw ValidationException::withMessages(['unit_id' => 'Pilih lapangan yang tersedia.']);
+                throw ValidationException::withMessages(['unit_id' => 'Pilih unit yang tersedia.']);
             }
 
             $court = $sport->units()->whereKey($data['unit_id'])->where('status', 'available')->first();
             if (! $court) {
-                throw ValidationException::withMessages(['unit_id' => 'Lapangan tidak tersedia untuk fasilitas ini.']);
+                throw ValidationException::withMessages(['unit_id' => 'Unit tidak tersedia untuk fasilitas ini.']);
             }
         } elseif (! empty($data['unit_id'])) {
-            throw ValidationException::withMessages(['unit_id' => 'Fasilitas ini tidak menggunakan pilihan lapangan.']);
+            throw ValidationException::withMessages(['unit_id' => 'Fasilitas ini tidak menggunakan pilihan unit.']);
         }
 
         $pricing = $this->calculatePrice($sport, $start, (int) $data['duration_minutes']);
@@ -271,7 +271,7 @@ class PublicWalkInController extends Controller
         $isCashier = ($data['source'] ?? null) === 'cashier' && $user?->role?->name === 'Superadmin';
         $session = DB::transaction(function () use ($request, $user, $data, $sport, $court, $start, $end, $pricing, $courtAdjustment, $total, $isCashier, $startMode) {
             if ($court && $this->courtHasConflict($sport, (int) $court->id, $start, $end, true)) {
-                throw ValidationException::withMessages(['unit_id' => 'Lapangan baru saja digunakan atau dibooking. Silakan pilih jadwal atau lapangan lain.']);
+                throw ValidationException::withMessages(['unit_id' => 'Unit baru saja digunakan atau dibooking. Silakan pilih jadwal atau unit lain.']);
             }
 
             $transaction = Transaction::query()->create([
@@ -294,7 +294,7 @@ class PublicWalkInController extends Controller
 
             $breakdown = $pricing['breakdown'];
             if ($courtAdjustment != 0.0) {
-                $breakdown[] = ['label' => 'Penyesuaian lapangan', 'amount' => $courtAdjustment];
+                $breakdown[] = ['label' => 'Penyesuaian unit', 'amount' => $courtAdjustment];
             }
 
             return FacilityUsageSession::query()->create([
