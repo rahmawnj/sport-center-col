@@ -178,9 +178,9 @@ Route::middleware(['auth'])->group(function () {
         Route::put('packages/{package}', [PackageController::class, 'update'])->name('packages.update');
         Route::delete('packages/{package}', [PackageController::class, 'destroy'])->name('packages.destroy');
 
-        Route::post('sports/{sport}/venues', [VenueController::class, 'store'])->name('venues.store');
-        Route::put('venues/{venue}', [VenueController::class, 'update'])->name('venues.update');
-        Route::delete('venues/{venue}', [VenueController::class, 'destroy'])->name('venues.destroy');
+        Route::post('sports/{sport}/units', [VenueController::class, 'store'])->name('units.store');
+        Route::put('units/{venue}', [VenueController::class, 'update'])->name('units.update');
+        Route::delete('units/{venue}', [VenueController::class, 'destroy'])->name('units.destroy');
 
         Route::post('sports/{sport}/devices', [DeviceController::class, 'store'])->name('devices.store');
         Route::put('devices/{device}', [DeviceController::class, 'update'])->name('devices.update');
