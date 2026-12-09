@@ -26,7 +26,7 @@ class PublicWalkInController extends Controller
             ->where('status', 'active')
             ->where('has_walk_in', true)
             ->with([
-                'venues' => fn ($query) => $query->where('status', 'available')->orderBy('name'),
+                'units' => fn ($query) => $query->where('status', 'available')->orderBy('name'),
                 'walkInPricingRules' => fn ($query) => $query->where('is_active', true)
                     ->orderByRaw("CASE pricing_type WHEN 'promo' THEN 1 WHEN 'regular' THEN 2 ELSE 3 END")
                     ->orderBy('start_time'),
@@ -37,7 +37,7 @@ class PublicWalkInController extends Controller
                 'id' => $sport->id,
                 'name' => $sport->name,
                 'slug' => $sport->slug,
-                'venues' => $sport->venues->map(fn ($court) => [
+                'units' => $sport->units->map(fn ($court) => [
                     'id' => $court->id,
                     'name' => $court->name,
                     'price_adjustment' => (float) $court->price_adjustment,
@@ -82,7 +82,7 @@ class PublicWalkInController extends Controller
         $requestedTable = trim((string) $request->query('table', ''));
 
         $initialCourt = $initialSport && ($requestedCourt !== '' || $requestedTable !== '')
-            ? collect($initialSport['venues'])->first(function (array $court) use ($requestedCourt, $requestedTable) {
+            ? collect($initialSport['units'])->first(function (array $court) use ($requestedCourt, $requestedTable) {
                 if ($requestedCourt !== '' && ctype_digit($requestedCourt) && $court['id'] === (int) $requestedCourt) {
                     return true;
                 }
@@ -110,7 +110,7 @@ class PublicWalkInController extends Controller
             'sports' => $sports,
             'serverNow' => now()->toIso8601String(),
             'todayBookings' => $initialCourt ? Booking::query()
-                ->where('venue_id', $initialCourt['id'])
+                ->where('unit_id', $initialCourt['id'])
                 ->whereDate('date', now()->toDateString())
                 ->whereNotIn('status', ['cancelled'])
                 ->orderBy('start_time')
@@ -143,22 +143,22 @@ class PublicWalkInController extends Controller
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:300'],
             'start_mode' => ['nullable', 'in:now,scheduled'],
             'scheduled_start_time' => ['nullable', 'date_format:H:i', 'required_if:start_mode,scheduled'],
-            'venue_id' => ['nullable', 'integer', 'exists:venues,id'],
+            'unit_id' => ['nullable', 'integer', 'exists:units,id'],
         ]);
 
-        $sport = Sport::query()->with('venues')->findOrFail($data['sport_id']);
+        $sport = Sport::query()->with('units')->findOrFail($data['sport_id']);
         abort_unless($sport->status === 'active' && $sport->has_walk_in, 422, 'Walk-in untuk fasilitas ini tidak tersedia.');
 
         $start = $this->resolveWalkInStart($data['start_mode'] ?? 'now', $data['scheduled_start_time'] ?? null);
 
         $pricing = $this->calculatePrice($sport, $start, (int) $data['duration_minutes']);
         $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
-        $courts = $sport->venues->where('status', 'available')->map(function ($court) use ($start, $end, $sport) {
+        $courts = $sport->units->where('status', 'available')->map(function ($court) use ($start, $end, $sport) {
             $courtId = (int) $court->id;
             $available = ! $this->courtHasConflict($sport, $courtId, $start, $end);
 
             $bookings = Booking::query()
-                ->where('venue_id', $courtId)
+                ->where('unit_id', $courtId)
                 ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
                 ->whereNotIn('status', ['cancelled'])
                 ->get(['date', 'start_time', 'end_time'])
@@ -170,7 +170,7 @@ class PublicWalkInController extends Controller
                 ]);
 
             $walkIns = FacilityUsageSession::query()
-                ->where('venue_id', $courtId)
+                ->where('unit_id', $courtId)
                 ->whereIn('status', ['pending', 'active'])
                 ->where('start_time', '<', $end)
                 ->where('end_time', '>', $start->copy()->startOfDay())
@@ -207,10 +207,10 @@ class PublicWalkInController extends Controller
             'total' => $pricing['total'],
             'breakdown' => $pricing['breakdown'],
             'min_duration_minutes' => $pricing['min_duration_minutes'],
-            'venues' => $courts,
+            'units' => $courts,
             'requires_unit' => $courts->isNotEmpty(),
-            'bookings' => ! empty($data['venue_id']) ? Booking::query()
-                ->where('venue_id', $data['venue_id'])
+            'bookings' => ! empty($data['unit_id']) ? Booking::query()
+                ->where('unit_id', $data['unit_id'])
                 ->whereDate('date', now()->toDateString())
                 ->whereNotIn('status', ['cancelled'])
                 ->orderBy('start_time')
@@ -228,7 +228,7 @@ class PublicWalkInController extends Controller
         $user = $request->user();
         $data = $request->validate([
             'sport_id' => ['required', 'integer', 'exists:sports,id'],
-            'venue_id' => ['nullable', 'integer', 'exists:venues,id'],
+            'unit_id' => ['nullable', 'integer', 'exists:units,id'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:300'],
             'start_mode' => ['nullable', 'in:now,scheduled'],
             'scheduled_start_time' => ['nullable', 'date_format:H:i', 'required_if:start_mode,scheduled'],
@@ -241,7 +241,7 @@ class PublicWalkInController extends Controller
             'payment_status' => ['nullable', 'in:paid,pending'],
         ]);
 
-        $sport = Sport::query()->with('venues')->findOrFail($data['sport_id']);
+        $sport = Sport::query()->with('units')->findOrFail($data['sport_id']);
         abort_unless($sport->status === 'active' && $sport->has_walk_in, 422, 'Walk-in untuk fasilitas ini tidak tersedia.');
 
         // Mode Now memakai waktu server. Jadwal pilihan pengguna hanya berlaku untuk hari ini.
@@ -249,20 +249,20 @@ class PublicWalkInController extends Controller
         $start = $this->resolveWalkInStart($startMode, $data['scheduled_start_time'] ?? null);
 
         $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
-        $hasCourts = $sport->venues()->where('status', 'available')->exists();
+        $hasCourts = $sport->units()->where('status', 'available')->exists();
         $court = null;
 
         if ($hasCourts) {
-            if (empty($data['venue_id'])) {
-                throw ValidationException::withMessages(['venue_id' => 'Pilih lapangan yang tersedia.']);
+            if (empty($data['unit_id'])) {
+                throw ValidationException::withMessages(['unit_id' => 'Pilih lapangan yang tersedia.']);
             }
 
-            $court = $sport->venues()->whereKey($data['venue_id'])->where('status', 'available')->first();
+            $court = $sport->units()->whereKey($data['unit_id'])->where('status', 'available')->first();
             if (! $court) {
-                throw ValidationException::withMessages(['venue_id' => 'Lapangan tidak tersedia untuk fasilitas ini.']);
+                throw ValidationException::withMessages(['unit_id' => 'Lapangan tidak tersedia untuk fasilitas ini.']);
             }
-        } elseif (! empty($data['venue_id'])) {
-            throw ValidationException::withMessages(['venue_id' => 'Fasilitas ini tidak menggunakan pilihan lapangan.']);
+        } elseif (! empty($data['unit_id'])) {
+            throw ValidationException::withMessages(['unit_id' => 'Fasilitas ini tidak menggunakan pilihan lapangan.']);
         }
 
         $pricing = $this->calculatePrice($sport, $start, (int) $data['duration_minutes']);
@@ -271,7 +271,7 @@ class PublicWalkInController extends Controller
         $isCashier = ($data['source'] ?? null) === 'cashier' && $user?->role?->name === 'Superadmin';
         $session = DB::transaction(function () use ($request, $user, $data, $sport, $court, $start, $end, $pricing, $courtAdjustment, $total, $isCashier, $startMode) {
             if ($court && $this->courtHasConflict($sport, (int) $court->id, $start, $end, true)) {
-                throw ValidationException::withMessages(['venue_id' => 'Lapangan baru saja digunakan atau dibooking. Silakan pilih jadwal atau lapangan lain.']);
+                throw ValidationException::withMessages(['unit_id' => 'Lapangan baru saja digunakan atau dibooking. Silakan pilih jadwal atau lapangan lain.']);
             }
 
             $transaction = Transaction::query()->create([
@@ -300,8 +300,8 @@ class PublicWalkInController extends Controller
             return FacilityUsageSession::query()->create([
                 'transaction_id' => $transaction->id,
                 'sport_id' => $sport->id,
-                'venue_id' => $court?->id,
-                'device_id' => $court ? Device::forVenue($court->id)?->id : null,
+                'unit_id' => $court?->id,
+                'device_id' => $court ? Device::forUnit($court->id)?->id : null,
                 'start_time' => $startMode === 'scheduled' ? $start : null,
                 'end_time' => $startMode === 'scheduled' ? $end : null,
                 'duration_minutes' => (int) $data['duration_minutes'],
@@ -686,7 +686,7 @@ class PublicWalkInController extends Controller
     private function courtHasConflict(Sport $sport, int $courtId, CarbonInterface $start, CarbonInterface $end, bool $lock = false): bool
     {
         $bookings = Booking::query()
-            ->where('venue_id', $courtId)
+            ->where('unit_id', $courtId)
             ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
             ->whereNotIn('status', ['cancelled'])
             ->when($lock, fn ($query) => $query->lockForUpdate())
@@ -711,7 +711,7 @@ class PublicWalkInController extends Controller
         $turnaround = max(0, (int) $sport->turnaround_minutes);
 
         return FacilityUsageSession::query()
-            ->where('venue_id', $courtId)
+            ->where('unit_id', $courtId)
             ->whereIn('status', ['pending', 'active'])
             ->where('start_time', '<', $end->copy()->addMinutes($turnaround))
             ->where('end_time', '>', $start->copy()->subMinutes($turnaround))
