@@ -33,6 +33,10 @@ class DeviceController extends Controller
         if ($request->input('venue_id') === 'none' || $request->input('venue_id') === '') {
             $request->merge(['venue_id' => null]);
         }
+
+        if ($request->input('connection_type') === 'api') {
+            $request->merge(['mqtt_topic' => null]);
+        }
     }
 
     public function destroy(Device $device): RedirectResponse
@@ -61,6 +65,7 @@ class DeviceController extends Controller
                 'max:100',
                 Rule::unique('devices', 'device_code')->ignore($device?->id),
             ],
+            'connection_type' => ['required', Rule::in(['api', 'mqtt'])],
             'mqtt_topic' => [
                 'nullable',
                 'string',
