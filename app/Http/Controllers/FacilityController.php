@@ -66,7 +66,7 @@ class FacilityController extends Controller
             'packages.pricingRules',
             'packages.trainerAddons.sports',
             'trainers' => fn ($query) => $query->orderBy('name'),
-            'devices' => fn ($query) => $query->with('venue:id,name')->orderBy('name'),
+            'devices' => fn ($query) => $query->with('unit:id,name')->orderBy('name'),
             'classes' => fn ($query) => $query->with(['schedules' => fn ($schedules) => $schedules
                 ->with(['trainer:id,name', 'participants.user:id,name'])
                 ->withCount(['participants as registered_count' => fn ($participants) => $participants->whereIn('status', ['pending', 'confirmed'])])
@@ -197,7 +197,7 @@ class FacilityController extends Controller
                     'mqtt_topic' => $device->mqtt_topic,
                     'connection_type' => $device->connection_type ?? 'api',
                     'unit_id' => $device->unit_id,
-                    'unit_name' => $device->venue?->name,
+                    'unit_name' => $device->unit?->name,
                     'status' => $device->status,
                 ])->values(),
             ],
