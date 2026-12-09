@@ -6,6 +6,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 type Court = {
     id: number; name: string; sport: string | null; status: string;
     in_use: boolean; current: { customer: string; start_time: string; end_time: string } | null;
+    upcoming: { customer: string; start_time: string; end_time: string; status: string } | null;
 };
 type Booking = { id: number; court: string | null; customer: string; start_time: string; end_time: string; status: string };
 type TransactionItem = {
@@ -206,11 +207,24 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                                 <span class="shrink-0 rounded-full bg-background/80 px-2 py-1 text-[11px] font-semibold">{{ unitStatusLabel(unit) }}</span>
                             </div>
                             <div v-if="unit.current" class="mt-4 border-t border-current/10 pt-3">
-                                <p class="truncate text-sm font-medium">{{ unit.current.customer }}</p>
+                                <p class="text-[11px] font-semibold uppercase tracking-wide opacity-70">Sedang digunakan</p>
+                                <p class="mt-1 truncate text-sm font-medium">{{ unit.current.customer }}</p>
                                 <p class="mt-1 font-mono text-xs opacity-75">{{ unit.current.start_time }}–{{ unit.current.end_time }}</p>
                             </div>
-                            <p v-else-if="unit.status === 'available'" class="mt-4 text-xs opacity-70">Siap digunakan</p>
-                            <p v-else class="mt-4 text-xs opacity-75">Perlu pemeriksaan / tidak dapat digunakan</p>
+                            <div v-else-if="unit.status === 'available'" class="mt-4 border-t border-current/10 pt-3">
+                                <p class="text-xs opacity-70">Siap digunakan</p>
+                            </div>
+                            <div v-else class="mt-4 border-t border-current/10 pt-3">
+                                <p class="text-xs opacity-75">Perlu pemeriksaan / tidak dapat digunakan</p>
+                            </div>
+                            <div v-if="unit.upcoming" class="mt-3 rounded-lg border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">Booking berikutnya hari ini</p>
+                                    <span class="text-[10px] font-medium text-sky-700 dark:text-sky-400">{{ statusLabel(unit.upcoming.status) }}</span>
+                                </div>
+                                <p class="mt-1 truncate text-sm font-medium">{{ unit.upcoming.customer }}</p>
+                                <p class="mt-1 font-mono text-xs text-sky-700 dark:text-sky-400">{{ unit.upcoming.start_time }}–{{ unit.upcoming.end_time }}</p>
+                            </div>
                         </article>
                     </div>
                 </section>
