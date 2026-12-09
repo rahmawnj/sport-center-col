@@ -23,7 +23,7 @@ class Device extends Model
         return $this->belongsTo(Sport::class);
     }
 
-    public function venue(): BelongsTo
+    public function unit(): BelongsTo
     {
         return $this->belongsTo(Venue::class, 'unit_id');
     }
@@ -31,10 +31,10 @@ class Device extends Model
     /**
      * Device attached to a specific room.
      */
-    public static function forVenue(?int $venueId): ?self
+    public static function forUnit(?int $unitId): ?self
     {
-        return $venueId
-            ? static::query()->where('unit_id', $venueId)->first()
+        return $unitId
+            ? static::query()->where('unit_id', $unitId)->first()
             : null;
     }
 
