@@ -516,9 +516,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                 <div class="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
                     <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                         <div>
-                            <p class="section-kicker">Kelas terjadwal · bukan paket sesi trainer</p>
                             <h2 class="section-title">Ikuti <span>kelas olahraga</span></h2>
-                            <p class="mt-3 max-w-xl text-slate-500">Setiap kelas punya jadwal rutin sendiri. Cek hari, jam, dan harga per jadwal untuk memilih kelas yang pas.</p>
                         </div>
                         <Link href="/kelas" class="inline-flex items-center gap-2 self-start text-sm font-medium text-[#001428] transition hover:text-[#729700] sm:self-auto">
                             Lihat semua kelas <i class="fa-solid fa-arrow-right"></i>
