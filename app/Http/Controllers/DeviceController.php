@@ -67,6 +67,7 @@ class DeviceController extends Controller
             ],
             'connection_type' => ['required', Rule::in(['api', 'mqtt'])],
             'mqtt_topic' => [
+                'required_if:connection_type,mqtt',
                 'nullable',
                 'string',
                 'max:255',
