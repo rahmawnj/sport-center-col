@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Court extends Model
 {
-    protected $table = 'venues';
+    protected $table = 'units';
     protected $fillable = [
         'sport_id',
         'name',
@@ -34,11 +34,11 @@ class Court extends Model
 
     public function bookings(): HasMany
     {
-        return $this->hasMany(Booking::class, 'venue_id');
+        return $this->hasMany(Booking::class, 'unit_id');
     }
 
     public function devices(): HasMany
     {
-        return $this->hasMany(Device::class, 'venue_id');
+        return $this->hasMany(Device::class, 'unit_id');
     }
 }
