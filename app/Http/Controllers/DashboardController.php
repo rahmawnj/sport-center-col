@@ -109,12 +109,8 @@ class DashboardController extends Controller
 
     public function monitoring(Request $request): Response
     {
-        $filters = $request->validate([
-            'date' => ['nullable', 'date_format:Y-m-d'],
-        ]);
-
-        $selectedDate = $filters['date'] ?? Carbon::today()->toDateString();
-        $isToday = $selectedDate === Carbon::today()->toDateString();
+        // Monitoring is an operational view for today; historical reporting belongs in Dashboard.
+        $selectedDate = Carbon::today()->toDateString();
         $nowTime = Carbon::now()->format('H:i');
 
         $selectedBookings = Booking::with(['court:id,name', 'user:id,name'])
@@ -151,18 +147,16 @@ class DashboardController extends Controller
         $unitMonitor = Unit::with('sport:id,name')
             ->orderBy('name')
             ->get()
-            ->map(function (Unit $court) use ($selectedBookings, $nowTime, $isToday) {
-                $current = $isToday
-                    ? $selectedBookings->first(fn (Booking $booking) => $booking->unit_id === $court->id
-                        && substr((string) $booking->start_time, 0, 5) <= $nowTime
-                        && substr((string) $booking->end_time, 0, 5) > $nowTime)
-                    : null;
+            ->map(function (Unit $unit) use ($selectedBookings, $nowTime) {
+                $current = $selectedBookings->first(fn (Booking $booking) => $booking->unit_id === $unit->id
+                    && substr((string) $booking->start_time, 0, 5) <= $nowTime
+                    && substr((string) $booking->end_time, 0, 5) > $nowTime);
 
                 return [
-                    'id' => $court->id,
-                    'name' => $court->name,
-                    'sport' => $court->sport?->name,
-                    'status' => $court->status,
+                    'id' => $unit->id,
+                    'name' => $unit->name,
+                    'sport' => $unit->sport?->name,
+                    'status' => $unit->status,
                     'in_use' => (bool) $current,
                     'current' => $current ? [
                         'customer' => $current->user?->name ?? $current->guest_name ?? 'Umum',
@@ -198,12 +192,9 @@ class DashboardController extends Controller
 
         return Inertia::render('Monitoring', [
             'generatedAt' => now()->format('H:i:s'),
-            'selectedDate' => $selectedDate,
-            'isToday' => $isToday,
             'courtMonitor' => $unitMonitor,
             'bookings' => $bookings,
             'todaysClasses' => $selectedClasses,
             'recentTransactions' => $recentTransactions,
         ]);
-    }
-}
+    }}
