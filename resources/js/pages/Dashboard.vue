@@ -12,11 +12,12 @@ const props = defineProps<{
     categoryRows: CategoryRow[];
     dailyRows: DailyRow[];
     paymentMethods: PaymentMethod[];
-    filters: { from: string | null; to: string | null };
+    filters: { from: string | null; to: string | null; group_by: 'day' | 'month' };
 }>();
 
 const from = ref(props.filters.from ?? '');
 const to = ref(props.filters.to ?? '');
+const groupBy = ref<'day' | 'month'>(props.filters.group_by ?? 'day');
 const rangeOpen = ref(false);
 const rangeStart = ref(from.value);
 const rangeEnd = ref(to.value);
@@ -74,7 +75,7 @@ function isRangeEdge(value: string) {
     return value === rangeStart.value || value === rangeEnd.value;
 }
 function applyFilter() {
-    router.get('/dashboard', { from: from.value || undefined, to: to.value || undefined }, {
+    router.get('/dashboard', { from: from.value || undefined, to: to.value || undefined, group_by: groupBy.value }, {
         preserveState: true, preserveScroll: true, replace: true,
     });
 }
@@ -115,9 +116,13 @@ function resetFilter() {
     rangeStart.value = '';
     rangeEnd.value = '';
     rangeOpen.value = false;
-    router.get('/dashboard', {}, { preserveState: true, preserveScroll: true, replace: true });
+    groupBy.value = 'day';
+    router.get('/dashboard', { group_by: 'day' }, { preserveState: true, preserveScroll: true, replace: true });
 }
 
+const formatBucket = (value: string) => groupBy.value === 'month'
+    ? new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' }).format(parseDate(value))
+    : new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short' }).format(parseDate(value));
 const formatIDR = (value: number) => new Intl.NumberFormat('id-ID', {
     style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
 }).format(value);
@@ -204,6 +209,14 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
             </div>
         </section>
 
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><h2 class="text-sm font-semibold">Pengelompokan grafik</h2><p class="text-xs text-muted-foreground">Pilih interval data yang ditampilkan pada grafik.</p></div>
+            <div class="inline-flex rounded-lg border bg-muted/40 p-1">
+                <button type="button" class="rounded-md px-4 py-2 text-sm font-medium transition-colors" :class="groupBy === 'day' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="groupBy = 'day'; applyFilter()">Per hari</button>
+                <button type="button" class="rounded-md px-4 py-2 text-sm font-medium transition-colors" :class="groupBy === 'month' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="groupBy = 'month'; applyFilter()">Per bulan</button>
+            </div>
+        </div>
+
         <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <article class="rounded-2xl border bg-card p-4 shadow-sm">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Total pemasukan</span><CircleDollarSign class="size-4 text-emerald-600" /></div>
@@ -232,7 +245,7 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <h2 class="font-semibold">Jumlah transaksi</h2>
-                        <p class="mt-1 text-xs text-muted-foreground">Total transaksi lunas per hari.</p>
+                        <p class="mt-1 text-xs text-muted-foreground">Total transaksi lunas {{ groupBy === 'day' ? 'per hari' : 'per bulan' }}.</p>
                     </div>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
                         <i class="size-2 rounded-sm bg-primary"></i> Transaksi
@@ -240,13 +253,13 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                 </div>
                 <div v-if="dailyRows.length" class="mt-5 overflow-x-auto">
                     <div class="flex min-w-max items-end gap-3 border-b pb-3" style="height: 230px">
-                        <div v-for="row in dailyRows" :key="row.date" class="group flex h-full w-12 flex-col items-center justify-end gap-2">
+                        <div v-for="row in dailyRows" :key="row.date" class="group flex h-full w-16 flex-col items-center justify-end gap-2">
                             <div class="flex h-[178px] w-full items-end justify-center">
                                 <div class="w-7 rounded-t-md bg-primary/85 transition-colors group-hover:bg-primary"
                                     :style="{ height: Math.max(3, row.transaction_count / maxCount * 170) + 'px' }"
                                     :title="row.transaction_count + ' transaksi'"></div>
                             </div>
-                            <span class="text-[10px] text-muted-foreground">{{ formatDate(row.date).split(' ').slice(0, 2).join(' ') }}</span>
+                            <span class="text-[10px] text-muted-foreground">{{ formatBucket(row.date) }}</span>
                         </div>
                     </div>
                 </div>
@@ -254,7 +267,7 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                     <Receipt class="mx-auto mb-2 size-8 opacity-40" />Belum ada transaksi pada periode ini.
                 </div>
                 <div v-if="dailyRows.length" class="mt-4 rounded-xl bg-muted/40 p-3">
-                    <p class="text-xs text-muted-foreground">Transaksi terbanyak dalam satu hari</p>
+                    <p class="text-xs text-muted-foreground">{{ groupBy === 'day' ? 'Transaksi terbanyak dalam satu hari' : 'Transaksi terbanyak dalam satu bulan' }}</p>
                     <p class="mt-1 font-semibold">{{ Math.max(...dailyRows.map(row => row.transaction_count)) }} transaksi</p>
                 </div>
             </article>
@@ -263,7 +276,7 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <h2 class="font-semibold">Pemasukan</h2>
-                        <p class="mt-1 text-xs text-muted-foreground">Pergerakan nominal pemasukan per hari.</p>
+                        <p class="mt-1 text-xs text-muted-foreground">Pergerakan nominal pemasukan {{ groupBy === 'day' ? 'per hari' : 'per bulan' }}.</p>
                     </div>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600">
                         <i class="size-2 rounded-full bg-emerald-500"></i> Rupiah
@@ -304,7 +317,7 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                     <CircleDollarSign class="mx-auto mb-2 size-8 opacity-40" />Belum ada pemasukan pada periode ini.
                 </div>
                 <div v-if="dailyRows.length" class="mt-4 rounded-xl bg-muted/40 p-3">
-                    <p class="text-xs text-muted-foreground">Pemasukan tertinggi dalam satu hari</p>
+                    <p class="text-xs text-muted-foreground">{{ groupBy === 'day' ? 'Pemasukan tertinggi dalam satu hari' : 'Pemasukan tertinggi dalam satu bulan' }}</p>
                     <p class="mt-1 font-semibold">{{ formatIDR(Math.max(...dailyRows.map(row => row.revenue))) }}</p>
                 </div>
             </article>
