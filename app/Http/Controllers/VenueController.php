@@ -31,7 +31,7 @@ class VenueController extends Controller
 
         if ($request->hasFile('image')) {
             if ($unit->image) {
-                Storage::disk('public')->delete($venue->image);
+                Storage::disk('public')->delete($unit->image);
             }
 
             $data['image'] = $request->file('image')->store('units', 'public');
@@ -39,24 +39,24 @@ class VenueController extends Controller
             unset($data['image']);
         }
 
-        $venue->update($data);
+        $unit->update($data);
 
         return back()->with('success', 'Unit berhasil diperbarui.');
     }
 
-    public function destroy(Venue $venue): RedirectResponse
+    public function destroy(Unit $unit): RedirectResponse
     {
         abort_if(
-            $venue->bookings()->exists(),
+            $unit->bookings()->exists(),
             422,
             'Unit tidak dapat dihapus karena sudah memiliki booking.',
         );
 
-        if ($venue->image) {
+        if ($unit->image) {
             Storage::disk('public')->delete($venue->image);
         }
 
-        $venue->delete();
+        $unit->delete();
 
         return back()->with('success', 'Unit berhasil dihapus.');
     }
