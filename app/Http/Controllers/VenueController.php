@@ -53,7 +53,7 @@ class VenueController extends Controller
         );
 
         if ($unit->image) {
-            Storage::disk('public')->delete($venue->image);
+            Storage::disk('public')->delete($unit->image);
         }
 
         $unit->delete();
