@@ -30,7 +30,7 @@ class DeviceController extends Controller
 
     private function normalizeVenueId(Request $request): void
     {
-        if ($request->input('unit_id') === 'none' || $request->input('venue_id') === '') {
+        if ($request->input('unit_id') === 'none' || $request->input('unit_id') === '') {
             $request->merge(['unit_id' => null]);
         }
 
