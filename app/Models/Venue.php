@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Venue extends Model
 {
-    protected $table = 'venues';
+    protected $table = 'units';
     protected $fillable = [
         'sport_id',
         'name',
