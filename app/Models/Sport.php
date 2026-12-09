@@ -36,7 +36,7 @@ class Sport extends Model
 
     public function units(): HasMany
     {
-        return $this->hasMany(Venue::class, 'sport_id');
+        return $this->hasMany(Unit::class, 'sport_id');
     }
 
     public function packages(): HasMany
