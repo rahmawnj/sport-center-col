@@ -43,7 +43,7 @@ type Sport = {
     has_session: boolean;
     turnaround_minutes: number;
     status: SportStatus;
-    venues_count: number;
+    units_count: number;
     packages_count: number;
     created_at: string | null;
 };
@@ -283,7 +283,7 @@ function formatDate(value: string | null) {
                                 class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/10 px-2 py-1 text-xs font-medium text-sky-700 dark:text-sky-400"
                             >
                                 <MapPin class="size-3.5" />
-                                {{ row.venues_count }} {{ unitTypeLabel(row.unit_type) }}
+                                {{ row.units_count }} {{ unitTypeLabel(row.unit_type) }}
                             </span>
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-lg bg-violet-500/10 px-2 py-1 text-xs font-medium text-violet-700 dark:text-violet-400"
@@ -359,7 +359,7 @@ function formatDate(value: string | null) {
                                         <DropdownMenuItem
                                             variant="destructive"
                                             :disabled="
-                                                row.venues_count > 0 ||
+                                                row.units_count > 0 ||
                                                 row.packages_count > 0
                                             "
                                             @click="removeSport(row)"
