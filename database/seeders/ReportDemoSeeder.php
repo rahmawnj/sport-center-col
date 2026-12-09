@@ -102,7 +102,7 @@ class ReportDemoSeeder extends Seeder
 
                 if (! Transaction::query()->where('invoice_number', $bookingInvoice)->exists()) {
                     $package = $bookingPackages[$index % $bookingPackages->count()];
-                    $venue = DB::table('venues')
+                    $venue = DB::table('units')
                         ->where('sport_id', $package->sport_id)
                         ->where('status', 'available')
                         ->orderBy('id')
@@ -118,7 +118,7 @@ class ReportDemoSeeder extends Seeder
                         'guest_name' => $member->name,
                         'guest_email' => $member->email,
                         'guest_phone' => $member->phone,
-                        'venue_id' => $venue->id,
+                        'unit_id' => $venue->id,
                         'date' => $bookingDate->toDateString(),
                         'start_time' => sprintf('%02d:00:00', 9 + $index),
                         'end_time' => sprintf('%02d:00:00', 10 + $index),
