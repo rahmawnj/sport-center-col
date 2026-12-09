@@ -31,6 +31,12 @@ const usedCourts = computed(() => props.courtMonitor.filter(item => item.in_use)
 const availableCourts = computed(() => props.courtMonitor.filter(item => item.status === 'available' && !item.in_use).length);
 const unavailableCourts = computed(() => props.courtMonitor.filter(item => !item.in_use && item.status !== 'available').length);
 const selectedUnitStatus = ref<'all' | 'in_use' | 'available' | 'unavailable'>('all');
+const unitStatusOptions: { value: 'all' | 'in_use' | 'available' | 'unavailable'; label: string }[] = [
+    { value: 'all', label: 'Semua unit' },
+    { value: 'in_use', label: 'Sedang digunakan' },
+    { value: 'available', label: 'Tersedia' },
+    { value: 'unavailable', label: 'Tidak tersedia' },
+];
 const unitStatusCounts = computed(() => ({
     all: props.courtMonitor.length,
     in_use: usedCourts.value,
@@ -175,8 +181,8 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             </div>
 
             <div class="mt-5 flex flex-wrap items-center gap-2 border-b pb-4">
-                <button v-for="option in [{ value: 'all', label: 'Semua unit' }, { value: 'in_use', label: 'Sedang digunakan' }, { value: 'available', label: 'Tersedia' }, { value: 'unavailable', label: 'Tidak tersedia' }]" :key="option.value" type="button" @click="selectedUnitStatus = option.value as typeof selectedUnitStatus" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="selectedUnitStatus === option.value ? 'bg-primary text-primary-foreground' : 'bg-muted/60 text-muted-foreground hover:bg-muted'">
-                    {{ option.label }} <span class="ml-1 opacity-75">{{ unitStatusCounts[option.value as keyof typeof unitStatusCounts] }}</span>
+                <button v-for="option in unitStatusOptions" :key="option.value" type="button" @click="selectedUnitStatus = option.value" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="selectedUnitStatus === option.value ? 'bg-primary text-primary-foreground' : 'bg-muted/60 text-muted-foreground hover:bg-muted'">
+                    {{ option.label }} <span class="ml-1 opacity-75">{{ unitStatusCounts[option.value] }}</span>
                 </button>
             </div>
 
