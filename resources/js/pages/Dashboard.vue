@@ -126,6 +126,16 @@ const formatBucket = (value: string) => groupBy.value === 'month'
 const formatIDR = (value: number) => new Intl.NumberFormat('id-ID', {
     style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
 }).format(value);
+const peakRevenueRow = computed(() => props.dailyRows.reduce<DailyRow | null>((peak, row) => {
+    if (!peak || row.revenue > peak.revenue) return row;
+    return peak;
+}, null));
+const peakRevenuePeriod = computed(() => {
+    if (!peakRevenueRow.value) return '';
+    return groupBy.value === 'day'
+        ? new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).format(parseDate(peakRevenueRow.value.date))
+        : new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(parseDate(peakRevenueRow.value.date));
+});
 const maxRevenue = computed(() => Math.max(1, ...props.dailyRows.map(row => row.revenue)));
 const maxCount = computed(() => Math.max(1, ...props.dailyRows.map(row => row.transaction_count)));
 const maxCategoryRevenue = computed(() => Math.max(1, ...props.categoryRows.map(row => row.revenue)));
@@ -316,9 +326,10 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                 <div v-else class="py-12 text-center text-sm text-muted-foreground">
                     <CircleDollarSign class="mx-auto mb-2 size-8 opacity-40" />Belum ada pemasukan pada periode ini.
                 </div>
-                <div v-if="dailyRows.length" class="mt-4 rounded-xl bg-muted/40 p-3">
+                <div v-if="peakRevenueRow" class="mt-4 rounded-xl bg-muted/40 p-3">
                     <p class="text-xs text-muted-foreground">{{ groupBy === 'day' ? 'Pemasukan tertinggi dalam satu hari' : 'Pemasukan tertinggi dalam satu bulan' }}</p>
-                    <p class="mt-1 font-semibold">{{ formatIDR(Math.max(...dailyRows.map(row => row.revenue))) }}</p>
+                    <p class="mt-1 font-semibold">{{ formatIDR(peakRevenueRow.revenue) }}</p>
+                    <p class="mt-1 text-xs text-muted-foreground">Terjadi pada {{ peakRevenuePeriod }}</p>
                 </div>
             </article>
         </section>
