@@ -20,7 +20,7 @@ type Slot = {
     start_time: string;
     end_time: string;
     price: number;
-    venues: Unit[];
+    units: Unit[];
 };
 
 const props = defineProps<{
@@ -61,7 +61,7 @@ const calendarMonths = computed(() => [0, 1].map((offset) => {
     };
 }));
 const slots = ref<Slot[]>([]);
-const venues = ref<Unit[]>([]);
+const units = ref<Unit[]>([]);
 const loadingSlots = ref(false);
 const hasOperationalSchedule = ref(false);
 const availabilityError = ref(false);
@@ -72,7 +72,7 @@ const termsAccepted = ref(false);
 
 const form = useForm({
     sport_id: (sport.value?.id ?? null) as number | null,
-    venue_id: null as number | null,
+    unit_id: null as number | null,
     date: '',
     start_time: '',
     duration_hours: 1,
@@ -93,9 +93,9 @@ const steps = [
 
 const selectedDurationHours = computed(() => selectedSlots.value.length);
 const selectedDurationLabel = computed(() => selectedDurationHours.value === 1 ? '1 jam' : `${selectedDurationHours.value} jam`);
-const displayUnits = computed(() => venues.value.map((unit) => ({
+const displayUnits = computed(() => units.value.map((unit) => ({
     ...unit,
-    is_available: !!slot.value && !!slot.value.venues.find((option) => option.id === unit.id)?.is_available,
+    is_available: !!slot.value && !!slot.value.units.find((option) => option.id === unit.id)?.is_available,
 })));
 const selectedUnit = computed(() => displayUnits.value.find((unit) => unit.id === unitId.value) ?? null);
 const displayPrice = computed(() => slot.value
@@ -136,7 +136,7 @@ function isDateDisabled(value: string) {
 }
 
 function isSlotAvailable(item: Slot) {
-    return item.venues.some((unit) => unit.is_available);
+    return item.units.some((unit) => unit.is_available);
 }
 
 function loadAvailability() {
@@ -146,7 +146,7 @@ function loadAvailability() {
     selectedSlots.value = [];
     unitId.value = null;
     slots.value = [];
-    venues.value = [];
+    units.value = [];
 
     if (!sport.value || !date.value) return;
 
@@ -160,12 +160,12 @@ function loadAvailability() {
         })
         .then((data) => {
             slots.value = data.slots ?? [];
-            venues.value = data.venues ?? [];
+            units.value = data.units ?? [];
             hasOperationalSchedule.value = !!data.has_operational_schedule;
         })
         .catch(() => {
             slots.value = [];
-            venues.value = [];
+            units.value = [];
             availabilityError.value = true;
         })
         .finally(() => { loadingSlots.value = false; });
@@ -178,7 +178,7 @@ function chooseSport(item: Sport) {
     form.sport_id = item.id;
     date.value = today;
     slots.value = [];
-    venues.value = [];
+    units.value = [];
     slot.value = null;
     selectedSlots.value = [];
     unitId.value = null;
@@ -227,10 +227,10 @@ function chooseSlot(item: Slot) {
         .sort((a, b) => a.start_time.localeCompare(b.start_time));
 
     const commonUnits = chosen.length
-        ? chosen[0].venues
+        ? chosen[0].units
             .filter((unit) => unit.is_available)
             .filter((unit) => chosen.every((entry) =>
-                entry.venues.some((option) => option.id === unit.id && option.is_available)
+                entry.units.some((option) => option.id === unit.id && option.is_available)
             ))
         : [];
 
@@ -247,7 +247,7 @@ function chooseSlot(item: Slot) {
         start_time: chosen[0].start_time,
         end_time: chosen[chosen.length - 1].end_time,
         price: chosen.reduce((total, entry) => total + entry.price, 0),
-        venues: chosen[0].venues.map((unit) => ({
+        units: chosen[0].units.map((unit) => ({
             ...unit,
             is_available: commonUnits.some((available) => available.id === unit.id),
         })),
@@ -268,7 +268,7 @@ function next() {
             const item = slots.value.find((entry) => entry.start_time === time)!;
             return { start_time: item.start_time, end_time: item.end_time };
         });
-        form.venue_id = unitId.value;
+        form.unit_id = unitId.value;
     }
     step.value = Math.min(5, step.value + 1);
 }
@@ -287,7 +287,7 @@ function submit() {
         const item = slots.value.find((entry) => entry.start_time === time)!;
         return { start_time: item.start_time, end_time: item.end_time };
     });
-    form.venue_id = unitId.value;
+    form.unit_id = unitId.value;
     form.post('/book', { preserveScroll: true });
 }
 
@@ -438,7 +438,7 @@ function formatIDR(value: number) {
                                                     <span class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold"
                                                         :class="isSlotAvailable(item) ? 'bg-lime-100 text-emerald-800' : 'bg-rose-100 text-rose-700'">
                                                         <span class="size-1.5 rounded-full" :class="isSlotAvailable(item) ? 'bg-[#a4da01]' : 'bg-rose-500'"></span>
-                                                        {{ isSlotAvailable(item) ? `${item.venues.filter((unit) => unit.is_available).length} lapangan tersedia` : 'Penuh' }}
+                                                        {{ isSlotAvailable(item) ? `${item.units.filter((unit) => unit.is_available).length} lapangan tersedia` : 'Penuh' }}
                                                     </span>
                                                 </span>
                                             </label>
@@ -530,7 +530,7 @@ function formatIDR(value: number) {
                                 <input v-model="termsAccepted" type="checkbox" class="mt-1 size-4 accent-[#8dbb00]" />
                                 <span class="text-sm leading-6 text-slate-700">Saya telah memeriksa detail pesanan dan menyetujui syarat serta ketentuan booking olahraga.</span>
                             </label>
-                            <p v-if="form.errors.start_time || form.errors.venue_id || form.errors.sport_id" class="text-sm text-destructive">{{ form.errors.start_time || form.errors.venue_id || form.errors.sport_id }}</p>
+                            <p v-if="form.errors.start_time || form.errors.unit_id || form.errors.sport_id" class="text-sm text-destructive">{{ form.errors.start_time || form.errors.unit_id || form.errors.sport_id }}</p>
                         </section>
 
                         <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
