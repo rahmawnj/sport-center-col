@@ -473,9 +473,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
             <section v-if="membershipPackages.length" id="membership" class="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
                 <div class="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p class="section-kicker">Mulai perjalanan olahragamu</p>
                         <h2 class="section-title">Pilih <span>paket membership</span></h2>
-                        <p class="mt-3 max-w-xl text-slate-500">Membership memberi akses ke fasilitas pilihan selama masa aktif paket. Paket trainer adalah pilihan sesi latihan terpisah.</p>
                     </div>
                 </div>
                 <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
