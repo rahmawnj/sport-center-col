@@ -122,6 +122,7 @@ class DeviceAccessController extends Controller
             }
 
             $membership->increment('scan_count');
+            $this->recordScan($device, 'member', true, $profile->user);
 
             return response()->json([
                 'status' => 'success',
@@ -177,6 +178,7 @@ class DeviceAccessController extends Controller
             }
 
             $session->refresh();
+            $this->recordScan($device, 'walkin', true, $transaction->user, $session->unit_id, $session->sport_id, $transaction->id);
 
             return response()->json([
                 'status' => 'success',
@@ -229,6 +231,8 @@ class DeviceAccessController extends Controller
                     'QR Sesi Kelas tidak valid, pembayaran belum lunas, peserta belum dikonfirmasi, di luar jadwal, atau bukan untuk fasilitas perangkat ini.'
                 );
             }
+
+            $this->recordScan($device, 'class', true, $participant->user ?? $transaction->user, null, $classSportId, $transaction->id);
 
             return response()->json([
                 'status' => 'success',
@@ -411,6 +415,7 @@ class DeviceAccessController extends Controller
         }
 
         $booking?->increment('scan_count');
+        $this->recordScan($device, 'qrcode', true, $customer, $booking?->unit_id, $device->sport_id, $transaction?->id, $booking?->id);
 
         return response()->json([
             'status' => 'success',
@@ -466,6 +471,21 @@ class DeviceAccessController extends Controller
             ->first();
     }
 
+    private function recordScan(?Device $device, string $type, bool $allowed, ?User $user = null, ?int $unitId = null, ?int $sportId = null, ?int $transactionId = null, ?int $bookingId = null): void
+    {
+        if (! $device) { return; }
+        DB::table('device_access_logs')->insert([
+            'device_id' => $device->id,
+            'unit_id' => $unitId ?? $device->unit_id,
+            'sport_id' => $sportId ?? $device->sport_id,
+            'user_id' => $user?->id,
+            'transaction_id' => $transactionId,
+            'booking_id' => $bookingId,
+            'access_type' => $type,
+            'allowed' => $allowed,
+            'scanned_at' => now(),
+        ]);
+    }
     private function deny(
         ?Device $device,
         string $type,
@@ -476,6 +496,8 @@ class DeviceAccessController extends Controller
         ?User $user = null,
         array $extraData = []
     ): JsonResponse {
+
+        $this->recordScan($device, $type, false, $user);
 
         // Business-level denials return HTTP 200 so simple gate controllers can read allowed=false.
         return response()->json([
