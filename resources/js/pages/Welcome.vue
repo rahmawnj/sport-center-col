@@ -478,23 +478,36 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <p class="mt-3 max-w-xl text-slate-500">Membership memberi akses ke fasilitas pilihan selama masa aktif paket. Paket trainer adalah pilihan sesi latihan terpisah.</p>
                     </div>
                 </div>
-                <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                    <article v-for="(item, index) in membershipPackages" :key="item.id" class="group overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-                        <div class="flex items-start justify-between gap-3">
-                            <span class="rounded-full bg-lime-100 px-3 py-1.5 text-xs font-medium text-lime-900"><i class="fa-solid fa-id-card mr-1"></i> Membership · {{ item.sport || 'Sport Center' }}</span>
-                            <span class="text-xs font-medium text-slate-400">{{ String(index + 1).padStart(2, '0') }}</span>
+                <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                    <article v-for="(item, index) in membershipPackages" :key="item.id" class="membership-buy-card group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-[0_16px_45px_rgba(0,20,40,.09)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_26px_60px_rgba(0,20,40,.16)]">
+                        <div class="membership-buy-card-top relative overflow-hidden bg-[#001428] px-6 pb-7 pt-6 text-white">
+                            <div class="membership-card-orbit"></div>
+                            <div class="relative z-10 flex items-center justify-between gap-3">
+                                <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[.14em] text-[#c5ef55]"><i class="fa-solid fa-crown"></i> Membership</span>
+                                <span class="text-xs font-semibold tracking-[.16em] text-white/45">{{ String(index + 1).padStart(2, '0') }}</span>
+                            </div>
+                            <p class="relative z-10 mt-7 text-xs font-semibold uppercase tracking-[.2em] text-white/55">Akses olahraga</p>
+                            <h3 class="relative z-10 mt-1 break-words text-3xl font-bold leading-none tracking-tight text-[#b8ec24] sm:text-4xl">{{ item.sport || 'Sport Center' }}</h3>
+                            <p class="relative z-10 mt-3 text-base font-medium text-white">{{ item.name }}</p>
                         </div>
-                        <h3 class="mt-5 text-xl font-medium text-[#001428]">{{ item.name }}</h3>
-                        <p class="mt-2 min-h-12 text-sm leading-6 text-slate-500">{{ item.description }}</p>
-                        <div class="mt-5 grid grid-cols-2 gap-3">
-                            <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Masa aktif</p><p class="mt-1 font-medium text-[#001428]">{{ item.duration_days }} hari</p></div>
-                            <div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Jenis paket</p><p class="mt-1 font-medium text-[#001428]">Membership</p></div>
-                        </div>
-                        <div class="mt-5 border-t border-slate-100 pt-5">                            <p class="text-xs font-medium text-slate-500">Harga paket</p>
-                            <p class="mt-1 text-2xl font-medium text-[#001428]">{{ formatCurrency(item.price ?? 0) }}</p>
-                            <button type="button" @click="openMembershipCheckout(item)" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#a4da01] px-5 py-3 text-sm font-medium text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
-                                Pilih Membership <i class="fa-solid fa-arrow-right"></i>
-                            </button>
+                        <div class="flex flex-1 flex-col p-6">
+                            <p class="min-h-12 text-sm leading-6 text-slate-500">{{ item.description || 'Nikmati akses fasilitas olahraga selama masa membership aktif.' }}</p>
+                            <div class="mt-5 flex items-end justify-between gap-3 rounded-2xl bg-[#f5f8eb] p-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Harga membership</p>
+                                    <p class="mt-1 text-2xl font-bold tracking-tight text-[#001428]">{{ formatCurrency(item.price ?? 0) }}</p>
+                                </div>
+                                <div class="shrink-0 text-right">
+                                    <p class="text-xs text-slate-500">Masa aktif</p>
+                                    <p class="mt-1 text-lg font-bold text-[#668500]">{{ item.duration_days }} hari</p>
+                                </div>
+                            </div>
+                            <div class="mt-auto pt-6">
+                                <div class="mb-4 flex items-center gap-2 text-xs font-medium text-slate-500"><i class="fa-solid fa-shield-heart text-[#789900]"></i> Aktivasi dan status dapat dipantau dari akun member</div>
+                                <button type="button" @click="openMembershipCheckout(item)" class="membership-buy-cta inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#a4da01] px-5 py-4 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
+                                    Beli Membership <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                                </button>
+                            </div>
                         </div>
                     </article>
                 </div>
@@ -693,6 +706,11 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .trainer-avatar-1 { background: linear-gradient(135deg, #d8e9ef, #f2f7f8); }
 .trainer-avatar-2 { background: linear-gradient(135deg, #f3dfc9, #fbf4eb); }
 .trainer-avatar-3 { background: linear-gradient(135deg, #ded8f3, #f5f2fc); }
+.membership-buy-card { min-height: 100%; }
+.membership-buy-card-top { min-height: 220px; }
+.membership-card-orbit { position: absolute; top: -115px; right: -85px; width: 290px; height: 290px; border: 1px solid rgba(164,218,1,.22); border-radius: 50%; box-shadow: 0 0 0 28px rgba(164,218,1,.045), 0 0 0 58px rgba(164,218,1,.03); }
+.membership-buy-cta { box-shadow: 0 8px 18px rgba(164,218,1,.2); }
+.membership-buy-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(164,218,1,.28); }
 .membership-banner { background: var(--navy); }
 .membership-decoration { position: absolute; top: -170px; right: -110px; width: 500px; height: 500px; border: 1px solid rgba(164,218,1,.16); border-radius: 50%; box-shadow: 0 0 0 50px rgba(164,218,1,.035), 0 0 0 100px rgba(164,218,1,.025); }
 .membership-card { border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: white; backdrop-filter: blur(8px); }
