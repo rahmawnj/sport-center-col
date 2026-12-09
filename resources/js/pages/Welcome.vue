@@ -27,7 +27,7 @@ type SportItem = {
     can_book: boolean;
     can_walk_in: boolean;
     walk_in_lowest_price: number | null;
-    available_courts: number;
+    available_units: number;
     packages: PackageItem[];
 };
 
@@ -89,7 +89,7 @@ const props = defineProps<{
     trainerPackages: TrainerPackageItem[];
     stats: {
         sports: number;
-        courts: number;
+        units: number;
         trainers: number;
         membershipPackages: number;
     };
@@ -118,7 +118,7 @@ const previousTrainer = () => moveTrainerSlider(activeTrainerIndex.value - 1);
 const statsPanel = ref<HTMLElement | null>(null);
 const animatedStats = ref({
     sports: 0,
-    courts: 0,
+    units: 0,
     trainers: 0,
     membershipPackages: 0,
 });
@@ -129,7 +129,7 @@ const animateStats = () => {
     cancelAnimationFrame(animationFrame);
     const targets = {
         sports: Number(props.stats.sports) || 0,
-        courts: Number(props.stats.courts) || 0,
+        units: Number(props.stats.units) || 0,
         trainers: Number(props.stats.trainers) || 0,
         membershipPackages: Number(props.stats.membershipPackages) || 0,
     };
@@ -147,7 +147,7 @@ const animateStats = () => {
         const eased = 1 - Math.pow(1 - progress, 4);
         animatedStats.value = {
             sports: Math.round(targets.sports * eased),
-            courts: Math.round(targets.courts * eased),
+            units: Math.round(targets.units * eased),
             trainers: Math.round(targets.trainers * eased),
             membershipPackages: Math.round(targets.membershipPackages * eased),
         };
@@ -337,7 +337,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                     </div>
                     <div class="stat-item">
                         <span class="stat-icon"><i class="fa-solid fa-table-tennis-paddle-ball"></i></span>
-                        <span class="stat-copy"><span class="stat-number">{{ animatedStats.courts }}</span><span class="stat-label">Lapangan tersedia</span></span>
+                        <span class="stat-copy"><span class="stat-number">{{ animatedStats.units }}</span><span class="stat-label">Unit tersedia</span></span>
                     </div>
                     <div class="stat-item">
                         <span class="stat-icon"><i class="fa-solid fa-user-tie"></i></span>
@@ -365,7 +365,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <div class="sport-card-image relative">
                             <img :src="sportImage(sport)" :alt="sport.name" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                             <span class="absolute left-4 top-4 rounded-full bg-[#a4da01] px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-[#001428]">0{{ index + 1 }}</span>
-                            <span class="absolute bottom-4 right-4 rounded-full bg-[#001428]/90 px-3 py-2 text-xs font-medium text-white"><i class="fa-solid fa-location-dot mr-1.5 text-[#a4da01]"></i>{{ sport.available_courts }} tersedia</span>
+                            <span class="absolute bottom-4 right-4 rounded-full bg-[#001428]/90 px-3 py-2 text-xs font-medium text-white"><i class="fa-solid fa-location-dot mr-1.5 text-[#a4da01]"></i>{{ sport.available_units }} tersedia</span>
                         </div>
                         <div class="p-6">
                             <div class="flex items-start justify-between gap-4">
