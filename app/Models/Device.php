@@ -25,7 +25,7 @@ class Device extends Model
 
     public function unit(): BelongsTo
     {
-        return $this->belongsTo(Venue::class, 'unit_id');
+        return $this->belongsTo(Unit::class, 'unit_id');
     }
 
     /**
