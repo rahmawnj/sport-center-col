@@ -374,7 +374,7 @@ class TransactionController extends Controller
                 $item['fields'] = [
                     'sport_name' => $sport?->name,
                     'unit_id' => $booking->unit_id,
-                    'court_name' => $booking->court?->name,
+                    'unit_name' => $booking->court?->name,
                     'date' => $booking->date?->toDateString(),
                     'start_time' => substr((string) $booking->start_time, 0, 5),
                     'end_time' => substr((string) $booking->end_time, 0, 5),
