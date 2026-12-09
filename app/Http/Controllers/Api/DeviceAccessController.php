@@ -190,7 +190,7 @@ class DeviceAccessController extends Controller
                     'transaction_id' => $transaction->id,
                     'session_id' => $session->id,
                     'sport' => $session->sport?->name,
-                    'venue' => $session->unit?->name,
+                    'unit' => $session->unit?->name,
                     // Keep ISO timestamps for integrations that need machine-readable values.
                     'start_time' => $session->start_time?->toISOString(),
                     'end_time' => $session->end_time?->toISOString(),
