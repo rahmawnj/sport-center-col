@@ -58,7 +58,7 @@ class PublicHomeController extends Controller
     {
         $sports = Sport::query()
             ->where('status', 'active')
-            ->withCount(['venues' => fn ($query) => $query->where('status', 'available')])
+            ->withCount(['units' => fn ($query) => $query->where('status', 'available')])
             ->with([
                 'packages' => fn ($query) => $query
                     ->where('type', '!=', 'membership')
@@ -78,7 +78,7 @@ class PublicHomeController extends Controller
                 'can_book' => (bool) ($sport->has_booking && $sport->is_bookable_online),
                 'can_walk_in' => (bool) $sport->has_walk_in,
                 'walk_in_lowest_price' => $sport->walkInPricingRules->isNotEmpty() ? (float) $sport->walkInPricingRules->min('price') : null,
-                'available_courts' => $sport->venues_count,
+                'available_units' => $sport->units_count,
                 'packages' => $sport->packages->map(fn ($package) => [
                     'id' => $package->id,
                     'name' => $package->name,
@@ -190,7 +190,7 @@ class PublicHomeController extends Controller
             'trainerPackages' => $trainerPackages,
             'stats' => [
                 'sports' => $sports->count(),
-                'courts' => DB::table('venues')
+                'units' => DB::table('units')
                     ->where('status', 'available')
                     ->whereIn('sport_id', $sports->pluck('id'))
                     ->count(),
