@@ -46,9 +46,14 @@ class FacilityUsageSession extends Model
         return $this->belongsTo(Sport::class);
     }
 
-    public function court(): BelongsTo
+    public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class, 'unit_id');
+    }
+
+    public function court(): BelongsTo
+    {
+        return $this->unit();
     }
 
     public function device(): BelongsTo
