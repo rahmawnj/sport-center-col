@@ -90,7 +90,7 @@ class PublicBookingController extends Controller
             ->get()
             ->map(fn (Booking $booking) => [
                 'unit_id' => $booking->unit_id,
-                'court_name' => $booking->court?->name,
+                'unit_name' => $booking->court?->name,
                 'start_time' => substr((string) $booking->start_time, 0, 5),
                 'end_time' => substr((string) $booking->end_time, 0, 5),
                 'status' => $booking->status,
