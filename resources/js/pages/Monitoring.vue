@@ -6,7 +6,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 type Court = {
     id: number; name: string; sport: string | null; sport_id: number | null; status: string; scan_count: number; successful_scan_count: number;
     in_use: boolean; current: { type: string; state: string; customer: string; start_time: string; end_time: string } | null;
-    upcoming: { customer: string; start_time: string; end_time: string; status: string } | null;
+    upcoming: { type: string; customer: string; start_time: string; end_time: string; status: string } | null;
 };
 type Booking = { id: number; court: string | null; customer: string; start_time: string; end_time: string; status: string };
 type TransactionItem = {
