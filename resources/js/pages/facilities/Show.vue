@@ -2041,7 +2041,7 @@ function promoRange(rule: PricingRule) {
                             v-if="errors.unit_id"
                             class="text-xs text-destructive"
                         >
-                            {{ errors.venue_id }}
+                            {{ errors.unit_id }}
                         </p>
                         <p class="text-xs text-muted-foreground">
                             Pilih {{ unitTypeLabels.singular }} untuk perangkat per-unit, atau
