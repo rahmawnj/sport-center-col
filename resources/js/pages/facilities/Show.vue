@@ -38,7 +38,7 @@ type Device = {
     device_code: string | null;
     mqtt_topic: string | null;
     connection_type: 'api' | 'mqtt';
-    venue_id: number | null;
+    unit_id: number | null;
     unit_name: string | null;
     status: DeviceStatus;
 };
@@ -653,7 +653,7 @@ function removeUnit(unit: Unit) {
 const showDeviceForm = ref(false);
 const editingDevice = ref<Device | null>(null);
 const deviceFormKey = ref(0);
-const deviceForm = ref({ status: 'active', venue_id: 'none', connection_type: 'api' as 'api' | 'mqtt' });
+const deviceForm = ref({ status: 'active', unit_id: 'none', connection_type: 'api' as 'api' | 'mqtt' });
 const deviceUnitOptions = computed(() => [
     { value: 'none', label: 'Seluruh olahraga (tanpa unit)' },
     ...props.sport.venues.map((unit) => ({
@@ -702,7 +702,7 @@ const deviceFormMethod = computed(() => (editingDevice.value ? 'put' : 'post'));
 
 function openDeviceCreate() {
     editingDevice.value = null;
-    deviceForm.value = { status: 'active', venue_id: 'none', connection_type: 'api' };
+    deviceForm.value = { status: 'active', unit_id: 'none', connection_type: 'api' };
     deviceFormKey.value++;
     showDeviceForm.value = true;
 }
@@ -711,7 +711,7 @@ function openDeviceEdit(device: Device) {
     editingDevice.value = device;
     deviceForm.value = {
         status: device.status,
-        venue_id: device.venue_id ? String(device.venue_id) : 'none',
+        unit_id: device.unit_id ? String(device.unit_id) : 'none',
         connection_type: device.connection_type ?? (device.mqtt_topic ? 'mqtt' : 'api'),
     };
     deviceFormKey.value++;
@@ -2033,12 +2033,12 @@ function promoRange(rule: PricingRule) {
                         <Label for="device-unit">{{ unitTypeLabels.singular }}</Label>
                         <FormSelect
                             id="device-unit"
-                            v-model="deviceForm.venue_id"
-                            name="venue_id"
+                            v-model="deviceForm.unit_id"
+                            name="unit_id"
                             :options="deviceUnitOptions"
                         />
                         <p
-                            v-if="errors.venue_id"
+                            v-if="errors.unit_id"
                             class="text-xs text-destructive"
                         >
                             {{ errors.venue_id }}
