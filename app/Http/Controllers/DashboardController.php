@@ -190,7 +190,7 @@ class DashboardController extends Controller
                     'end_time' => $currentSession->end_time?->format('H:i'),
                 ] : ($currentBooking ? [
                     'type' => 'booking',
-                    'state' => 'scheduled',
+                    'state' => ((int) ($currentBooking->scan_count ?? 0)) > 0 ? 'in_use' : 'scheduled',
                     'customer' => $currentBooking->user?->name ?? $currentBooking->guest_name ?? 'Umum',
                     'start_time' => substr((string) $currentBooking->start_time, 0, 5),
                     'end_time' => substr((string) $currentBooking->end_time, 0, 5),
