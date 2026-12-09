@@ -45,6 +45,7 @@ Route::get('pelatih/{trainer}', [PublicHomeController::class, 'showTrainer'])->n
 // Form pendaftaran boleh dibuka oleh semua role agar tautan dari homepage
 // selalu menuju multistep form. Pembelian tetap dibatasi oleh middleware pada POST.
 Route::get('membership/register', [PublicMembershipRegistrationController::class, 'create'])->name('membership.register');
+Route::get('membership/{package}', [PublicMembershipController::class, 'show'])->whereNumber('package')->name('membership.show');
 
 Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
     Route::post('membership/register', [PublicMembershipRegistrationController::class, 'store'])->name('membership.register.store');
@@ -55,7 +56,6 @@ Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
 
         return redirect()->route('login');
     })->name('membership.register.switch-account');
-    Route::get('membership/{package}', [PublicMembershipController::class, 'show'])->whereNumber('package')->name('membership.show');
 
     Route::get('walk-in', [PublicWalkInController::class, 'index'])->name('walk-in.index');
     Route::get('walk-in/form', [PublicWalkInController::class, 'index'])->name('walk-in.form');
