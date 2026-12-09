@@ -446,7 +446,7 @@ class MemberDashboardController extends Controller
             'date' => $booking->date?->toDateString(),
             'start_time' => $booking->start_time ? substr((string) $booking->start_time, 0, 5) : null,
             'end_time' => $booking->end_time ? substr((string) $booking->end_time, 0, 5) : null,
-            'unit' => $booking->court?->name,
+            'court' => $booking->court?->name,
             'sport' => $booking->court?->sport?->name,
             'trainer' => $booking->trainerAddon?->trainer?->name,
             'trainer_addon_price' => (float) ($booking->trainerAddon?->price ?? 0),
