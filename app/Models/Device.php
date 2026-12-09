@@ -44,7 +44,7 @@ class Device extends Model
     public static function forSport(?int $sportId): ?self
     {
         return $sportId
-            ? static::query()->where('sport_id', $sportId)->whereNull('venue_id')->first()
+            ? static::query()->where('sport_id', $sportId)->whereNull('unit_id')->first()
             : null;
     }
 }
