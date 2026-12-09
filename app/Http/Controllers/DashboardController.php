@@ -203,7 +203,16 @@ class DashboardController extends Controller
                         'sort_time' => $session->start_time?->format('H:i'),
                     ]);
                 }
-                $upcoming = $upcomingItems->sortBy('sort_time')->first();
+                $upcoming = $upcomingItems
+                    ->sortBy('sort_time')
+                    ->map(fn (array $item) => [
+                        'type' => $item['type'],
+                        'customer' => $item['customer'],
+                        'start_time' => $item['start_time'],
+                        'end_time' => $item['end_time'],
+                        'status' => $item['status'],
+                    ])
+                    ->values();
 
                 return [
                     'id' => $unit->id,
@@ -213,13 +222,7 @@ class DashboardController extends Controller
                     'status' => $unit->status,
                     'in_use' => ($current['state'] ?? null) === 'in_use',
                     'current' => $current,
-                    'upcoming' => $upcoming ? [
-                        'type' => $upcoming['type'],
-                        'customer' => $upcoming['customer'],
-                        'start_time' => $upcoming['start_time'],
-                        'end_time' => $upcoming['end_time'],
-                        'status' => $upcoming['status'],
-                    ] : null,
+                    'upcoming' => $upcoming,
                 ];
             })
             ->values();
