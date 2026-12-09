@@ -38,25 +38,33 @@ class MonitoringTodayDemoSeeder extends Seeder
         }
 
         DB::transaction(function () use ($today, $now, $units, $members): void {
-            $prefix = self::INVOICE_PREFIX.$today->format('Ymd').'%';
-            $oldIds = DB::table('transactions')->where('invoice_number', 'like', $prefix)->pluck('id');
+            $oldBookingIds = DB::table('bookings')
+                ->whereDate('date', $today->toDateString())
+                ->where('guest_name', 'like', 'Demo Monitoring %')
+                ->pluck('id');
 
-            if ($oldIds->isNotEmpty()) {
-                DB::table('sport_usage_sessions')->whereIn('transaction_id', $oldIds)->delete();
-                DB::table('transactions')->whereIn('id', $oldIds)->delete();
+            $oldBookingInvoices = $oldBookingIds
+                ->map(fn ($id) => 'BK-'.str_pad((string) $id, 6, '0', STR_PAD_LEFT));
+
+            $oldTransactionIds = DB::table('transactions')
+                ->whereIn('invoice_number', $oldBookingInvoices)
+                ->orWhere('invoice_number', self::INVOICE_PREFIX.'WALKIN-'.$today->format('Ymd'))
+                ->pluck('id');
+
+            if ($oldTransactionIds->isNotEmpty()) {
+                DB::table('sport_usage_sessions')->whereIn('transaction_id', $oldTransactionIds)->delete();
+                DB::table('transactions')->whereIn('id', $oldTransactionIds)->delete();
             }
 
             DB::table('bookings')
-                ->whereDate('date', $today->toDateString())
-                ->where('guest_name', 'like', 'Demo Monitoring %')
+                ->whereIn('id', $oldBookingIds)
                 ->delete();
 
             $transactionNumber = 0;
             $bookingNumber = 0;
 
-            $makeTransaction = function (User $member, string $type, int $amount) use ($today, &$transactionNumber): int {
-                $createdAt = $today->copy()->setTime(8, 0)->addMinutes($transactionNumber * 32);
-                $invoice = self::INVOICE_PREFIX.$today->format('Ymd').'-'.strtoupper($type).'-'.str_pad((string) (++$transactionNumber), 3, '0', STR_PAD_LEFT);
+            $makeTransaction = function (User $member, string $type, int $amount, string $invoice): int {
+                $createdAt = now();
 
                 return DB::table('transactions')->insertGetId([
                     'invoice_number' => $invoice,
@@ -106,27 +114,37 @@ class MonitoringTodayDemoSeeder extends Seeder
                 $start = $today->copy()->setTime(8 + $i, 0);
                 $end = $start->copy()->addHour();
 
-                $makeTransaction($member, 'booking', 80000 + ($i * 10000));
-                $makeBooking($unit->id, $member, $start, $end, 'completed');
+                $bookingId = $makeBooking($unit->id, $member, $start, $end, 'completed');
+                $invoice = 'BK-'.str_pad((string) $bookingId, 6, '0', STR_PAD_LEFT);
+                $makeTransaction($member, 'booking', 80000 + ($i * 10000), $invoice);
+                $transactionNumber++;
             }
 
             // One booking that is active right now.
             $activeUnit = $units[4 % $units->count()];
             $activeMember = $members[4 % $members->count()];
-            $makeTransaction($activeMember, 'booking', 120000);
-            $makeBooking(
+            $activeBookingId = $makeBooking(
                 $activeUnit->id,
                 $activeMember,
                 $now->copy()->subMinutes(25),
                 $now->copy()->addMinutes(35),
                 'confirmed'
             );
+            $activeInvoice = 'BK-'.str_pad((string) $activeBookingId, 6, '0', STR_PAD_LEFT);
+            $makeTransaction($activeMember, 'booking', 120000, $activeInvoice);
+            $transactionNumber++;
 
             // One active walk-in purchase, represented by its usage-session detail.
             if ($units->count() > 1) {
                 $walkInUnit = $units[5 % $units->count()];
                 $walkInMember = $members[5 % $members->count()];
-                $walkInTransactionId = $makeTransaction($walkInMember, 'walk_in', 50000);
+                $walkInTransactionId = $makeTransaction(
+                    $walkInMember,
+                    'walk_in',
+                    50000,
+                    self::INVOICE_PREFIX.'WALKIN-'.$today->format('Ymd')
+                );
+                $transactionNumber++;
 
                 DB::table('sport_usage_sessions')->insert([
                     'transaction_id' => $walkInTransactionId,
@@ -150,11 +168,13 @@ class MonitoringTodayDemoSeeder extends Seeder
                 $member = $members[($i + 6) % $members->count()];
                 $start = $now->copy()->addMinutes(45 + ($i * 60));
 
-                $makeTransaction($member, 'booking', 90000 + ($i * 10000));
-                $makeBooking($unit->id, $member, $start, $start->copy()->addHour(), 'confirmed');
+                $bookingId = $makeBooking($unit->id, $member, $start, $start->copy()->addHour(), 'confirmed');
+                $invoice = 'BK-'.str_pad((string) $bookingId, 6, '0', STR_PAD_LEFT);
+                $makeTransaction($member, 'booking', 90000 + ($i * 10000), $invoice);
+                $transactionNumber++;
             }
 
-            $this->command?->info("Berhasil membuat {$transactionNumber} transaksi demo hari ini dan {$bookingNumber} detail booking, termasuk 1 walk-in aktif jika tersedia lebih dari satu unit. Tidak membuat atau mengubah device access log.");
+            $this->command?->info("Berhasil membuat {$transactionNumber} transaksi demo hari ini dan {$bookingNumber} detail booking, termasuk 1 walk-in aktif jika tersedia lebih dari satu unit. Invoice booking memakai format BK-ID agar halaman detail transaksi dapat menemukan data booking. Tidak membuat atau mengubah device access log.");
         });
     }
 }
