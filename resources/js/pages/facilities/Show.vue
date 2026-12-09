@@ -104,7 +104,7 @@ type Props = {
         turnaround_minutes: number;
         status: SportStatus;
         created_at: string | null;
-        venues: Unit[];
+        units: Unit[];
         packages: Package[];
         trainers: Trainer[];
         classes: { id:number; sport_id:number; name:string; description:string|null; duration_minutes:number; default_capacity:number; is_active:boolean; schedules:{ id:number; trainer_id:number|null; trainer:string|null; day:string; start_time:string; end_time:string; capacity:number|null; effective_capacity:number; registered_count:number; price:number; is_active:boolean; participants:{id:number;name:string;session_date:string;status:string}[] }[] }[];
@@ -618,8 +618,8 @@ const unitFormTitle = computed(() =>
 );
 const unitFormAction = computed(() =>
     editingUnit.value
-        ? `/venues/${editingUnit.value.id}`
-        : `/sports/${props.sport.id}/venues`,
+        ? `/units/${editingUnit.value.id}`
+        : `/sports/${props.sport.id}/units`,
 );
 const unitFormMethod = computed(() => (editingUnit.value ? 'put' : 'post'));
 
@@ -647,7 +647,7 @@ function removeUnit(unit: Unit) {
         return;
     }
 
-    router.delete(`/venues/${unit.id}`, { preserveScroll: true });
+    router.delete(`/units/${unit.id}`, { preserveScroll: true });
 }
 
 const showDeviceForm = ref(false);
@@ -656,7 +656,7 @@ const deviceFormKey = ref(0);
 const deviceForm = ref({ status: 'active', unit_id: 'none', connection_type: 'api' as 'api' | 'mqtt' });
 const deviceUnitOptions = computed(() => [
     { value: 'none', label: 'Seluruh olahraga (tanpa unit)' },
-    ...props.sport.venues.map((unit) => ({
+    ...props.sport.units.map((unit) => ({
         value: String(unit.id),
         label: unit.name,
     })),
@@ -1237,7 +1237,7 @@ function promoRange(rule: PricingRule) {
                             <LayoutGrid class="size-4 text-primary" />
                             <h2 class="font-semibold">{{ unitTypeLabels.plural }}</h2>
                             <span class="text-sm text-muted-foreground"
-                                >({{ props.sport.venues.length }})</span
+                                >({{ props.sport.units.length }})</span
                             >
                         </div>
                         <Button size="sm" @click="openUnitCreate">
@@ -1247,11 +1247,11 @@ function promoRange(rule: PricingRule) {
                     </div>
         
                     <div
-                        v-if="props.sport.venues.length"
+                        v-if="props.sport.units.length"
                         class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
                     >
                         <div
-                            v-for="unit in props.sport.venues"
+                            v-for="unit in props.sport.units"
                             :key="unit.id"
                             class="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm"
                         >
