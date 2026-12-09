@@ -18,11 +18,13 @@ class DashboardController extends Controller
         $filters = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'group_by' => ['nullable', 'in:day,month'],
         ]);
 
         // Default report period: the last 7 calendar days, including today.
         $from = $filters['from'] ?? Carbon::today()->subDays(6)->toDateString();
         $to = $filters['to'] ?? Carbon::today()->toDateString();
+        $groupBy = $filters['group_by'] ?? 'day';
 
         // Reunit reports include only fully paid transactions accepted by the reviewer.
         $successfulTransactions = Transaction::query()
@@ -61,11 +63,14 @@ class DashboardController extends Controller
             ];
         })->values();
 
+        $dateGrouping = $groupBy === 'month'
+            ? "DATE_FORMAT(created_at, '%Y-%m-01')"
+            : 'DATE(created_at)';
+
         $dailyRows = (clone $successfulTransactions)
-            ->selectRaw('DATE(created_at) as date, COUNT(*) as transaction_count, SUM(total_amount) as revenue')
-            ->groupByRaw('DATE(created_at)')
+            ->selectRaw("{$dateGrouping} as date, COUNT(*) as transaction_count, SUM(total_amount) as revenue")
+            ->groupByRaw($dateGrouping)
             ->orderByDesc('date')
-            ->limit(31)
             ->get()
             ->sortBy('date')
             ->map(fn ($row) => [
@@ -98,7 +103,7 @@ class DashboardController extends Controller
             'categoryRows' => $categoryRows,
             'dailyRows' => $dailyRows,
             'paymentMethods' => $paymentMethods,
-            'filters' => ['from' => $from, 'to' => $to],
+            'filters' => ['from' => $from, 'to' => $to, 'group_by' => $groupBy],
         ]);
     }
 
