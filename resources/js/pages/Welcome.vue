@@ -100,13 +100,13 @@ const selectedMembershipPackage = ref<MembershipPackage | null>(null);
 const selectedMembershipTrainerPackage = ref<TrainerPackageItem | null>(null);
 const selectedMembershipTrainer = ref<TrainerItem | null>(null);
 const membershipModalOpen = ref(false);
-const membershipPaymentMethod = ref<'bank_transfer' | 'cash'>('bank_transfer');
+const membershipPaymentMethod = ref<'qris'>('qris');
 
 const openMembershipCheckout = (item: MembershipPackage) => {
     selectedMembershipPackage.value = item;
     selectedMembershipTrainerPackage.value = null;
     selectedMembershipTrainer.value = null;
-    membershipPaymentMethod.value = 'bank_transfer';
+    membershipPaymentMethod.value = 'qris';
     membershipModalOpen.value = true;
 };
 const closeMembershipCheckout = () => {
@@ -606,9 +606,15 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 
                         <div class="mt-7">
                             <h3 class="font-medium text-[#001428]">{{ selectedMembershipTrainerPackage ? '3.' : '2.' }} Metode pembayaran</h3>
-                            <div class="mt-3 grid grid-cols-2 gap-3">
-                                <button type="button" @click="membershipPaymentMethod = 'bank_transfer'" class="rounded-2xl border p-4 text-left" :class="membershipPaymentMethod === 'bank_transfer' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-building-columns"></i><span class="mt-2 block text-sm font-medium">Transfer bank</span></button>
-                                <button type="button" @click="membershipPaymentMethod = 'cash'" class="rounded-2xl border p-4 text-left" :class="membershipPaymentMethod === 'cash' ? 'border-[#a4da01] bg-[#f7fbe9]' : 'border-slate-200'"><i class="fa-solid fa-cash-register"></i><span class="mt-2 block text-sm font-medium">Bayar di kasir</span></button>
+                            <div class="mt-3">
+                                <div class="flex items-center gap-4 rounded-2xl border border-[#a4da01] bg-[#f7fbe9] p-4">
+                                    <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-white text-xl text-[#668500]"><i class="fa-solid fa-qrcode"></i></span>
+                                    <div>
+                                        <p class="font-bold text-[#001428]">QRIS</p>
+                                        <p class="mt-1 text-sm text-slate-500">Bayar praktis melalui aplikasi mobile banking atau e-wallet.</p>
+                                    </div>
+                                    <i class="fa-solid fa-circle-check ml-auto text-lg text-[#668500]"></i>
+                                </div>
                             </div>
                         </div>
 
