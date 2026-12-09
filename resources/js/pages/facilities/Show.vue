@@ -787,7 +787,6 @@ function promoRange(rule: PricingRule) {
         <PageHeader
             eyebrow="Detail olahraga"
             :title="props.sport.name"
-            :description="`/${props.sport.slug}`"
         >
             <div class="flex w-full items-center gap-2 sm:w-40">
                 <span class="shrink-0 text-sm text-muted-foreground sm:hidden">Status</span>
