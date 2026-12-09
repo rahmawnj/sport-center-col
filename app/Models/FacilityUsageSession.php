@@ -11,7 +11,7 @@ class FacilityUsageSession extends Model
     protected $fillable = [
         'transaction_id',
         'sport_id',
-        'venue_id',
+        'unit_id',
         'device_id',
         'start_time',
         'end_time',
@@ -48,7 +48,7 @@ class FacilityUsageSession extends Model
 
     public function court(): BelongsTo
     {
-        return $this->belongsTo(Venue::class, 'venue_id');
+        return $this->belongsTo(Venue::class, 'unit_id');
     }
 
     public function device(): BelongsTo
