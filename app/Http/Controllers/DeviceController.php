@@ -21,14 +21,14 @@ class DeviceController extends Controller
 
     public function update(Request $request, Device $device): RedirectResponse
     {
-        $this->normalizeVenueId($request);
+        $this->normalizeUnitId($request);
 
         $device->update($request->validate($this->rules($device->sport, $device)));
 
         return back()->with('success', 'Perangkat berhasil diperbarui.');
     }
 
-    private function normalizeVenueId(Request $request): void
+    private function normalizeUnitId(Request $request): void
     {
         if ($request->input('unit_id') === 'none' || $request->input('unit_id') === '') {
             $request->merge(['unit_id' => null]);
