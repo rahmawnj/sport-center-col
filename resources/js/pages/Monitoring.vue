@@ -29,9 +29,23 @@ const refreshing = ref(false);
 let poller: ReturnType<typeof setInterval> | undefined;
 const usedCourts = computed(() => props.courtMonitor.filter(item => item.in_use).length);
 const availableCourts = computed(() => props.courtMonitor.filter(item => item.status === 'available' && !item.in_use).length);
-const unitsBySport = computed(() => {
+const unavailableCourts = computed(() => props.courtMonitor.filter(item => !item.in_use && item.status !== 'available').length);
+const selectedUnitStatus = ref<'all' | 'in_use' | 'available' | 'unavailable'>('all');
+const unitStatusCounts = computed(() => ({
+    all: props.courtMonitor.length,
+    in_use: usedCourts.value,
+    available: availableCourts.value,
+    unavailable: unavailableCourts.value,
+}));
+const filteredUnitsBySport = computed(() => {
+    const filtered = props.courtMonitor.filter(unit => {
+        if (selectedUnitStatus.value === 'all') return true;
+        if (selectedUnitStatus.value === 'in_use') return unit.in_use;
+        if (selectedUnitStatus.value === 'available') return unit.status === 'available' && !unit.in_use;
+        return !unit.in_use && unit.status !== 'available';
+    });
     const groups = new Map<string, Court[]>();
-    for (const unit of props.courtMonitor) {
+    for (const unit of filtered) {
         const sportName = unit.sport?.trim() || 'Olahraga lainnya';
         const items = groups.get(sportName) ?? [];
         items.push(unit);
@@ -43,8 +57,15 @@ const unitsBySport = computed(() => {
         units,
         inUse: units.filter(unit => unit.in_use).length,
         available: units.filter(unit => unit.status === 'available' && !unit.in_use).length,
+        unavailable: units.filter(unit => !unit.in_use && unit.status !== 'available').length,
     })).sort((a, b) => a.sport.localeCompare(b.sport, 'id'));
 });
+const unitStatusLabel = (unit: Court) => unit.in_use ? 'Sedang digunakan' : unit.status === 'available' ? 'Tersedia' : 'Tidak tersedia';
+const unitStatusClass = (unit: Court) => unit.in_use
+    ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-700 dark:text-emerald-400'
+    : unit.status === 'available'
+        ? 'border-slate-200 bg-card text-muted-foreground dark:border-slate-700'
+        : 'border-rose-500/30 bg-rose-500/[0.05] text-rose-700 dark:text-rose-400';
 const currentDateLabel = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
 const paymentLabel = (status: string | null) => ({
     fully_paid: 'Lunas', dp_paid: 'DP dibayar', unpaid: 'Belum dibayar',
@@ -128,37 +149,71 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             </div>
         </div>
 
-        <section class="rounded-2xl border bg-card p-5 shadow-sm">
-            <div class="flex items-center justify-between gap-3">
-                <div><h2 class="font-semibold">Status unit saat ini</h2><p class="text-xs text-muted-foreground">Pantau unit yang sedang digunakan, tersedia, atau tidak tersedia.</p></div>
-                <span class="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600">{{ usedCourts }} unit sedang digunakan</span>
+        <section class="rounded-2xl border bg-card p-5 shadow-sm md:p-6">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <Activity class="size-5 text-emerald-600" />
+                        <h2 class="text-lg font-semibold tracking-tight">Status unit saat ini</h2>
+                    </div>
+                    <p class="mt-1 text-sm text-muted-foreground">Kondisi seluruh unit berdasarkan olahraga, diperbarui otomatis setiap 10 detik.</p>
+                </div>
+                <div class="grid grid-cols-3 gap-2 sm:min-w-[360px]">
+                    <div class="rounded-xl bg-emerald-500/10 px-3 py-2.5">
+                        <p class="text-xs text-emerald-700 dark:text-emerald-400">Digunakan</p>
+                        <p class="mt-1 text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ usedCourts }}</p>
+                    </div>
+                    <div class="rounded-xl bg-muted px-3 py-2.5">
+                        <p class="text-xs text-muted-foreground">Tersedia</p>
+                        <p class="mt-1 text-xl font-semibold tabular-nums">{{ availableCourts }}</p>
+                    </div>
+                    <div class="rounded-xl bg-rose-500/10 px-3 py-2.5">
+                        <p class="text-xs text-rose-700 dark:text-rose-400">Tidak tersedia</p>
+                        <p class="mt-1 text-xl font-semibold tabular-nums text-rose-700 dark:text-rose-400">{{ unavailableCourts }}</p>
+                    </div>
+                </div>
             </div>
-            <div v-if="unitsBySport.length" class="mt-5 space-y-5">
-                <section v-for="group in unitsBySport" :key="group.sport" class="space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-                        <h3 class="font-semibold">{{ group.sport }}</h3>
-                        <div class="flex items-center gap-3 text-xs text-muted-foreground">
-                            <span>{{ group.units.length }} unit</span>
+
+            <div class="mt-5 flex flex-wrap items-center gap-2 border-b pb-4">
+                <button v-for="option in [{ value: 'all', label: 'Semua unit' }, { value: 'in_use', label: 'Sedang digunakan' }, { value: 'available', label: 'Tersedia' }, { value: 'unavailable', label: 'Tidak tersedia' }]" :key="option.value" type="button" @click="selectedUnitStatus = option.value as typeof selectedUnitStatus" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="selectedUnitStatus === option.value ? 'bg-primary text-primary-foreground' : 'bg-muted/60 text-muted-foreground hover:bg-muted'">
+                    {{ option.label }} <span class="ml-1 opacity-75">{{ unitStatusCounts[option.value as keyof typeof unitStatusCounts] }}</span>
+                </button>
+            </div>
+
+            <div v-if="filteredUnitsBySport.length" class="mt-5 space-y-7">
+                <section v-for="group in filteredUnitsBySport" :key="group.sport" class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-semibold">{{ group.sport }}</h3>
+                            <p class="mt-0.5 text-xs text-muted-foreground">{{ group.units.length }} unit dipantau</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-xs">
                             <span class="text-emerald-600">{{ group.inUse }} digunakan</span>
-                            <span>{{ group.available }} tersedia</span>
+                            <span class="text-muted-foreground">{{ group.available }} tersedia</span>
+                            <span class="text-rose-600">{{ group.unavailable }} tidak tersedia</span>
                         </div>
                     </div>
-                    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                        <article v-for="court in group.units" :key="court.id" class="rounded-xl border p-4" :class="court.in_use ? 'border-emerald-500/40 bg-emerald-500/[0.04]' : ''">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0"><p class="truncate font-semibold">{{ court.name }}</p></div>
-                                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold" :class="court.in_use ? 'bg-emerald-500/10 text-emerald-600' : (court.status === 'available' ? 'bg-muted text-muted-foreground' : 'bg-rose-500/10 text-rose-600')">{{ court.in_use ? 'Sedang dipakai' : (court.status === 'available' ? 'Tersedia' : court.status) }}</span>
+                    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                        <article v-for="unit in group.units" :key="unit.id" class="flex min-h-32 flex-col justify-between rounded-xl border p-4 transition-colors" :class="unitStatusClass(unit)">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="font-semibold leading-snug">{{ unit.name }}</p>
+                                <span class="shrink-0 rounded-full bg-background/80 px-2 py-1 text-[11px] font-semibold">{{ unitStatusLabel(unit) }}</span>
                             </div>
-                            <div v-if="court.current" class="mt-4 border-t pt-3">
-                                <p class="text-sm font-medium">{{ court.current.customer }}</p>
-                                <p class="mt-1 font-mono text-xs text-muted-foreground">{{ court.current.start_time }} – {{ court.current.end_time }}</p>
+                            <div v-if="unit.current" class="mt-4 border-t border-current/10 pt-3">
+                                <p class="truncate text-sm font-medium">{{ unit.current.customer }}</p>
+                                <p class="mt-1 font-mono text-xs opacity-75">{{ unit.current.start_time }}–{{ unit.current.end_time }}</p>
                             </div>
+                            <p v-else-if="unit.status === 'available'" class="mt-4 text-xs opacity-70">Siap digunakan</p>
+                            <p v-else class="mt-4 text-xs opacity-75">Perlu pemeriksaan / tidak dapat digunakan</p>
                         </article>
                     </div>
                 </section>
             </div>
-            <p v-else class="py-8 text-center text-sm text-muted-foreground">Belum ada data unit.</p>
-</section>
+            <div v-else class="mt-6 rounded-xl border border-dashed py-10 text-center">
+                <p class="font-medium">Tidak ada unit pada status ini</p>
+                <p class="mt-1 text-sm text-muted-foreground">Coba pilih kategori status yang lain.</p>
+            </div>
+        </section>
 
         <div class="grid gap-4 xl:grid-cols-2">
             <section class="rounded-2xl border bg-card p-5 shadow-sm">
