@@ -45,10 +45,10 @@ type Slot = {
     start_time: string;
     end_time: string;
     price: number;
-    venues: { id: number; name: string; image?: string | null; amenities?: string[]; price_adjustment?: number; is_available?: boolean }[];
+    units: { id: number; name: string; image?: string | null; amenities?: string[]; price_adjustment?: number; is_available?: boolean }[];
 };
 type ExistingBooking = {
-    venue_id: number;
+    unit_id: number;
     unit_name: string | null;
     start_time: string;
     end_time: string;
@@ -117,7 +117,7 @@ function getWalkInInitialTime() {
     return `${String(initial.getHours()).padStart(2, '0')}:${String(initial.getMinutes()).padStart(2, '0')}`;
 }
 const walkInStartTime = ref(getWalkInInitialTime());
-const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; venues: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_unit: boolean } | null>(null);
+const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_unit: boolean } | null>(null);
 const loadingWalkInQuote = ref(false);
 const walkInQuoteError = ref('');
 const classDate = ref(today);
@@ -164,7 +164,7 @@ const form = useForm({
     is_free: false,
     free_reason: '',
     amount: 0,
-    venue_id: null as number | null,
+    unit_id: null as number | null,
     date: '',
     membership_start_date: '',
     start_time: '',
@@ -320,9 +320,9 @@ const membershipPeriod = computed(() => {
     return { start: formatDate(start), end: formatDate(end) };
 });
 const unitPrice = computed(() => {
-    if (isBooking.value) return selectedSlots.value.reduce((sum, slot) => sum + slot.price, 0) + (selectedSlots.value[0]?.venues.find((unit) => unit.id === unitId.value)?.price_adjustment ?? 0);
+    if (isBooking.value) return selectedSlots.value.reduce((sum, slot) => sum + slot.price, 0) + (selectedSlots.value[0]?.units.find((unit) => unit.id === unitId.value)?.price_adjustment ?? 0);
     if (activeService.value === 'session' && isClassSport.value) return selectedClassSchedule.value?.price ?? 0;
-    if (isSession.value) return (selectedSlot.value?.price ?? 0) + (selectedSlot.value?.venues.find((unit) => unit.id === unitId.value)?.price_adjustment ?? 0);
+    if (isSession.value) return (selectedSlot.value?.price ?? 0) + (selectedSlot.value?.units.find((unit) => unit.id === unitId.value)?.price_adjustment ?? 0);
     if (isMembership.value) return (selected.value?.price ?? 0) + (selectedTrainerPackage.value?.price ?? 0);
     return activeRule.value?.price ?? 0;
 });
@@ -581,31 +581,31 @@ function chooseSlot(slot: Slot) {
         .sort((a, b) => a.start_time.localeCompare(b.start_time));
 
     const commonUnitIds = chosen.length
-        ? chosen[0].venues
+        ? chosen[0].units
             .filter((unit) => unit.is_available !== false)
             .filter((unit) => chosen.every((item) =>
-                item.venues.some((option) => option.id === unit.id && option.is_available !== false)
+                item.units.some((option) => option.id === unit.id && option.is_available !== false)
             ))
             .map((unit) => unit.id)
         : [];
 
     selectedSlots.value = chosen.filter((item) =>
-        item.venues.some((unit) => commonUnitIds.includes(unit.id) && unit.is_available !== false)
+        item.units.some((unit) => commonUnitIds.includes(unit.id) && unit.is_available !== false)
     );
     selectedSlot.value = selectedSlots.value[0] ?? null;
     unitId.value = null;
 }
 
-const bookingUnits = computed(() => selectedSlots.value[0]?.venues ?? []);
+const bookingUnits = computed(() => selectedSlots.value[0]?.units ?? []);
 
 function isUnitAvailable(id: number) {
     if (isBooking.value) {
         return selectedSlots.value.length > 0 && selectedSlots.value.every((slot) =>
-            slot.venues.some((unit) => unit.id === id && unit.is_available !== false)
+            slot.units.some((unit) => unit.id === id && unit.is_available !== false)
         );
     }
 
-    return selectedSlot.value?.venues.some((unit) => unit.id === id && unit.is_available !== false) ?? false;
+    return selectedSlot.value?.units.some((unit) => unit.id === id && unit.is_available !== false) ?? false;
 }
 const bookingStartTime = computed(() => selectedSlots.value[0]?.start_time ?? '');
 const bookingEndTime = computed(() => selectedSlots.value[selectedSlots.value.length - 1]?.end_time ?? '');
@@ -620,7 +620,7 @@ function submit() {
         form.package_id = null;
         form.sport_id = sportId.value;
         form.class_schedule_id = null;
-        form.venue_id = walkInQuote.value?.requires_unit ? unitId.value : null;
+        form.unit_id = walkInQuote.value?.requires_unit ? unitId.value : null;
         form.duration_minutes = walkInDuration.value;
         form.start_mode = 'scheduled';
         form.scheduled_start_time = walkInStartTime.value;
@@ -640,7 +640,7 @@ function submit() {
         form.participants = [];
         form.quantity = 1;
         form.pricing_rule_id = null;
-        form.venue_id = unitId.value;
+        form.unit_id = unitId.value;
         form.date = date.value;
         form.start_time = bookingStartTime.value;
         form.user_id = null;
@@ -666,7 +666,7 @@ function submit() {
         form.quantity = 1;
         form.amount = checkoutTotal.value;
         form.pricing_rule_id = null;
-        form.venue_id = null;
+        form.unit_id = null;
         form.start_time = '';
         form.user_id = null;
         form.post('/transactions');
@@ -695,7 +695,7 @@ function submit() {
         ? Number(ruleId.value)
         : null;
     form.quantity = 1;
-    form.venue_id = isSession.value ? unitId.value : null;
+    form.unit_id = isSession.value ? unitId.value : null;
     form.date = isSession.value ? date.value : '';
     form.start_time = isSession.value
         ? (selectedSlot.value?.start_time ?? '')
@@ -819,7 +819,7 @@ function formatDate(value: Date) {
                                 </span>
                                 <span class="min-w-0">
                                     <span class="block text-sm font-semibold">{{ service.label }}</span>
-                                    <span class="block text-[11px] text-muted-foreground">{{ service.value === 'booking' ? 'Lapangan / meja' : service.value === 'session' ? 'Tiket atau kelas' : service.value === 'walk_in' ? 'Penggunaan langsung' : 'Paket member' }}</span>
+                                    <span class="block text-[11px] text-muted-foreground">{{ service.value === 'booking' ? 'Unit / meja' : service.value === 'session' ? 'Tiket atau kelas' : service.value === 'walk_in' ? 'Penggunaan langsung' : 'Paket member' }}</span>
                                 </span>
                                 <Check v-if="activeService === service.value" class="ml-auto size-4 shrink-0 text-primary" />
                             </button>
@@ -928,7 +928,7 @@ function formatDate(value: Date) {
                         <div v-if="walkInQuote.requires_unit" class="space-y-2">
                             <Label>Pilih unit</Label>
                             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                <div v-for="unit in walkInQuote.venues" :key="unit.id" class="rounded-lg border p-3 text-sm transition-all"
+                                <div v-for="unit in walkInQuote.units" :key="unit.id" class="rounded-lg border p-3 text-sm transition-all"
                                     :class="[
                                         unitId === unit.id ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border',
                                         unit.is_available ? 'cursor-pointer hover:border-primary hover:bg-primary/5' : 'cursor-not-allowed opacity-60',
@@ -967,13 +967,13 @@ function formatDate(value: Date) {
                                 <span class="text-muted-foreground">{{ line.label }}</span>
                                 <span>{{ formatIDR(line.amount) }}</span>
                             </div>
-                            <div v-if="walkInQuote.venues.find((unit) => unit.id === unitId)?.price_adjustment" class="flex justify-between gap-3">
-                                <span class="text-muted-foreground">Penyesuaian lapangan</span>
-                                <span>{{ formatIDR(walkInQuote.venues.find((unit) => unit.id === unitId)?.price_adjustment ?? 0) }}</span>
+                            <div v-if="walkInQuote.units.find((unit) => unit.id === unitId)?.price_adjustment" class="flex justify-between gap-3">
+                                <span class="text-muted-foreground">Penyesuaian unit</span>
+                                <span>{{ formatIDR(walkInQuote.units.find((unit) => unit.id === unitId)?.price_adjustment ?? 0) }}</span>
                             </div>
                             <div class="flex justify-between border-t pt-2 font-semibold">
                                 <span>Total</span>
-                                <span class="text-primary">{{ formatIDR(walkInQuote.total + (walkInQuote.venues.find((unit) => unit.id === unitId)?.price_adjustment ?? 0)) }}</span>
+                                <span class="text-primary">{{ formatIDR(walkInQuote.total + (walkInQuote.units.find((unit) => unit.id === unitId)?.price_adjustment ?? 0)) }}</span>
                             </div>
                         </div>
                     </template>
@@ -1091,7 +1091,7 @@ function formatDate(value: Date) {
                                     :key="item.start_time"
                                     class="flex items-start gap-3 rounded-xl border p-3 transition-colors"
                                     :class="[
-                                        !item.venues.some((unit) => unit.is_available !== false) || isSlotPast(item)
+                                        !item.units.some((unit) => unit.is_available !== false) || isSlotPast(item)
                                             ? 'cursor-not-allowed border-dashed border-slate-200 bg-slate-100/70 opacity-60'
                                             : 'cursor-pointer border-transparent bg-muted/30 hover:bg-primary/5 has-[:checked]:bg-primary/10',
                                         isSlotSelected(item) ? 'ring-2 ring-inset ring-primary' : '',
@@ -1100,7 +1100,7 @@ function formatDate(value: Date) {
                                     <input
                                         type="checkbox"
                                         :checked="isSlotSelected(item)"
-                                        :disabled="!item.venues.some((unit) => unit.is_available !== false) || isSlotPast(item)"
+                                        :disabled="!item.units.some((unit) => unit.is_available !== false) || isSlotPast(item)"
                                         class="mt-1 size-4 accent-primary disabled:cursor-not-allowed"
                                         @change="chooseSlot(item)"
                                     />
@@ -1108,12 +1108,12 @@ function formatDate(value: Date) {
                                         <span class="block font-semibold">{{ item.start_time }}–{{ item.end_time }}</span>
                                         <span
                                             class="block text-sm font-medium"
-                                            :class="!item.venues.some((unit) => unit.is_available !== false) ? 'text-slate-500' : 'text-foreground'"
+                                            :class="!item.units.some((unit) => unit.is_available !== false) ? 'text-slate-500' : 'text-foreground'"
                                         >{{ formatIDR(item.price) }}</span>
                                         <span
                                             class="block text-xs"
-                                            :class="!item.venues.some((unit) => unit.is_available !== false) ? 'text-slate-400' : 'text-muted-foreground'"
-                                        >{{ item.venues.filter((unit) => unit.is_available !== false).length }} unit tersedia</span>
+                                            :class="!item.units.some((unit) => unit.is_available !== false) ? 'text-slate-400' : 'text-muted-foreground'"
+                                        >{{ item.units.filter((unit) => unit.is_available !== false).length }} unit tersedia</span>
                                     </span>
                                 </label>
                             </div>
@@ -1155,12 +1155,12 @@ function formatDate(value: Date) {
                                     </span>
                                 </div>
                                 <span class="text-xs text-muted-foreground">
-                                    {{ isBooking ? bookingUnits.filter((unit) => isUnitAvailable(unit.id)).length : (selectedSlot?.venues ?? []).filter((unit) => isUnitAvailable(unit.id)).length }} tersedia
+                                    {{ isBooking ? bookingUnits.filter((unit) => isUnitAvailable(unit.id)).length : (selectedSlot?.units ?? []).filter((unit) => isUnitAvailable(unit.id)).length }} tersedia
                                 </span>
                             </div>
                             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                                 <button
-                                    v-for="unit in (isBooking ? bookingUnits : (selectedSlot?.venues ?? []))"
+                                    v-for="unit in (isBooking ? bookingUnits : (selectedSlot?.units ?? []))"
                                     :key="unit.id"
                                     type="button"
                                     class="flex w-full flex-col rounded-xl border-2 p-2 text-left text-sm transition-all"
@@ -1199,7 +1199,7 @@ function formatDate(value: Date) {
                             >
                                 <div
                                     v-for="booking in existingBookings"
-                                    :key="`${booking.venue_id}-${booking.start_time}`"
+                                    :key="`${booking.unit_id}-${booking.start_time}`"
                                     class="flex items-center justify-between gap-2 text-xs"
                                 >
                                     <span class="truncate">
@@ -1299,7 +1299,7 @@ function formatDate(value: Date) {
                     </div>
                     <div class="flex justify-between border-t pt-2 font-semibold">
                         <span>Total</span>
-                        <span class="text-primary">{{ formatIDR(walkInQuote ? walkInQuote.total + (walkInQuote.venues.find((unit) => unit.id === unitId)?.price_adjustment ?? 0) : 0) }}</span>
+                        <span class="text-primary">{{ formatIDR(walkInQuote ? walkInQuote.total + (walkInQuote.units.find((unit) => unit.id === unitId)?.price_adjustment ?? 0) : 0) }}</span>
                     </div>
                     <Button class="w-full" :disabled="form.processing || !canSubmit" @click="submit">
                         {{ form.processing ? 'Menyimpan...' : 'Simpan transaksi Walk-in' }}
@@ -1313,7 +1313,7 @@ function formatDate(value: Date) {
                     </div>
                     <div class="space-y-1 rounded-xl bg-muted/40 p-3 text-sm">
                         <div class="flex justify-between gap-2"><span class="text-muted-foreground">Jam</span><span class="font-medium">{{ isBooking ? (selectedSlots.length ? `${bookingStartTime}–${bookingEndTime}` : '—') : (selectedSlot ? `${selectedSlot.start_time}–${selectedSlot.end_time}` : '—') }}</span></div>
-                        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Unit</span><span class="font-medium">{{ (isBooking ? bookingUnits : (selectedSlot?.venues ?? [])).find((unit) => unit.id === unitId)?.name ?? '—' }}</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Unit</span><span class="font-medium">{{ (isBooking ? bookingUnits : (selectedSlot?.units ?? [])).find((unit) => unit.id === unitId)?.name ?? '—' }}</span></div>
                     </div>
                     <div class="grid gap-2">
                         <Label for="pos-customer-booking" class="text-xs">Nama pelanggan (opsional)</Label>
@@ -1347,7 +1347,7 @@ function formatDate(value: Date) {
                         <span class="text-lg font-semibold" :class="form.is_free ? 'text-emerald-600' : 'text-primary'">{{ formatIDR(checkoutTotal) }}</span>
                     </div>
                     <p v-if="form.errors.date" class="text-xs text-destructive">{{ form.errors.date }}</p>
-                    <p v-if="form.errors.venue_id" class="text-xs text-destructive">{{ form.errors.venue_id }}</p>
+                    <p v-if="form.errors.unit_id" class="text-xs text-destructive">{{ form.errors.unit_id }}</p>
                     <p v-if="form.errors.start_time" class="text-xs text-destructive">{{ form.errors.start_time }}</p>
                     <p v-if="form.errors.selected_slots" class="text-xs text-destructive">{{ form.errors.selected_slots }}</p>
                     <Button class="w-full" :disabled="form.processing || !canSubmit" @click="submit">{{ form.processing ? 'Menyimpan...' : 'Simpan booking' }}</Button>
@@ -1445,7 +1445,7 @@ function formatDate(value: Date) {
                             <span class="text-muted-foreground">Unit</span>
                             <span class="font-medium">
                                 {{
-                                    selectedSlot?.venues.find(
+                                    selectedSlot?.units.find(
                                         (unit) => unit.id === unitId,
                                     )?.name ?? '—'
                                 }}
@@ -1541,10 +1541,10 @@ function formatDate(value: Date) {
                     </div>
 
                     <p
-                        v-if="form.errors.venue_id"
+                        v-if="form.errors.unit_id"
                         class="text-xs text-destructive"
                     >
-                        {{ form.errors.venue_id }}
+                        {{ form.errors.unit_id }}
                     </p>
                     <p
                         v-if="form.errors.start_time"
