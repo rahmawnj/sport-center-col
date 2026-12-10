@@ -119,7 +119,44 @@ const summaries = (stats:{upcoming_bookings:number;completed_bookings:number;act
       </div>
       <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
         <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">Membership saya</h2><p class="mt-1 text-sm text-slate-500">Paket yang terdaftar pada akunmu</p></div><Link href="/member/membership" class="text-sm font-semibold text-violet-700 hover:underline">Lihat semua</Link></div>
-        <div v-if="memberships.length" class="mt-5 space-y-3"><article v-for="item in memberships.slice(0,3)" :key="item.id" class="rounded-xl border border-slate-100 p-4"><div class="flex items-start justify-between gap-3"><div><p class="font-semibold text-slate-900">{{ item.package }}</p><p class="mt-1 text-xs text-slate-500">{{ item.sport || 'Sport Center' }}</p></div><span class="rounded-full bg-lime-50 px-2.5 py-1 text-xs font-bold text-lime-800">{{ statusLabel(item.status) }}</span></div><p class="mt-3 text-xs text-slate-500">Berlaku {{ dateLabel(item.start_date) }} – {{ dateLabel(item.end_date) }}</p></article></div>
+        <div v-if="memberships.length" class="mt-5 space-y-3">
+          <Link
+            v-for="item in memberships.slice(0,3)"
+            :key="item.id"
+            :href="'/member/membership/'+item.id"
+            class="group block rounded-2xl border border-slate-200 bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-lime-300 hover:bg-lime-50/30 hover:shadow-[0_8px_24px_rgba(15,23,42,.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500 focus-visible:ring-offset-2"
+          >
+            <div class="flex items-start gap-3">
+              <div class="grid size-11 shrink-0 place-items-center rounded-xl bg-lime-100 text-lime-800 transition group-hover:bg-lime-200">
+                <Trophy class="size-5" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="font-bold leading-snug text-slate-900">{{ item.package }}</p>
+                    <p class="mt-1 text-xs text-slate-500">{{ item.sport || 'Sport Center' }}</p>
+                  </div>
+                  <span
+                    class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold"
+                    :class="{
+                      'bg-amber-50 text-amber-700': item.status === 'pending',
+                      'bg-lime-50 text-lime-800': item.status === 'active',
+                      'bg-sky-50 text-sky-700': item.status === 'scheduled',
+                      'bg-slate-100 text-slate-600': item.status === 'expired' || item.status === 'cancelled',
+                    }"
+                  >{{ statusLabel(item.status) }}</span>
+                </div>
+                <div class="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                  <p class="min-w-0 text-xs leading-5 text-slate-500">
+                    <span class="block">Masa berlaku</span>
+                    <span class="font-semibold text-slate-700">{{ dateLabel(item.start_date) }} – {{ dateLabel(item.end_date) }}</span>
+                  </p>
+                  <span class="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-lime-800 transition group-hover:gap-2">Detail <ArrowUpRight class="size-3.5" /></span>
+                </div>
+              </div>
+            </div>
+          </Link>
+        </div>
         <div v-else class="mt-5 rounded-2xl bg-gradient-to-br from-[#f5fbdc] to-[#f8fafc] p-5"><span class="inline-flex rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-600">Belum berlangganan</span><h3 class="mt-4 text-lg font-bold text-slate-900">Mulai jadi member</h3><p class="mt-2 text-sm leading-6 text-slate-600">Pilih package membership yang tersedia dan pantau statusnya di sini.</p><a href="/membership" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#001428] px-4 py-3 text-sm font-semibold text-white">Lihat package <ArrowUpRight class="size-4" /></a></div>
       </div>
     </section>
