@@ -202,7 +202,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <section v-for="group in filteredUnitsBySport" :key="group.sport" class="overflow-hidden rounded-xl border">
                     <button type="button" class="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/50" :aria-expanded="isSportExpanded(group.sport)" @click="toggleSport(group.sport)">
                         <div class="flex min-w-0 items-center gap-3">
-                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">{{ group.units.length }}</span>
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Activity class="size-4" /></span>
                             <div class="min-w-0">
                                 <h3 class="truncate font-semibold">{{ group.sport }}</h3>
                                 <p class="mt-0.5 text-xs text-muted-foreground">{{ group.units.length }} unit dipantau</p>
