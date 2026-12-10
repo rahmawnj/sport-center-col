@@ -103,29 +103,22 @@ const statusClass = (item: Activity) => {
             <h1 class="mt-2 text-2xl font-bold text-slate-900">Aktivitas Saya</h1>
         </header>
 
-        <div class="border-b border-slate-200">
-            <div class="-mb-px flex overflow-x-auto" role="tablist" aria-label="Filter aktivitas">
-                <button
-                    v-for="(tab, index) in tabs"
-                    :key="tab.key"
-                    type="button"
-                    role="tab"
-                    :aria-selected="activeTab === tab.key"
-                    class="relative inline-flex shrink-0 items-center px-4 py-3 text-sm font-semibold transition-colors sm:px-5"
-                    :class="[
-                        activeTab === tab.key
-                            ? 'border-b-2 border-[#83b400] text-[#385400]'
-                            : 'border-b-2 border-transparent text-slate-500 hover:text-slate-800',
-                        index > 0 ? 'before:absolute before:left-0 before:top-1/2 before:h-4 before:-translate-y-1/2 before:border-l before:border-slate-200' : '',
-                    ]"
-                    @click="activeTab = tab.key"
-                >
-                    <span>{{ tab.label }}</span>
-                    <span class="ml-2 text-xs font-medium tabular-nums" :class="activeTab === tab.key ? 'text-[#6b9200]' : 'text-slate-400'">
-                        {{ tab.count }}
-                    </span>
-                </button>
-            </div>
+        <div class="inline-flex w-full items-center rounded-xl bg-slate-100 p-1 sm:w-auto" role="tablist" aria-label="Filter aktivitas">
+            <button
+                v-for="tab in tabs"
+                :key="tab.key"
+                type="button"
+                role="tab"
+                :aria-selected="activeTab === tab.key"
+                class="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors sm:flex-none sm:px-5 sm:text-sm"
+                :class="activeTab === tab.key
+                    ? 'bg-[#a4da01] text-[#001428] shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'"
+                @click="activeTab = tab.key"
+            >
+                <span>{{ tab.label }}</span>
+                <span class="text-[11px] tabular-nums" :class="activeTab === tab.key ? 'text-[#385400]' : 'text-slate-400'">{{ tab.count }}</span>
+            </button>
         </div>
 
         <div v-if="filteredActivities.length" class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
