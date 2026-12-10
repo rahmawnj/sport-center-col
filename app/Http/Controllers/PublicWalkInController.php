@@ -254,7 +254,7 @@ class PublicWalkInController extends Controller
 
         if ($hasCourts) {
             if (empty($data['unit_id'])) {
-                throw ValidationException::withMessages(['unit_id' => 'Pilih unit yang tersedia.']);
+                throw ValidationException::withMessages(['unit_id' => 'Pilih tipe unit yang tersedia.']);
             }
 
             $court = $sport->units()->whereKey($data['unit_id'])->where('status', 'available')->first();
