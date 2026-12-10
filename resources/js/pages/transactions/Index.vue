@@ -395,7 +395,7 @@ function formatDateTime(value: string | null) {
                             class="hover:bg-muted/30"
                         >
                             <td class="px-4 py-3 text-center">
-                                <span class="inline-flex size-7 items-center justify-center rounded-lg bg-muted text-xs font-semibold tabular-nums text-muted-foreground">
+                                <span class="text-xs tabular-nums text-muted-foreground">
                                     {{ (props.transactions.current_page - 1) * 10 + index + 1 }}
                                 </span>
                             </td>
