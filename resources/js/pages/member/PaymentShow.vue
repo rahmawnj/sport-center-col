@@ -175,8 +175,8 @@ const typeLabel = (value: string | null) =>
                             </div>
                             <span v-if="payment.qris_expiry_at" class="text-xs text-slate-400">Berlaku sampai {{ dateLabel(payment.qris_expiry_at) }}</span>
                         </div>
-                        <div v-if="payment.qris_url" class="mt-3 flex flex-col items-center gap-2 rounded-xl bg-slate-50 p-3 sm:flex-row sm:items-center">
-                            <img :src="payment.qris_url" :alt="'QRIS pembayaran invoice ' + (payment.invoice_number || payment.id)" class="aspect-square w-40 object-contain" />
+                        <div v-if="payment.qris_url" class="mt-4 flex flex-col items-center gap-3 rounded-xl bg-slate-50 p-4">
+                            <img :src="payment.qris_url" :alt="'QRIS pembayaran invoice ' + (payment.invoice_number || payment.id)" class="aspect-square w-56 max-w-full object-contain sm:w-64" />
                             <a :href="payment.qris_url" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-emerald-700 underline underline-offset-4">Buka gambar QRIS</a>
                         </div>
                         <p v-else class="mt-3 rounded-lg bg-amber-50 p-3 text-sm leading-5 text-amber-800">
