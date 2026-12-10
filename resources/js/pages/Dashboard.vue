@@ -181,7 +181,10 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <div class="flex items-center gap-2"><CalendarRange class="size-4 text-muted-foreground" /><h2 class="text-sm font-semibold">Rentang laporan</h2></div>
-                    <p class="mt-1 text-xs text-muted-foreground">Periode: {{ periodLabel }}</p>
+                    <div class="mt-2 inline-flex rounded-lg border bg-muted/40 p-1">
+                        <button type="button" class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors" :class="groupBy === 'day' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="groupBy = 'day'; applyFilter()">Per hari</button>
+                        <button type="button" class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors" :class="groupBy === 'month' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="groupBy = 'month'; applyFilter()">Per bulan</button>
+                    </div>
                 </div>
                 <div class="flex items-center gap-2">
                     <div class="relative">
@@ -219,14 +222,6 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                 </div>
             </div>
         </section>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div><h2 class="text-sm font-semibold">Pengelompokan grafik</h2><p class="text-xs text-muted-foreground">Pilih interval data yang ditampilkan pada grafik.</p></div>
-            <div class="inline-flex rounded-lg border bg-muted/40 p-1">
-                <button type="button" class="rounded-md px-4 py-2 text-sm font-medium transition-colors" :class="groupBy === 'day' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="groupBy = 'day'; applyFilter()">Per hari</button>
-                <button type="button" class="rounded-md px-4 py-2 text-sm font-medium transition-colors" :class="groupBy === 'month' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'" @click="groupBy = 'month'; applyFilter()">Per bulan</button>
-            </div>
-        </div>
 
         <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <article class="rounded-2xl border bg-card p-4 shadow-sm">
