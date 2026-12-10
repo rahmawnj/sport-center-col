@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\FacilityUsageSession;
 use App\Models\MemberTrainerPackage;
 use App\Models\SessionParticipant;
 use App\Models\Transaction;
@@ -201,16 +202,102 @@ class MemberDashboardController extends Controller
 
     public function bookings(Request $request): Response
     {
-        $bookings = Booking::query()
-            ->with(['court:id,name,sport_id', 'court.sport:id,name'])
-            ->where('user_id', $request->user()->id)
+        $userId = $request->user()->id;
+
+        $bookingModels = Booking::query()
+            ->with(['court:id,name,sport_id', 'court.sport:id,name', 'trainerAddon.trainer'])
+            ->where('user_id', $userId)
             ->latest('date')
             ->latest('start_time')
-            ->paginate(10)
-            ->withQueryString()
-            ->through(fn (Booking $booking) => $this->bookingRow($booking));
+            ->get();
 
-        return Inertia::render('member/Bookings', ['bookings' => $bookings]);
+        $bookingCodes = $bookingModels->map(fn (Booking $booking) => 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT));
+        $bookingTransactions = Transaction::query()
+            ->where('user_id', $userId)
+            ->where('transactionable_type', 'booking')
+            ->whereIn('invoice_number', $bookingCodes)
+            ->get(['id', 'invoice_number', 'payment_status']);
+
+        $bookingTransactionsByCode = $bookingTransactions->keyBy('invoice_number');
+
+        $bookings = $bookingModels->map(function (Booking $booking) use ($bookingTransactionsByCode) {
+            $row = $this->bookingRow($booking);
+            $code = 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT);
+            $transaction = $bookingTransactionsByCode->get($code);
+
+            return [
+                ...$row,
+                'type' => 'booking',
+                'transaction_id' => $transaction?->id,
+                'payment_status' => $transaction?->payment_status,
+                'title' => $row['sport'] ?: 'Booking',
+                'subtitle' => $row['court'],
+                'date_label' => $row['date'],
+            ];
+        })->values();
+
+        $classes = SessionParticipant::query()
+            ->with([
+                'schedule.sportClass.sport:id,name',
+                'schedule.trainer:id,name',
+                'transaction:id,payment_status,invoice_number,total_amount',
+            ])
+            ->where('user_id', $userId)
+            ->where('status', '!=', 'cancelled')
+            ->whereHas('transaction', fn ($query) => $query
+                ->where('transactionable_type', 'class')
+                ->where('payment_status', 'fully_paid'))
+            ->latest('session_date')
+            ->get()
+            ->map(function (SessionParticipant $participant) {
+                $schedule = $participant->schedule;
+                $sportClass = $schedule?->sportClass;
+
+                return [
+                    'id' => $participant->id,
+                    'type' => 'class',
+                    'transaction_id' => $participant->transaction_id,
+                    'title' => $sportClass?->name ?? 'Kelas',
+                    'subtitle' => $sportClass?->sport?->name,
+                    'date' => $participant->session_date?->toDateString(),
+                    'start_time' => substr((string) $schedule?->start_time, 0, 5),
+                    'end_time' => substr((string) $schedule?->end_time, 0, 5),
+                    'status' => $participant->status,
+                    'payment_status' => $participant->transaction?->payment_status,
+                    'amount' => (float) ($participant->price ?? 0),
+                    'trainer' => $schedule?->trainer?->name,
+                    'invoice_number' => $participant->transaction?->invoice_number,
+                ];
+            })->values();
+
+        $walkIns = FacilityUsageSession::query()
+            ->with(['sport:id,name', 'unit:id,name', 'transaction:id,invoice_number,payment_status,total_amount'])
+            ->whereHas('transaction', fn ($query) => $query
+                ->where('user_id', $userId)
+                ->where('transactionable_type', 'walk_in'))
+            ->latest('start_time')
+            ->get()
+            ->map(fn (FacilityUsageSession $session) => [
+                'id' => $session->id,
+                'type' => 'walkin',
+                'transaction_id' => $session->transaction?->id,
+                'title' => $session->sport?->name ?? 'Walk-in',
+                'subtitle' => $session->unit?->name,
+                'date' => $session->start_time?->toDateString(),
+                'start_time' => $session->start_time?->format('H:i'),
+                'end_time' => $session->end_time?->format('H:i'),
+                'status' => $session->status,
+                'payment_status' => $session->transaction?->payment_status,
+                'amount' => (float) ($session->transaction?->total_amount ?? 0),
+                'invoice_number' => $session->transaction?->invoice_number,
+                'duration_minutes' => (int) $session->duration_minutes,
+            ])->values();
+
+        return Inertia::render('member/Activities', [
+            'bookings' => $bookings,
+            'classes' => $classes,
+            'walkIns' => $walkIns,
+        ]);
     }
 
     public function membership(Request $request): Response
