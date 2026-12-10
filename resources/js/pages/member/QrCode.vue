@@ -105,14 +105,6 @@ function downloadQr() {
                     </div>
                 </div>
 
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                    <div class="flex items-center justify-between gap-3"><h3 class="font-bold text-slate-900">Membership</h3><span class="rounded-full px-3 py-1 text-xs font-bold" :class="active ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">{{ active ? 'Aktif' : 'Tidak aktif' }}</span></div>
-                    <template v-if="membership">
-                        <p class="mt-3 text-lg font-bold text-slate-900">{{ membership.package }}</p><p class="mt-1 text-sm text-slate-500">{{ membership.sport || 'Sport Center' }}</p>
-                        <div class="mt-4 grid grid-cols-2 gap-3"><div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Mulai</p><p class="mt-1 text-sm font-semibold text-slate-800">{{ dateLabel(membership.start_date) }}</p></div><div class="rounded-xl bg-slate-50 p-3"><p class="text-xs text-slate-500">Berakhir</p><p class="mt-1 text-sm font-semibold text-slate-800">{{ dateLabel(membership.end_date) }}</p></div></div>
-                    </template>
-                    <p v-else class="mt-3 text-sm leading-6 text-slate-500">Belum ada membership yang aktif hari ini. QR tidak dapat digunakan untuk membuka akses sampai membership aktif.</p>
-                </div>
                 <div class="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-6 text-sky-900"><strong>Tips scan tripod:</strong> naikkan kecerahan layar, tampilkan QR secara penuh, dan arahkan layar ke kamera dari jarak yang disarankan petugas.</div>
             </div>
         </section>
