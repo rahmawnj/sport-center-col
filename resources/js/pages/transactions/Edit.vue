@@ -256,7 +256,7 @@ function submit() {
                         <p class="mt-1 font-medium">{{ fields.trainer_name || 'Tidak ada' }}</p>
                     </div>
                     <div class="space-y-2">
-                        <label for="item_unit_id" class="text-sm font-medium">Unit</label>
+                        <label for="item_unit_id" class="text-sm font-medium">Tipe unit</label>
                         <select id="item_unit_id" v-model="form.item_unit_id" class="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm">
                             <option v-for="unit in item.options.units || []" :key="unit.id" :value="String(unit.id)">{{ unit.name }}</option>
                         </select>
@@ -277,7 +277,7 @@ function submit() {
                         <input id="item_end_time" v-model="form.item_end_time" type="time" class="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm" />
                         <p v-if="form.errors.item_end_time" class="text-sm text-destructive">{{ form.errors.item_end_time }}</p>
                     </div>
-                    <p class="text-xs text-muted-foreground sm:col-span-2">Harga booking dihitung ulang dari master slot, durasi, dan penyesuaian harga unit saat disimpan. Slot harus berurutan dan tersedia.</p>
+                    <p class="text-xs text-muted-foreground sm:col-span-2">Harga booking dihitung ulang dari master slot, durasi, dan penyesuaian harga tipe unit saat disimpan. Slot harus berurutan dan tersedia.</p>
                 </div>
 
                 <div v-else-if="item.type === 'class'" class="grid gap-4 sm:grid-cols-2">
