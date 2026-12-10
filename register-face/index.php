@@ -1,6 +1,55 @@
 <?php
 declare(strict_types=1);
 
+$secureCookie = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+session_set_cookie_params(['httponly' => true, 'secure' => $secureCookie, 'samesite' => 'Strict', 'path' => '/']);
+session_start();
+$faceEnv = is_file(__DIR__ . '/.env') ? parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW) : [];
+$accessPin = (string) (getenv('FACE_REGISTER_PIN') ?: ($faceEnv['FACE_REGISTER_PIN'] ?? ''));
+if ($accessPin === '') {
+    http_response_code(503);
+    exit('PIN Register Face belum dikonfigurasi. Isi FACE_REGISTER_PIN pada register-face/.env.');
+}
+if (isset($_GET['logout'])) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+    exit;
+}
+$loginError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'unlock') {
+    $now = time();
+    if (($now - (int) ($_SESSION['pin_blocked_until'] ?? 0)) < 0) {
+        $loginError = 'Terlalu banyak percobaan. Coba lagi satu menit.';
+    } elseif (!hash_equals((string) ($_SESSION['pin_csrf'] ?? ''), (string) ($_POST['csrf'] ?? ''))) {
+        $loginError = 'Sesi tidak valid. Muat ulang halaman.';
+    } elseif (hash_equals($accessPin, (string) ($_POST['pin'] ?? ''))) {
+        session_regenerate_id(true);
+        $_SESSION['face_register_authorized'] = true;
+        $_SESSION['pin_attempts'] = 0;
+        unset($_SESSION['pin_blocked_until']);
+        header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+        exit;
+    } else {
+        $_SESSION['pin_attempts'] = (int) ($_SESSION['pin_attempts'] ?? 0) + 1;
+        if ($_SESSION['pin_attempts'] >= 5) {
+            $_SESSION['pin_blocked_until'] = $now + 60;
+            $_SESSION['pin_attempts'] = 0;
+            $loginError = 'Terlalu banyak percobaan. Coba lagi satu menit.';
+        } else {
+            $loginError = 'PIN yang dimasukkan salah.';
+        }
+    }
+}
+if (empty($_SESSION['face_register_authorized'])) {
+    if (empty($_SESSION['pin_csrf'])) {
+        $_SESSION['pin_csrf'] = bin2hex(random_bytes(32));
+    }
+    ?><!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Akses Register Face</title><link rel="stylesheet" href="assets/css/style.css"></head><body class="pin-page"><main class="pin-card"><div class="brand-mark">SC</div><div class="eyebrow">SPORT CENTER / SECURITY</div><h1>Register Face</h1><p>Masukkan PIN untuk membuka halaman pendaftaran wajah.</p><?php if ($loginError): ?><div class="pin-error"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?><form method="post"><input type="hidden" name="action" value="unlock"><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['pin_csrf'], ENT_QUOTES, 'UTF-8') ?>"><label for="pin">PIN Akses</label><input id="pin" name="pin" type="password" autocomplete="current-password" placeholder="Masukkan PIN" required autofocus><button class="button button-primary" type="submit">Buka Halaman</button></form></main></body></html><?php
+    exit;
+}
+
+
 $apiUrl = getenv('MEMBERS_API_URL') ?: 'http://127.0.0.1:8000/api/members';
 if (isset($_GET['members'])) {
     header('Content-Type: application/json; charset=utf-8');
