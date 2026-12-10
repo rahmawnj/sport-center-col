@@ -6,7 +6,7 @@ if (isset($_GET['members'])) {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     $refreshResponse = @file_get_contents($apiUrl, false, $context ?? stream_context_create([
-        'http' => ['timeout' => 8, 'ignore_errors' => true, 'header' => "Accept: application/json\\r\\n"],
+        'http' => ['timeout' => 8, 'ignore_errors' => true, 'header' => "Accept: application/json\r\n"],
     ]));
     if ($refreshResponse === false) {
         http_response_code(502);
