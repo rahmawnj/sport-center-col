@@ -74,9 +74,6 @@ const methodLabel = (value: string | null) =>
         <header class="space-y-1">
             <p class="text-xs font-bold uppercase tracking-[.18em] text-orange-700">Riwayat transaksi</p>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">Pembayaran Saya</h1>
-            <p class="text-sm text-slate-500">
-                Pantau status pembayaran booking, kelas, dan membership kamu.
-            </p>
         </header>
 
         <div v-if="payments.data.length" class="grid gap-4 md:grid-cols-2">
