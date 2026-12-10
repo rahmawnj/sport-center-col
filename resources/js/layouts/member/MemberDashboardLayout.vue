@@ -172,7 +172,7 @@ const navigation = [
             class="member-mobile-nav fixed inset-x-0 z-50 mx-auto flex w-[calc(100%-1.5rem)] max-w-[440px] items-center justify-around rounded-2xl border border-slate-200/80 bg-white/95 px-1.5 py-2 shadow-[0_12px_40px_rgba(15,23,42,.18)] backdrop-blur-xl lg:hidden"
         >
             <Link
-                v-for="item in navigation"
+                v-for="item in navigation.filter((item) => item.href !== '/member/profile')"
                 :key="item.href"
                 :href="item.href"
                 :aria-label="item.label"
