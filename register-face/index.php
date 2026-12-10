@@ -49,11 +49,25 @@ if (empty($_SESSION['face_register_authorized'])) {
     if (empty($_SESSION['pin_csrf'])) {
         $_SESSION['pin_csrf'] = bin2hex(random_bytes(32));
     }
-    ?><!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Akses Register Face</title><link rel="stylesheet" href="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css?v=20261210-2"></head><body class="pin-page"><main class="pin-card"><div class="brand-mark">SC</div><div class="eyebrow">SPORT CENTER / SECURITY</div><h1>Register Face</h1><p>Masukkan PIN untuk membuka halaman pendaftaran wajah.</p><?php if ($loginError): ?><div class="pin-error"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?><form method="post"><input type="hidden" name="action" value="unlock"><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['pin_csrf'], ENT_QUOTES, 'UTF-8') ?>"><label for="pin">PIN Akses</label><input id="pin" name="pin" type="password" autocomplete="current-password" placeholder="Masukkan PIN" required autofocus><button class="button button-primary" type="submit">Buka Halaman</button></form></main></body></html><?php
+    ?><!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Akses Register Face</title><link rel="stylesheet" href="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css?v=20261210-3"></head><body class="pin-page"><main class="pin-card"><div class="brand-mark">SC</div><div class="eyebrow">SPORT CENTER / SECURITY</div><h1>Register Face</h1><p>Masukkan PIN untuk membuka halaman pendaftaran wajah.</p><?php if ($loginError): ?><div class="pin-error"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?><form method="post"><input type="hidden" name="action" value="unlock"><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['pin_csrf'], ENT_QUOTES, 'UTF-8') ?>"><label for="pin">PIN Akses</label><input id="pin" name="pin" type="password" autocomplete="current-password" placeholder="Masukkan PIN" required autofocus><button class="button button-primary" type="submit">Buka Halaman</button></form></main></body></html><?php
     exit;
 }
 
 }
+
+
+$faceSettingsEnv = is_file(__DIR__ . '/.env')
+    ? (parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW) ?: [])
+    : [];
+if (empty($_SESSION['settings_csrf'])) {
+    $_SESSION['settings_csrf'] = bin2hex(random_bytes(32));
+}
+$faceSettings = [
+    'ip' => (string) ($faceSettingsEnv['FACEREC_IP'] ?? '192.168.18.165'),
+    'device_id' => (string) ($faceSettingsEnv['FACEREC_DEVICE_ID'] ?? '1310023'),
+    'username' => (string) ($faceSettingsEnv['FACEREC_USERNAME'] ?? ''),
+    'password' => (string) ($faceSettingsEnv['FACEREC_PASSWORD'] ?? ''),
+];
 
 $apiUrl = getenv('MEMBERS_API_URL') ?: 'http://127.0.0.1:8000/api/members';
 if (isset($_GET['members'])) {
@@ -124,24 +138,24 @@ if ($response === false) {
             <p>Atur alamat perangkat dan kredensial untuk koneksi FaceRec.</p>
           </div>
         </div>
-        <form id="faceRecSettingsForm" class="settings-form">
+        <form id="faceRecSettingsForm" class="settings-form"><input type="hidden" id="settingsCsrf" value="<?= htmlspecialchars($_SESSION['settings_csrf'], ENT_QUOTES, 'UTF-8') ?>">
           <div class="row g-3">
             <div class="col-12">
               <label for="faceRecIp" class="form-label">IP perangkat</label>
-              <input id="faceRecIp" name="faceRecIp" type="text" class="form-control form-control-lg" placeholder="192.168.18.165:8080" autocomplete="off" spellcheck="false" required>
-              <div class="form-text">Masukkan IP atau domain perangkat, opsional dengan port. Tidak perlu menulis http:// atau https://.</div>
+              <input id="faceRecIp" name="faceRecIp" type="text" class="form-control form-control-lg" value="<?= htmlspecialchars(preg_replace('#^https?://#i', '', $faceSettings['ip']), ENT_QUOTES, 'UTF-8') ?>" placeholder="192.168.18.165:8080" autocomplete="off" spellcheck="false" required>
+              <div class="form-text">Masukkan IP atau domain perangkat, opsional dengan port. Tanpa protokol.</div>
             </div>
             <div class="col-md-6">
               <label for="faceRecDeviceId" class="form-label">ID perangkat</label>
-              <input id="faceRecDeviceId" name="faceRecDeviceId" type="number" class="form-control form-control-lg" min="1" value="1310023" inputmode="numeric" required>
+              <input id="faceRecDeviceId" name="faceRecDeviceId" type="number" class="form-control form-control-lg" min="1" value="<?= htmlspecialchars($faceSettings['device_id'], ENT_QUOTES, 'UTF-8') ?>" inputmode="numeric" required>
             </div>
             <div class="col-md-6">
               <label for="faceRecUsername" class="form-label">Username</label>
-              <input id="faceRecUsername" name="faceRecUsername" type="text" class="form-control form-control-lg" autocomplete="username" placeholder="Masukkan username" required>
+              <input id="faceRecUsername" name="faceRecUsername" type="text" class="form-control form-control-lg" autocomplete="username" value="<?= htmlspecialchars($faceSettings['username'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Masukkan username" required>
             </div>
             <div class="col-12">
               <label for="faceRecPassword" class="form-label">Password</label>
-              <input id="faceRecPassword" name="faceRecPassword" type="password" class="form-control form-control-lg" autocomplete="current-password" placeholder="Masukkan password" required>
+              <input id="faceRecPassword" name="faceRecPassword" type="password" class="form-control form-control-lg" autocomplete="current-password" value="<?= htmlspecialchars($faceSettings['password'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Masukkan password" required>
             </div>
           </div>
           <div class="settings-actions">
