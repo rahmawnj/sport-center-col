@@ -272,6 +272,7 @@ class DashboardController extends Controller
                 'device' => $membership->lastDevice?->name ?? 'Perangkat tidak tercatat',
                 'scanned_at' => $membership->last_scanned_at?->format('H:i:s'),
             ])
+            ->unique('user_id')
             ->values();
 
         $recentTransactions = Transaction::with('user:id,name')
