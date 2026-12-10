@@ -104,24 +104,26 @@ const statusClass = (item: Activity) => {
         </header>
 
         <div class="border-b border-slate-200">
-            <div class="-mb-px flex gap-6 overflow-x-auto" role="tablist" aria-label="Filter aktivitas">
+            <div class="-mb-px flex overflow-x-auto" role="tablist" aria-label="Filter aktivitas">
                 <button
-                    v-for="tab in tabs"
+                    v-for="(tab, index) in tabs"
                     :key="tab.key"
                     type="button"
                     role="tab"
                     :aria-selected="activeTab === tab.key"
-                    class="inline-flex shrink-0 items-center gap-2 border-b-2 px-1 pb-3 text-sm font-semibold transition-colors"
-                    :class="activeTab === tab.key
-                        ? 'border-[#83b400] text-[#385400]'
-                        : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'"
+                    class="relative inline-flex shrink-0 items-center px-4 py-3 text-sm font-semibold transition-colors sm:px-5"
+                    :class="[
+                        activeTab === tab.key
+                            ? 'border-b-2 border-[#83b400] text-[#385400]'
+                            : 'border-b-2 border-transparent text-slate-500 hover:text-slate-800',
+                        index > 0 ? 'before:absolute before:left-0 before:top-1/2 before:h-4 before:-translate-y-1/2 before:border-l before:border-slate-200' : '',
+                    ]"
                     @click="activeTab = tab.key"
                 >
-                    {{ tab.label }}
-                    <span
-                        class="rounded-full px-2 py-0.5 text-[11px] font-bold"
-                        :class="activeTab === tab.key ? 'bg-lime-100 text-lime-800' : 'bg-slate-100 text-slate-500'"
-                    >{{ tab.count }}</span>
+                    <span>{{ tab.label }}</span>
+                    <span class="ml-2 text-xs font-medium tabular-nums" :class="activeTab === tab.key ? 'text-[#6b9200]' : 'text-slate-400'">
+                        {{ tab.count }}
+                    </span>
                 </button>
             </div>
         </div>
