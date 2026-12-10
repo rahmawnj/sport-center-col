@@ -49,7 +49,7 @@ if (empty($_SESSION['face_register_authorized'])) {
     if (empty($_SESSION['pin_csrf'])) {
         $_SESSION['pin_csrf'] = bin2hex(random_bytes(32));
     }
-    ?><!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sport Center</title><link rel="stylesheet" href="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css?v=20261210-8"></head><body class="pin-page"><main class="pin-card"><div class="brand-mark">SC</div><div class="eyebrow">SPORT CENTER / SECURITY</div><h1>Sport Center</h1><p>Masukkan PIN untuk membuka halaman pendaftaran wajah.</p><?php if ($loginError): ?><div class="pin-error"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?><form method="post"><input type="hidden" name="action" value="unlock"><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['pin_csrf'], ENT_QUOTES, 'UTF-8') ?>"><label for="pin">PIN Akses</label><input id="pin" name="pin" type="password" autocomplete="current-password" placeholder="Masukkan PIN" required autofocus><button class="button button-primary" type="submit">Buka Halaman</button></form></main></body></html><?php
+    ?><!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sport Center</title><link rel="stylesheet" href="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css?v=20261210-9"></head><body class="pin-page"><main class="pin-card"><div class="brand-mark">SC</div><div class="eyebrow">SPORT CENTER / SECURITY</div><h1>Sport Center</h1><p>Masukkan PIN untuk membuka halaman pendaftaran wajah.</p><?php if ($loginError): ?><div class="pin-error"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?><form method="post"><input type="hidden" name="action" value="unlock"><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['pin_csrf'], ENT_QUOTES, 'UTF-8') ?>"><label for="pin">PIN Akses</label><input id="pin" name="pin" type="password" autocomplete="current-password" placeholder="Masukkan PIN" required autofocus><button class="button button-primary" type="submit">Buka Halaman</button></form></main></body></html><?php
     exit;
 }
 
@@ -124,7 +124,7 @@ if ($response === false) {
   <?php if ($isSettingsPage): ?>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <?php endif; ?>
-  <link rel="stylesheet" href="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css?v=20261210-8">
+  <link rel="stylesheet" href="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css?v=20261210-9">
 </head>
 <body>
   <div class="app-shell">
@@ -246,6 +246,6 @@ if ($response === false) {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
   </nav>
-  <script src="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/js/app.js?v=20261210-4"></script>
+  <script src="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/js/app.js?v=20261210-5"></script>
 </body>
 </html>
