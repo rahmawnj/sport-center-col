@@ -201,22 +201,8 @@
     });
   }
 
-  function showSendToFaceRecButton() {
-    let button = document.getElementById('sendFaceRecButton');
-    if (!button) {
-      button = document.createElement('button');
-      button.type = 'button';
-      button.id = 'sendFaceRecButton';
-      button.className = 'button button-primary';
-      button.textContent = 'Kirim ke FaceRec';
-      document.querySelector('.save-row')?.appendChild(button);
-      button.addEventListener('click', sendToFaceRec);
-    }
-    button.hidden = false;
-  }
-
   async function sendToFaceRec() {
-    const button = document.getElementById('sendFaceRecButton');
+    const button = saveButton;
     if (!selectedMember || !lastSavedDataUrl) {
       notify('Ambil foto terlebih dahulu.', 'error');
       return;
@@ -293,7 +279,7 @@
       notify('Pendaftaran ke FaceRec gagal. ' + (error.message || 'Periksa koneksi perangkat.'), 'error');
     } finally {
       button.disabled = false;
-      button.textContent = 'Kirim ke FaceRec';
+      button.textContent = 'Daftarkan';
     }
   }
 
