@@ -450,7 +450,6 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             <p class="relative z-10 mt-3 text-base font-medium text-white">{{ item.name }}</p>
                         </div>
                         <div class="flex flex-1 flex-col p-6">
-                            <p class="min-h-12 text-sm leading-6 text-slate-500">{{ item.description || 'Nikmati akses fasilitas olahraga selama masa membership aktif.' }}</p>
                             <div class="mt-5 flex items-end justify-between gap-3 rounded-2xl bg-[#f5f8eb] p-4">
                                 <div>
                                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Harga membership</p>
