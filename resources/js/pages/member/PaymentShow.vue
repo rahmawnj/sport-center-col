@@ -214,7 +214,6 @@ const typeLabel = (value: string | null) =>
                     </div>
                     <div v-if="payment.can_cancel" class="mt-5 border-t border-slate-200 pt-5">
                         <p class="text-sm font-bold text-slate-900">Batalkan transaksi</p>
-                        <p class="mt-1 text-xs leading-5 text-slate-500">Transaksi dan pendaftaran terkait akan ikut dibatalkan.</p>
                         <Button type="button" variant="destructive" class="mt-3 w-full" @click="cancelDialogOpen = true">
                             <XCircle class="size-4" /> Batalkan pembayaran
                         </Button>
