@@ -27,6 +27,7 @@ const datePresets = [
     { value: '7days', label: '7 hari terakhir' },
     { value: '30days', label: '30 hari terakhir' },
     { value: 'month', label: 'Bulan ini' },
+    { value: 'year', label: 'Tahun ini' },
 ] as const;
 
 function parseDate(value: string) {
@@ -97,12 +98,15 @@ function chooseDay(value: string) {
     rangeOpen.value = false;
     applyFilter();
 }
-function applyPreset(preset: 'today' | '7days' | '30days' | 'month') {
+function applyPreset(preset: 'today' | '7days' | '30days' | 'month' | 'year') {
     const end = new Date();
     const start = new Date(end);
     if (preset === '7days') start.setDate(end.getDate() - 6);
     if (preset === '30days') start.setDate(end.getDate() - 29);
     if (preset === 'month') start.setDate(1);
+    if (preset === 'year') {
+        start.setMonth(0, 1);
+    }
     from.value = toISO(start);
     to.value = toISO(end);
     rangeStart.value = from.value;
