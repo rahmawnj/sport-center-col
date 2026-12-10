@@ -138,3 +138,16 @@ button,input{font:inherit}
 .settings-actions span{max-width:300px}
 .settings-actions .button{height:47px;border-radius:10px;font-size:12px}
 @media(max-width:560px){.settings-panel{padding:22px 18px}.settings-field-wide{grid-column:auto}.settings-form{gap:17px}.input-shell{height:49px}}
+
+/* Bootstrap-based FaceRec settings */
+.settings-panel{max-width:820px;padding:30px 32px;border-radius:16px}
+.settings-form{display:block}
+.settings-form .form-label{margin-bottom:8px;color:#34483d;font-size:13px;font-weight:700}
+.settings-form .form-control{min-height:48px;border-color:#dce6df;border-radius:9px;background-color:#fbfdfb;color:#20372b;font-family:'DM Sans',sans-serif;font-size:14px;box-shadow:none}
+.settings-form .form-control:focus{border-color:#43a879;background:#fff;box-shadow:0 0 0 .22rem #16845b1a}
+.settings-form .form-text{margin-top:7px;color:#8a988f;font-size:11px}
+.settings-form .btn-success{--bs-btn-bg:#16845b;--bs-btn-border-color:#16845b;--bs-btn-hover-bg:#106b49;--bs-btn-hover-border-color:#106b49;--bs-btn-active-bg:#106b49;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700}
+.settings-actions{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:25px;padding-top:20px;border-top:1px solid var(--line)}
+.settings-actions span{max-width:360px;color:#829087;font-size:11px;line-height:1.6}
+.settings-form .message{margin-top:15px}
+@media(max-width:560px){.settings-panel{padding:22px 18px}.settings-actions{align-items:stretch;flex-direction:column}.settings-actions .btn{width:100%}}
