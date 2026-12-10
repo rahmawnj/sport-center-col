@@ -25,12 +25,17 @@ if (!is_array($input) || !hash_equals((string) ($_SESSION['settings_csrf'] ?? ''
     respond(419, ['success' => false, 'message' => 'Sesi tidak valid. Muat ulang halaman.']);
 }
 
+$serverUrl = rtrim(trim((string) ($input['server_url'] ?? '')), '/');
+$serverParts = parse_url($serverUrl);
+$validServerUrl = is_array($serverParts) && in_array(strtolower((string) ($serverParts['scheme'] ?? '')), ['http', 'https'], true)
+    && !empty($serverParts['host']) && empty($serverParts['user']) && empty($serverParts['pass'])
+    && empty($serverParts['query']) && empty($serverParts['fragment']);
 $ip = trim((string) ($input['ip'] ?? ''));
 $deviceId = filter_var($input['device_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $username = trim((string) ($input['username'] ?? ''));
 $password = (string) ($input['password'] ?? '');
 
-if ($ip === '' || !preg_match('/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i', $ip)
+if (!$validServerUrl || $ip === '' || !preg_match('/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i', $ip)
     || filter_var(explode(':', $ip)[0], FILTER_VALIDATE_IP) === false
        && !preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*$/i', explode(':', $ip)[0])
     || $deviceId === false || $username === '' || $password === '') {
@@ -39,6 +44,7 @@ if ($ip === '' || !preg_match('/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i', $ip)
 
 $envPath = __DIR__ . '/.env';
 $existing = is_file($envPath) ? (parse_ini_file($envPath, false, INI_SCANNER_RAW) ?: []) : [];
+$existing['SERVER_URL'] = $serverUrl;
 $existing['FACEREC_IP'] = $ip;
 $existing['FACEREC_DEVICE_ID'] = (string) $deviceId;
 $existing['FACEREC_USERNAME'] = $username;
