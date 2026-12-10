@@ -146,7 +146,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             </div>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-5">
             <div class="rounded-2xl border bg-card p-4">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Unit sedang digunakan</span><Activity class="size-4 text-emerald-600" /></div>
                 <p class="mt-3 text-3xl font-semibold tabular-nums">{{ usedCourts }}<span class="text-base font-normal text-muted-foreground"> / {{ courtMonitor.length }}</span></p>
@@ -300,9 +300,9 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="font-semibold">Member membership yang scan hari ini</h2>
-                    <p class="text-xs text-muted-foreground">Setiap member ditampilkan satu kali per membership olahraga, berdasarkan scan berhasil terakhir.</p>
+                    <p class="text-xs text-muted-foreground">Setiap member ditampilkan satu kali, berdasarkan scan membership terakhir hari ini.</p>
                 </div>
-                <span class="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">{{ todayMembershipScans.length }} membership aktif</span>
+                <span class="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">{{ todayMembershipScans.length }} member scan</span>
             </div>
             <div v-if="todayMembershipScans.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <article v-for="item in todayMembershipScans" :key="item.id" class="flex min-w-0 items-center gap-3 rounded-xl border bg-muted/20 p-3">
