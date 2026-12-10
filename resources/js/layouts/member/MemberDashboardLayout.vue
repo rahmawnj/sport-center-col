@@ -46,7 +46,7 @@ const navigation = [
                 </Link>
             </div>
 
-            <div class="relative border-b border-slate-100 px-5 py-5">
+            <div class="relative shrink-0 border-b border-slate-100 px-5 py-5">
                 <button
                     type="button"
                     class="mt-3 flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500"
