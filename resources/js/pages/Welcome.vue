@@ -337,7 +337,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                     </div>
                     <div class="stat-item">
                         <span class="stat-icon"><i class="fa-solid fa-table-tennis-paddle-ball"></i></span>
-                        <span class="stat-copy"><span class="stat-number">{{ animatedStats.units }}</span><span class="stat-label">Unit tersedia</span></span>
+                        <span class="stat-copy"><span class="stat-number">{{ animatedStats.units }}</span><span class="stat-label">Tipe unit tersedia</span></span>
                     </div>
                     <div class="stat-item">
                         <span class="stat-icon"><i class="fa-solid fa-user-tie"></i></span>
