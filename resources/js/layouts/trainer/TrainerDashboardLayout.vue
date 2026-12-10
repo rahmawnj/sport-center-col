@@ -16,6 +16,10 @@ import {
 import { computed, ref } from 'vue';
 
 const page = usePage();
+const isNavigating = ref(false);
+
+router.on('start', () => { isNavigating.value = true; });
+router.on('finish', () => { isNavigating.value = false; });
 const sidebarOpen = ref(false);
 const profileMenuOpen = ref(false);
 const user = computed(() => (page.props.auth as { user?: { name?: string; email?: string; image_profile_url?: string | null } } | undefined)?.user);
@@ -32,6 +36,27 @@ const navigation = [
 
 <template>
     <div class="member-dashboard min-h-screen bg-[#f5f7fb] text-slate-800">
+        <Transition
+            enter-active-class="transition-opacity duration-150"
+            enter-from-class="opacity-0"
+            enter-to-class="opacity-100"
+            leave-active-class="transition-opacity duration-150"
+            leave-from-class="opacity-100"
+            leave-to-class="opacity-0"
+        >
+            <div
+                v-if="isNavigating"
+                class="fixed inset-0 z-[100] flex cursor-wait items-center justify-center bg-white/75 backdrop-blur-[2px]"
+                role="status"
+                aria-live="polite"
+                aria-label="Memuat halaman"
+            >
+                <div class="flex flex-col items-center gap-3 rounded-2xl bg-white px-7 py-6 shadow-lg shadow-slate-900/10">
+                    <span class="size-10 animate-spin rounded-full border-[3px] border-slate-200 border-t-[#86b400]" />
+                    <span class="text-sm font-semibold text-slate-700">Memuat halaman...</span>
+                </div>
+            </div>
+        </Transition>
         <div v-if="sidebarOpen" class="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" @click="sidebarOpen = false" />
 
         <aside
