@@ -46,10 +46,10 @@ const navigation = [
                 </Link>
             </div>
 
-            <div class="relative shrink-0 border-b border-slate-100 px-5 py-5">
+            <div class="relative shrink-0 border-b border-slate-100 py-3">
                 <button
                     type="button"
-                    class="mt-3 flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500"
+                    class="flex w-full items-center gap-3 px-5 py-2 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lime-500"
                     :aria-expanded="sidebarProfileMenuOpen"
                     aria-label="Buka menu profil"
                     @click="sidebarProfileMenuOpen = !sidebarProfileMenuOpen"
@@ -59,8 +59,8 @@ const navigation = [
                         {{ (user?.name || 'M').slice(0, 1).toUpperCase() }}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-semibold">{{ user?.name || 'Member' }}</p>
-                        <p class="truncate text-xs text-slate-500">{{ user?.email || 'Akun member' }}</p>
+                        <p class="truncate text-sm font-semibold leading-tight">{{ user?.name || 'Member' }}</p>
+                        <p class="truncate text-xs leading-tight text-slate-500">{{ user?.email || 'Akun member' }}</p>
                     </div>
                     <ChevronDown class="size-4 shrink-0 text-slate-400 transition" :class="sidebarProfileMenuOpen ? 'rotate-180' : ''" />
                 </button>
@@ -73,8 +73,8 @@ const navigation = [
                     leave-from-class="max-h-48 translate-y-0 opacity-100"
                     leave-to-class="max-h-0 -translate-y-1 opacity-0"
                 >
-                    <div v-if="sidebarProfileMenuOpen" id="member-sidebar-profile-menu" class="mt-2 space-y-1 px-1" aria-label="Menu profil">
-                        <Link href="/member/profile" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
+                    <div v-if="sidebarProfileMenuOpen" id="member-sidebar-profile-menu" class="mt-2 space-y-1" aria-label="Menu profil">
+                        <Link href="/member/profile" class="flex w-full items-center gap-3 px-8 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
                             <CircleUserRound class="size-[18px]" />
                             Profil Saya
                         </Link>
