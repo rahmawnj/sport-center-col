@@ -11,14 +11,11 @@ import {
     LayoutDashboard,
     LogOut,
     House,
-    Menu,
     Trophy,
-    X,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 const page = usePage();
-const sidebarOpen = ref(false);
 const profileMenuOpen = ref(false);
 const user = computed(() => (page.props.auth as { user?: { name?: string; email?: string; image_profile_url?: string | null } } | undefined)?.user);
 const memberCode = computed(() => (page.props as { memberCode?: string | null }).memberCode);
@@ -50,20 +47,14 @@ const navigation = [
 
 <template>
     <div class="member-dashboard min-h-screen bg-[#f5f7fb] text-slate-800">
-        <div v-if="sidebarOpen" class="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" @click="sidebarOpen = false" />
-
         <aside
-            class="member-sidebar fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col overflow-y-auto overscroll-contain border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0"
-            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+            class="member-sidebar fixed inset-y-0 left-0 z-50 hidden w-[264px] flex-col overflow-y-auto overscroll-contain border-r border-slate-200 bg-white lg:flex"
         >
             <div class="flex h-[76px] items-center justify-between border-b border-slate-100 px-6">
                 <Link href="/" class="flex items-center gap-3" aria-label="Sport Center home">
                     <span class="grid size-10 place-items-center rounded-xl bg-[#a4da01] text-sm font-black tracking-tight text-[#001428]">SC</span>
                     <span class="text-lg font-extrabold tracking-tight text-[#001428]">SPORT<span class="text-[#86b400]">CENTER</span></span>
                 </Link>
-                <button class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Tutup menu" @click="sidebarOpen = false">
-                    <X class="size-5" />
-                </button>
             </div>
 
             <div class="border-b border-slate-100 px-5 py-5">
@@ -98,7 +89,6 @@ const navigation = [
                     :href="item.href"
                     class="group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors"
                     :class="currentPath === item.href ? 'bg-[#a4da01]/20 text-[#203000]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'"
-                    @click="sidebarOpen = false"
                 >
                     <component :is="item.icon" class="size-[18px]" />
                     <span>{{ item.label }}</span>
@@ -114,9 +104,6 @@ const navigation = [
         <div class="min-h-screen lg:pl-[264px]">
             <header class="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-7">
                 <div class="flex items-center gap-3">
-                    <button class="rounded-xl border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Buka menu" @click="sidebarOpen = true">
-                        <Menu class="size-5" />
-                    </button>
                     <div>
                         <p class="text-xs text-slate-500">Member portal</p>
                         <p class="text-sm font-semibold text-slate-900">Area Member</p>
@@ -173,10 +160,27 @@ const navigation = [
                 </div>
             </header>
 
-            <main class="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
+            <main class="mx-auto w-full max-w-[1600px] px-4 pb-28 pt-4 sm:p-6 sm:pb-28 lg:p-8">
                 <slot />
             </main>
         </div>
+
+        <nav
+            aria-label="Navigasi member"
+            class="member-mobile-nav fixed inset-x-0 z-50 mx-auto flex w-[calc(100%-1.5rem)] max-w-[440px] items-center justify-around rounded-2xl border border-slate-200/80 bg-white/95 px-1.5 py-2 shadow-[0_12px_40px_rgba(15,23,42,.18)] backdrop-blur-xl lg:hidden"
+        >
+            <Link
+                v-for="item in navigation"
+                :key="item.href"
+                :href="item.href"
+                :aria-label="item.label"
+                :title="item.label"
+                class="grid size-11 shrink-0 place-items-center rounded-xl transition-colors"
+                :class="currentPath === item.href ? 'bg-[#a4da01] text-[#001428] shadow-sm' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
+            >
+                <component :is="item.icon" class="size-5" />
+            </Link>
+        </nav>
     </div>
 </template>
 
@@ -190,5 +194,9 @@ const navigation = [
     overscroll-behavior-y: contain;
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 transparent;
+}
+
+.member-mobile-nav {
+    bottom: max(1rem, env(safe-area-inset-bottom));
 }
 </style>
