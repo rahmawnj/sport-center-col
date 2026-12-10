@@ -51,7 +51,6 @@ const navigation = [
                     type="button"
                     class="mt-3 flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500"
                     :aria-expanded="sidebarProfileMenuOpen"
-                    aria-haspopup="menu"
                     aria-label="Buka menu profil"
                     @click="sidebarProfileMenuOpen = !sidebarProfileMenuOpen"
                 >
@@ -66,24 +65,30 @@ const navigation = [
                     <ChevronDown class="size-4 shrink-0 text-slate-400 transition" :class="sidebarProfileMenuOpen ? 'rotate-180' : ''" />
                 </button>
 
-                <template v-if="sidebarProfileMenuOpen">
-                    <button type="button" class="fixed inset-0 z-[60] cursor-default" aria-label="Tutup menu profil" @click="sidebarProfileMenuOpen = false" />
-                    <div class="absolute left-5 right-5 top-full z-[70] mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl shadow-slate-900/10" role="menu">
-                        <Link href="/member/profile" class="flex items-center gap-3 px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50" role="menuitem" @click="sidebarProfileMenuOpen = false">
+                <Transition
+                    enter-active-class="transition-all duration-200 ease-out"
+                    enter-from-class="max-h-0 -translate-y-1 opacity-0"
+                    enter-to-class="max-h-48 translate-y-0 opacity-100"
+                    leave-active-class="transition-all duration-150 ease-in"
+                    leave-from-class="max-h-48 translate-y-0 opacity-100"
+                    leave-to-class="max-h-0 -translate-y-1 opacity-0"
+                >
+                    <div v-if="sidebarProfileMenuOpen" id="member-sidebar-profile-menu" class="mt-2 overflow-hidden rounded-xl bg-slate-50 px-2 py-1" aria-label="Menu profil">
+                        <Link href="/member/profile" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-white hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
                             <CircleUserRound class="size-[18px] text-slate-500" />
                             Profil Saya
                         </Link>
-                        <Link href="/" class="flex items-center gap-3 px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50" role="menuitem" @click="sidebarProfileMenuOpen = false">
+                        <Link href="/" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-white hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
                             <House class="size-[18px] text-slate-500" />
                             Kembali ke Website
                         </Link>
-                        <div class="my-1 border-t border-slate-100" />
-                        <Link href="/logout" method="post" as="button" class="flex w-full items-center gap-3 px-3 py-3 text-left text-sm font-semibold text-rose-600 transition hover:bg-rose-50" role="menuitem" @click="sidebarProfileMenuOpen = false">
+                        <div class="my-1 border-t border-slate-200" />
+                        <Link href="/logout" method="post" as="button" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-rose-600 transition hover:bg-rose-50" @click="sidebarProfileMenuOpen = false">
                             <LogOut class="size-[18px]" />
                             Logout
                         </Link>
                     </div>
-                </template>
+                </Transition>
             </div>
 
             <nav class="flex-none space-y-1 px-4 py-5">
