@@ -342,23 +342,17 @@
   async function sendToFaceRec() {
     const button = saveButton;
     if (!selectedMember || !lastSavedDataUrl) {
-      notify('Ambil foto terlebih dahulu.', 'error');
-      return;
+      throw new Error('Ambil foto terlebih dahulu.');
     }
     const baseUrl = normalizeDeviceUrl(localStorage.getItem(FACE_REC_IP_KEY) || '192.168.18.165');
     const username = String(sessionStorage.getItem('sportCenter.faceRecUsername') || '').trim();
     const password = String(sessionStorage.getItem('sportCenter.faceRecPassword') || '');
     const deviceId = Number(localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || 1310023);
     if (!baseUrl) {
-      notify('Atur IP FaceRec terlebih dahulu di menu Setting FaceRec.', 'error');
-      window.location.href = 'settings';
-      return;
+      throw new Error('Atur IP FaceRec terlebih dahulu di menu Setting FaceRec.');
     }
     if (!username || !password) {
-      notify('Isi username dan password Basic Auth perangkat di menu Setting FaceRec.', 'error');
-      window.location.href = 'settings';
-      faceRecUsernameInput?.focus();
-      return;
+      throw new Error('Isi username dan password Basic Auth perangkat di menu Setting FaceRec.');
     }
     button.disabled = true;
     button.textContent = 'Mengirim...';
