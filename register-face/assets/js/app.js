@@ -172,7 +172,8 @@
   async function refreshMembers() {
     if (memberRefreshInProgress || document.hidden || !list) return;
     const refreshButton = document.getElementById('refreshMembersButton');
-    refreshButton?.classList.add('is-refreshing');\n    refreshButton?.setAttribute('aria-busy', 'true');
+    refreshButton?.classList.add('is-refreshing');
+    refreshButton?.setAttribute('aria-busy', 'true');
     memberRefreshInProgress = true;
     try {
       const response = await fetch(list.dataset.apiUrl || '?members=1', {
