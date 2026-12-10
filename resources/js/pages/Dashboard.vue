@@ -275,7 +275,7 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                             </div>
                             <span class="text-[10px] transition-colors" :class="hoveredDailyIndex === index ? 'font-semibold text-primary' : 'text-muted-foreground'">{{ formatBucket(row.date) }}</span>
                         </div>
-                        <div v-if="hoveredDailyIndex !== null && dailyRows[hoveredDailyIndex]" class="pointer-events-none absolute left-1/2 top-1 z-20 w-52 -translate-x-1/2 rounded-xl border bg-popover p-3 text-popover-foreground shadow-xl">
+                        <div v-if="hoveredDailyIndex !== null && dailyRows[hoveredDailyIndex]" class="pointer-events-none absolute top-1 z-20 w-52 -translate-x-1/2 rounded-xl border bg-popover p-3 text-popover-foreground shadow-xl" :style="{ left: Math.min(88, Math.max(12, (hoveredDailyIndex + 0.5) / dailyRows.length * 100)) + '%' }">
                             <p class="text-xs font-semibold">{{ formatDate(dailyRows[hoveredDailyIndex].date) }}</p>
                             <div class="mt-2 flex items-center justify-between gap-3 text-xs">
                                 <span class="text-muted-foreground">Jumlah transaksi</span>
