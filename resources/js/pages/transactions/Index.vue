@@ -244,7 +244,7 @@ function formatDateTime(value: string | null) {
                 <table class="w-full min-w-[1400px] text-sm">
                     <thead class="border-b bg-muted/40 text-left text-xs">
                         <tr>
-                            <th class="w-14 px-4 py-3 text-center font-medium">No.</th>
+                            <th class="w-14 px-3 py-2 text-center font-medium">No.</th>
                             <th class="px-3 py-2 font-medium">Waktu</th>
                             <th class="px-3 py-2 font-medium">Invoice</th>
                             <th class="px-3 py-2 font-medium">Pelanggan</th>
@@ -254,7 +254,7 @@ function formatDateTime(value: string | null) {
                             <th class="px-3 py-2 font-medium">Jumlah Scan</th>
                             <th class="px-3 py-2 font-medium">Metode</th>
                             <th class="px-3 py-2 font-medium">Status</th>
-                            <th class="px-4 py-3 text-right font-medium">
+                            <th class="px-3 py-2 text-right font-medium">
                                 Jumlah
                             </th>
                             <th class="px-4 py-3 text-right font-medium">
