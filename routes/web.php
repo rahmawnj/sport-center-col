@@ -114,7 +114,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('member.dashboard');
 
     Route::prefix('member')->name('member.')->middleware(EnsureUserRole::class.':Member')->group(function () {
-        Route::get('classes', [MemberClassController::class, 'index'])->name('classes');
+        Route::redirect('classes', '/member/bookings')->name('classes');
         Route::post('classes/{schedule}/register', [MemberClassController::class, 'store'])->name('classes.register');
         Route::get('bookings', [MemberDashboardController::class, 'bookings'])->name('bookings');
         Route::get('membership', [MemberDashboardController::class, 'membership'])->name('membership');
