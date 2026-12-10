@@ -37,6 +37,7 @@ class PublicMembershipController extends Controller
         $trainerPackages = TrainerPackage::query()
             ->where('sport_id', $item->sport_id)
             ->where('is_active', true)
+            ->whereHas('sport.trainers')
             ->with(['sport:id,name', 'sport.trainers:id,name,specialty'])
             ->orderBy('price')
             ->get()
