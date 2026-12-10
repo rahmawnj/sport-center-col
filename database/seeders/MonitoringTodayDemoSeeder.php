@@ -73,11 +73,15 @@ class MonitoringTodayDemoSeeder extends Seeder
 
             foreach ($activeMemberships as $index => $membership) {
                 $device = DB::table('devices')
-                    ->where('status', 'active')
-                    ->where('sport_id', $membership->sport_id)
-                    ->orderByRaw('unit_id IS NULL DESC')
-                    ->orderBy('id')
-                    ->first(['id']);
+                    ->leftJoin('units', 'units.id', '=', 'devices.unit_id')
+                    ->where('devices.status', 'active')
+                    ->where(function ($query) use ($membership): void {
+                        $query->where('devices.sport_id', $membership->sport_id)
+                            ->orWhere('units.sport_id', $membership->sport_id);
+                    })
+                    ->orderByRaw('devices.unit_id IS NULL DESC')
+                    ->orderBy('devices.id')
+                    ->first(['devices.id']);
 
                 if (! $device) {
                     continue;
