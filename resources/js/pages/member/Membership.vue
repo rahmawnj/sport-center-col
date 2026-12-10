@@ -65,9 +65,9 @@ const statusClass = (value: string) => ({
                     </div>
                 </Link>
             </div>
-            <div v-else class="rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-10 text-center">
+            <div v-else class="rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-8 text-center">
                 <p class="font-semibold text-slate-800">Belum ada membership</p>
-                <p class="mt-1 text-sm text-slate-500">Membership yang sudah dibayar akan tampil di sini.</p>
+                <Link v-if="!hasUnpaidMembership" href="/membership" class="mt-2 inline-flex text-sm font-semibold text-[#527500] hover:underline">Lihat membership <span class="ml-1" aria-hidden="true">→</span></Link>
             </div>
             <nav v-if="memberships.links.length > 3" class="mt-4 flex flex-wrap gap-1.5">
                 <template v-for="link in memberships.links" :key="link.label">
@@ -95,7 +95,9 @@ const statusClass = (value: string) => ({
                     </div>
                 </article>
             </div>
-            <div v-else class="rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-8 text-center text-sm text-slate-500">Belum ada paket Personal Trainer.</div>
+            <div v-else class="rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-8 text-center text-sm text-slate-500">
+                Belum ada paket Personal Trainer.
+            </div>
             <nav v-if="trainerPackages.links.length > 3" class="mt-4 flex flex-wrap gap-1.5">
                 <template v-for="link in trainerPackages.links" :key="link.label">
                     <Link v-if="link.url" :href="link.url" class="rounded-lg px-3 py-2 text-sm" :class="link.active ? 'bg-[#a4da01] font-semibold text-[#001428]' : 'bg-white text-slate-600 hover:bg-slate-100'" v-html="link.label" />
