@@ -12,7 +12,7 @@ const statusLabel = (value: string) => ({ pending: 'Menunggu konfirmasi', confir
   <Head title="Booking Saya" />
   <div class="space-y-6">
     <header class="flex flex-wrap items-end justify-between gap-4">
-      <div><p class="text-xs font-bold uppercase tracking-[.18em] text-lime-700">Aktivitas olahraga</p><h1 class="mt-2 text-2xl font-bold text-slate-900">Booking Saya</h1><p class="mt-1 text-sm text-slate-500">Semua booking yang tersimpan di akunmu.</p></div>
+      <div><p class="text-xs font-bold uppercase tracking-[.18em] text-lime-700">Aktivitas olahraga</p><h1 class="mt-2 text-2xl font-bold text-slate-900">Booking Saya</h1></div>
       <a href="/book" class="rounded-xl bg-[#a4da01] px-4 py-3 text-sm font-bold text-[#001428] hover:bg-[#b8ec24]">+ Buat booking</a>
     </header>
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
