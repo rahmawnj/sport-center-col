@@ -58,7 +58,7 @@ class VenueController extends Controller
 
         $unit->delete();
 
-        return back()->with('success', 'Unit berhasil dihapus.');
+        return back()->with('success', 'Tipe unit berhasil dihapus.');
     }
 
     /**
