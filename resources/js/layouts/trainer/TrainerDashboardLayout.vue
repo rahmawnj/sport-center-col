@@ -22,6 +22,7 @@ router.on('start', () => { isNavigating.value = true; });
 router.on('finish', () => { isNavigating.value = false; });
 const sidebarOpen = ref(false);
 const profileMenuOpen = ref(false);
+const sidebarProfileOpen = ref(false);
 const user = computed(() => (page.props.auth as { user?: { name?: string; email?: string; image_profile_url?: string | null } } | undefined)?.user);
 const currentPath = computed(() => page.url.split('?')[0]);
 
@@ -30,7 +31,6 @@ const navigation = [
     { label: 'Jadwal Saya', href: '/trainer/schedules', icon: CalendarDays },
     { label: 'Pendapatan', href: '/trainer/income', icon: Wallet },
     { label: 'Member Binaan', href: '/trainer/members', icon: Dumbbell },
-    { label: 'Profil Trainer', href: '/trainer/profile', icon: CircleUserRound },
 ];
 </script>
 
@@ -74,7 +74,13 @@ const navigation = [
 
             <div class="border-b border-slate-100 px-5 py-5">
                 <p class="text-[11px] font-bold uppercase tracking-[.16em] text-slate-400">Trainer area</p>
-                <div class="mt-3 flex items-center gap-3">
+                <button
+                    type="button"
+                    class="mt-3 flex w-full items-center gap-3 text-left"
+                    :aria-expanded="sidebarProfileOpen"
+                    aria-controls="trainer-sidebar-profile-menu"
+                    @click="sidebarProfileOpen = !sidebarProfileOpen"
+                >
                     <div class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-lime-100 font-bold text-lime-800">
                         <img v-if="user?.image_profile_url" :src="user.image_profile_url" :alt="user?.name || 'Foto trainer'" class="size-full object-cover" />
                         <span v-else>{{ (user?.name || 'M').slice(0, 1).toUpperCase() }}</span>
@@ -83,6 +89,18 @@ const navigation = [
                         <p class="truncate text-sm font-semibold">{{ user?.name || 'Trainer' }}</p>
                         <p class="truncate text-xs text-slate-500">{{ user?.email || 'Akun trainer' }}</p>
                     </div>
+                    <ChevronDown class="size-4 shrink-0 text-slate-400 transition-transform" :class="sidebarProfileOpen ? 'rotate-180' : ''" />
+                </button>
+                <div v-if="sidebarProfileOpen" id="trainer-sidebar-profile-menu" class="mt-3">
+                    <Link
+                        href="/trainer/profile"
+                        class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:text-slate-950"
+                        :class="currentPath === '/trainer/profile' ? 'text-[#719900]' : ''"
+                        @click="sidebarOpen = false"
+                    >
+                        <CircleUserRound class="size-[18px]" />
+                        Profil Trainer
+                    </Link>
                 </div>
             </div>
 
