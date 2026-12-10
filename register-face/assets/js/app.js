@@ -368,6 +368,10 @@
     const validBegin = dateTime(now);
     const validEndDate = new Date(now);
     validEndDate.setFullYear(validEndDate.getFullYear() + 10);
+    const customizeId = Number(selectedMemberId);
+    if (!Number.isSafeInteger(customizeId) || customizeId < 1 || customizeId > 4294967295) {
+      throw new Error('ID member tidak valid untuk didaftarkan ke perangkat FaceRec.');
+    }
     const person = {
       PersonType: 0,
       Name: selectedMember,
@@ -385,7 +389,7 @@
       CardMode: 0,
       MjCardNo: 0,
       Tempvalid: 0,
-      CustomizeID: 120,
+      CustomizeID: customizeId,
       PersonUUID: (typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); })),
       isCheckSimilarity: 0,
       ValidBegin: validBegin,
