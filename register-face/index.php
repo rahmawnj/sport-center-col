@@ -131,7 +131,7 @@ if ($response === false) {
     <main class="main-content">
       <header class="topbar">
         <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1><?= $isSettingsPage ? 'Pengaturan FaceRec' : 'Register Face' ?></h1><p class="page-subtitle"><?= $isSettingsPage ? 'Kelola koneksi perangkat untuk pendaftaran wajah member.' : 'Daftarkan wajah member ke perangkat FaceRec.' ?></p></div>
-        <div class="topbar-actions"><?php if ($isSettingsPage): ?><a class="logout-link" href="?logout=1">Keluar</a><?php else: ?><button type="button" class="button button-secondary" id="cameraButton">Aktifkan Kamera</button><?php endif; ?></div>
+        <div class="topbar-actions"><?php if ($isSettingsPage): ?><a class="logout-link" href="?logout=1">Keluar</a><?php else: ?><button type="button" class="button button-camera" id="cameraButton">Aktifkan Kamera</button><?php endif; ?></div>
       </header>
 
       <section class="settings-panel panel" id="settingsPanel" <?= $isSettingsPage ? '' : 'hidden' ?>>
