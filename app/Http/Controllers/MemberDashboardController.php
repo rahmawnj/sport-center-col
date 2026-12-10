@@ -389,18 +389,7 @@ class MemberDashboardController extends Controller
                 'created_at' => $transaction->created_at?->toISOString(),
             ]);
 
-        $pendingPayments = Transaction::query()
-            ->where('user_id', $request->user()->id)
-            ->whereIn('payment_status', ['unpaid', 'pending']);
-
-        $pendingPaymentsCount = (clone $pendingPayments)->count();
-        $latestPendingPaymentId = (clone $pendingPayments)->latest()->value('id');
-
-        return Inertia::render('member/Payments', [
-            'payments' => $payments,
-            'pendingPaymentsCount' => $pendingPaymentsCount,
-            'latestPendingPaymentId' => $latestPendingPaymentId,
-        ]);
+        return Inertia::render('member/Payments', ['payments' => $payments]);
     }
 
     public function paymentShow(Request $request, Transaction $transaction): Response
