@@ -89,7 +89,8 @@ const unitTypeOptions = [
     { value: 'bike', label: 'Sepeda Spinning' },
 ];
 function unitTypeLabel(type: Sport['unit_type']) {
-    return ({ court: 'lapangan', table: 'meja', area: 'area', rink: 'arena', room: 'ruangan', bike: 'sepeda spinning' })[type] ?? 'unit';
+    const label = ({ court: 'lapangan', table: 'meja', area: 'area', rink: 'arena', room: 'ruangan', bike: 'sepeda spinning' })[type] ?? 'unit';
+    return label.charAt(0).toUpperCase() + label.slice(1);
 }
 const form = ref({
     unit_type: 'court',
