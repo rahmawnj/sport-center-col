@@ -307,19 +307,17 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                     <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">member</span>
                 </div>
             </div>
-            <div v-if="todayMembershipScans.length" class="divide-y">
-                <div v-for="item in todayMembershipScans" :key="item.id" class="flex min-w-0 items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/30 md:px-6">
-                    <img v-if="item.image_profile_url" :src="item.image_profile_url" :alt="'Foto ' + item.member_name" class="size-11 shrink-0 rounded-full border border-border object-cover" />
-                    <div v-else class="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{{ item.member_name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }}</div>
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-semibold">{{ item.member_name }}</p>
-                        <p class="mt-0.5 truncate text-xs text-muted-foreground">{{ item.sport }} <span class="px-1 text-muted-foreground/50">·</span> {{ item.device }}</p>
-                    </div>
-                    <div class="shrink-0 text-right">
+            <div v-if="todayMembershipScans.length" class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+                <article v-for="item in todayMembershipScans" :key="item.id" class="flex min-w-0 flex-col items-center rounded-xl border bg-card px-3 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
+                    <img v-if="item.image_profile_url" :src="item.image_profile_url" :alt="'Foto ' + item.member_name" class="size-14 rounded-full border-2 border-background object-cover shadow-sm" />
+                    <div v-else class="flex size-14 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{{ item.member_name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }}</div>
+                    <p class="mt-2.5 w-full truncate text-sm font-semibold">{{ item.member_name }}</p>
+                    <p class="mt-1 w-full truncate text-[11px] text-muted-foreground">{{ item.sport }} · {{ item.device }}</p>
+                    <div class="mt-3 w-full rounded-lg bg-muted/60 px-2 py-2">
                         <p class="font-mono text-sm font-semibold tabular-nums">{{ item.scanned_at || '—' }}</p>
-                        <p class="mt-0.5 text-[11px] text-muted-foreground">Scan terakhir</p>
+                        <p class="mt-0.5 text-[10px] text-muted-foreground">Scan terakhir</p>
                     </div>
-                </div>
+                </article>
             </div>
             <div v-else class="px-5 py-10 text-center">
                 <div class="mx-auto flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground"><Activity class="size-5" /></div>
