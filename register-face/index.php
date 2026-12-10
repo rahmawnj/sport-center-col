@@ -50,6 +50,7 @@ if (empty($_SESSION['face_register_authorized'])) {
 }
 
 
+$isSettingsPage = basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')) === 'settings.php';
 $apiUrl = getenv('MEMBERS_API_URL') ?: 'http://127.0.0.1:8000/api/members';
 if (isset($_GET['members'])) {
     header('Content-Type: application/json; charset=utf-8');
@@ -104,18 +105,18 @@ if ($response === false) {
       <div class="brand-mark">SC</div>
       <div class="brand-copy"><strong>SPORT CENTER</strong><span>MEMBER SYSTEM</span></div>
       <div class="side-label">WORKSPACE</div>
-      <button type="button" class="side-link active" id="navRegister"><span class="side-icon">◉</span> Register Face</button>
-      <button type="button" class="side-link" id="navSettings"><span class="side-icon">⚙</span> Setting FaceRec</button>
+      <a class="side-link <?= !$isSettingsPage ? 'active' : '' ?>" href="./"><span class="side-icon">◉</span> Register Face</a>
+      <a class="side-link <?= $isSettingsPage ? 'active' : '' ?>" href="settings.php"><span class="side-icon">⚙</span> Pengaturan FaceRec</a>
       
     </aside>
 
     <main class="main-content">
       <header class="topbar">
-        <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1 id="pageTitle">Register Face</h1><p class="page-subtitle" id="pageSubtitle">Daftarkan wajah member ke perangkat FaceRec.</p></div>
+        <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1><?= $isSettingsPage ? 'Pengaturan FaceRec' : 'Register Face' ?></h1><p class="page-subtitle"><?= $isSettingsPage ? 'Kelola koneksi perangkat untuk pendaftaran wajah member.' : 'Daftarkan wajah member ke perangkat FaceRec.' ?></p></div>
         <div class="topbar-actions"><div class="local-badge"><span class="status-dot"></span> FACEREC DEVICE</div><a class="logout-link" href="?logout=1">Keluar</a></div>
       </header>
 
-      <section class="settings-panel panel" id="settingsPanel" hidden>
+      <section class="settings-panel panel" id="settingsPanel" <?= $isSettingsPage ? '' : 'hidden' ?>>
         <div class="settings-heading">
           <div>
             <div class="eyebrow">PENGATURAN PERANGKAT</div>
@@ -149,7 +150,7 @@ if ($response === false) {
         </form>
       </section>
 
-      <div id="registerContent">
+      <div id="registerContent" <?= $isSettingsPage ? 'hidden' : '' ?>>
       <section class="stats-row">
         <article class="stat-card"><div class="stat-label">TOTAL MEMBER</div><div class="stat-number" id="totalMemberCount"><?= count($members) ?></div><div class="stat-foot">Data member terdaftar</div></article>
         <article class="stat-card"><div class="stat-label">TUJUAN PENDAFTARAN</div><div class="stat-number stat-word">FaceRec</div><div class="stat-foot">Data wajah dikirim langsung ke perangkat</div></article>
