@@ -170,7 +170,8 @@
     }
   }
   async function refreshMembers() {
-    if (memberRefreshInProgress || document.hidden || !list) return;\n    const refreshButton = document.getElementById('refreshMembersButton');\n    refreshButton?.classList.add('is-refreshing');\n    refreshButton?.setAttribute('aria-busy', 'true');
+    if (memberRefreshInProgress || document.hidden || !list) return;
+    const refreshButton = document.getElementById('refreshMembersButton');\n    refreshButton?.classList.add('is-refreshing');\n    refreshButton?.setAttribute('aria-busy', 'true');
     memberRefreshInProgress = true;
     try {
       const response = await fetch(list.dataset.apiUrl || '?members=1', {
@@ -188,9 +189,12 @@
       if (status) status.textContent = 'Gagal memperbarui. Akan dicoba lagi otomatis.';
     } finally {
       memberRefreshInProgress = false;
+      refreshButton?.classList.remove('is-refreshing');
+      refreshButton?.removeAttribute('aria-busy');
     }
   }
-  document.getElementById('refreshMembersButton')?.addEventListener('click', refreshMembers);\n  memberRefreshTimer = window.setInterval(refreshMembers, 60000);
+  document.getElementById('refreshMembersButton')?.addEventListener('click', refreshMembers);
+  memberRefreshTimer = window.setInterval(refreshMembers, 60000);
 
   cameraButton.addEventListener('click', async () => {
     if (stream) {
