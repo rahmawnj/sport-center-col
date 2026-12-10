@@ -85,30 +85,15 @@ const durationLabel = (days: number) => {
     <PublicLayout>
         <main class="min-h-screen bg-[#f6f8f3] text-[#10251b]">
             <section class="relative overflow-hidden bg-[#071f18] text-white">
-                <div class="pointer-events-none absolute -right-24 -top-48 h-[520px] w-[520px] rounded-full border border-[#a4da01]/20 shadow-[0_0_0_65px_rgba(164,218,1,.035),0_0_0_130px_rgba(164,218,1,.025)]"></div>
                 <div class="relative mx-auto max-w-7xl px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-12">
-                    <Link href="/#membership" class="inline-flex items-center gap-2 text-sm font-semibold text-white/65 transition hover:text-[#c5f36b]">
-                        <i class="fa-solid fa-arrow-left"></i> Kembali ke membership
-                    </Link>
-                    <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
+                    <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
                         <div class="max-w-3xl">
-                            <div class="inline-flex items-center gap-2 rounded-full border border-[#a4da01]/25 bg-[#a4da01]/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[.18em] text-[#c5f36b]">
-                                <i class="fa-solid fa-dumbbell"></i> {{ package.sport || 'DreamSports' }}
-                            </div>
+                            <p class="text-xs font-extrabold uppercase tracking-[.2em] text-[#c5f36b]">{{ package.sport || 'DreamSports' }} · MEMBERSHIP</p>
                             <h1 class="mt-5 text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">{{ package.name }}</h1>
                             <p class="mt-5 max-w-2xl text-sm leading-7 text-white/65 sm:text-base">{{ package.description }}</p>
-                            <div class="mt-7 flex flex-wrap gap-2.5">
-                                <span class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[.06] px-4 py-3 text-sm font-semibold">
-                                    <i class="fa-regular fa-calendar text-[#c5f36b]"></i>
-                                    {{ durationLabel(package.duration_days) }}
-                                </span>
-                                <span class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[.06] px-4 py-3 text-sm font-semibold">
-                                    <i class="fa-solid fa-shield-halved text-[#c5f36b]"></i>
-                                    Akses sesuai masa aktif
-                                </span>
-                            </div>
+                            <p class="mt-6 text-sm font-semibold text-white/55">{{ durationLabel(package.duration_days) }} masa berlaku</p>
                         </div>
-                        <div class="rounded-2xl border border-white/10 bg-white/[.06] p-5 backdrop-blur">
+                        <div class="bg-white/[.06] p-5 backdrop-blur sm:p-6">
                             <p class="text-xs font-bold uppercase tracking-[.15em] text-white/50">Harga membership</p>
                             <p class="mt-2 text-3xl font-black tracking-tight text-[#c5f36b]">{{ formatCurrency(package.price) }}</p>
                             <div class="mt-4 h-px bg-white/10"></div>
@@ -123,7 +108,7 @@ const durationLabel = (days: number) => {
 
             <section class="mx-auto grid max-w-7xl gap-6 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
                 <div class="space-y-6">
-                    <div class="rounded-2xl border border-[#e5eadf] bg-white p-5 shadow-[0_8px_30px_rgba(20,50,30,.04)] sm:p-7">
+                    <div class="bg-white p-5 shadow-[0_8px_30px_rgba(20,50,30,.04)] sm:p-7">
                         <div class="flex items-start gap-4">
                             <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#eff7df] text-[#547b00]">
                                 <i class="fa-solid fa-id-card text-lg"></i>
@@ -134,9 +119,6 @@ const durationLabel = (days: number) => {
                                 <p class="mt-1 text-sm text-slate-500">{{ package.sport }} · {{ durationLabel(package.duration_days) }}</p>
                             </div>
                         </div>
-                        <p class="mt-5 border-t border-slate-100 pt-4 text-sm leading-6 text-slate-600">
-                            Membership terhubung dengan akun member yang digunakan saat pembelian. Masa aktif dimulai mengikuti antrean aktivasi membership kamu.
-                        </p>
                     </div>
 
                     <div class="rounded-2xl border border-[#e5eadf] bg-white p-5 shadow-[0_8px_30px_rgba(20,50,30,.04)] sm:p-7">
@@ -146,7 +128,7 @@ const durationLabel = (days: number) => {
                                 <h2 class="mt-1 text-xl font-extrabold">Pilih paket personal trainer</h2>
                                 <p class="mt-1 text-sm text-slate-500">Mau latihan dengan pendampingan trainer? Tambahkan paket di sini.</p>
                             </div>
-                            <span class="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500">Opsional</span>
+                            <span class="text-xs font-semibold text-slate-400">OPSIONAL</span>
                         </div>
 
                         <div v-if="trainerPackages.length" class="mt-6 grid gap-3 sm:grid-cols-2">
@@ -154,8 +136,8 @@ const durationLabel = (days: number) => {
                                 v-for="trainerPackage in trainerPackages"
                                 :key="trainerPackage.id"
                                 type="button"
-                                class="rounded-xl border p-4 text-left transition"
-                                :class="selectedTrainerPackageId === trainerPackage.id ? 'border-[#6f9e00] bg-[#f5fae9] ring-2 ring-[#a4da01]/25' : 'border-slate-200 bg-white hover:border-[#b6ce83] hover:bg-slate-50'"
+                                class="border-l-4 p-4 text-left transition"
+                                :class="selectedTrainerPackageId === trainerPackage.id ? 'border-[#6f9e00] bg-[#f5fae9]' : 'border-transparent bg-slate-50 hover:bg-[#f5fae9]'"
                                 @click="selectedTrainerPackageId = selectedTrainerPackageId === trainerPackage.id ? null : trainerPackage.id; selectedTrainerId = null"
                             >
                                 <div class="flex items-start justify-between gap-3">
@@ -163,7 +145,7 @@ const durationLabel = (days: number) => {
                                         <p class="font-extrabold">{{ trainerPackage.name }}</p>
                                         <p class="mt-1 text-xs text-slate-500">{{ trainerPackage.total_sessions }} sesi · {{ durationLabel(trainerPackage.duration_days) }}</p>
                                     </div>
-                                    <span class="flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px]" :class="selectedTrainerPackageId === trainerPackage.id ? 'border-[#6f9e00] bg-[#6f9e00] text-white' : 'border-slate-300 text-transparent'">
+                                    <span class="flex size-5 shrink-0 items-center justify-center text-[10px]" :class="selectedTrainerPackageId === trainerPackage.id ? 'text-[#6f9e00]' : 'text-transparent'">
                                         <i class="fa-solid fa-check"></i>
                                     </span>
                                 </div>
@@ -183,8 +165,8 @@ const durationLabel = (days: number) => {
                                     v-for="trainer in selectedTrainerPackage.trainers"
                                     :key="trainer.id"
                                     type="button"
-                                    class="flex items-center gap-3 rounded-xl border p-3 text-left transition"
-                                    :class="selectedTrainerId === trainer.id ? 'border-[#6f9e00] bg-[#f5fae9]' : 'border-slate-200 hover:border-[#b6ce83]'"
+                                    class="flex items-center gap-3 border-l-4 p-3 text-left transition"
+                                    :class="selectedTrainerId === trainer.id ? 'border-[#6f9e00] bg-[#f5fae9]' : 'border-transparent hover:bg-slate-50'"
                                     @click="selectedTrainerId = trainer.id"
                                 >
                                     <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#edf4e2] text-[#587b12]">
@@ -208,7 +190,7 @@ const durationLabel = (days: number) => {
                 </div>
 
                 <aside class="lg:sticky lg:top-6">
-                    <div class="rounded-2xl border border-[#dfe8d3] bg-white p-5 shadow-[0_12px_35px_rgba(20,50,30,.07)] sm:p-6">
+                    <div class="bg-white p-5 shadow-[0_12px_35px_rgba(20,50,30,.07)] sm:p-6">
                         <h2 class="text-lg font-extrabold">Ringkasan pembelian</h2>
                         <div class="mt-5 space-y-3 text-sm">
                             <div class="flex items-start justify-between gap-4">
