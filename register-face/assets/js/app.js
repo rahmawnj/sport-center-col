@@ -37,15 +37,15 @@
     if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
     return url;
   }
-  if (faceRecIpInput) faceRecIpInput.value = String(faceRecIpInput.value || localStorage.getItem(FACE_REC_IP_KEY) || '192.168.18.165').replace(/^https?:\\/\\//i, '').replace(/\\/+$/, '');
+  if (faceRecIpInput) faceRecIpInput.value = String(faceRecIpInput.value || localStorage.getItem(FACE_REC_IP_KEY) || '192.168.18.165').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
   if (faceRecDeviceIdInput) faceRecDeviceIdInput.value = faceRecDeviceIdInput.value || localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || '1310023';
   if (faceRecUsernameInput) faceRecUsernameInput.value = faceRecUsernameInput.value || sessionStorage.getItem('sportCenter.faceRecUsername') || '';
   if (faceRecPasswordInput) faceRecPasswordInput.value = faceRecPasswordInput.value || sessionStorage.getItem('sportCenter.faceRecPassword') || '';
   settingsForm?.addEventListener('submit', async event => {
     event.preventDefault();
-    const rawAddress = String(faceRecIpInput.value || '').trim().replace(/^https?:\\/\\//i, '').replace(/\\/+$/, '');
+    const rawAddress = String(faceRecIpInput.value || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
     const deviceId = Number(faceRecDeviceIdInput?.value || 0);
-    if (!rawAddress || /[\\s/\\?#@]/.test(rawAddress) || !/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i.test(rawAddress)) {
+    if (!rawAddress || /[\s/\?#@]/.test(rawAddress) || !/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i.test(rawAddress)) {
       settingsMessage.textContent = 'Masukkan IP/domain tanpa http://, https://, atau path.';
       settingsMessage.className = 'message error';
       return;
