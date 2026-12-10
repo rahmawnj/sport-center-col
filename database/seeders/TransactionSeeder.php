@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\BookingTimeSlot;
 use App\Models\ClassSchedule;
 use App\Models\MemberTrainerPackage;
 use App\Models\Package;
@@ -250,7 +251,173 @@ class TransactionSeeder extends Seeder
             });
         }
 
-        $this->command?->info("TransactionSeeder selesai: {$created} transaksi baru, {$skipped} transaksi demo sebelumnya dilewati. Target: ".self::TOTAL_TRANSACTIONS.'.');
+        $bookingCreated = $this->seedAnnualBookings();
+        $this->command?->info("TransactionSeeder selesai: {$created} transaksi umum baru, {$bookingCreated} booking tahunan beserta transaksinya, {$skipped} transaksi demo sebelumnya dilewati. Target transaksi umum: ".self::TOTAL_TRANSACTIONS.'.');
+    }
+
+    /**
+     * Generate a dense year of booking activity as part of the main transaction seeder.
+     * These booking rows use their own invoice convention (BK-<booking id>) so the
+     * transaction detail resolver can locate the related booking.
+     */
+    private function seedAnnualBookings(): int
+    {
+        $units = DB::table('units')
+            ->join('sports', 'sports.id', '=', 'units.sport_id')
+            ->where('sports.has_booking', true)
+            ->where('sports.status', 'active')
+            ->where('units.status', 'available')
+            ->select(['units.id', 'units.sport_id', 'units.price_adjustment', 'sports.turnaround_minutes'])
+            ->orderBy('units.id')
+            ->get();
+
+        $members = User::query()->whereHas('memberProfile')->orderBy('id')->get();
+        $slotsBySportDay = BookingTimeSlot::query()
+            ->where('is_active', true)
+            ->orderBy('start_time')
+            ->get()
+            ->groupBy(fn (BookingTimeSlot $slot) => $slot->sport_id.'|'.$slot->day);
+
+        if ($units->isEmpty() || $members->isEmpty() || $slotsBySportDay->isEmpty()) {
+            throw new RuntimeException(
+                'TransactionSeeder membutuhkan unit aktif pada olahraga yang mendukung booking, akun member, dan master jam booking aktif.'
+            );
+        }
+
+        $from = Carbon::today()->subDays(364);
+        $days = (int) $from->diffInDays(Carbon::today()) + 1;
+        $basePerDay = intdiv(5000, $days);
+        $extraDays = 5000 % $days;
+        $created = 0;
+
+        DB::transaction(function () use ($units, $members, $slotsBySportDay, $from, $days, $basePerDay, $extraDays, &$created): void {
+            $oldBookingIds = DB::table('bookings')
+                ->where('guest_name', 'like', 'Demo Booking Annual %')
+                ->pluck('id');
+
+            if ($oldBookingIds->isNotEmpty()) {
+                $oldInvoices = $oldBookingIds->map(
+                    fn ($id) => 'BK-'.str_pad((string) $id, 6, '0', STR_PAD_LEFT)
+                );
+                DB::table('transactions')->whereIn('invoice_number', $oldInvoices)->delete();
+                DB::table('bookings')->whereIn('id', $oldBookingIds)->delete();
+            }
+
+            $number = 0;
+            for ($dayIndex = 0; $dayIndex < $days; $dayIndex++) {
+                $date = $from->copy()->addDays($dayIndex);
+                $dayName = strtolower($date->englishDayOfWeek);
+                $target = $basePerDay + ($dayIndex < $extraDays ? 1 : 0);
+                $candidates = [];
+
+                foreach ($units as $unit) {
+                    $slots = $slotsBySportDay->get($unit->sport_id.'|'.$dayName, collect());
+                    $turnaround = max(0, (int) $unit->turnaround_minutes);
+                    foreach ($slots as $slot) {
+                        $windowStart = $this->timeToMinutes((string) $slot->start_time);
+                        $windowEnd = $this->timeToMinutes((string) $slot->end_time);
+                        $duration = 60;
+                        for ($start = $windowStart; $start + $duration <= $windowEnd; $start += $duration + $turnaround) {
+                            $candidates[] = [
+                                'unit' => $unit,
+                                'start' => $start,
+                                'end' => $start + $duration,
+                                'price' => (float) $slot->price + (float) $unit->price_adjustment,
+                                'turnaround' => $turnaround,
+                            ];
+                        }
+                    }
+                }
+
+                shuffle($candidates);
+                $selected = [];
+                $occupied = [];
+                foreach ($candidates as $candidate) {
+                    $unitId = (int) $candidate['unit']->id;
+                    $conflict = collect($occupied[$unitId] ?? [])->contains(
+                        fn (array $period) => $candidate['start'] < ($period['end'] + $candidate['turnaround'])
+                            && ($candidate['end'] + $candidate['turnaround']) > $period['start']
+                    );
+                    if ($conflict) {
+                        continue;
+                    }
+                    $selected[] = $candidate;
+                    $occupied[$unitId][] = ['start' => $candidate['start'], 'end' => $candidate['end']];
+                    if (count($selected) >= $target) {
+                        break;
+                    }
+                }
+
+                if (count($selected) < $target) {
+                    throw new RuntimeException("Slot booking aktif tidak cukup untuk membuat {$target} booking tanpa bentrok pada {$date->toDateString()}.");
+                }
+
+                foreach ($selected as $candidate) {
+                    $number++;
+                    $member = $members[($number - 1) % $members->count()];
+                    $startTime = $this->minutesToTime($candidate['start']);
+                    $endTime = $this->minutesToTime($candidate['end']);
+                    $createdAt = $date->copy()->setTime(max(0, intdiv($candidate['start'], 60) - 1), random_int(0, 59));
+                    if ($createdAt->greaterThan(now())) {
+                        $createdAt = now()->copy()->subMinutes(random_int(1, 90));
+                    }
+
+                    $isPast = $date->isBefore(today())
+                        || ($date->isToday() && $candidate['end'] <= (now()->hour * 60 + now()->minute));
+                    $bookingStatus = $isPast ? 'completed' : 'confirmed';
+
+                    $bookingId = DB::table('bookings')->insertGetId([
+                        'user_id' => $member->id,
+                        'guest_name' => 'Demo Booking Annual '.$member->name,
+                        'guest_email' => $member->email,
+                        'guest_phone' => $member->phone,
+                        'unit_id' => $candidate['unit']->id,
+                        'date' => $date->toDateString(),
+                        'start_time' => $startTime,
+                        'end_time' => $endTime,
+                        'status' => $bookingStatus,
+                        'scan_count' => $isPast ? random_int(1, 3) : 0,
+                        'created_at' => $createdAt,
+                        'updated_at' => $createdAt,
+                    ]);
+
+                    DB::table('transactions')->insert([
+                        'invoice_number' => 'BK-'.str_pad((string) $bookingId, 6, '0', STR_PAD_LEFT),
+                        'transactionable_type' => 'booking',
+                        'booking_source' => random_int(1, 4) === 1 ? 'cashier' : 'website',
+                        'user_id' => $member->id,
+                        'guest_name' => $member->name,
+                        'guest_email' => $member->email,
+                        'guest_phone' => $member->phone,
+                        'total_amount' => max(0, $candidate['price']),
+                        'paid_amount' => max(0, $candidate['price']),
+                        'payment_method' => ['cash', 'bank_transfer', 'qris'][random_int(0, 2)],
+                        'payment_status' => 'fully_paid',
+                        'payment_review_status' => 'accepted',
+                        'booking_status' => 'approved',
+                        'input_by_automatic' => true,
+                        'handled_by_automatic' => true,
+                        'is_free' => false,
+                        'created_at' => $createdAt,
+                        'updated_at' => $createdAt,
+                    ]);
+                    $created++;
+                }
+            }
+        });
+
+        return $created;
+    }
+
+    private function timeToMinutes(string $time): int
+    {
+        [$hours, $minutes] = array_pad(explode(':', $time), 2, '0');
+        return ((int) $hours * 60) + (int) $minutes;
+    }
+
+    private function minutesToTime(int $minutes): string
+    {
+        return sprintf('%02d:%02d:00', intdiv($minutes, 60), $minutes % 60);
     }
 
     private function paymentStatus(): string
