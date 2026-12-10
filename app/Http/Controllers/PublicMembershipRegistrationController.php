@@ -106,6 +106,7 @@ class PublicMembershipRegistrationController extends Controller
                 'total' => (float) ($package?->price ?? 0) + (float) ($trainerPackage?->price ?? 0),
                 'payment_method' => 'qris',
             ],
+            'appName' => config('app.name'),
             'currentUser' => $request->user()?->role?->name === 'Member' && $request->user()->memberProfile()->exists() ? [
                 'name' => $request->user()->name,
                 'email' => $request->user()->email,
