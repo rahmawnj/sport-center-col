@@ -268,7 +268,7 @@ class PublicBookingController extends Controller
 
         if (! $courtIsBookable) {
             throw ValidationException::withMessages([
-                'unit_id' => 'Unit yang dipilih tidak tersedia untuk olahraga ini. Silakan pilih unit lain.',
+                'unit_id' => 'Tipe unit yang dipilih tidak tersedia untuk olahraga ini. Silakan pilih unit lain.',
             ]);
         }
 
