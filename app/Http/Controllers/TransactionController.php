@@ -1686,7 +1686,7 @@ class TransactionController extends Controller
 
         $selectedSlots = collect($data['selected_slots'] ?? []);
         if (empty($data['unit_id']) || empty($data['date']) || $selectedSlots->isEmpty()) {
-            throw ValidationException::withMessages(['unit_id' => 'Pilih minimal satu slot jam dan unit.']);
+            throw ValidationException::withMessages(['unit_id' => 'Pilih minimal satu slot jam dan tipe unit.']);
         }
 
         $selectedSlots = $selectedSlots
