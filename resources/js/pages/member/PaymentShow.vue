@@ -108,171 +108,110 @@ const typeLabel = (value: string | null) =>
 
 <template>
     <Head title="Detail Pembayaran" />
-
-    <div class="w-full space-y-6">
-        <header class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <Link
-                    href="/member/payments"
-                    class="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-orange-700"
-                >
-                    <ArrowLeft class="size-4" />
-                    Kembali ke pembayaran
-                </Link>
-                <p class="text-xs font-bold uppercase tracking-[.18em] text-orange-700">Riwayat transaksi</p>
-                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Detail Pembayaran</h1>
-                <p class="mt-1 text-sm text-slate-500">Periksa informasi dan status transaksi kamu.</p>
-            </div>
+    <div class="w-full space-y-5">
+        <header>
+            <Link href="/member/payments" class="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-emerald-700">
+                <ArrowLeft class="size-4" /> Kembali ke pembayaran
+            </Link>
+            <p class="text-xs font-bold uppercase tracking-[.18em] text-emerald-700">Riwayat transaksi</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Detail Pembayaran</h1>
+            <p class="mt-1 text-sm text-slate-500">Informasi produk dan transaksi dalam satu ringkasan.</p>
         </header>
 
-        <section class="grid items-start gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,.75fr)]">
-            <div class="min-w-0 space-y-6">
-                <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-4 bg-[#001428] px-6 py-6 text-white sm:px-8">
-                        <div>
-                            <p class="text-sm font-medium text-slate-300">Total pembayaran</p>
-                            <p class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{{ currency(payment.amount) }}</p>
-                        </div>
-                        <span
-                            class="inline-flex items-center rounded-full px-3.5 py-2 text-xs font-bold"
-                            :class="statusClass(payment.cancelled_at ? 'cancelled' : payment.payment_status)"
-                        >
-                            {{ payment.cancelled_at ? 'Dibatalkan' : statusLabel(payment.payment_status) }}
-                        </span>
-                    </div>
-
-                    <div class="grid gap-0 sm:grid-cols-2">
-                        <div class="border-b border-slate-100 px-6 py-5 sm:border-r sm:px-8">
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jenis transaksi</p>
-                            <p class="mt-2 font-bold text-slate-900">{{ typeLabel(payment.transaction_type) }}</p>
-                        </div>
-                        <div class="border-b border-slate-100 px-6 py-5 sm:px-8">
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Metode pembayaran</p>
-                            <p class="mt-2 font-bold text-slate-900">{{ methodLabel(payment.payment_method) }}</p>
-                        </div>
-                        <div class="px-6 py-5 sm:border-r sm:px-8">
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tanggal transaksi</p>
-                            <p class="mt-2 font-bold text-slate-900">{{ dateLabel(payment.created_at) }}</p>
-                        </div>
-                        <div class="px-6 py-5">
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nama pelanggan</p>
-                            <p class="mt-2 font-bold text-slate-900">{{ payment.customer_name || '—' }}</p>
-                        </div>
-                    </div>
-                </article>
-
-                <article v-if="payment.purchased_items?.length" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <div class="border-b border-slate-100 px-6 py-5 sm:px-8">
-                        <p class="text-xs font-bold uppercase tracking-[.16em] text-orange-700">Paket yang dibeli</p>
-                        <h2 class="mt-1 text-lg font-bold text-slate-900">Detail paket</h2>
-                    </div>
-                    <div class="divide-y divide-slate-100">
-                        <div v-for="(item, index) in payment.purchased_items" :key="index" class="px-6 py-5 sm:px-8">
-                            <div class="flex flex-wrap items-start justify-between gap-3">
-                                <div>
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">{{ item.type }}</p>
-                                    <h3 class="mt-1 text-lg font-bold text-slate-900">{{ item.name }}</h3>
-                                </div>
-                                <span v-if="item.detail" class="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-700">{{ item.detail }}</span>
-                            </div>
-                            <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
-                                <span v-if="item.sport" class="inline-flex items-center gap-1.5"><MapPin class="size-4" />{{ item.sport }}</span>
-                                <span v-if="item.trainer" class="inline-flex items-center gap-1.5"><UserRound class="size-4" />{{ item.trainer }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-
-                <article v-if="payment.class_details" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <div class="border-b border-slate-100 px-6 py-5 sm:px-8">
-                        <p class="text-xs font-bold uppercase tracking-[.16em] text-lime-700">Informasi pesanan</p>
-                        <h2 class="mt-1 text-lg font-bold text-slate-900">Detail kelas</h2>
-                    </div>
-                    <div class="px-6 py-6 sm:px-8">
-                        <h3 class="text-xl font-bold text-slate-900">{{ payment.class_details.name || 'Kelas' }}</h3>
-                        <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                            <div class="flex items-start gap-3">
-                                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-lime-50 text-lime-800"><MapPin class="size-5" /></span>
-                                <div><p class="text-xs text-slate-400">Lokasi / fasilitas</p><p class="mt-1 text-sm font-semibold text-slate-800">{{ payment.class_details.sport || '—' }}</p></div>
-                            </div>
-                            <div class="flex items-start gap-3">
-                                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-700"><UserRound class="size-5" /></span>
-                                <div><p class="text-xs text-slate-400">Trainer</p><p class="mt-1 text-sm font-semibold text-slate-800">{{ payment.class_details.trainer || 'Belum ditentukan' }}</p></div>
-                            </div>
-                            <div class="flex items-start gap-3 sm:col-span-2">
-                                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-700"><CalendarDays class="size-5" /></span>
-                                <div><p class="text-xs text-slate-400">Jadwal kelas</p><p class="mt-1 text-sm font-semibold text-slate-800">{{ classDateLabel(payment.class_details.date) }}</p><p class="mt-0.5 text-sm text-slate-500">{{ payment.class_details.start_time }}–{{ payment.class_details.end_time }}</p></div>
-                            </div>
-                        </div>
-                    </div>
-                </article>
+        <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-[#001428] px-5 py-5 text-white sm:px-7 sm:py-6">
+                <div>
+                    <p class="text-sm font-medium text-slate-300">Total pembayaran</p>
+                    <p class="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">{{ currency(payment.amount) }}</p>
+                </div>
+                <span class="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-bold" :class="statusClass(payment.cancelled_at ? 'cancelled' : payment.payment_status)">
+                    {{ payment.cancelled_at ? 'Dibatalkan' : statusLabel(payment.payment_status) }}
+                </span>
             </div>
 
-            <aside class="min-w-0 space-y-5">
-                <article
-                    v-if="payment.payment_method === 'qris' && payment.can_cancel"
-                    class="rounded-2xl border border-emerald-200 bg-white p-6 text-center shadow-sm"
-                >
-                    <p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Pembayaran QRIS</p>
-                    <h2 class="mt-1 text-lg font-bold text-slate-900">Scan untuk membayar</h2>
-                    <p class="mt-1 text-sm text-slate-500">Buka mobile banking atau dompet digital, lalu pindai kode QRIS berikut.</p>
-                    <div v-if="payment.qris_url" class="mt-5 rounded-xl bg-white p-2">
-                        <img
-                            :src="payment.qris_url"
-                            :alt="'QRIS pembayaran invoice ' + (payment.invoice_number || payment.id)"
-                            class="mx-auto aspect-square w-full max-w-[280px] object-contain"
-                        />
+            <div class="grid divide-y divide-slate-100 md:grid-cols-[minmax(0,1.2fr)_minmax(280px,.8fr)] md:divide-x md:divide-y-0">
+                <section class="min-w-0 p-5 sm:p-7">
+                    <div class="flex items-center gap-2">
+                        <CreditCard class="size-4 text-emerald-700" />
+                        <h2 class="text-sm font-bold text-slate-900">Produk yang dibeli</h2>
                     </div>
-                    <div v-else class="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-800">
-                        {{ payment.payment_error || 'QRIS belum tersedia untuk transaksi ini. Silakan muat ulang halaman beberapa saat lagi.' }}
-                    </div>
-                    <p v-if="payment.qris_expiry_at" class="mt-4 text-xs text-slate-500">
-                        Berlaku sampai {{ dateLabel(payment.qris_expiry_at) }}
-                    </p>
-                    <a
-                        v-if="payment.qris_url"
-                        :href="payment.qris_url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="mt-3 inline-flex text-sm font-semibold text-emerald-700 underline underline-offset-4"
-                    >
-                        Buka gambar QRIS
-                    </a>
-                </article>
-
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <div class="flex items-center gap-3">
-                        <span class="grid size-10 place-items-center rounded-xl bg-orange-50 text-orange-700"><FileText class="size-5" /></span>
-                        <div><h2 class="font-bold text-slate-900">Ringkasan transaksi</h2><p class="text-xs text-slate-400">Informasi pembayaran</p></div>
-                    </div>
-                    <div class="mt-5 space-y-4">
-                        <div class="flex items-center justify-between gap-3 text-sm"><span class="text-slate-500">Invoice</span><span class="text-right font-semibold text-slate-800">{{ payment.invoice_number || 'TRX-' + payment.id }}</span></div>
-                        <div class="flex items-center justify-between gap-3 text-sm"><span class="text-slate-500">ID transaksi</span><span class="font-semibold text-slate-800">#{{ payment.id }}</span></div>
-                        <div v-if="payment.booking_status" class="flex items-center justify-between gap-3 text-sm"><span class="text-slate-500">Status pesanan</span><span class="font-semibold text-slate-800">{{ statusLabel(payment.booking_status) }}</span></div>
-                        <div class="border-t border-dashed border-slate-200 pt-4">
-                            <p class="text-xs text-slate-500">Total tagihan</p>
-                            <p class="mt-1 text-2xl font-extrabold text-slate-900">{{ currency(payment.amount) }}</p>
+                    <div v-if="payment.purchased_items?.length" class="mt-4 divide-y divide-slate-100">
+                        <div v-for="(item, index) in payment.purchased_items" :key="index" class="py-4 first:pt-0 last:pb-0">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{{ item.type }}</p>
+                                    <h3 class="mt-1 font-bold text-slate-900">{{ item.name }}</h3>
+                                </div>
+                                <span v-if="item.detail" class="shrink-0 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">{{ item.detail }}</span>
+                            </div>
+                            <div v-if="item.sport || item.trainer" class="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-slate-500">
+                                <span v-if="item.sport" class="inline-flex items-center gap-1.5"><MapPin class="size-3.5" />{{ item.sport }}</span>
+                                <span v-if="item.trainer" class="inline-flex items-center gap-1.5"><UserRound class="size-3.5" />{{ item.trainer }}</span>
+                            </div>
                         </div>
                     </div>
-                </article>
-
-                <article v-if="payment.can_cancel" class="rounded-2xl border border-rose-200 bg-rose-50/60 p-6">
-                    <div class="flex items-start gap-3">
-                        <XCircle class="mt-0.5 size-5 shrink-0 text-rose-600" />
-                        <div>
-                            <h2 class="font-bold text-rose-900">Batalkan transaksi</h2>
-                            <p class="mt-1 text-sm leading-6 text-rose-800/80">Jika tidak ingin melanjutkan, transaksi dan pendaftaran terkait dapat dibatalkan.</p>
+                    <div v-else-if="payment.class_details" class="mt-4">
+                        <h3 class="font-bold text-slate-900">{{ payment.class_details.name || 'Kelas' }}</h3>
+                        <div class="mt-3 space-y-2 text-sm text-slate-600">
+                            <p v-if="payment.class_details.sport" class="flex items-center gap-2"><MapPin class="size-4 text-slate-400" />{{ payment.class_details.sport }}</p>
+                            <p class="flex items-center gap-2"><UserRound class="size-4 text-slate-400" />{{ payment.class_details.trainer || 'Trainer belum ditentukan' }}</p>
+                            <p class="flex items-center gap-2"><CalendarDays class="size-4 text-slate-400" />{{ classDateLabel(payment.class_details.date) }} · {{ payment.class_details.start_time }}–{{ payment.class_details.end_time }}</p>
                         </div>
                     </div>
-                    <button
-                        type="button"
-                        @click="cancelPayment"
-                        class="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-100"
-                    >
-                        Batalkan pembayaran
-                    </button>
-                </article>
-            </aside>
-        </section>
+                    <p v-else class="mt-4 text-sm text-slate-500">{{ typeLabel(payment.transaction_type) }}</p>
+
+                    <div v-if="payment.class_details && payment.purchased_items?.length" class="mt-5 border-t border-slate-100 pt-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Jadwal kelas</p>
+                        <p class="mt-2 font-semibold text-slate-800">{{ payment.class_details.name || 'Kelas' }}</p>
+                        <p class="mt-1 text-sm text-slate-500">{{ classDateLabel(payment.class_details.date) }} · {{ payment.class_details.start_time }}–{{ payment.class_details.end_time }}</p>
+                        <p class="mt-1 text-sm text-slate-500">{{ payment.class_details.sport || '—' }} · {{ payment.class_details.trainer || 'Trainer belum ditentukan' }}</p>
+                    </div>
+
+                    <div v-if="payment.payment_method === 'qris' && payment.can_cancel" class="mt-5 border-t border-slate-100 pt-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900">Pembayaran QRIS</p>
+                                <p class="mt-0.5 text-xs text-slate-500">Pindai kode dengan mobile banking atau dompet digital.</p>
+                            </div>
+                            <span v-if="payment.qris_expiry_at" class="text-xs text-slate-400">Berlaku sampai {{ dateLabel(payment.qris_expiry_at) }}</span>
+                        </div>
+                        <div v-if="payment.qris_url" class="mt-3 flex flex-col items-center gap-2 rounded-xl bg-slate-50 p-3 sm:flex-row sm:items-center">
+                            <img :src="payment.qris_url" :alt="'QRIS pembayaran invoice ' + (payment.invoice_number || payment.id)" class="aspect-square w-40 object-contain" />
+                            <a :href="payment.qris_url" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-emerald-700 underline underline-offset-4">Buka gambar QRIS</a>
+                        </div>
+                        <p v-else class="mt-3 rounded-lg bg-amber-50 p-3 text-sm leading-5 text-amber-800">
+                            {{ payment.payment_error || 'QRIS belum tersedia. Silakan muat ulang halaman beberapa saat lagi.' }}
+                        </p>
+                    </div>
+                </section>
+
+                <section class="min-w-0 bg-slate-50/60 p-5 sm:p-7">
+                    <div class="flex items-center gap-2">
+                        <FileText class="size-4 text-emerald-700" />
+                        <h2 class="text-sm font-bold text-slate-900">Informasi transaksi</h2>
+                    </div>
+                    <dl class="mt-4 space-y-4">
+                        <div class="flex items-start justify-between gap-4"><dt class="text-sm text-slate-500">Invoice</dt><dd class="max-w-[65%] break-all text-right text-sm font-semibold text-slate-800">{{ payment.invoice_number || 'TRX-' + payment.id }}</dd></div>
+                        <div class="flex items-center justify-between gap-4"><dt class="text-sm text-slate-500">ID transaksi</dt><dd class="text-sm font-semibold text-slate-800">#{{ payment.id }}</dd></div>
+                        <div class="flex items-center justify-between gap-4"><dt class="text-sm text-slate-500">Jenis transaksi</dt><dd class="max-w-[65%] text-right text-sm font-semibold text-slate-800">{{ typeLabel(payment.transaction_type) }}</dd></div>
+                        <div class="flex items-center justify-between gap-4"><dt class="text-sm text-slate-500">Metode pembayaran</dt><dd class="text-right text-sm font-semibold text-slate-800">{{ methodLabel(payment.payment_method) }}</dd></div>
+                        <div class="flex items-start justify-between gap-4"><dt class="text-sm text-slate-500">Tanggal transaksi</dt><dd class="max-w-[65%] text-right text-sm font-semibold text-slate-800">{{ dateLabel(payment.created_at) }}</dd></div>
+                        <div class="flex items-center justify-between gap-4"><dt class="text-sm text-slate-500">Nama pelanggan</dt><dd class="max-w-[65%] text-right text-sm font-semibold text-slate-800">{{ payment.customer_name || '—' }}</dd></div>
+                        <div v-if="payment.booking_status" class="flex items-center justify-between gap-4"><dt class="text-sm text-slate-500">Status pesanan</dt><dd class="text-right text-sm font-semibold text-slate-800">{{ statusLabel(payment.booking_status) }}</dd></div>
+                    </dl>
+                    <div class="mt-5 border-t border-slate-200 pt-4">
+                        <p class="text-xs text-slate-500">Total tagihan</p>
+                        <p class="mt-1 text-2xl font-extrabold text-slate-900">{{ currency(payment.amount) }}</p>
+                    </div>
+                    <div v-if="payment.can_cancel" class="mt-5 border-t border-slate-200 pt-5">
+                        <p class="text-sm font-bold text-slate-900">Batalkan transaksi</p>
+                        <p class="mt-1 text-xs leading-5 text-slate-500">Transaksi dan pendaftaran terkait akan ikut dibatalkan.</p>
+                        <button type="button" @click="cancelPayment" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-50">
+                            <XCircle class="size-4" /> Batalkan pembayaran
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </article>
     </div>
 </template>
