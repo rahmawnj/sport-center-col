@@ -28,6 +28,9 @@ type Payment = {
     amount: number;
     payment_method: string | null;
     payment_status: string;
+    qris_url: string | null;
+    qris_expiry_at: string | null;
+    payment_error: string | null;
     booking_status: string | null;
     can_cancel: boolean;
     cancelled_at: string | null;
@@ -206,6 +209,37 @@ const typeLabel = (value: string | null) =>
             </div>
 
             <aside class="min-w-0 space-y-5">
+                <article
+                    v-if="payment.payment_method === 'qris' && payment.can_cancel"
+                    class="rounded-2xl border border-emerald-200 bg-white p-6 text-center shadow-sm"
+                >
+                    <p class="text-xs font-bold uppercase tracking-[.16em] text-emerald-700">Pembayaran QRIS</p>
+                    <h2 class="mt-1 text-lg font-bold text-slate-900">Scan untuk membayar</h2>
+                    <p class="mt-1 text-sm text-slate-500">Buka mobile banking atau dompet digital, lalu pindai kode QRIS berikut.</p>
+                    <div v-if="payment.qris_url" class="mt-5 rounded-xl bg-white p-2">
+                        <img
+                            :src="payment.qris_url"
+                            :alt="'QRIS pembayaran invoice ' + (payment.invoice_number || payment.id)"
+                            class="mx-auto aspect-square w-full max-w-[280px] object-contain"
+                        />
+                    </div>
+                    <div v-else class="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-800">
+                        {{ payment.payment_error || 'QRIS belum tersedia untuk transaksi ini. Silakan muat ulang halaman beberapa saat lagi.' }}
+                    </div>
+                    <p v-if="payment.qris_expiry_at" class="mt-4 text-xs text-slate-500">
+                        Berlaku sampai {{ dateLabel(payment.qris_expiry_at) }}
+                    </p>
+                    <a
+                        v-if="payment.qris_url"
+                        :href="payment.qris_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="mt-3 inline-flex text-sm font-semibold text-emerald-700 underline underline-offset-4"
+                    >
+                        Buka gambar QRIS
+                    </a>
+                </article>
+
                 <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                     <div class="flex items-center gap-3">
                         <span class="grid size-10 place-items-center rounded-xl bg-orange-50 text-orange-700"><FileText class="size-5" /></span>
