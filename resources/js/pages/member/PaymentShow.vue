@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import { ArrowLeft, CalendarDays, CreditCard, FileText, MapPin, UserRound, XCircle } from '@lucide/vue';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import MemberDashboardLayout from '@/layouts/member/MemberDashboardLayout.vue';
 
 defineOptions({ layout: MemberDashboardLayout });
@@ -38,10 +41,16 @@ type Payment = {
 };
 
 const props = defineProps<{ payment: Payment }>();
+const cancelDialogOpen = ref(false);
+const cancelling = ref(false);
 
 const cancelPayment = () => {
-    if (!window.confirm('Yakin ingin membatalkan pembayaran ini? Pendaftaran kelas atau paket terkait juga akan dibatalkan.')) return;
-    router.post('/member/payments/' + props.payment.id + '/cancel');
+    if (cancelling.value) return;
+    router.post('/member/payments/' + props.payment.id + '/cancel', {}, {
+        onStart: () => { cancelling.value = true; },
+        onFinish: () => { cancelling.value = false; },
+        onSuccess: () => { cancelDialogOpen.value = false; },
+    });
 };
 
 const currency = (value: number) =>
@@ -206,9 +215,28 @@ const typeLabel = (value: string | null) =>
                     <div v-if="payment.can_cancel" class="mt-5 border-t border-slate-200 pt-5">
                         <p class="text-sm font-bold text-slate-900">Batalkan transaksi</p>
                         <p class="mt-1 text-xs leading-5 text-slate-500">Transaksi dan pendaftaran terkait akan ikut dibatalkan.</p>
-                        <button type="button" @click="cancelPayment" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-50">
+                        <Button type="button" variant="destructive" class="mt-3 w-full" @click="cancelDialogOpen = true">
                             <XCircle class="size-4" /> Batalkan pembayaran
-                        </button>
+                        </Button>
+
+                        <Dialog v-model:open="cancelDialogOpen">
+                            <DialogContent class="sm:max-w-md">
+                                <DialogHeader>
+                                    <DialogTitle>Batalkan pembayaran?</DialogTitle>
+                                    <DialogDescription>
+                                        Transaksi ini beserta pendaftaran kelas atau paket yang terkait akan ikut dibatalkan. Tindakan ini tidak dapat dibatalkan kembali.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <DialogFooter class="gap-2">
+                                    <DialogClose as-child>
+                                        <Button type="button" variant="outline" :disabled="cancelling">Kembali</Button>
+                                    </DialogClose>
+                                    <Button type="button" variant="destructive" :disabled="cancelling" @click="cancelPayment">
+                                        {{ cancelling ? "Memproses..." : "Ya, batalkan" }}
+                                    </Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
                     </div>
                 </section>
             </div>
