@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+ini_set('session.gc_maxlifetime', '28800');
+$secureCookie = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+session_set_cookie_params([
+    'lifetime' => 28800,
+    'path' => '/',
+    'httponly' => true,
+    'secure' => $secureCookie,
+    'samesite' => 'Lax',
+]);
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
