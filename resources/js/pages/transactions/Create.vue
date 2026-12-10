@@ -1182,7 +1182,7 @@ function formatDate(value: Date) {
                                         <MapPin class="size-4" />
                                     </div>
                                     <span class="font-semibold"
-                                        >Pilih tipe unit</span
+                                        >Pilih {{ unitLabel.singular }}</span
                                     >
                                     <span
                                         v-if="unitId === null"
