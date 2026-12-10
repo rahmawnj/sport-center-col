@@ -95,8 +95,8 @@ const statusClass = (value: string) => ({
                     </div>
                 </article>
             </div>
-            <div v-else class="rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-8 text-center text-sm text-slate-500">
-                Belum ada paket Personal Trainer.
+            <div v-else class="rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-8 text-center">
+                <p class="font-semibold text-slate-800">Belum ada paket Personal Trainer</p>
             </div>
             <nav v-if="trainerPackages.links.length > 3" class="mt-4 flex flex-wrap gap-1.5">
                 <template v-for="link in trainerPackages.links" :key="link.label">
