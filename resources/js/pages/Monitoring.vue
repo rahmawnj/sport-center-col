@@ -15,7 +15,7 @@ type TransactionItem = {
 };
 type ClassItem = {
     id: number; class_name: string; sport: string | null; trainer: string | null;
-    customer: string; start_time: string; end_time: string; status: string;
+    customer: string; participant_count: number; capacity: number; start_time: string; end_time: string; status: string;
     payment_status: string | null; invoice_number: string | null;
 };
 const props = defineProps<{
@@ -310,7 +310,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                     <table class="w-full text-sm">
                         <thead class="border-b text-left text-muted-foreground"><tr><th class="pb-3 pr-3 font-medium">Waktu</th><th class="pb-3 pr-3 font-medium">Kelas / peserta</th><th class="pb-3 font-medium">Status</th></tr></thead>
                         <tbody class="divide-y">
-                            <tr v-for="item in todaysClasses" :key="item.id"><td class="whitespace-nowrap py-3 pr-3 font-mono text-xs">{{ item.start_time }}–{{ item.end_time }}</td><td class="py-3 pr-3"><p class="font-medium">{{ item.class_name }} · {{ item.customer }}</p><p class="text-xs text-muted-foreground">{{ item.sport || '—' }} · {{ item.trainer || 'Trainer belum ditentukan' }}</p></td><td class="py-3"><span class="rounded-full px-2 py-1 text-xs" :class="statusClass(item.status)">{{ statusLabel(item.status) }}</span></td></tr>
+                            <tr v-for="item in todaysClasses" :key="item.id"><td class="whitespace-nowrap py-3 pr-3 font-mono text-xs">{{ item.start_time }}–{{ item.end_time }}</td><td class="py-3 pr-3"><p class="font-medium">{{ item.class_name }} · {{ item.participant_count }} / {{ item.capacity || '∞' }} peserta</p><p class="text-xs text-muted-foreground">{{ item.sport || '—' }} · {{ item.trainer || 'Trainer belum ditentukan' }}</p><p v-if="item.customer" class="mt-1 truncate text-xs text-muted-foreground">{{ item.customer }}</p></td><td class="py-3"><span class="rounded-full px-2 py-1 text-xs" :class="statusClass(item.status)">{{ statusLabel(item.status) }}</span></td></tr>
                             <tr v-if="!todaysClasses.length"><td colspan="3" class="py-8 text-center text-muted-foreground">Belum ada jadwal kelas hari ini.</td></tr>
                         </tbody>
                     </table>
