@@ -80,11 +80,8 @@ const confirmSubmit = () => {
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-7" aria-hidden="true"><path d="M14 4h-4l-2 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2-3Z"/><circle cx="12" cy="13" r="3.5"/></svg>
                     </div>
                     <h2 id="photo-notice-title" class="mt-5 text-center text-xl font-black text-[#001428]">Setelah melakukan pembayaran</h2>
-                    <p class="mt-3 text-center text-sm leading-7 text-slate-600">
-                        Silakan datang ke kasir untuk melakukan pengambilan foto wajah. Foto ini akan digunakan untuk verifikasi identitas saat kamu masuk dan menggunakan fasilitas {{ appName }}.
-                    </p>
-                    <p class="mt-3 rounded-2xl bg-[#f6f8f2] px-4 py-3 text-center text-xs leading-5 text-slate-500">
-                        Setelah pembayaran berhasil, silakan melapor kepada admin atau petugas kasir untuk melakukan pendaftaran wajah. Pendaftaran ini diperlukan agar kamu dapat menggunakan fasilitas.
+                    <p class="mt-4 text-center text-base leading-7 text-slate-600">
+                        Setelah membayar, lapor ke admin atau kasir untuk mendaftarkan wajah sebagai akses masuk fasilitas.
                     </p>
                     <button type="button" @click="confirmSubmit" class="mt-6 w-full rounded-full bg-[#a4da01] px-6 py-3.5 font-black text-[#001428] transition hover:bg-[#b8ec24]">
                         Saya mengerti, lanjutkan
