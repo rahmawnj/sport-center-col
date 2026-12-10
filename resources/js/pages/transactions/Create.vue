@@ -1140,7 +1140,7 @@ function formatDate(value: Date) {
                                         <span
                                             class="block text-xs"
                                             :class="!item.units.some((unit) => unit.is_available !== false) ? 'text-slate-400' : 'text-muted-foreground'"
-                                        >{{ item.units.filter((unit) => unit.is_available !== false).length }} tipe tipe unit tersedia</span>
+                                        >{{ item.units.filter((unit) => unit.is_available !== false).length }} tipe unit tersedia</span>
                                     </span>
                                 </label>
                             </div>
