@@ -33,6 +33,7 @@ async function copyMemberCode() {
     }
 }
 const currentPath = computed(() => page.url.split('?')[0]);
+const isNavigationActive = (href: string) => currentPath.value === href || currentPath.value.startsWith(href + '/');
 
 const navigation = [
     { label: 'Dashboard', href: '/member/dashboard', icon: LayoutDashboard },
@@ -88,7 +89,7 @@ const navigation = [
                     :key="item.href"
                     :href="item.href"
                     class="group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors"
-                    :class="currentPath === item.href ? 'bg-[#a4da01]/20 text-[#203000]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'"
+                    :class="isNavigationActive(item.href) ? 'bg-[#a4da01]/20 text-[#203000]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'"
                 >
                     <component :is="item.icon" class="size-[18px]" />
                     <span>{{ item.label }}</span>
