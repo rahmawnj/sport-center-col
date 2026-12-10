@@ -167,6 +167,54 @@ class DashboardController extends Controller
             ->sortBy('start_time')
             ->values();
 
+        $trainerSchedules = \\App\\Models\\TrainerSessionSchedule::query()
+            ->with([
+                'memberTrainerPackage.trainer.user:id,name,image_profile',
+                'memberTrainerPackage.trainerPackage:id,name',
+                'memberTrainerPackage.sport:id,name,icon',
+                'memberTrainerPackage.user:id,name,image_profile',
+            ])
+            ->whereDate('session_date', $selectedDate)
+            ->where('status', '!=', 'cancelled')
+            ->get()
+            ->groupBy(fn ($schedule) => $schedule->memberTrainerPackage?->trainer_id ?? 0)
+            ->map(function ($schedules) use ($nowTime) {
+                $first = $schedules->first();
+                $package = $first->memberTrainerPackage;
+                $trainer = $package?->trainer;
+                $trainerUser = $trainer?->user;
+
+                $items = $schedules->sortBy('start_time')->map(function ($schedule) use ($nowTime) {
+                    $start = substr((string) $schedule->start_time, 0, 5);
+                    $end = substr((string) $schedule->end_time, 0, 5);
+                    $status = $schedule->status === 'completed' || $end <= $nowTime
+                        ? 'completed'
+                        : ($start <= $nowTime && $end > $nowTime ? 'in_progress' : 'upcoming');
+
+                    return [
+                        'id' => $schedule->id,
+                        'member' => $schedule->memberTrainerPackage?->user?->name ?? 'Member',
+                        'sport' => $schedule->memberTrainerPackage?->sport?->name ?? 'Personal Training',
+                        'package' => $schedule->memberTrainerPackage?->trainerPackage?->name,
+                        'start_time' => $start,
+                        'end_time' => $end,
+                        'status' => $status,
+                        'member_attended' => (bool) $schedule->member_attended,
+                        'trainer_attended' => (bool) $schedule->trainer_attended,
+                    ];
+                })->values();
+
+                return [
+                    'id' => $package?->trainer_id ?? $first->id,
+                    'trainer_name' => $trainer?->name ?? $trainerUser?->name ?? 'Trainer',
+                    'image_profile_url' => $trainerUser?->image_profile ? '/storage/'.ltrim($trainerUser->image_profile, '/') : null,
+                    'session_count' => $items->count(),
+                    'schedules' => $items,
+                ];
+            })
+            ->sortBy('trainer_name')
+            ->values();
+
         $unitMonitor = Unit::with('sport:id,name,icon,unit_type')
             ->orderBy('name')
             ->get()
@@ -299,6 +347,7 @@ class DashboardController extends Controller
             'todaysClasses' => $selectedClasses,
             'recentTransactions' => $recentTransactions,
             'todayMembershipScans' => $todayMembershipScans,
+            'todayTrainerSchedules' => $trainerSchedules,
         ]);
     }
 }
