@@ -253,7 +253,7 @@ function durationLabel(value: number) {
                     <p class="text-xs font-bold uppercase tracking-wider text-lime-800">Pilihan sport dan lapangan</p>
                     <div class="mt-2 grid grid-cols-2 gap-3">
                         <div><p class="text-xs text-slate-500">Sport</p><p class="font-extrabold text-slate-900">{{ sport?.name ?? 'Belum dipilih' }}</p></div>
-                        <div><p class="text-xs text-slate-500">Meja / Lapangan</p><p class="font-extrabold text-slate-900">{{ selectedUnitInfo?.name ?? 'Belum dipilih' }}</p></div>
+                        <div><p class="text-xs text-slate-500">Tipe unit</p><p class="font-extrabold text-slate-900">{{ selectedUnitInfo?.name ?? 'Belum dipilih' }}</p></div>
                     </div>
                 </div>
 
@@ -273,7 +273,7 @@ function durationLabel(value: number) {
                         </div>
 
                         <div v-if="!isFormStep && sport && sport.units.length > 0" class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">2. Pilih unit</h2>
+                            <h2 class="text-lg font-extrabold">2. Pilih tipe unit</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="unit in sport.units" :key="unit.id" type="button"
                                     class="rounded-xl border p-4 text-left transition"
@@ -381,7 +381,7 @@ function durationLabel(value: number) {
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ liveDate }}</span></div>
                             <div v-if="isFormStep" class="flex justify-between gap-4"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
-                            <div v-if="selectedUnitInfo" class="flex justify-between gap-4"><span class="text-slate-500">Meja / Lapangan</span><span class="font-semibold">{{ selectedUnitInfo.name }}</span></div>
+                            <div v-if="selectedUnitInfo" class="flex justify-between gap-4"><span class="text-slate-500">Tipe unit</span><span class="font-semibold">{{ selectedUnitInfo.name }}</span></div>
                         </div>
                         <div v-if="isFormStep && quote" class="mt-5 border-t border-dashed border-slate-200 pt-4">
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Rincian tarif</p>
