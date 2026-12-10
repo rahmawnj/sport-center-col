@@ -39,6 +39,8 @@
   }
   if (faceRecIpInput) faceRecIpInput.value = localStorage.getItem(FACE_REC_IP_KEY) || 'http://192.168.18.165';
   if (faceRecDeviceIdInput) faceRecDeviceIdInput.value = localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || '1310023';
+  if (faceRecUsernameInput) faceRecUsernameInput.value = sessionStorage.getItem('sportCenter.faceRecUsername') || '';
+  if (faceRecPasswordInput) faceRecPasswordInput.value = sessionStorage.getItem('sportCenter.faceRecPassword') || '';
   settingsForm?.addEventListener('submit', event => {
     event.preventDefault();
     const url = normalizeDeviceUrl(faceRecIpInput.value);
