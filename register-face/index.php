@@ -163,7 +163,7 @@ if ($response === false) {
             </div>
           </div>
           <div class="settings-actions">
-            <p class="settings-note">Alamat dan ID perangkat disimpan di browser. Username dan password digunakan untuk autentikasi FaceRec.</p>
+            <p class="settings-note">Semua pengaturan disimpan di file server register-face/.env.</p>
             <div class="settings-submit"><button type="submit" class="btn btn-success px-4">Simpan Pengaturan</button></div>
           </div>
           <div id="settingsMessage" class="message" role="status" aria-live="polite"></div>
