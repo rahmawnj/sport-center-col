@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { ArrowLeft, CalendarDays, CreditCard, FileText, MapPin, UserRound, XCircle } from '@lucide/vue';
+import { ArrowLeft, CalendarDays, CreditCard, Dumbbell, FileText, UserRound, XCircle } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import MemberDashboardLayout from '@/layouts/member/MemberDashboardLayout.vue';
@@ -123,7 +123,7 @@ const typeLabel = (value: string | null) =>
                 <ArrowLeft class="size-4" /> Kembali ke pembayaran
             </Link>
             <p class="text-xs font-bold uppercase tracking-[.18em] text-emerald-700">Riwayat transaksi</p>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Detail Pembayaran</h1>
+            <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"><CreditCard class="size-6 text-emerald-700" />Detail Pembayaran</h1>
             <p class="mt-1 text-sm text-slate-500">Informasi produk dan transaksi dalam satu ringkasan.</p>
         </header>
 
@@ -148,13 +148,13 @@ const typeLabel = (value: string | null) =>
                         <div v-for="(item, index) in payment.purchased_items" :key="index" class="py-4 first:pt-0 last:pb-0">
                             <div class="flex flex-wrap items-start justify-between gap-2">
                                 <div class="min-w-0">
-                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{{ item.type }}</p>
-                                    <h3 class="mt-1 font-bold text-slate-900">{{ item.name }}</h3>
+                                    <h3 class="font-bold text-slate-900">{{ item.name }}</h3>
+                                    <p class="mt-1 text-xs font-medium text-slate-400">{{ item.type }}</p>
                                 </div>
-                                <span v-if="item.detail" class="shrink-0 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">{{ item.detail }}</span>
+                                <span v-if="item.detail" class="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-emerald-700"><CalendarDays class="size-3.5" />{{ item.detail }}</span>
                             </div>
                             <div v-if="item.sport || item.trainer" class="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-slate-500">
-                                <span v-if="item.sport" class="inline-flex items-center gap-1.5"><MapPin class="size-3.5" />{{ item.sport }}</span>
+                                <span v-if="item.sport" class="inline-flex items-center gap-1.5"><Dumbbell class="size-3.5" />{{ item.sport }}</span>
                                 <span v-if="item.trainer" class="inline-flex items-center gap-1.5"><UserRound class="size-3.5" />{{ item.trainer }}</span>
                             </div>
                         </div>
@@ -162,7 +162,7 @@ const typeLabel = (value: string | null) =>
                     <div v-else-if="payment.class_details" class="mt-4">
                         <h3 class="font-bold text-slate-900">{{ payment.class_details.name || 'Kelas' }}</h3>
                         <div class="mt-3 space-y-2 text-sm text-slate-600">
-                            <p v-if="payment.class_details.sport" class="flex items-center gap-2"><MapPin class="size-4 text-slate-400" />{{ payment.class_details.sport }}</p>
+                            <p v-if="payment.class_details.sport" class="flex items-center gap-2"><Dumbbell class="size-4 text-slate-400" />{{ payment.class_details.sport }}</p>
                             <p class="flex items-center gap-2"><UserRound class="size-4 text-slate-400" />{{ payment.class_details.trainer || 'Trainer belum ditentukan' }}</p>
                             <p class="flex items-center gap-2"><CalendarDays class="size-4 text-slate-400" />{{ classDateLabel(payment.class_details.date) }} · {{ payment.class_details.start_time }}–{{ payment.class_details.end_time }}</p>
                         </div>
@@ -180,7 +180,6 @@ const typeLabel = (value: string | null) =>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <p class="text-sm font-bold text-slate-900">Pembayaran QRIS</p>
-                                <p class="mt-0.5 text-xs text-slate-500">Pindai kode dengan mobile banking atau dompet digital.</p>
                             </div>
                             <span v-if="payment.qris_expiry_at" class="text-xs text-slate-400">Berlaku sampai {{ dateLabel(payment.qris_expiry_at) }}</span>
                         </div>
