@@ -115,7 +115,6 @@ const navigation = [
             <header class="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-7">
                 <div class="flex items-center gap-3">
                     <div>
-                        <p class="text-xs text-slate-500">Member portal</p>
                         <p class="text-sm font-semibold text-slate-900">Area Member</p>
                     </div>
                 </div>
