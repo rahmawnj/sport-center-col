@@ -13,7 +13,7 @@ type Selection = {
 };
 type CurrentUser = { name: string; email: string } | null;
 
-const props = defineProps<{ selection: Selection; currentUser: CurrentUser }>();
+const props = defineProps<{ selection: Selection; currentUser: CurrentUser; appName: string }>();
 const showPhotoNotice = ref(false);
 const form = useForm({
     purchase_type: props.selection.purchase_type,
@@ -71,13 +71,13 @@ const confirmSubmit = () => {
 </script>
 
 <template>
-    <Head :title="selection.purchase_type === 'trainer' ? 'Pendaftaran Personal Trainer — DreamSports' : 'Pendaftaran Membership — DreamSports'" />
+    <Head :title="selection.purchase_type === 'trainer' ? 'Pendaftaran Personal Trainer — {{ appName }}' : 'Pendaftaran Membership — DreamSports'" />
     <PublicLayout>
         <main class="min-h-screen bg-[#f7f9f3] text-[#001428]">
             <div v-if="showPhotoNotice" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 px-4 py-8" role="dialog" aria-modal="true" aria-labelledby="photo-notice-title">
                 <div class="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl sm:p-8">
                     <div class="mx-auto grid size-14 place-items-center rounded-2xl bg-[#f1f8df] text-2xl text-[#668500]">
-                        <i class="fa-solid fa-camera"></i>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-7" aria-hidden="true"><path d="M14 4h-4l-2 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2-3Z"/><circle cx="12" cy="13" r="3.5"/></svg>
                     </div>
                     <h2 id="photo-notice-title" class="mt-5 text-center text-xl font-black text-[#001428]">Setelah melakukan pembayaran</h2>
                     <p class="mt-3 text-center text-sm leading-7 text-slate-600">
