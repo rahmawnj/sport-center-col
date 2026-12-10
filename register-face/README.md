@@ -4,7 +4,7 @@ Aplikasi PHP untuk memilih member, mengambil foto wajah, menyimpan foto ke Larav
 
 ## Menjalankan di Windows
 
-1. Pastikan Laravel aktif dan endpoint member bisa dibuka: `http://127.0.0.1:8000/api/members`.
+1. Pastikan Laravel aktif dan endpoint member bisa dibuka: `https://7zone.id/api/members`.
 2. Pastikan `register-face/.env` sudah berisi `FACE_REGISTER_PIN`, IP, Device ID, username, dan password FaceRec.
 3. Aktifkan public storage Laravel jika belum pernah:
    ```powershell
@@ -16,7 +16,7 @@ Aplikasi PHP untuk memilih member, mengambil foto wajah, menyimpan foto ke Larav
    ```
 5. Buka `http://127.0.0.1:8081`, masukkan PIN, pilih member, aktifkan kamera, ambil foto, lalu klik **Daftarkan**.
 
-Jika Laravel tidak berjalan pada alamat default, atur `MEMBERS_API_URL` ke URL endpoint `/api/members`.
+URL server Laravel dapat diubah dari menu **Pengaturan FaceRec**. Nilai default: `https://7zone.id`. URL ini dipakai untuk mengambil daftar member dan menyimpan foto ke server.
 
 ## Alur pendaftaran
 
