@@ -73,17 +73,16 @@ const navigation = [
                     leave-from-class="max-h-48 translate-y-0 opacity-100"
                     leave-to-class="max-h-0 -translate-y-1 opacity-0"
                 >
-                    <div v-if="sidebarProfileMenuOpen" id="member-sidebar-profile-menu" class="mt-2 overflow-hidden rounded-xl bg-slate-50 px-2 py-1" aria-label="Menu profil">
-                        <Link href="/member/profile" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-white hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
-                            <CircleUserRound class="size-[18px] text-slate-500" />
+                    <div v-if="sidebarProfileMenuOpen" id="member-sidebar-profile-menu" class="mt-2 space-y-1 px-1" aria-label="Menu profil">
+                        <Link href="/member/profile" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
+                            <CircleUserRound class="size-[18px]" />
                             Profil Saya
                         </Link>
-                        <Link href="/" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-white hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
-                            <House class="size-[18px] text-slate-500" />
+                        <Link href="/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
+                            <House class="size-[18px]" />
                             Kembali ke Website
                         </Link>
-                        <div class="my-1 border-t border-slate-200" />
-                        <Link href="/logout" method="post" as="button" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-rose-600 transition hover:bg-rose-50" @click="sidebarProfileMenuOpen = false">
+                        <Link href="/logout" method="post" as="button" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50" @click="sidebarProfileMenuOpen = false">
                             <LogOut class="size-[18px]" />
                             Logout
                         </Link>
