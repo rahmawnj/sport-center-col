@@ -4,10 +4,17 @@ declare(strict_types=1);
 $assetBase = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/register-face/index.php'))), '/') . '/';
 $isSettingsPage = basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')) === 'settings.php';
 
-if ($isSettingsPage) {
+ini_set('session.gc_maxlifetime', '28800');
 $secureCookie = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-session_set_cookie_params(['httponly' => true, 'secure' => $secureCookie, 'samesite' => 'Strict', 'path' => '/']);
+session_set_cookie_params([
+    'lifetime' => 28800,
+    'path' => '/',
+    'httponly' => true,
+    'secure' => $secureCookie,
+    'samesite' => 'Lax',
+]);
 session_start();
+if ($isSettingsPage) {
 $faceEnv = is_file(__DIR__ . '/.env') ? parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW) : [];
 $accessPin = (string) (getenv('FACE_REGISTER_PIN') ?: ($faceEnv['FACE_REGISTER_PIN'] ?? ''));
 if ($accessPin === '') {
