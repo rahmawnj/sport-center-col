@@ -13,8 +13,6 @@
   const selectedName = document.getElementById('selectedName');
   const selectedAvatar = document.querySelector('.selected-avatar');
   const message = document.getElementById('message');
-  const navRegister = document.getElementById('navRegister');
-  const navSettings = document.getElementById('navSettings');
   const registerContent = document.getElementById('registerContent');
   const settingsPanel = document.getElementById('settingsPanel');
   const settingsForm = document.getElementById('faceRecSettingsForm');
@@ -39,21 +37,6 @@
     if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
     return url;
   }
-  function showView(view) {
-    const settings = view === 'settings';
-    registerContent.hidden = settings;
-    settingsPanel.hidden = !settings;
-    navRegister.classList.toggle('active', !settings);
-    navSettings.classList.toggle('active', settings);
-    const pageTitle = document.getElementById('pageTitle');
-    const pageSubtitle = document.getElementById('pageSubtitle');
-    if (pageTitle) pageTitle.textContent = settings ? 'Pengaturan FaceRec' : 'Register Face';
-    if (pageSubtitle) pageSubtitle.textContent = settings
-      ? 'Kelola koneksi perangkat untuk pendaftaran wajah member.'
-      : 'Daftarkan wajah member ke perangkat FaceRec.';
-  }
-  navRegister?.addEventListener('click', () => showView('register'));
-  navSettings?.addEventListener('click', () => showView('settings'));
   if (faceRecIpInput) faceRecIpInput.value = localStorage.getItem(FACE_REC_IP_KEY) || 'http://192.168.18.165';
   if (faceRecDeviceIdInput) faceRecDeviceIdInput.value = localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || '1310023';
   settingsForm?.addEventListener('submit', event => {
@@ -66,6 +49,8 @@
       if (!Number.isInteger(deviceId) || deviceId <= 0) throw new Error('Device ID harus berupa angka positif.');
       localStorage.setItem(FACE_REC_IP_KEY, parsed.origin);
       localStorage.setItem(FACE_REC_DEVICE_ID_KEY, String(deviceId));
+      sessionStorage.setItem('sportCenter.faceRecUsername', faceRecUsernameInput.value.trim());
+      sessionStorage.setItem('sportCenter.faceRecPassword', faceRecPasswordInput.value);
       faceRecIpInput.value = parsed.origin;
       settingsMessage.textContent = 'IP dan Device ID tersimpan. Username/password tidak disimpan dan diminta setiap sesi pengiriman.';
       settingsMessage.className = 'message success';
@@ -306,12 +291,12 @@
       return;
     }
     const baseUrl = normalizeDeviceUrl(localStorage.getItem(FACE_REC_IP_KEY) || 'http://192.168.18.165');
-    const username = String(faceRecUsernameInput?.value || '').trim();
-    const password = String(faceRecPasswordInput?.value || '');
+    const username = String(sessionStorage.getItem('sportCenter.faceRecUsername') || '').trim();
+    const password = String(sessionStorage.getItem('sportCenter.faceRecPassword') || '');
     const deviceId = Number(localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || 1310023);
     if (!baseUrl) {
       notify('Atur IP FaceRec terlebih dahulu di menu Setting FaceRec.', 'error');
-      showView('settings');
+      window.location.href = 'settings.php';
       return;
     }
     if (!username || !password) {
