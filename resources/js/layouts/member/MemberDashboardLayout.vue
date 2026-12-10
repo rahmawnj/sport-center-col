@@ -47,12 +47,12 @@ const navigation = [
             <div class="relative shrink-0 border-b border-slate-100 py-3">
                 <button
                     type="button"
-                    class="flex w-full items-center gap-3 px-5 py-2 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lime-500"
+                    class="flex w-full items-center gap-3 px-5 py-2 text-left transition hover:bg-transparent focus-visible:outline-none"
                     :aria-expanded="sidebarProfileMenuOpen"
                     aria-label="Buka menu profil"
                     @click="sidebarProfileMenuOpen = !sidebarProfileMenuOpen"
                 >
-                    <img v-if="user?.image_profile_url" :src="user.image_profile_url" :alt="'Foto ' + user.name" class="size-11 shrink-0 rounded-full border border-slate-200 object-cover" />
+                    <img v-if="user?.image_profile_url" :src="user.image_profile_url" :alt="'Foto ' + user.name" class="size-11 shrink-0 rounded-full object-cover" />
                     <div v-else class="grid size-11 shrink-0 place-items-center rounded-full bg-lime-100 font-bold text-lime-800">
                         {{ (user?.name || 'M').slice(0, 1).toUpperCase() }}
                     </div>
