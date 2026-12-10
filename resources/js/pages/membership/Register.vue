@@ -139,7 +139,7 @@ const confirmSubmit = () => {
 
                     <div v-if="!currentUser" class="mt-6 rounded-2xl bg-slate-50 p-4 text-center text-sm text-slate-600">
                         <p>Sudah punya akun member?</p>
-                        <button type="button" @click="switchToMemberLogin" class="mt-2 font-bold text-[#668500] underline underline-offset-4">Keluar dari akun ini & masuk dengan akun member</button>
+                        <button type="button" @click="switchToMemberLogin" class="mt-2 font-bold text-[#668500] underline underline-offset-4">Keluar dari halaman ini dan login dengan akun member</button>
                     </div>
                 </div>
 
