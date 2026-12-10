@@ -62,6 +62,8 @@
     }
   });
 
+  if (!list) return;
+
   function notify(text, type = '') {
     message.textContent = text;
     message.className = 'message' + (type ? ' ' + type : '');
