@@ -16,7 +16,7 @@ class MemberController extends Controller
     public function index(): JsonResponse
     {
         $members = MemberProfile::query()
-            ->with('user:id,name')
+            ->with(['user:id,name', 'user.userMemberships.package.sport:id,name', 'user.userMemberships.transaction:id,payment_status'])
             ->whereHas('user')
             ->orderBy('id')
             ->get()
