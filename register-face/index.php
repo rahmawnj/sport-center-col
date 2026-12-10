@@ -157,7 +157,7 @@ if ($response === false) {
               <label for="faceRecUsername" class="form-label">Username</label>
               <input id="faceRecUsername" name="faceRecUsername" type="text" class="form-control form-control-lg" autocomplete="username" value="<?= htmlspecialchars($faceSettings['username'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Masukkan username" required>
             </div>
-            <div class="col-12">
+            <div class="col-md-6">
               <label for="faceRecPassword" class="form-label">Password</label>
               <input id="faceRecPassword" name="faceRecPassword" type="password" class="form-control form-control-lg" autocomplete="current-password" value="<?= htmlspecialchars($faceSettings['password'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Masukkan password" required>
             </div>
