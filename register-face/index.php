@@ -132,7 +132,7 @@ if ($response === false) {
 
     <main class="main-content">
       <header class="topbar">
-        <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1><?= $isSettingsPage ? 'Pengaturan FaceRec' : 'Register Face' ?></h1><p class="page-subtitle"><?= $isSettingsPage ? 'Kelola koneksi perangkat untuk pendaftaran wajah member.' : 'Daftarkan wajah member ke perangkat FaceRec.' ?></p></div>
+        <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1><?= $isSettingsPage ? 'Pengaturan FaceRec' : 'Sport Center' ?></h1><p class="page-subtitle"><?= $isSettingsPage ? 'Kelola koneksi perangkat untuk pendaftaran wajah member.' : 'Daftarkan wajah member ke perangkat FaceRec.' ?></p></div>
         <div class="topbar-actions"><?php if ($isSettingsPage): ?><a class="logout-link" href="?logout=1">Keluar</a><?php else: ?><button type="button" class="button button-refresh" id="refreshButton" onclick="window.location.reload()" aria-label="Refresh halaman" title="Refresh halaman"><span aria-hidden="true">↻</span></button><button type="button" class="button button-camera" id="cameraButton">Aktifkan Kamera</button><?php endif; ?></div>
       </header>
 
@@ -233,7 +233,7 @@ if ($response === false) {
       
     </main>
   </div>
-  <nav class="floating-menu" aria-label="Navigasi Register Face">
+  <nav class="floating-menu" aria-label="Navigasi Sport Center">
     <div class="floating-menu-items">
       <a class="floating-menu-item <?= !$isSettingsPage ? 'active' : '' ?>" href="./">
         <span class="floating-menu-tooltip">Sport Center</span><span class="floating-menu-icon">◉</span>
