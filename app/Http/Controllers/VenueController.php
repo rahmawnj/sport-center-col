@@ -20,7 +20,7 @@ class VenueController extends Controller
 
         $sport->units()->create($data);
 
-        return back()->with('success', 'Unit berhasil dibuat.');
+        return back()->with('success', 'Tipe unit berhasil dibuat.');
     }
 
     public function update(Request $request, Unit $unit): RedirectResponse
@@ -41,7 +41,7 @@ class VenueController extends Controller
 
         $unit->update($data);
 
-        return back()->with('success', 'Unit berhasil diperbarui.');
+        return back()->with('success', 'Tipe unit berhasil diperbarui.');
     }
 
     public function destroy(Unit $unit): RedirectResponse
@@ -49,7 +49,7 @@ class VenueController extends Controller
         abort_if(
             $unit->bookings()->exists(),
             422,
-            'Unit tidak dapat dihapus karena sudah memiliki booking.',
+            'Tipe unit tidak dapat dihapus karena sudah memiliki booking.',
         );
 
         if ($unit->image) {
