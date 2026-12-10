@@ -110,40 +110,144 @@ class TransactionController extends Controller
             ->latest()
             ->get();
 
-        $filename = 'transaksi-'.now()->format('Ymd-His').'.csv';
+        $from = $filters['from'] ?? null;
+        $to = $filters['to'] ?? null;
+        $period = $from && $to
+            ? Carbon::parse($from)->format('d/m/Y').' - '.Carbon::parse($to)->format('d/m/Y')
+            : ($from
+                ? 'Mulai '.Carbon::parse($from)->format('d/m/Y')
+                : ($to ? 'Sampai '.Carbon::parse($to)->format('d/m/Y') : 'Seluruh periode'));
+        $headers = ['No.', 'Waktu', 'Invoice', 'Pelanggan', 'Sumber', 'Input By', 'Handled By', 'Jenis', 'Detail Pesanan', 'Referensi', 'Metode Pembayaran', 'Status', 'Jumlah (Rp)'];
 
-        return response()->streamDownload(function () use ($transactions) {
-            $output = fopen('php://output', 'w');
-            fwrite($output, "\\xEF\\xBB\\xBF");
-            fputcsv($output, ['No.', 'Waktu', 'Invoice', 'Pelanggan', 'Sumber', 'Input By', 'Handled By', 'Jenis', 'Detail Pesanan', 'Referensi', 'Metode Pembayaran', 'Status', 'Jumlah (Rp)']);
+        $rows = [];
+        foreach ($transactions as $index => $transaction) {
+            $statusLabel = match ($this->normalizeStatus($transaction->payment_status)) {
+                'paid' => 'Lunas', 'pending' => 'Pending', 'partial' => 'DP / Sebagian',
+                'failed' => 'Gagal', 'refunded' => 'Refund', default => $transaction->payment_status,
+            };
+            $methodLabel = match ($transaction->payment_method) {
+                'cash' => 'Tunai', 'bank_transfer' => 'Transfer', 'qris' => 'QRIS', default => $transaction->payment_method ?? '—',
+            };
 
-            foreach ($transactions as $index => $transaction) {
-                $statusLabel = match ($this->normalizeStatus($transaction->payment_status)) {
-                    'paid' => 'Lunas', 'pending' => 'Pending', 'partial' => 'DP / Sebagian',
-                    'failed' => 'Gagal', 'refunded' => 'Refund', default => $transaction->payment_status,
-                };
-                $methodLabel = match ($transaction->payment_method) {
-                    'cash' => 'Tunai', 'bank_transfer' => 'Transfer', 'qris' => 'QRIS', default => $transaction->payment_method,
-                };
-                fputcsv($output, [
-                    $index + 1,
-                    $transaction->created_at?->format('d-m-Y H:i:s'),
-                    $transaction->invoice_number,
-                    $transaction->customer_name ?? 'Umum',
-                    $transaction->booking_source === 'cashier' ? 'Cashier' : 'Website',
-                    $transaction->inputBy?->name ?? ($transaction->input_by_automatic ? 'Otomatis (System)' : 'Akun dihapus'),
-                    $transaction->handledBy?->name ?? ($transaction->handled_by_automatic ? 'Otomatis (System)' : 'Akun dihapus'),
-                    $this->transactionTypeLabel($transaction->transactionable_type),
-                    $this->transactionItemSummary($transaction),
-                    $this->reference($transaction),
-                    $methodLabel,
-                    $statusLabel,
-                    (float) $transaction->amount,
-                ]);
+            $rows[] = [
+                $index + 1,
+                $transaction->created_at?->format('d/m/Y H:i:s') ?? '—',
+                $transaction->invoice_number ?? '—',
+                $transaction->customer_name ?? 'Umum',
+                $transaction->booking_source === 'cashier' ? 'Kasir' : 'Website',
+                $transaction->inputBy?->name ?? ($transaction->input_by_automatic ? 'Otomatis (Sistem)' : 'Akun dihapus'),
+                $transaction->handledBy?->name ?? ($transaction->handled_by_automatic ? 'Otomatis (Sistem)' : 'Akun dihapus'),
+                $this->transactionTypeLabel($transaction->transactionable_type),
+                $this->transactionItemSummary($transaction),
+                $this->reference($transaction),
+                $methodLabel,
+                $statusLabel,
+                (float) $transaction->amount,
+            ];
+        }
+
+        $filename = 'laporan-transaksi-'.now()->format('Ymd-His').'.xlsx';
+
+        if (! class_exists(\ZipArchive::class)) {
+            return response()->streamDownload(function () use ($headers, $rows, $period) {
+                $output = fopen('php://output', 'w');
+                fwrite($output, "\xEF\xBB\xBF");
+                fputcsv($output, ['LAPORAN TRANSAKSI SPORT CENTER']);
+                fputcsv($output, ['Periode: '.$period]);
+                fputcsv($output, ['Diekspor pada: '.now()->format('d/m/Y H:i:s')]);
+                fputcsv($output, []);
+                fputcsv($output, $headers);
+                foreach ($rows as $row) {
+                    fputcsv($output, $row);
+                }
+                fclose($output);
+            }, str_replace('.xlsx', '.csv', $filename), ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
+
+        $tempPath = tempnam(sys_get_temp_dir(), 'sport-center-report-');
+        $zip = new \ZipArchive();
+        if ($zip->open($tempPath, \ZipArchive::OVERWRITE) !== true) {
+            @unlink($tempPath);
+            abort(500, 'File laporan tidak dapat dibuat.');
+        }
+
+        $xml = fn (string $value) => htmlspecialchars($value, ENT_XML1 | ENT_COMPAT, 'UTF-8');
+        $columnName = function (int $number): string {
+            $name = '';
+            while ($number > 0) {
+                $number--;
+                $name = chr(65 + ($number % 26)).$name;
+                $number = intdiv($number, 26);
+            }
+            return $name;
+        };
+        $cell = function (string $reference, mixed $value, int $style = 5) use ($xml): string {
+            if (is_int($value) || is_float($value)) {
+                return '<c r="'.$reference.'" s="'.$style.'"><v>'.$value.'</v></c>';
             }
 
-            fclose($output);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+            return '<c r="'.$reference.'" s="'.$style.'" t="inlineStr"><is><t xml:space="preserve">'.$xml((string) $value).'</t></is></c>';
+        };
+
+        $sheetRows = [];
+        $sheetRows[] = '<row r="1" ht="30" customHeight="1">'.$cell('A1', 'LAPORAN TRANSAKSI SPORT CENTER', 1).'</row>';
+        $sheetRows[] = '<row r="2" ht="23" customHeight="1">'.$cell('A2', 'Periode transaksi: '.$period, 2).'</row>';
+        $sheetRows[] = '<row r="3" ht="20" customHeight="1">'.$cell('A3', 'Diekspor pada: '.now()->format('d/m/Y H:i:s').' | Total data: '.number_format(count($rows), 0, ',', '.'), 3).'</row>';
+        $sheetRows[] = '<row r="4">'.$cell('A4', 'LAPORAN DETAIL', 3).'</row>';
+
+        $headerCells = '';
+        foreach ($headers as $index => $header) {
+            $headerCells .= $cell($columnName($index + 1).'5', $header, 4);
+        }
+        $sheetRows[] = '<row r="5" ht="30" customHeight="1">'.$headerCells.'</row>';
+
+        foreach ($rows as $rowIndex => $row) {
+            $excelRow = $rowIndex + 6;
+            $cells = '';
+            foreach ($row as $columnIndex => $value) {
+                $style = $columnIndex === 12 ? 6 : 5;
+                $cells .= $cell($columnName($columnIndex + 1).$excelRow, $value, $style);
+            }
+            $sheetRows[] = '<row r="'.$excelRow.'">'.$cells.'</row>';
+        }
+
+        $lastRow = max(5, count($rows) + 5);
+        $widths = [7, 20, 18, 24, 14, 24, 24, 18, 48, 20, 22, 16, 20];
+        $cols = '';
+        foreach ($widths as $index => $width) {
+            $number = $index + 1;
+            $cols .= '<col min="'.$number.'" max="'.$number.'" width="'.$width.'" customWidth="1"/>';
+        }
+
+        $worksheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            .'<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+            .'<cols>'.$cols.'</cols><sheetData>'.implode('', $sheetRows).'</sheetData>'
+            .'<mergeCells count="3"><mergeCell ref="A1:M1"/><mergeCell ref="A2:M2"/><mergeCell ref="A3:M3"/></mergeCells>'
+            .'<autoFilter ref="A5:M'.$lastRow.'"/>'
+            .'<pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>'
+            .'</worksheet>';
+
+        $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            .'<fonts count="4"><font><sz val="10"/><name val="Aptos"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="16"/><name val="Aptos Display"/></font><font><b/><color rgb="FF166534"/><sz val="11"/><name val="Aptos"/></font><font><b/><color rgb="FF166534"/><sz val="10"/><name val="Aptos"/></font></fonts>'
+            .'<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF166534"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF5EE"/><bgColor indexed="64"/></patternFill></fill></fills>'
+            .'<borders count="2"><border/><border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom></border></borders>'
+            .'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+            .'<cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId=" #,##0;[Red]-#,##0" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1"/></cellXfs>'
+            .'</styleSheet>';
+
+        $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
+        $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+        $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Laporan Transaksi" sheetId="1" r:id="rId1"/></sheets></workbook>');
+        $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+        $zip->addFromString('xl/styles.xml', $styles);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $worksheet);
+        $zip->close();
+
+        return response()->download($tempPath, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     private function transactionTypeLabel(?string $type): string
