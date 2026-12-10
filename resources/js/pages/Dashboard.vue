@@ -18,6 +18,7 @@ const props = defineProps<{
 const from = ref(props.filters.from ?? '');
 const to = ref(props.filters.to ?? '');
 const groupBy = ref<'day' | 'month'>(props.filters.group_by ?? 'day');
+const hoveredDailyIndex = ref<number | null>(null);
 const rangeOpen = ref(false);
 const rangeStart = ref(from.value);
 const rangeEnd = ref(to.value);
@@ -261,15 +262,29 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                         <i class="size-2 rounded-sm bg-primary"></i> Transaksi
                     </span>
                 </div>
-                <div v-if="dailyRows.length" class="mt-5 overflow-x-auto">
-                    <div class="flex min-w-max items-end gap-3 border-b pb-3" style="height: 230px">
-                        <div v-for="row in dailyRows" :key="row.date" class="group flex h-full w-16 flex-col items-center justify-end gap-2">
-                            <div class="flex h-[178px] w-full items-end justify-center">
-                                <div class="w-7 rounded-t-md bg-primary/85 transition-colors group-hover:bg-primary"
-                                    :style="{ height: Math.max(3, row.transaction_count / maxCount * 170) + 'px' }"
-                                    :title="row.transaction_count + ' transaksi'"></div>
+                <div v-if="dailyRows.length" class="mt-5 overflow-x-auto" @mouseleave="hoveredDailyIndex = null">
+                    <div class="relative flex min-w-max items-end gap-3 border-b pb-3" style="height: 230px">
+                        <div v-for="(row, index) in dailyRows" :key="row.date"
+                            class="group relative flex h-full w-16 cursor-crosshair flex-col items-center justify-end gap-2"
+                            @mouseenter="hoveredDailyIndex = index">
+                            <div class="relative flex h-[178px] w-full items-end justify-center">
+                                <div v-if="hoveredDailyIndex === index" class="pointer-events-none absolute inset-y-0 left-1/2 z-0 -translate-x-1/2 border-l border-dashed border-primary/70"></div>
+                                <div class="relative z-10 w-7 rounded-t-md transition-all duration-150"
+                                    :class="hoveredDailyIndex === index ? 'bg-primary shadow-[0_0_0_3px] shadow-primary/15' : 'bg-primary/75 group-hover:bg-primary'"
+                                    :style="{ height: Math.max(3, row.transaction_count / maxCount * 170) + 'px' }"></div>
                             </div>
-                            <span class="text-[10px] text-muted-foreground">{{ formatBucket(row.date) }}</span>
+                            <span class="text-[10px] transition-colors" :class="hoveredDailyIndex === index ? 'font-semibold text-primary' : 'text-muted-foreground'">{{ formatBucket(row.date) }}</span>
+                        </div>
+                        <div v-if="hoveredDailyIndex !== null && dailyRows[hoveredDailyIndex]" class="pointer-events-none absolute left-1/2 top-1 z-20 w-52 -translate-x-1/2 rounded-xl border bg-popover p-3 text-popover-foreground shadow-xl">
+                            <p class="text-xs font-semibold">{{ formatDate(dailyRows[hoveredDailyIndex].date) }}</p>
+                            <div class="mt-2 flex items-center justify-between gap-3 text-xs">
+                                <span class="text-muted-foreground">Jumlah transaksi</span>
+                                <strong class="tabular-nums">{{ dailyRows[hoveredDailyIndex].transaction_count.toLocaleString('id-ID') }}</strong>
+                            </div>
+                            <div class="mt-1 flex items-center justify-between gap-3 text-xs">
+                                <span class="text-muted-foreground">Pemasukan</span>
+                                <strong class="tabular-nums">{{ formatIDR(dailyRows[hoveredDailyIndex].revenue) }}</strong>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -294,9 +309,15 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                 </div>
                 <div v-if="dailyRows.length" class="mt-5 overflow-x-auto">
                     <div class="min-w-[560px]">
-                        <div class="relative h-[178px] border-b">
+                        <div class="relative h-[178px] border-b" @mouseleave="hoveredDailyIndex = null">
                             <div class="absolute inset-x-0 top-0 border-t border-dashed"></div>
                             <div class="absolute inset-x-0 top-1/2 border-t border-dashed"></div>
+                            <div v-if="hoveredDailyIndex !== null && dailyRows[hoveredDailyIndex]" class="pointer-events-none absolute top-0 z-20 w-56 -translate-x-1/2 rounded-xl border bg-popover p-3 text-popover-foreground shadow-xl"
+                                :style="{ left: Math.min(84, Math.max(16, dailyRows.length === 1 ? 50 : hoveredDailyIndex / (dailyRows.length - 1) * 100)) + '%' }">
+                                <p class="text-xs font-semibold">{{ formatDate(dailyRows[hoveredDailyIndex].date) }}</p>
+                                <p class="mt-1 text-base font-bold tabular-nums text-emerald-600">{{ formatIDR(dailyRows[hoveredDailyIndex].revenue) }}</p>
+                                <p class="mt-1 text-xs text-muted-foreground">{{ dailyRows[hoveredDailyIndex].transaction_count.toLocaleString('id-ID') }} transaksi berhasil</p>
+                            </div>
                             <svg viewBox="0 0 900 178" preserveAspectRatio="none" class="h-full w-full overflow-visible">
                                 <polyline
                                     :points="dailyRows.map((row, index) => {
@@ -307,11 +328,18 @@ const periodLabel = computed(() => from.value || to.value ? `${formatDate(from.v
                                     fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
                                     class="text-emerald-500"
                                 />
+                                <line v-if="hoveredDailyIndex !== null"
+                                    :x1="dailyRows.length === 1 ? 450 : 24 + hoveredDailyIndex * (852 / (dailyRows.length - 1))"
+                                    :x2="dailyRows.length === 1 ? 450 : 24 + hoveredDailyIndex * (852 / (dailyRows.length - 1))"
+                                    y1="0" y2="178" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5"
+                                    class="text-emerald-500" />
                                 <circle v-for="(row, index) in dailyRows" :key="row.date"
                                     :cx="dailyRows.length === 1 ? 450 : 24 + index * (852 / (dailyRows.length - 1))"
                                     :cy="158 - (row.revenue / maxRevenue) * 140"
-                                    r="4" fill="currentColor" stroke="var(--card)" stroke-width="2"
-                                    class="text-emerald-500">
+                                    :r="hoveredDailyIndex === index ? 7 : 4"
+                                    fill="currentColor" stroke="var(--card)" :stroke-width="hoveredDailyIndex === index ? 3 : 2"
+                                    class="cursor-crosshair text-emerald-500 transition-all"
+                                    @mouseenter="hoveredDailyIndex = index">
                                     <title>{{ formatDate(row.date) }}: {{ formatIDR(row.revenue) }}</title>
                                 </circle>
                             </svg>
