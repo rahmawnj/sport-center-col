@@ -2,6 +2,20 @@
 declare(strict_types=1);
 
 $apiUrl = getenv('MEMBERS_API_URL') ?: 'http://127.0.0.1:8000/api/members';
+if (isset($_GET['members'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    $refreshResponse = @file_get_contents($apiUrl, false, $context ?? stream_context_create([
+        'http' => ['timeout' => 8, 'ignore_errors' => true, 'header' => "Accept: application/json\\r\\n"],
+    ]));
+    if ($refreshResponse === false) {
+        http_response_code(502);
+        echo json_encode(['success' => false, 'message' => 'API member tidak dapat diakses.']);
+    } else {
+        echo $refreshResponse;
+    }
+    exit;
+}
 $members = [];
 $error = null;
 $context = stream_context_create([
@@ -22,7 +36,7 @@ if ($response === false) {
         foreach ($payload['data'] as $item) {
             $name = trim((string) ($item['name'] ?? ''));
             if ($name !== '') {
-                $members[] = ['id' => (int) ($item['id'] ?? 0), 'name' => $name];
+                $members[] = ['id' => (int) ($item['id'] ?? 0), 'name' => $name, 'active' => (bool) ($item['has_active_package'] ?? false)];
             }
         }
     }
@@ -89,7 +103,7 @@ if ($response === false) {
 
       <div id="registerContent">
       <section class="stats-row">
-        <article class="stat-card"><div class="stat-label">TOTAL MEMBER</div><div class="stat-number"><?= count($members) ?></div><div class="stat-foot">Diambil dari API Laravel</div></article>
+        <article class="stat-card"><div class="stat-label">TOTAL MEMBER</div><div class="stat-number" id="totalMemberCount"><?= count($members) ?></div><div class="stat-foot">Data member terdaftar</div></article>
         <article class="stat-card"><div class="stat-label">TUJUAN PENDAFTARAN</div><div class="stat-number stat-word">FaceRec</div><div class="stat-foot">Data wajah dikirim langsung ke perangkat</div></article>
         <article class="stat-card"><div class="stat-label">STATUS KAMERA</div><div class="stat-number stat-word" id="cameraStatus">Belum aktif</div><div class="stat-foot">Aktifkan saat siap memotret</div></article>
       </section>
@@ -100,17 +114,25 @@ if ($response === false) {
 
       <section class="workspace">
         <div class="panel member-panel">
-          <div class="panel-heading"><div><div class="eyebrow">DIRECTORY</div><h2>Daftar Member</h2></div><span class="count-pill"><?= count($members) ?> member</span></div>
+          <div class="panel-heading"><div><div class="eyebrow">DIRECTORY</div><h2>Daftar Member</h2><p class="member-refresh" id="memberRefreshStatus">Memperbarui otomatis setiap 20 detik</p></div><span class="count-pill" id="memberCount"><?= count($members) ?> member</span></div>
           <label class="search-box"><span>⌕</span><input type="search" id="memberSearch" placeholder="Cari nama member..." autocomplete="off"></label>
-          <div class="member-list" id="memberList">
-            <?php foreach ($members as $i => $member): ?>
-              <button class="member-item<?= $i === 0 ? ' selected' : '' ?>" type="button" data-member-id="<?= $member['id'] ?>" data-name="<?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?>" >
-                <span class="avatar"><?= htmlspecialchars(mb_strtoupper(mb_substr($member['name'], 0, 1)), ENT_QUOTES, 'UTF-8') ?></span>
-                <span class="member-copy"><strong><?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?></strong><small>Member Sport Center</small></span>
-                <span class="member-chevron">›</span>
-              </button>
+          <div class="member-groups" id="memberList" data-api-url="?members=1">
+            <?php foreach ([true => 'active', false => 'inactive'] as $active => $group): ?>
+              <?php $groupMembers = array_values(array_filter($members, fn ($member) => $member['active'] === (bool) $active)); ?>
+              <section class="member-group" data-status="<?= $group ?>">
+                <div class="member-group-heading"><strong><?= $active ? 'Member Aktif' : 'Member Belum Aktif' ?></strong><span><?= count($groupMembers) ?></span></div>
+                <div class="member-group-items">
+                <?php foreach ($groupMembers as $member): ?>
+                  <button class="member-item" type="button" data-member-id="<?= $member['id'] ?>" data-name="<?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?>" data-active="<?= $active ? '1' : '0' ?>">
+                    <span class="avatar"><?= htmlspecialchars(mb_strtoupper(mb_substr($member['name'], 0, 1)), ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="member-copy"><strong><?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?></strong><small>Member Sport Center</small></span>
+                    <span class="member-status <?= $active ? 'status-active' : 'status-inactive' ?>"><?= $active ? 'Aktif' : 'Belum aktif' ?></span>
+                  </button>
+                <?php endforeach; ?>
+                <?php if (!$groupMembers): ?><div class="group-empty">Tidak ada member.</div><?php endif; ?>
+                </div>
+              </section>
             <?php endforeach; ?>
-            <?php if (!$members && !$error): ?><div class="empty-state">Belum ada member dari API.</div><?php endif; ?>
           </div>
           <div class="panel-foot">Pilih nama member sebelum mengambil foto.</div>
         </div>
