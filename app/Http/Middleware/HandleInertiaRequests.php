@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,6 +39,7 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
         $memberCode = null;
+        $pendingPaymentsCount = 0;
         $authUser = null;
 
         if ($user) {
@@ -56,12 +58,17 @@ class HandleInertiaRequests extends Middleware
 
         if ($user && $user->role?->name === 'Member') {
             $memberCode = $user->loadMissing('memberProfile')->memberProfile?->member_code;
+            $pendingPaymentsCount = Transaction::query()
+                ->where('user_id', $user->id)
+                ->whereIn('payment_status', ['unpaid', 'pending'])
+                ->count();
         }
 
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'memberCode' => $memberCode,
+            'pendingPaymentsCount' => $pendingPaymentsCount,
             'auth' => [
                 'user' => $authUser,
                 'impersonation' => $impersonator ? [
