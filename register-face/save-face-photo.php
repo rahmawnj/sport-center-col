@@ -21,9 +21,6 @@ function respond(int $status, array $data): never
     exit;
 }
 
-if (empty($_SESSION['face_register_authorized'])) {
-    respond(401, ['success' => false, 'message' => 'Sesi Register Face berakhir. Muat ulang dan masukkan PIN kembali.']);
-}
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
     respond(405, ['success' => false, 'message' => 'Metode tidak diizinkan.']);
