@@ -98,6 +98,7 @@
     video.srcObject = null;
     video.hidden = true;
     cameraStatus.textContent = 'Belum aktif';
+    cameraButton?.classList.remove('is-active');
   }
   function selectMember(button) {
     document.querySelectorAll('.member-item').forEach(item => item.classList.toggle('selected', item === button));
@@ -239,6 +240,7 @@
       await video.play();
       cameraStatus.textContent = 'Aktif';
       cameraButton.textContent = 'Matikan Kamera';
+      cameraButton.classList.add('is-active');
       const selectedButton = list.querySelector('.member-item.selected');
       captureButton.disabled = !selectedMember;
       saveButton.disabled = true;
