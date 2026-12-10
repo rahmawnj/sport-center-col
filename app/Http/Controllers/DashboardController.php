@@ -154,7 +154,7 @@ class DashboardController extends Controller
             ->sortBy('start_time')
             ->values();
 
-        $unitMonitor = Unit::with('sport:id,name')
+        $unitMonitor = Unit::with('sport:id,name,icon')
             ->orderBy('name')
             ->get()
             ->map(function (Unit $unit) use ($selectedBookings, $usageSessions, $nowTime) {
@@ -218,6 +218,7 @@ class DashboardController extends Controller
                     'id' => $unit->id,
                     'name' => $unit->name,
                     'sport' => $unit->sport?->name,
+                    'sport_icon' => $unit->sport?->icon,
                     'sport_id' => $unit->sport_id,
                     'status' => $unit->status,
                     'in_use' => ($current['state'] ?? null) === 'in_use',
