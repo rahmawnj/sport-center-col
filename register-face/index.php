@@ -107,14 +107,7 @@ if ($response === false) {
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand-mark">SC</div>
-      <div class="brand-copy"><strong>SPORT CENTER</strong><span>MEMBER SYSTEM</span></div>
-      <div class="side-label">WORKSPACE</div>
-      <a class="side-link <?= !$isSettingsPage ? 'active' : '' ?>" href="./"><span class="side-icon">◉</span> Register Face</a>
-      <a class="side-link <?= $isSettingsPage ? 'active' : '' ?>" href="settings"><span class="side-icon">⚙</span> Pengaturan FaceRec</a>
-      
-    </aside>
+
 
     <main class="main-content">
       <header class="topbar">
@@ -214,6 +207,19 @@ if ($response === false) {
       
     </main>
   </div>
+  <nav class="floating-menu" aria-label="Navigasi Register Face">
+    <div class="floating-menu-items">
+      <a class="floating-menu-item <?= !$isSettingsPage ? 'active' : '' ?>" href="./">
+        <span class="floating-menu-tooltip">Register Face</span><span class="floating-menu-icon">◉</span>
+      </a>
+      <a class="floating-menu-item <?= $isSettingsPage ? 'active' : '' ?>" href="settings">
+        <span class="floating-menu-tooltip">Pengaturan FaceRec</span><span class="floating-menu-icon">⚙</span>
+      </a>
+    </div>
+    <button class="floating-menu-trigger" type="button" aria-label="Buka menu navigasi" title="Menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </nav>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
