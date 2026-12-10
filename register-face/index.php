@@ -218,7 +218,7 @@ if ($response === false) {
           </div>
           <div class="camera-hint"><span class="hint-dot"></span> Posisikan wajah di tengah area kamera, dengan pencahayaan yang cukup.</div>
           <div class="action-row"><button type="button" class="button button-secondary" id="retakeButton" disabled>Ulangi Foto</button><button type="button" class="button button-primary" id="captureButton" disabled>Ambil Foto</button></div>
-          <div class="save-row"><div><strong>Daftarkan wajah member</strong><span>Foto hanya dikirim langsung ke perangkat FaceRec, tanpa disimpan di server aplikasi.</span></div><button type="button" class="button button-save" id="saveButton" disabled>Daftarkan</button></div>
+          <div class="save-row"><div><strong>Daftarkan wajah member</strong><span>Foto disimpan di server Sport Center dan didaftarkan ke perangkat FaceRec.</span></div><button type="button" class="button button-save" id="saveButton" disabled>Daftarkan</button></div>
           <div id="message" class="message" role="status" aria-live="polite"></div>
         </div>
       </section>
