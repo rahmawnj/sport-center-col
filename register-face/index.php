@@ -22,7 +22,7 @@ if ($response === false) {
         foreach ($payload['data'] as $item) {
             $name = trim((string) ($item['name'] ?? ''));
             if ($name !== '') {
-                $members[] = ['id' => (int) ($item['id'] ?? 0), 'name' => $name, 'face_photo_url' => (string) ($item['face_photo_url'] ?? '')];
+                $members[] = ['id' => (int) ($item['id'] ?? 0), 'name' => $name];
             }
         }
     }
@@ -44,13 +44,13 @@ if ($response === false) {
       <button type="button" class="side-link active" id="navRegister"><span class="side-icon">◉</span> Register Face</button>
       <button type="button" class="side-link" id="navSettings"><span class="side-icon">⚙</span> Setting FaceRec</button>
       <div class="sidebar-note"><span class="status-dot"></span> Laravel connected</div>
-      <div class="sidebar-bottom">Face data is stored on the Sport Center server.</div>
+      <div class="sidebar-bottom">Face registration is sent directly to the FaceRec device.</div>
     </aside>
 
     <main class="main-content">
       <header class="topbar">
         <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1>Register Face</h1><p class="page-subtitle">Daftarkan foto wajah member untuk kebutuhan pengenalan wajah.</p></div>
-        <div class="local-badge"><span class="status-dot"></span> SERVER STORAGE</div>
+        <div class="local-badge"><span class="status-dot"></span> FACEREC DEVICE</div>
       </header>
 
       <section class="settings-panel panel" id="settingsPanel" hidden>
@@ -73,7 +73,7 @@ if ($response === false) {
       <div id="registerContent">
       <section class="stats-row">
         <article class="stat-card"><div class="stat-label">TOTAL MEMBER</div><div class="stat-number"><?= count($members) ?></div><div class="stat-foot">Diambil dari API Laravel</div></article>
-        <article class="stat-card"><div class="stat-label">PENYIMPANAN</div><div class="stat-number stat-word">Server</div><div class="stat-foot">Foto tersimpan di storage Laravel</div></article>
+        <article class="stat-card"><div class="stat-label">TUJUAN PENDAFTARAN</div><div class="stat-number stat-word">FaceRec</div><div class="stat-foot">Data wajah dikirim langsung ke perangkat</div></article>
         <article class="stat-card"><div class="stat-label">STATUS KAMERA</div><div class="stat-number stat-word" id="cameraStatus">Belum aktif</div><div class="stat-foot">Aktifkan saat siap memotret</div></article>
       </section>
 
@@ -87,9 +87,9 @@ if ($response === false) {
           <label class="search-box"><span>⌕</span><input type="search" id="memberSearch" placeholder="Cari nama member..." autocomplete="off"></label>
           <div class="member-list" id="memberList">
             <?php foreach ($members as $i => $member): ?>
-              <button class="member-item<?= $i === 0 ? ' selected' : '' ?>" type="button" data-member-id="<?= $member['id'] ?>" data-name="<?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?>" data-saved="<?= $member['face_photo_url'] !== '' ? 'true' : 'false' ?>" data-photo="<?= htmlspecialchars($member['face_photo_url'], ENT_QUOTES, 'UTF-8') ?>">
+              <button class="member-item<?= $i === 0 ? ' selected' : '' ?>" type="button" data-member-id="<?= $member['id'] ?>" data-name="<?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?>" >
                 <span class="avatar"><?= htmlspecialchars(mb_strtoupper(mb_substr($member['name'], 0, 1)), ENT_QUOTES, 'UTF-8') ?></span>
-                <span class="member-copy"><strong><?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?></strong><small><?= $member['face_photo_url'] !== '' ? 'Foto sudah terdaftar di server' : 'Member Sport Center' ?></small></span>
+                <span class="member-copy"><strong><?= htmlspecialchars($member['name'], ENT_QUOTES, 'UTF-8') ?></strong><small>Member Sport Center</small></span>
                 <span class="member-chevron">›</span>
               </button>
             <?php endforeach; ?>
@@ -110,7 +110,7 @@ if ($response === false) {
           </div>
           <div class="camera-hint"><span class="hint-dot"></span> Posisikan wajah di tengah area kamera, dengan pencahayaan yang cukup.</div>
           <div class="action-row"><button type="button" class="button button-secondary" id="cameraButton">Aktifkan Kamera</button><button type="button" class="button button-secondary" id="retakeButton" disabled>Ulangi Foto</button><button type="button" class="button button-primary" id="captureButton" disabled>Ambil Foto</button></div>
-          <div class="save-row"><div><strong>Simpan ke server Sport Center</strong><span>Foto disimpan di storage Laravel dan alamatnya dicatat di profil member.</span></div><button type="button" class="button button-save" id="saveButton" disabled>Simpan Foto</button></div>
+          <div class="save-row"><div><strong>Daftarkan wajah member</strong><span>Foto hanya dikirim langsung ke perangkat FaceRec, tanpa disimpan di server aplikasi.</span></div><button type="button" class="button button-save" id="saveButton" disabled>Daftarkan</button></div>
           <div id="message" class="message" role="status" aria-live="polite"></div>
         </div>
       </section>
