@@ -37,7 +37,7 @@ const navigation = [
 <template>
     <div class="member-dashboard min-h-screen bg-[#f5f7fb] text-slate-800">
         <aside
-            class="member-sidebar fixed inset-y-0 left-0 z-50 hidden w-[264px] flex-col overflow-y-auto overscroll-contain border-r border-slate-200 bg-white lg:flex"
+            class="member-sidebar fixed inset-y-0 left-0 z-50 hidden w-[264px] flex-col overflow-hidden border-r border-slate-200 bg-white lg:flex"
         >
             <div class="flex h-[76px] items-center justify-between border-b border-slate-100 px-6">
                 <Link href="/" class="flex items-center gap-3" aria-label="Sport Center home">
@@ -90,7 +90,7 @@ const navigation = [
                 </Transition>
             </div>
 
-            <nav class="flex-none space-y-1 px-4 py-5">
+            <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-4 py-5">
                 <p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Menu utama</p>
                 <Link
                     v-for="item in navigation"
