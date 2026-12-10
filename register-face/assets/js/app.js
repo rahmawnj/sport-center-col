@@ -45,6 +45,12 @@
     settingsPanel.hidden = !settings;
     navRegister.classList.toggle('active', !settings);
     navSettings.classList.toggle('active', settings);
+    const pageTitle = document.getElementById('pageTitle');
+    const pageSubtitle = document.getElementById('pageSubtitle');
+    if (pageTitle) pageTitle.textContent = settings ? 'Pengaturan FaceRec' : 'Register Face';
+    if (pageSubtitle) pageSubtitle.textContent = settings
+      ? 'Kelola koneksi perangkat untuk pendaftaran wajah member.'
+      : 'Daftarkan wajah member ke perangkat FaceRec.';
   }
   navRegister?.addEventListener('click', () => showView('register'));
   navSettings?.addEventListener('click', () => showView('settings'));
