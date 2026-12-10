@@ -162,7 +162,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             <div class="rounded-2xl border bg-card p-4">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Tipe unit sedang digunakan</span><Activity class="size-4 text-emerald-600" /></div>
                 <p class="mt-3 text-3xl font-semibold tabular-nums">{{ usedCourts }}<span class="text-base font-normal text-muted-foreground"> / {{ courtMonitor.length }}</span></p>
-                <p class="mt-1 text-xs text-muted-foreground">{{ availableCourts }} tipe unit tersedia saat ini</p>
+                <p class="mt-1 text-xs text-muted-foreground">{{ availableCourts }} tipe tipe unit tersedia saat ini</p>
             </div>
             <div class="rounded-2xl border bg-card p-4">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Booking hari ini</span><Clock3 class="size-4" /></div>
