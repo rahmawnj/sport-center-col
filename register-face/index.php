@@ -54,18 +54,35 @@ if ($response === false) {
       </header>
 
       <section class="settings-panel panel" id="settingsPanel" hidden>
-        <div class="panel-heading"><div><div class="eyebrow">DEVICE CONFIGURATION</div><h2>Setting IP FaceRec</h2></div><span class="count-pill">Disimpan di browser</span></div>
-        <p class="settings-description">Masukkan alamat perangkat FaceRec. Pengaturan disimpan di localStorage browser ini, bukan di database.</p>
+        <div class="settings-heading">
+          <div>
+            <div class="eyebrow">PENGATURAN PERANGKAT</div>
+            <h2>Koneksi FaceRec</h2>
+            <p>Atur alamat perangkat dan kredensial untuk pendaftaran wajah.</p>
+          </div>
+          <span class="settings-icon">⚙</span>
+        </div>
         <form id="faceRecSettingsForm" class="settings-form">
-          <label for="faceRecIp">IP / URL perangkat FaceRec</label>
-          <div class="settings-input-row"><input id="faceRecIp" name="faceRecIp" type="url" placeholder="http://192.168.18.165" autocomplete="url" required><button type="submit" class="button button-primary">Simpan Pengaturan</button></div>
-          <label for="faceRecDeviceId">Device ID</label>
-          <input id="faceRecDeviceId" name="faceRecDeviceId" type="number" min="1" value="1310023" required>
-          <label for="faceRecUsername">Username perangkat</label>
-          <input id="faceRecUsername" name="faceRecUsername" type="text" autocomplete="username" placeholder="Username Basic Auth" required>
-          <label for="faceRecPassword">Password perangkat</label>
-          <input id="faceRecPassword" name="faceRecPassword" type="password" autocomplete="current-password" placeholder="Password Basic Auth" required>
-          <small>Kredensial hanya digunakan saat pengiriman dan tidak disimpan di localStorage. Endpoint: <code>/action/AddPersons</code></small>
+          <div class="settings-field">
+            <label for="faceRecIp">Alamat IP / URL</label>
+            <input id="faceRecIp" name="faceRecIp" type="url" placeholder="http://192.168.18.165" autocomplete="url" required>
+          </div>
+          <div class="settings-field">
+            <label for="faceRecDeviceId">Device ID</label>
+            <input id="faceRecDeviceId" name="faceRecDeviceId" type="number" min="1" value="1310023" inputmode="numeric" required>
+          </div>
+          <div class="settings-field">
+            <label for="faceRecUsername">Username</label>
+            <input id="faceRecUsername" name="faceRecUsername" type="text" autocomplete="username" placeholder="Username perangkat" required>
+          </div>
+          <div class="settings-field">
+            <label for="faceRecPassword">Password</label>
+            <input id="faceRecPassword" name="faceRecPassword" type="password" autocomplete="current-password" placeholder="Password perangkat" required>
+          </div>
+          <div class="settings-actions">
+            <span>Kredensial hanya digunakan saat pendaftaran wajah.</span>
+            <button type="submit" class="button button-primary">Simpan Pengaturan</button>
+          </div>
           <div id="settingsMessage" class="message" role="status" aria-live="polite"></div>
         </form>
       </section>
