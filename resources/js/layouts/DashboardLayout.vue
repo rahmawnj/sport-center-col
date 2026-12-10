@@ -44,7 +44,7 @@ const navigation = computed(() => isTrainer.value ? [
     { label: 'Pembayaran', href: '/member/payments', icon: CreditCard },
 ]); 
 const profileHref = computed(() => isTrainer.value ? '/trainer/profile' : '/member/profile');
-const profileLabel = computed(() => isTrainer.value ? 'Profil Trainer' : '{{ profileLabel }}');
+const profileLabel = computed(() => isTrainer.value ? 'Profil Trainer' : 'Profil Saya');
 const roleLabel = computed(() => isTrainer.value ? 'Trainer' : 'Member');
 </script>
 
@@ -93,7 +93,7 @@ const roleLabel = computed(() => isTrainer.value ? 'Trainer' : 'Member');
                         {{ (user?.name || 'M').slice(0, 1).toUpperCase() }}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-semibold leading-tight">{{ user?.name || '{{ roleLabel }}' }}</p>
+                        <p class="truncate text-sm font-semibold leading-tight">{{ user?.name || roleLabel }}</p>
                         <p class="truncate text-xs leading-tight text-slate-500">{{ user?.email || 'Akun ' + roleLabel }}</p>
                     </div>
                     <ChevronDown class="size-4 shrink-0 text-slate-400 transition" :class="sidebarProfileMenuOpen ? 'rotate-180' : ''" />
@@ -111,7 +111,7 @@ const roleLabel = computed(() => isTrainer.value ? 'Trainer' : 'Member');
                         <div class="min-h-0 space-y-1 overflow-hidden">
                             <Link :href="profileHref" class="flex w-full items-center gap-3 px-8 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
                                 <CircleUserRound class="size-[18px]" />
-                                Profil Saya
+                                {{ profileLabel }}
                             </Link>
                         </div>
                     </div>
@@ -160,7 +160,7 @@ const roleLabel = computed(() => isTrainer.value ? 'Trainer' : 'Member');
                     >
                         <div class="hidden text-right sm:block">
                             <p class="text-sm font-semibold text-slate-900">{{ user?.name || roleLabel }}</p>
-                            <p class="text-xs text-slate-500">Akun Member</p>
+                            <p class="text-xs text-slate-500">Akun {{ roleLabel }}</p>
                         </div>
                         <img v-if="user?.image_profile_url" :src="user.image_profile_url" :alt="'Foto ' + user.name" class="size-10 rounded-full border border-slate-200 object-cover" />
                         <div v-else class="grid size-10 place-items-center rounded-full bg-[#a4da01]/25 font-bold text-[#304600]">
@@ -210,13 +210,13 @@ const roleLabel = computed(() => isTrainer.value ? 'Trainer' : 'Member');
             class="member-mobile-nav fixed inset-x-0 z-50 mx-auto flex w-[calc(100%-1.5rem)] max-w-[440px] items-center justify-around rounded-2xl border border-slate-200/80 bg-white/95 px-1.5 py-2 shadow-[0_12px_40px_rgba(15,23,42,.18)] backdrop-blur-xl lg:hidden"
         >
             <Link
-                v-for="item in navigation.filter((item) => item.href !== '/member/profile')"
+                v-for="item in navigation"
                 :key="item.href"
                 :href="item.href"
                 :aria-label="item.label"
                 :title="item.label"
                 class="relative grid size-10 shrink-0 place-items-center rounded-xl transition-colors"
-                :class="currentPath === item.href ? 'bg-[#a4da01] text-[#001428] shadow-sm' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
+                :class="isNavigationActive(item.href) ? 'bg-[#a4da01] text-[#001428] shadow-sm' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
             >
                 <component :is="item.icon" class="size-5" />
                 <span
