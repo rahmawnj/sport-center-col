@@ -24,6 +24,7 @@ const props = defineProps<{
     bookings: Booking[];
     todaysClasses: ClassItem[];
     recentTransactions: TransactionItem[];
+    todayMembershipScans: { id: number; user_id: number; member_name: string; sport: string; sport_icon: string | null; device: string; scanned_at: string | null }[];
 }>();
 
 const refreshing = ref(false);
@@ -107,7 +108,7 @@ function refresh() {
     if (refreshing.value) return;
     refreshing.value = true;
     router.reload({
-        only: ['generatedAt', 'courtMonitor', 'bookings', 'todaysClasses', 'recentTransactions'],
+        only: ['generatedAt', 'courtMonitor', 'bookings', 'todaysClasses', 'recentTransactions', 'todayMembershipScans'],
         onFinish: () => { refreshing.value = false; },
     });
 }
@@ -160,6 +161,11 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Peserta kelas hari ini</span><CalendarDays class="size-4" /></div>
                 <p class="mt-3 text-3xl font-semibold tabular-nums">{{ todaysClasses.length }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Peserta terdaftar pada seluruh sesi</p>
+            </div>
+            <div class="rounded-2xl border bg-card p-4">
+                <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Member scan hari ini</span><Activity class="size-4 text-emerald-600" /></div>
+                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ new Set(todayMembershipScans.map(item => item.user_id)).size }}</p>
+                <p class="mt-1 text-xs text-muted-foreground">Member unik dengan akses membership berhasil</p>
             </div>
             <div class="rounded-2xl border bg-card p-4">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Transaksi terbaru</span><Receipt class="size-4" /></div>
@@ -287,6 +293,30 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             <div v-else class="mt-6 rounded-xl border border-dashed py-10 text-center">
                 <p class="font-medium">Tidak ada unit pada status ini</p>
                 <p class="mt-1 text-sm text-muted-foreground">Coba pilih kategori status yang lain.</p>
+            </div>
+        </section>
+
+        <section class="rounded-2xl border bg-card p-5 shadow-sm">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-semibold">Member membership yang scan hari ini</h2>
+                    <p class="text-xs text-muted-foreground">Setiap member ditampilkan satu kali per membership olahraga, berdasarkan scan berhasil terakhir.</p>
+                </div>
+                <span class="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">{{ todayMembershipScans.length }} membership aktif</span>
+            </div>
+            <div v-if="todayMembershipScans.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <article v-for="item in todayMembershipScans" :key="item.id" class="flex min-w-0 items-center gap-3 rounded-xl border bg-muted/20 p-3">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xl">{{ item.sport_icon || '🏅' }}</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-semibold">{{ item.member_name }}</p>
+                        <p class="truncate text-xs text-muted-foreground">{{ item.sport }} · {{ item.device }}</p>
+                        <p class="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">Scan terakhir {{ item.scanned_at || '—' }}</p>
+                    </div>
+                </article>
+            </div>
+            <div v-else class="rounded-xl border border-dashed py-8 text-center">
+                <p class="font-medium">Belum ada scan membership hari ini</p>
+                <p class="mt-1 text-sm text-muted-foreground">Member yang berhasil melewati perangkat akan muncul di sini.</p>
             </div>
         </section>
 
