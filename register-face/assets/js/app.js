@@ -26,6 +26,9 @@
   const FACE_REC_IP_KEY = 'sportCenter.faceRecIp';
   const FACE_REC_DEVICE_ID_KEY = 'sportCenter.faceRecDeviceId';
   let selectedMember = '';
+  let selectedMemberId = null;
+  let memberRefreshTimer = null;
+  let memberRefreshInProgress = false;
   let stream = null;
   let capturedBlob = null;
   let lastSavedDataUrl = null;
@@ -80,6 +83,7 @@
   function selectMember(button) {
     document.querySelectorAll('.member-item').forEach(item => item.classList.toggle('selected', item === button));
     selectedMember = button.dataset.name || '';
+    selectedMemberId = button.dataset.memberId || null;
     selectedName.textContent = selectedMember || 'Pilih member di sebelah kiri';
     selectedAvatar.textContent = selectedMember ? Array.from(selectedMember)[0].toUpperCase() : '?';
     capturedBlob = null;
@@ -88,23 +92,105 @@
     if (sendButton) sendButton.hidden = true;
     captureButton.disabled = !stream || !selectedMember;
     saveButton.disabled = true;
-    saveButton.textContent = alreadySaved ? 'Simpan Perubahan' : 'Simpan Foto';
+    saveButton.textContent = 'Daftarkan';
     retakeButton.disabled = true;
     preview.hidden = true;
     if (!stream) placeholder.hidden = false;
     else video.hidden = false;
     notify('');
   }
-  list?.querySelectorAll('.member-item').forEach(button => button.addEventListener('click', () => selectMember(button)));
+  function bindMemberButtons() {
+    list?.querySelectorAll('.member-item').forEach(button => {
+      button.addEventListener('click', () => selectMember(button));
+    });
+  }
+  bindMemberButtons();
   const firstMember = list?.querySelector('.member-item');
   if (firstMember) selectMember(firstMember);
 
-  search?.addEventListener('input', () => {
-    const query = search.value.trim().toLocaleLowerCase('id');
-    list.querySelectorAll('.member-item').forEach(item => {
+  function applyMemberSearch() {
+    const query = search?.value.trim().toLocaleLowerCase('id') || '';
+    list?.querySelectorAll('.member-item').forEach(item => {
       item.hidden = !item.dataset.name.toLocaleLowerCase('id').includes(query);
     });
-  });
+    list?.querySelectorAll('.member-group').forEach(group => {
+      const visible = [...group.querySelectorAll('.member-item')].some(item => !item.hidden);
+      group.hidden = !visible;
+    });
+  }
+  search?.addEventListener('input', applyMemberSearch);
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+    })[char]);
+  }
+  function renderMemberGroups(members) {
+    const active = members.filter(member => member.has_active_package);
+    const inactive = members.filter(member => !member.has_active_package);
+    const selected = selectedMemberId;
+    const renderGroup = (items, isActive) => {
+      const label = isActive ? 'Member Aktif' : 'Member Belum Aktif';
+      const status = isActive ? 'Aktif' : 'Belum aktif';
+      return `<section class="member-group" data-status="${isActive ? 'active' : 'inactive'}">
+        <div class="member-group-heading"><strong>${label}</strong><span>${items.length}</span></div>
+        <div class="member-group-items">${items.length ? items.map(member => {
+          const name = escapeHtml(member.name || '');
+          const initial = escapeHtml(Array.from(member.name || '?')[0].toUpperCase());
+          return `<button class="member-item${String(member.id) === String(selected) ? ' selected' : ''}" type="button" data-member-id="${escapeHtml(member.id)}" data-name="${name}" data-active="${isActive ? '1' : '0'}">
+            <span class="avatar">${initial}</span><span class="member-copy"><strong>${name}</strong><small>Member Sport Center</small></span>
+            <span class="member-status ${isActive ? 'status-active' : 'status-inactive'}">${status}</span>
+          </button>`;
+        }).join('') : '<div class="group-empty">Tidak ada member.</div>'}</div>
+      </section>`;
+    };
+    list.innerHTML = renderGroup(active, true) + renderGroup(inactive, false);
+    const total = document.getElementById('totalMemberCount');
+    const count = document.getElementById('memberCount');
+    if (total) total.textContent = String(members.length);
+    if (count) count.textContent = members.length + ' member';
+    bindMemberButtons();
+    applyMemberSearch();
+    const selectedButton = selected ? list.querySelector(`.member-item[data-member-id="${CSS.escape(String(selected))}"]`) : null;
+    if (selectedButton) {
+      selectedMember = selectedButton.dataset.name || '';
+      selectedName.textContent = selectedMember;
+      selectedAvatar.textContent = Array.from(selectedMember)[0]?.toUpperCase() || '?';
+      selectedButton.classList.add('selected');
+    } else if (selected) {
+      selectedMember = '';
+      selectedMemberId = null;
+      selectedName.textContent = 'Pilih member di sebelah kiri';
+      selectedAvatar.textContent = '?';
+      capturedBlob = null;
+      lastSavedDataUrl = null;
+      saveButton.disabled = true;
+      preview.hidden = true;
+      notify('Member yang dipilih sudah tidak tersedia. Silakan pilih member lain.', 'error');
+    }
+  }
+  async function refreshMembers() {
+    if (memberRefreshInProgress || document.hidden || !list) return;
+    memberRefreshInProgress = true;
+    try {
+      const response = await fetch(list.dataset.apiUrl || '?members=1', {
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (!response.ok) throw new Error('Gagal mengambil data member.');
+      const payload = await response.json();
+      if (!payload.success || !Array.isArray(payload.data)) throw new Error('Format data member tidak valid.');
+      renderMemberGroups(payload.data);
+      const status = document.getElementById('memberRefreshStatus');
+      if (status) status.textContent = 'Terakhir diperbarui ' + new Date().toLocaleTimeString('id-ID') + ' · otomatis 20 detik';
+    } catch (error) {
+      const status = document.getElementById('memberRefreshStatus');
+      if (status) status.textContent = 'Gagal memperbarui. Akan dicoba lagi otomatis.';
+    } finally {
+      memberRefreshInProgress = false;
+    }
+  }
+  memberRefreshTimer = window.setInterval(refreshMembers, 20000);
 
   cameraButton.addEventListener('click', async () => {
     if (stream) {
@@ -161,7 +247,7 @@
     retakeButton.disabled = false;
     saveButton.disabled = false;
     saveButton.textContent = 'Daftarkan';
-    notify(selectedButton?.dataset.saved === 'true' ? 'Foto baru siap. Simpan perubahan untuk mengganti foto lama.' : 'Foto berhasil diambil. Periksa pratinjau sebelum menyimpan.', 'success');
+    notify('Foto berhasil diambil. Periksa pratinjau sebelum mendaftarkan.', 'success');
   });
 
   retakeButton.addEventListener('click', () => {
