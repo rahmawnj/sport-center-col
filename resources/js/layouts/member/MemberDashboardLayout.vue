@@ -20,6 +20,7 @@ const sidebarProfileMenuOpen = ref(false);
 const user = computed(() => (page.props.auth as { user?: { name?: string; email?: string; image_profile_url?: string | null } } | undefined)?.user);
 const currentPath = computed(() => page.url.split('?')[0]);
 const currentYear = new Date().getFullYear();
+const pendingPaymentsCount = computed(() => Number(page.props.pendingPaymentsCount || 0));
 const isNavigationActive = (href: string) => currentPath.value === href || currentPath.value.startsWith(href + '/');
 
 const navigation = [
@@ -93,7 +94,11 @@ const navigation = [
                 >
                     <component :is="item.icon" class="size-[18px]" />
                     <span>{{ item.label }}</span>
-                    <span v-if="currentPath === item.href" class="ml-auto size-1.5 rounded-full bg-[#719900]" />
+                    <span
+                        v-if="item.href === '/member/payments' && pendingPaymentsCount > 0"
+                        class="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white"
+                    >{{ pendingPaymentsCount > 99 ? '99+' : pendingPaymentsCount }}</span>
+                    <span v-else-if="currentPath === item.href" class="ml-auto size-1.5 rounded-full bg-[#719900]" />
                 </Link>
             </nav>
 
@@ -175,10 +180,14 @@ const navigation = [
                 :href="item.href"
                 :aria-label="item.label"
                 :title="item.label"
-                class="grid size-10 shrink-0 place-items-center rounded-xl transition-colors"
+                class="relative grid size-10 shrink-0 place-items-center rounded-xl transition-colors"
                 :class="currentPath === item.href ? 'bg-[#a4da01] text-[#001428] shadow-sm' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
             >
                 <component :is="item.icon" class="size-5" />
+                <span
+                    v-if="item.href === '/member/payments' && pendingPaymentsCount > 0"
+                    class="absolute -right-0.5 -top-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold leading-4 text-white ring-2 ring-white"
+                >{{ pendingPaymentsCount > 99 ? '99+' : pendingPaymentsCount }}</span>
             </Link>
         </nav>
     </div>
