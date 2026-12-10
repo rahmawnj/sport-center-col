@@ -38,7 +38,8 @@ $pin = (string) ($faceEnv['FACE_REGISTER_PIN'] ?? '');
 if ($pin === '') {
     respond(503, ['success' => false, 'message' => 'FACE_REGISTER_PIN belum dikonfigurasi di register-face/.env.']);
 }
-$membersApiUrl = rtrim((string) (getenv('MEMBERS_API_URL') ?: 'http://127.0.0.1:8000/api/members'), '/');
+$serverUrl = rtrim((string) ($faceEnv['SERVER_URL'] ?? 'https://7zone.id'), '/');
+$membersApiUrl = rtrim((string) (getenv('MEMBERS_API_URL') ?: $serverUrl . '/api/members'), '/');
 $targetUrl = $membersApiUrl . '/' . $memberId . '/face-photo';
 $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
 if (!in_array($mime, ['image/jpeg', 'image/png'], true)) {
