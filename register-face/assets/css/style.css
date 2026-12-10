@@ -181,3 +181,19 @@ button,input{font:inherit}
 .settings-submit .btn{height:35px;min-height:35px;padding:7px 14px;border-radius:7px;font-size:11px;font-weight:600}
 .settings-form .message{margin-top:9px;font-size:10px}
 @media(max-width:560px){.settings-panel{padding:18px 15px}.settings-submit{justify-content:stretch}.settings-submit .btn{width:100%}}
+
+/* Floating hover navigation */
+.app-shell{display:block}
+.main-content{width:min(100%,1580px);padding:34px clamp(18px,4vw,54px) 30px}
+.floating-menu{position:fixed;right:24px;bottom:24px;z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.floating-menu-items{display:flex;flex-direction:column;align-items:flex-end;gap:9px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.floating-menu:hover .floating-menu-items,.floating-menu:focus-within .floating-menu-items{opacity:1;visibility:visible;transform:translateY(0)}
+.floating-menu-item{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.floating-menu-tooltip{padding:9px 12px;border:1px solid #e3ebe5;border-radius:8px;background:#fff;color:#30483a;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 5px 18px #142b2218}
+.floating-menu-icon{width:39px;height:39px;display:grid;place-items:center;border:1px solid #dce9e0;border-radius:12px;background:#fff;color:#557264;font-size:17px;box-shadow:0 5px 18px #142b2218;transition:background .15s,color .15s,border-color .15s}
+.floating-menu-item:hover .floating-menu-icon,.floating-menu-item.active .floating-menu-icon{border-color:#16845b;background:#16845b;color:#fff}
+.floating-menu-trigger{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:16px;background:#16845b;color:#fff;box-shadow:0 8px 24px #126b493d;cursor:pointer;transition:background .15s,transform .15s}
+.floating-menu-trigger:hover{background:#106b49;transform:translateY(-2px)}
+.floating-menu-trigger svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(max-width:560px){.main-content{padding:24px 14px 24px}.floating-menu{right:15px;bottom:15px}.floating-menu-trigger{width:45px;height:45px;border-radius:14px}}
+@media(prefers-reduced-motion:reduce){.floating-menu-items,.floating-menu-trigger,.floating-menu-icon{transition:none}}
