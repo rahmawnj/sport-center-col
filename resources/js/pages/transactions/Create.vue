@@ -34,6 +34,7 @@ type Sport = {
     has_session: boolean;
     has_membership: boolean;
     has_walk_in: boolean;
+    walk_in_pricing_rules: { id: number; day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; price: number; min_duration_minutes: number }[];
     packages: SellPackage[];
 };
 type Member = { id: number; name: string };
@@ -896,6 +897,24 @@ function formatDate(value: Date) {
                     <div class="flex items-center gap-2">
                         <Clock class="size-4 text-primary" />
                         <h2 class="font-semibold">Penggunaan fasilitas Walk-in</h2>
+                    </div>
+                    <div class="space-y-2 rounded-xl border bg-muted/20 p-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-sm font-semibold">Daftar harga hari ini</div>
+                            <span class="text-xs text-muted-foreground">{{ new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()) }}</span>
+                        </div>
+                        <div v-if="!activeSport?.walk_in_pricing_rules?.length" class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
+                            Tidak ada jadwal harga Walk-in hari ini.
+                        </div>
+                        <div v-else class="overflow-hidden rounded-lg border bg-background">
+                            <div v-for="rule in activeSport.walk_in_pricing_rules" :key="rule.id" class="flex flex-wrap items-center justify-between gap-3 border-b px-3 py-2.5 last:border-b-0">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-medium tabular-nums">{{ rule.start_time }}–{{ rule.end_time }}</div>
+                                    <div class="text-xs text-muted-foreground">{{ rule.pricing_type === 'promo' ? 'Harga promo' : 'Harga reguler' }} · Min. {{ rule.min_duration_minutes }} menit</div>
+                                </div>
+                                <div class="text-sm font-semibold tabular-nums">{{ formatIDR(rule.price) }}<span class="font-normal text-muted-foreground"> / jam</span></div>
+                            </div>
+                        </div>
                     </div>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div class="grid gap-2">
