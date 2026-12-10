@@ -612,7 +612,7 @@ const unitTypeLabels = computed(() => ({
     rink: { singular: 'arena', plural: 'arena' },
     room: { singular: 'ruangan', plural: 'ruangan' },
     bike: { singular: 'sepeda spinning', plural: 'sepeda spinning' },
-}[props.sport.unit_type] ?? { singular: 'unit', plural: 'unit' }));
+}[props.sport.unit_type] ?? { singular: 'tipe unit', plural: 'tipe unit' }));
 const unitFormTitle = computed(() =>
     editingUnit.value ? `Edit ${unitTypeLabels.value.singular}` : `Tambah ${unitTypeLabels.value.singular}`,
 );
@@ -655,7 +655,7 @@ const editingDevice = ref<Device | null>(null);
 const deviceFormKey = ref(0);
 const deviceForm = ref({ status: 'active', unit_id: 'none', connection_type: 'api' as 'api' | 'mqtt' });
 const deviceUnitOptions = computed(() => [
-    { value: 'none', label: 'Seluruh olahraga (tanpa unit)' },
+    { value: 'none', label: 'Seluruh olahraga (semua tipe unit)' },
     ...props.sport.units.map((unit) => ({
         value: String(unit.id),
         label: unit.name,
@@ -1369,7 +1369,7 @@ function promoRange(rule: PricingRule) {
                                         {{ device.device_code || device.type || '—' }}
                                     </div>
                                     <div class="truncate text-xs text-muted-foreground">
-                                        {{ device.unit_name || 'Semua unit' }}
+                                        {{ device.unit_name || 'Semua tipe unit' }}
                                     </div>
                                     <div class="truncate text-xs font-medium" :class="device.connection_type === 'mqtt' ? 'text-sky-600' : 'text-emerald-600'">
                                         {{ device.connection_type === 'mqtt' ? 'MQTT' : 'API' }}
