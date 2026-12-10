@@ -298,12 +298,12 @@
     const deviceId = Number(localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || 1310023);
     if (!baseUrl) {
       notify('Atur IP FaceRec terlebih dahulu di menu Setting FaceRec.', 'error');
-      window.location.href = 'settings.php';
+      window.location.href = 'settings';
       return;
     }
     if (!username || !password) {
       notify('Isi username dan password Basic Auth perangkat di menu Setting FaceRec.', 'error');
-      window.location.href = 'settings.php';
+      window.location.href = 'settings';
       faceRecUsernameInput?.focus();
       return;
     }
