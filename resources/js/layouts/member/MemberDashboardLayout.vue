@@ -175,7 +175,7 @@ const navigation = [
                 :href="item.href"
                 :aria-label="item.label"
                 :title="item.label"
-                class="grid size-11 shrink-0 place-items-center rounded-xl transition-colors"
+                class="grid size-10 shrink-0 place-items-center rounded-xl transition-colors"
                 :class="currentPath === item.href ? 'bg-[#a4da01] text-[#001428] shadow-sm' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
             >
                 <component :is="item.icon" class="size-5" />
