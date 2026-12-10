@@ -100,6 +100,9 @@ if ($response === false) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Register Face — Sport Center</title>
+  <?php if ($isSettingsPage): ?>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <?php endif; ?>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -124,30 +127,33 @@ if ($response === false) {
           <div>
             <div class="eyebrow">PENGATURAN PERANGKAT</div>
             <h2>Koneksi FaceRec</h2>
-            <p>Masukkan alamat perangkat dan akun akses FaceRec.</p>
+            <p>Isi alamat perangkat dan akun yang digunakan untuk mengakses FaceRec.</p>
           </div>
           <span class="settings-icon">⚙</span>
         </div>
         <form id="faceRecSettingsForm" class="settings-form">
-          <div class="settings-field settings-field-wide">
-            <label for="faceRecIp">Alamat IP / URL perangkat</label>
-            <div class="input-shell"><span class="input-prefix">URL</span><input id="faceRecIp" name="faceRecIp" type="text" placeholder="http://192.168.18.165" autocomplete="url" spellcheck="false" required></div>
-          </div>
-          <div class="settings-field">
-            <label for="faceRecDeviceId">Device ID</label>
-            <div class="input-shell"><span class="input-prefix">ID</span><input id="faceRecDeviceId" name="faceRecDeviceId" type="number" min="1" value="1310023" inputmode="numeric" required></div>
-          </div>
-          <div class="settings-field">
-            <label for="faceRecUsername">Username</label>
-            <div class="input-shell"><span class="input-prefix">@</span><input id="faceRecUsername" name="faceRecUsername" type="text" autocomplete="username" placeholder="Username FaceRec" required></div>
-          </div>
-          <div class="settings-field">
-            <label for="faceRecPassword">Password</label>
-            <div class="input-shell"><span class="input-prefix">••</span><input id="faceRecPassword" name="faceRecPassword" type="password" autocomplete="current-password" placeholder="Password FaceRec" required></div>
+          <div class="row g-4">
+            <div class="col-12">
+              <label for="faceRecIp" class="form-label">Alamat IP / URL perangkat</label>
+              <input id="faceRecIp" name="faceRecIp" type="text" class="form-control form-control-lg" placeholder="http://192.168.18.165" autocomplete="url" spellcheck="false" required>
+              <div class="form-text">Contoh: http://192.168.18.165</div>
+            </div>
+            <div class="col-md-6">
+              <label for="faceRecDeviceId" class="form-label">Device ID</label>
+              <input id="faceRecDeviceId" name="faceRecDeviceId" type="number" class="form-control form-control-lg" min="1" value="1310023" inputmode="numeric" required>
+            </div>
+            <div class="col-md-6">
+              <label for="faceRecUsername" class="form-label">Username FaceRec</label>
+              <input id="faceRecUsername" name="faceRecUsername" type="text" class="form-control form-control-lg" autocomplete="username" placeholder="Masukkan username" required>
+            </div>
+            <div class="col-12">
+              <label for="faceRecPassword" class="form-label">Password FaceRec</label>
+              <input id="faceRecPassword" name="faceRecPassword" type="password" class="form-control form-control-lg" autocomplete="current-password" placeholder="Masukkan password" required>
+            </div>
           </div>
           <div class="settings-actions">
-            <span>Pengaturan tersimpan di browser ini.</span>
-            <button type="submit" class="button button-primary">Simpan Pengaturan</button>
+            <span>IP dan Device ID disimpan di browser. Username dan password digunakan untuk autentikasi perangkat.</span>
+            <button type="submit" class="btn btn-success btn-lg px-4">Simpan Pengaturan</button>
           </div>
           <div id="settingsMessage" class="message" role="status" aria-live="polite"></div>
         </form>
