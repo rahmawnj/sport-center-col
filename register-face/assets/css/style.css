@@ -197,3 +197,9 @@ button,input{font:inherit}
 .floating-menu-trigger svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(max-width:560px){.main-content{padding:24px 14px 24px}.floating-menu{right:15px;bottom:15px}.floating-menu-trigger{width:45px;height:45px;border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.floating-menu-items,.floating-menu-trigger,.floating-menu-icon{transition:none}}
+
+
+/* Full-width FaceRec settings form */
+.settings-panel{width:100%;max-width:none}
+.settings-form .row{--bs-gutter-x:18px;--bs-gutter-y:16px}
+.settings-form .form-text{max-width:none}
