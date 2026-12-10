@@ -209,6 +209,7 @@ if ($response === false) {
         <div class="panel capture-panel">
           <div class="panel-heading"><div><div class="eyebrow">PHOTO CAPTURE</div><h2>Ambil Foto Wajah</h2></div><span class="camera-tag">● Camera</span></div>
           <div class="selected-member" id="selectedMember"><div class="selected-avatar">?</div><div><small>MEMBER DIPILIH</small><strong id="selectedName">Pilih member di sebelah kiri</strong></div></div>
+          <div class="camera-start-row"><button type="button" class="button button-secondary" id="cameraButton">Aktifkan Kamera</button></div>
           <div class="camera-stage" id="cameraStage">
             <div class="camera-placeholder" id="cameraPlaceholder"><div class="camera-symbol">◎</div><strong>Kamera belum diaktifkan</strong><span>Pastikan kamera tersedia dan izinkan akses browser.</span></div>
             <video id="cameraVideo" autoplay playsinline muted hidden></video>
@@ -217,7 +218,7 @@ if ($response === false) {
             <div class="camera-corner top-left"></div><div class="camera-corner top-right"></div><div class="camera-corner bottom-left"></div><div class="camera-corner bottom-right"></div>
           </div>
           <div class="camera-hint"><span class="hint-dot"></span> Posisikan wajah di tengah area kamera, dengan pencahayaan yang cukup.</div>
-          <div class="action-row"><button type="button" class="button button-secondary" id="cameraButton">Aktifkan Kamera</button><button type="button" class="button button-secondary" id="retakeButton" disabled>Ulangi Foto</button><button type="button" class="button button-primary" id="captureButton" disabled>Ambil Foto</button></div>
+          <div class="action-row"><button type="button" class="button button-secondary" id="retakeButton" disabled>Ulangi Foto</button><button type="button" class="button button-primary" id="captureButton" disabled>Ambil Foto</button></div>
           <div class="save-row"><div><strong>Daftarkan wajah member</strong><span>Foto hanya dikirim langsung ke perangkat FaceRec, tanpa disimpan di server aplikasi.</span></div><button type="button" class="button button-save" id="saveButton" disabled>Daftarkan</button></div>
           <div id="message" class="message" role="status" aria-live="polite"></div>
         </div>
