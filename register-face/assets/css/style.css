@@ -164,3 +164,20 @@ button,input{font:inherit}
 .settings-actions{margin-top:19px;padding-top:16px}
 .settings-actions .btn{min-height:40px;padding:9px 16px;font-size:12px}
 @media(max-width:560px){.settings-panel{padding:20px 17px}}
+
+/* Final compact settings layout */
+.settings-panel{max-width:680px;padding:22px 24px}
+.settings-heading{margin-bottom:15px;padding-bottom:13px}
+.settings-heading h2{font-size:17px;letter-spacing:-.3px}
+.settings-heading p{margin-top:4px;font-size:11px;line-height:1.45}
+.settings-form .row{--bs-gutter-y:12px}
+.settings-form .form-label{margin-bottom:4px;font-size:11px;line-height:1.35;font-weight:600}
+.settings-form .form-control,.settings-form .form-control-lg{height:35px;min-height:35px;padding:6px 10px;font-size:12px;line-height:1.3;border-radius:7px}
+.settings-form .form-control::placeholder{font-size:11px}
+.settings-form .form-text{margin-top:4px;font-size:10px;line-height:1.35}
+.settings-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:16px;padding-top:12px}
+.settings-note{margin:0;color:#89958d;font-size:10px;line-height:1.45}
+.settings-submit{display:flex;justify-content:flex-end}
+.settings-submit .btn{height:35px;min-height:35px;padding:7px 14px;border-radius:7px;font-size:11px;font-weight:600}
+.settings-form .message{margin-top:9px;font-size:10px}
+@media(max-width:560px){.settings-panel{padding:18px 15px}.settings-submit{justify-content:stretch}.settings-submit .btn{width:100%}}
