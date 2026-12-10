@@ -218,3 +218,11 @@ button,input{font:inherit}
 .topbar-actions .button-refresh:hover{border-color:#16845b;background:#edf8f1;color:#16845b;transform:rotate(25deg)}
 .topbar-actions .button-camera{min-height:38px}
 @media(max-width:560px){.topbar-actions{justify-content:flex-end}}
+
+
+/* Keep the registration action visible at all viewport sizes */
+.save-row{display:flex!important;visibility:visible!important;opacity:1!important;position:relative;z-index:1;min-height:58px}
+.save-row>div{min-width:0;flex:1}
+.save-row .button-save{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;min-width:116px;min-height:42px;flex:0 0 auto;border:1px solid #b9e4ca;border-radius:9px;font-size:12px;font-weight:800}
+.save-row .button-save:disabled{background:#e8f7ee;color:#19794f;opacity:.72;cursor:not-allowed}
+@media(max-width:560px){.save-row{width:100%}.save-row .button-save{width:100%;min-height:44px}}
