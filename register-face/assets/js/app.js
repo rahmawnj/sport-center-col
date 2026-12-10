@@ -170,7 +170,7 @@
     }
   }
   async function refreshMembers() {
-    if (memberRefreshInProgress || document.hidden || !list) return;
+    if (memberRefreshInProgress || document.hidden || !list) return;\n    const refreshButton = document.getElementById('refreshMembersButton');\n    refreshButton?.classList.add('is-refreshing');\n    refreshButton?.setAttribute('aria-busy', 'true');
     memberRefreshInProgress = true;
     try {
       const response = await fetch(list.dataset.apiUrl || '?members=1', {
@@ -182,7 +182,7 @@
       if (!payload.success || !Array.isArray(payload.data)) throw new Error('Format data member tidak valid.');
       renderMemberGroups(payload.data);
       const status = document.getElementById('memberRefreshStatus');
-      if (status) status.textContent = 'Terakhir diperbarui ' + new Date().toLocaleTimeString('id-ID') + ' · otomatis 20 detik';
+      if (status) status.textContent = 'Terakhir diperbarui ' + new Date().toLocaleTimeString('id-ID') + ' · otomatis 1 menit';
     } catch (error) {
       const status = document.getElementById('memberRefreshStatus');
       if (status) status.textContent = 'Gagal memperbarui. Akan dicoba lagi otomatis.';
@@ -190,7 +190,7 @@
       memberRefreshInProgress = false;
     }
   }
-  memberRefreshTimer = window.setInterval(refreshMembers, 20000);
+  document.getElementById('refreshMembersButton')?.addEventListener('click', refreshMembers);\n  memberRefreshTimer = window.setInterval(refreshMembers, 60000);
 
   cameraButton.addEventListener('click', async () => {
     if (stream) {
