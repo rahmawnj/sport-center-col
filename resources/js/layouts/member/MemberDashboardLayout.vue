@@ -20,6 +20,7 @@ const profileMenuOpen = ref(false);
 const sidebarProfileMenuOpen = ref(false);
 const user = computed(() => (page.props.auth as { user?: { name?: string; email?: string; image_profile_url?: string | null } } | undefined)?.user);
 const currentPath = computed(() => page.url.split('?')[0]);
+const currentYear = new Date().getFullYear();
 const isNavigationActive = (href: string) => currentPath.value === href || currentPath.value.startsWith(href + '/');
 
 const navigation = [
@@ -101,7 +102,7 @@ const navigation = [
             </nav>
 
             <div class="mt-auto border-t border-slate-100 p-4">
-                <p class="px-3 py-2 text-[11px] text-slate-400">Sport Center · Member Portal</p>
+                <p class="px-3 py-2 text-[11px] text-slate-400">© {{ currentYear }} Sport Center</p>
             </div>
         </aside>
 
