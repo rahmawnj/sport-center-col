@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { CalendarRange, CheckCircle2, Clock, Eye, Pencil, Receipt, Wallet } from '@lucide/vue';
+import { CalendarRange, CheckCircle2, Clock, Download, Eye, Pencil, Receipt, Wallet } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SummaryCards from '@/components/SummaryCards.vue';
@@ -267,12 +267,20 @@ function formatDateTime(value: string | null) {
             title="Transaksi"
             description="Riwayat transaksi dan pembayaran di Sport Center."
         >
-            <Button as-child>
+            <div class="flex flex-wrap gap-2">
+                <Button variant="outline" as-child>
+                    <a :href="`/transactions/export?${new URLSearchParams({ search: search || '', status: status === 'all' ? '' : status, from: from || '', to: to || '' }).toString()}">
+                        <Download class="mr-2 size-4" />
+                        Export Excel
+                    </a>
+                </Button>
+                <Button as-child>
                 <Link href="/transactions/create">
                     <Receipt class="mr-2 size-4" />
                     Buka Kasir
                 </Link>
-            </Button>
+                </Button>
+            </div>
         </PageHeader>
 
         <div v-if="flash.success || flash.error" class="space-y-2" aria-live="polite">
