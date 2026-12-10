@@ -66,18 +66,20 @@ const navigation = [
                 </button>
 
                 <Transition
-                    enter-active-class="transition-all duration-200 ease-out"
-                    enter-from-class="max-h-0 -translate-y-1 opacity-0"
-                    enter-to-class="max-h-48 translate-y-0 opacity-100"
-                    leave-active-class="transition-all duration-150 ease-in"
-                    leave-from-class="max-h-48 translate-y-0 opacity-100"
-                    leave-to-class="max-h-0 -translate-y-1 opacity-0"
+                    enter-active-class="transition-[grid-template-rows,opacity] duration-300 ease-in-out"
+                    enter-from-class="grid-rows-[0fr] opacity-0"
+                    enter-to-class="grid-rows-[1fr] opacity-100"
+                    leave-active-class="transition-[grid-template-rows,opacity] duration-250 ease-in-out"
+                    leave-from-class="grid-rows-[1fr] opacity-100"
+                    leave-to-class="grid-rows-[0fr] opacity-0"
                 >
-                    <div v-if="sidebarProfileMenuOpen" id="member-sidebar-profile-menu" class="mt-2 space-y-1" aria-label="Menu profil">
-                        <Link href="/member/profile" class="flex w-full items-center gap-3 px-8 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
-                            <CircleUserRound class="size-[18px]" />
-                            Profil Saya
-                        </Link>
+                    <div v-if="sidebarProfileMenuOpen" id="member-sidebar-profile-menu" class="mt-2 grid overflow-hidden" aria-label="Menu profil">
+                        <div class="min-h-0 space-y-1 overflow-hidden">
+                            <Link href="/member/profile" class="flex w-full items-center gap-3 px-8 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
+                                <CircleUserRound class="size-[18px]" />
+                                Profil Saya
+                            </Link>
+                        </div>
                     </div>
                 </Transition>
             </div>
