@@ -90,6 +90,62 @@ class TransactionController extends Controller
         ]);
     }
 
+    public function export(Request $request)
+    {
+        $search = trim((string) $request->input('search', ''));
+        $status = $request->input('status', 'all');
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+        $statusMap = ['paid' => 'fully_paid', 'pending' => 'unpaid', 'partial' => 'dp_paid'];
+        $dbStatus = $statusMap[$status] ?? null;
+
+        $transactions = Transaction::query()
+            ->with(['inputBy:id,name', 'handledBy:id,name'])
+            ->when($search !== '', fn ($query) => $query->where('guest_name', 'like', "%{$search}%"))
+            ->when($dbStatus, fn ($query) => $query->where('payment_status', $dbStatus))
+            ->when($filters['from'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
+            ->when($filters['to'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
+            ->latest()
+            ->get();
+
+        $filename = 'transaksi-'.now()->format('Ymd-His').'.csv';
+
+        return response()->streamDownload(function () use ($transactions) {
+            $output = fopen('php://output', 'w');
+            fwrite($output, "\\xEF\\xBB\\xBF");
+            fputcsv($output, ['No.', 'Waktu', 'Invoice', 'Pelanggan', 'Sumber', 'Input By', 'Handled By', 'Jenis', 'Detail Pesanan', 'Referensi', 'Metode Pembayaran', 'Status', 'Jumlah (Rp)']);
+
+            foreach ($transactions as $index => $transaction) {
+                $statusLabel = match ($this->normalizeStatus($transaction->payment_status)) {
+                    'paid' => 'Lunas', 'pending' => 'Pending', 'partial' => 'DP / Sebagian',
+                    'failed' => 'Gagal', 'refunded' => 'Refund', default => $transaction->payment_status,
+                };
+                $methodLabel = match ($transaction->payment_method) {
+                    'cash' => 'Tunai', 'bank_transfer' => 'Transfer', 'qris' => 'QRIS', default => $transaction->payment_method,
+                };
+                fputcsv($output, [
+                    $index + 1,
+                    $transaction->created_at?->format('d-m-Y H:i:s'),
+                    $transaction->invoice_number,
+                    $transaction->customer_name ?? 'Umum',
+                    $transaction->booking_source === 'cashier' ? 'Cashier' : 'Website',
+                    $transaction->inputBy?->name ?? ($transaction->input_by_automatic ? 'Otomatis (System)' : 'Akun dihapus'),
+                    $transaction->handledBy?->name ?? ($transaction->handled_by_automatic ? 'Otomatis (System)' : 'Akun dihapus'),
+                    $this->transactionTypeLabel($transaction->transactionable_type),
+                    $this->transactionItemSummary($transaction),
+                    $this->reference($transaction),
+                    $methodLabel,
+                    $statusLabel,
+                    (float) $transaction->amount,
+                ]);
+            }
+
+            fclose($output);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     private function transactionTypeLabel(?string $type): string
     {
         return match ($type) {
