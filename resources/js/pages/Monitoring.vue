@@ -18,6 +18,8 @@ type ClassItem = {
     customer: string; participant_count: number; capacity: number; start_time: string; end_time: string; status: string;
     payment_status: string | null; invoice_number: string | null;
 };
+type TrainerScheduleItem = { id: number; member: string; sport: string; package: string | null; start_time: string; end_time: string; status: 'upcoming' | 'in_progress' | 'completed'; member_attended: boolean; trainer_attended: boolean };
+type TrainerToday = { id: number; trainer_name: string; image_profile_url: string | null; session_count: number; schedules: TrainerScheduleItem[] };
 const props = defineProps<{
     generatedAt: string;
     courtMonitor: Court[];
@@ -25,6 +27,7 @@ const props = defineProps<{
     todaysClasses: ClassItem[];
     recentTransactions: TransactionItem[];
     todayMembershipScans: { id: number; user_id: number; member_name: string; image_profile_url: string | null; sport: string; sport_icon: string | null; device: string; scanned_at: string | null }[];
+    todayTrainerSchedules: TrainerToday[];
 }>();
 
 const refreshing = ref(false);
@@ -117,7 +120,7 @@ function refresh() {
     if (refreshing.value) return;
     refreshing.value = true;
     router.reload({
-        only: ['generatedAt', 'courtMonitor', 'bookings', 'todaysClasses', 'recentTransactions', 'todayMembershipScans'],
+        only: ['generatedAt', 'courtMonitor', 'bookings', 'todaysClasses', 'recentTransactions', 'todayMembershipScans', 'todayTrainerSchedules'],
         onFinish: () => { refreshing.value = false; },
     });
 }
@@ -332,6 +335,38 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <div class="mx-auto flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground"><Activity class="size-5" /></div>
                 <p class="mt-3 text-sm font-medium">Belum ada scan membership hari ini</p>
                 <p class="mt-1 text-xs text-muted-foreground">Member yang berhasil melakukan scan akan muncul di sini.</p>
+            </div>
+        </section>
+
+        <section class="rounded-2xl border bg-card p-5 shadow-sm">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div><h2 class="font-semibold tracking-tight">Trainer bertugas hari ini</h2><p class="mt-1 text-xs text-muted-foreground">Trainer ditampilkan satu kali dengan seluruh sesi personal training hari ini.</p></div>
+                <div class="flex items-baseline gap-2 rounded-lg bg-sky-500/10 px-3 py-2"><span class="text-xl font-semibold tabular-nums text-sky-700 dark:text-sky-400">{{ todayTrainerSchedules.length }}</span><span class="text-xs font-medium text-sky-700 dark:text-sky-400">trainer</span></div>
+            </div>
+            <div v-if="todayTrainerSchedules.length" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <article v-for="trainer in todayTrainerSchedules" :key="trainer.id" class="min-w-0 rounded-xl border bg-card p-4">
+                    <div class="flex items-center gap-3 border-b pb-3">
+                        <img v-if="trainer.image_profile_url" :src="trainer.image_profile_url" :alt="'Foto ' + trainer.trainer_name" class="size-11 rounded-full border object-cover" />
+                        <div v-else class="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{{ trainer.trainer_name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }}</div>
+                        <div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold">{{ trainer.trainer_name }}</p><p class="mt-0.5 text-xs text-muted-foreground">{{ trainer.session_count }} sesi hari ini</p></div>
+                    </div>
+                    <div class="mt-3 space-y-3">
+                        <div v-for="schedule in trainer.schedules" :key="schedule.id" class="rounded-lg bg-muted/50 p-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-xs font-semibold tabular-nums">{{ schedule.start_time }}–{{ schedule.end_time }}</span>
+                                <span class="rounded-full px-2 py-1 text-[10px] font-semibold" :class="schedule.status === 'in_progress' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : schedule.status === 'completed' ? 'bg-slate-500/10 text-muted-foreground' : 'bg-sky-500/10 text-sky-700 dark:text-sky-400'">{{ schedule.status === 'in_progress' ? 'Sedang berlangsung' : schedule.status === 'completed' ? 'Selesai' : 'Akan datang' }}</span>
+                            </div>
+                            <p class="mt-2 text-sm font-medium">{{ schedule.member }}</p>
+                            <p class="mt-0.5 text-xs text-muted-foreground">{{ schedule.sport }}<span v-if="schedule.package"> · {{ schedule.package }}</span></p>
+                            <p class="mt-1 text-[11px] text-muted-foreground">Kehadiran: Member {{ schedule.member_attended ? 'hadir' : 'belum' }} · Trainer {{ schedule.trainer_attended ? 'hadir' : 'belum' }}</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <div v-else class="rounded-xl border border-dashed px-5 py-10 text-center">
+                <CalendarDays class="mx-auto size-6 text-muted-foreground" />
+                <p class="mt-3 text-sm font-medium">Belum ada jadwal personal trainer hari ini</p>
+                <p class="mt-1 text-xs text-muted-foreground">Jadwal sesi personal training yang terdaftar hari ini akan muncul di sini.</p>
             </div>
         </section>
 
