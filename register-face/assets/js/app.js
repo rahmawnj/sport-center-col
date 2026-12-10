@@ -86,23 +86,14 @@
     lastSavedDataUrl = null;
     const sendButton = document.getElementById('sendFaceRecButton');
     if (sendButton) sendButton.hidden = true;
-    const alreadySaved = button.dataset.saved === 'true';
     captureButton.disabled = !stream || !selectedMember;
     saveButton.disabled = true;
     saveButton.textContent = alreadySaved ? 'Simpan Perubahan' : 'Simpan Foto';
     retakeButton.disabled = true;
-    if (alreadySaved && button.dataset.photo) {
-      preview.src = button.dataset.photo + '?v=' + Date.now();
-      preview.hidden = false;
-      video.hidden = true;
-      placeholder.hidden = true;
-      notify('Foto lama ' + selectedMember + ' ditampilkan. Aktifkan kamera dan ambil foto baru untuk menggantinya.', 'success');
-    } else {
-      preview.hidden = true;
-      if (!stream) placeholder.hidden = false;
-      else video.hidden = false;
-      notify('');
-    }
+    preview.hidden = true;
+    if (!stream) placeholder.hidden = false;
+    else video.hidden = false;
+    notify('');
   }
   list?.querySelectorAll('.member-item').forEach(button => button.addEventListener('click', () => selectMember(button)));
   const firstMember = list?.querySelector('.member-item');
@@ -140,7 +131,7 @@
       const selectedButton = list.querySelector('.member-item.selected');
       captureButton.disabled = !selectedMember;
       saveButton.disabled = true;
-      saveButton.textContent = selectedButton?.dataset.saved === 'true' ? 'Simpan Perubahan' : 'Simpan Foto';
+      saveButton.textContent = 'Daftarkan';
       capturedBlob = null;
       notify('Kamera aktif. Posisikan wajah lalu ambil foto.', 'success');
     } catch (error) {
@@ -169,7 +160,7 @@
     video.hidden = true;
     retakeButton.disabled = false;
     saveButton.disabled = false;
-    saveButton.textContent = selectedButton?.dataset.saved === 'true' ? 'Simpan Perubahan' : 'Simpan Foto';
+    saveButton.textContent = 'Daftarkan';
     notify(selectedButton?.dataset.saved === 'true' ? 'Foto baru siap. Simpan perubahan untuk mengganti foto lama.' : 'Foto berhasil diambil. Periksa pratinjau sebelum menyimpan.', 'success');
   });
 
@@ -187,36 +178,20 @@
   });
 
   saveButton.addEventListener('click', async () => {
-    const selectedButton = list.querySelector('.member-item.selected');
-    const memberId = Number(selectedButton?.dataset.memberId || 0);
-    if (!capturedBlob || !selectedMember || !memberId) return;
+    if (!capturedBlob || !selectedMember) return;
+    const confirmed = window.confirm('Daftarkan wajah ' + selectedMember + ' ke perangkat FaceRec? Foto tidak akan disimpan di server aplikasi.');
+    if (!confirmed) return;
     saveButton.disabled = true;
-    saveButton.textContent = 'Mengunggah ke server...';
+    saveButton.textContent = 'Mengirim ke FaceRec...';
     try {
-      const form = new FormData();
-      form.append('photo', capturedBlob, 'face.jpg');
-      const response = await fetch('/api/members/' + memberId + '/face-photo', { method: 'POST', headers: { 'Accept': 'application/json' }, body: form });
-      const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.errors?.photo?.[0] || result.message || 'Foto gagal disimpan ke server.');
-      selectedButton.dataset.saved = 'true';
-      selectedButton.dataset.photo = result.face_photo_url;
-      const detail = selectedButton.querySelector('.member-copy small');
-      if (detail) detail.textContent = 'Foto sudah terdaftar di server';
-      preview.src = result.face_photo_url + '?v=' + Date.now();
-      preview.hidden = false;
-      video.hidden = true;
       lastSavedDataUrl = await blobToDataUrl(capturedBlob);
-      notify(result.replaced ? 'Foto lama berhasil diganti di server. Sekarang foto siap dikirim ke FaceRec.' : 'Foto berhasil disimpan di server. Sekarang foto siap dikirim ke FaceRec.', 'success');
-      showSendToFaceRecButton();
-      retakeButton.disabled = true;
-      captureButton.disabled = true;
-    } catch (error) {
-      notify(error.message || 'Gagal mengunggah foto ke server Laravel.', 'error');
+      await sendToFaceRec();
     } finally {
-      saveButton.textContent = selectedButton?.dataset.saved === 'true' ? 'Simpan Perubahan' : 'Simpan Foto';
-      saveButton.disabled = !capturedBlob || !selectedMember;
+      saveButton.disabled = !capturedBlob;
+      saveButton.textContent = 'Daftarkan';
     }
   });
+
   function blobToDataUrl(blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -243,7 +218,7 @@
   async function sendToFaceRec() {
     const button = document.getElementById('sendFaceRecButton');
     if (!selectedMember || !lastSavedDataUrl) {
-      notify('Simpan foto lokal terlebih dahulu.', 'error');
+      notify('Ambil foto terlebih dahulu.', 'error');
       return;
     }
     const baseUrl = normalizeDeviceUrl(localStorage.getItem(FACE_REC_IP_KEY) || 'http://192.168.18.165');
@@ -313,9 +288,9 @@
       if (!response.ok || !result.success) {
         throw new Error(result.message || 'Pengiriman ke FaceRec gagal.');
       }
-      notify('Pendaftaran wajah terkirim ke FaceRec. Respons perangkat: ' + (result.device_response || '(kosong)'), 'success');
+      notify('Wajah ' + selectedMember + ' berhasil didaftarkan ke FaceRec. Respons perangkat: ' + (result.device_response || '(kosong)'), 'success');
     } catch (error) {
-      notify('Foto lokal tetap tersimpan, tetapi pengiriman ke FaceRec gagal. ' + (error.message || 'Periksa koneksi perangkat.'), 'error');
+      notify('Pendaftaran ke FaceRec gagal. ' + (error.message || 'Periksa koneksi perangkat.'), 'error');
     } finally {
       button.disabled = false;
       button.textContent = 'Kirim ke FaceRec';
