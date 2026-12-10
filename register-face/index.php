@@ -64,7 +64,7 @@ if ($response === false) {
     <main class="main-content">
       <header class="topbar">
         <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1>Register Face</h1><p class="page-subtitle">Daftarkan foto wajah member untuk kebutuhan pengenalan wajah.</p></div>
-        <div class="local-badge"><span class="status-dot"></span> FACEREC DEVICE</div>
+        <div class="topbar-actions"><div class="local-badge"><span class="status-dot"></span> FACEREC DEVICE</div><a class="logout-link" href="?logout=1">Keluar</a></div>
       </header>
 
       <section class="settings-panel panel" id="settingsPanel" hidden>
@@ -114,7 +114,7 @@ if ($response === false) {
 
       <section class="workspace">
         <div class="panel member-panel">
-          <div class="panel-heading"><div><div class="eyebrow">DIRECTORY</div><h2>Daftar Member</h2><p class="member-refresh" id="memberRefreshStatus">Memperbarui otomatis setiap 20 detik</p></div><span class="count-pill" id="memberCount"><?= count($members) ?> member</span></div>
+          <div class="panel-heading"><div><div class="eyebrow">DIRECTORY</div><h2>Daftar Member</h2><p class="member-refresh" id="memberRefreshStatus">Pembaruan otomatis setiap 1 menit</p></div><button type="button" class="refresh-button" id="refreshMembersButton" aria-label="Perbarui daftar member" title="Perbarui sekarang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg></button><span class="count-pill" id="memberCount"><?= count($members) ?> member</span></div>
           <label class="search-box"><span>⌕</span><input type="search" id="memberSearch" placeholder="Cari nama member..." autocomplete="off"></label>
           <div class="member-groups" id="memberList" data-api-url="?members=1">
             <?php foreach ([true => 'active', false => 'inactive'] as $active => $group): ?>
