@@ -37,28 +37,52 @@
     if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
     return url;
   }
-  if (faceRecIpInput) faceRecIpInput.value = localStorage.getItem(FACE_REC_IP_KEY) || '192.168.18.165';
-  if (faceRecDeviceIdInput) faceRecDeviceIdInput.value = localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || '1310023';
-  if (faceRecUsernameInput) faceRecUsernameInput.value = sessionStorage.getItem('sportCenter.faceRecUsername') || '';
-  if (faceRecPasswordInput) faceRecPasswordInput.value = sessionStorage.getItem('sportCenter.faceRecPassword') || '';
-  settingsForm?.addEventListener('submit', event => {
+  if (faceRecIpInput) faceRecIpInput.value = String(faceRecIpInput.value || localStorage.getItem(FACE_REC_IP_KEY) || '192.168.18.165').replace(/^https?:\\/\\//i, '').replace(/\\/+$/, '');
+  if (faceRecDeviceIdInput) faceRecDeviceIdInput.value = faceRecDeviceIdInput.value || localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || '1310023';
+  if (faceRecUsernameInput) faceRecUsernameInput.value = faceRecUsernameInput.value || sessionStorage.getItem('sportCenter.faceRecUsername') || '';
+  if (faceRecPasswordInput) faceRecPasswordInput.value = faceRecPasswordInput.value || sessionStorage.getItem('sportCenter.faceRecPassword') || '';
+  settingsForm?.addEventListener('submit', async event => {
     event.preventDefault();
-    const url = normalizeDeviceUrl(faceRecIpInput.value);
+    const rawAddress = String(faceRecIpInput.value || '').trim().replace(/^https?:\\/\\//i, '').replace(/\\/+$/, '');
+    const deviceId = Number(faceRecDeviceIdInput?.value || 0);
+    if (!rawAddress || /[\\s/\\?#@]/.test(rawAddress) || !/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i.test(rawAddress)) {
+      settingsMessage.textContent = 'Masukkan IP/domain tanpa http://, https://, atau path.';
+      settingsMessage.className = 'message error';
+      return;
+    }
+    if (!Number.isInteger(deviceId) || deviceId <= 0) {
+      settingsMessage.textContent = 'Device ID harus berupa angka positif.';
+      settingsMessage.className = 'message error';
+      return;
+    }
+    const submitButton = settingsForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
     try {
-      const parsed = new URL(url);
-      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Gunakan URL HTTP atau HTTPS.');
-      const deviceId = Number(faceRecDeviceIdInput?.value || 0);
-      if (!Number.isInteger(deviceId) || deviceId <= 0) throw new Error('Device ID harus berupa angka positif.');
-      localStorage.setItem(FACE_REC_IP_KEY, parsed.host);
+      const response = await fetch('save-settings.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify({
+          csrf: document.getElementById('settingsCsrf')?.value || '',
+          ip: rawAddress,
+          device_id: deviceId,
+          username: faceRecUsernameInput.value.trim(),
+          password: faceRecPasswordInput.value
+        })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || 'Pengaturan gagal disimpan.');
+      faceRecIpInput.value = rawAddress;
+      localStorage.setItem(FACE_REC_IP_KEY, rawAddress);
       localStorage.setItem(FACE_REC_DEVICE_ID_KEY, String(deviceId));
       sessionStorage.setItem('sportCenter.faceRecUsername', faceRecUsernameInput.value.trim());
       sessionStorage.setItem('sportCenter.faceRecPassword', faceRecPasswordInput.value);
-      faceRecIpInput.value = parsed.host;
-      settingsMessage.textContent = 'IP dan Device ID tersimpan. Username/password tidak disimpan dan diminta setiap sesi pengiriman.';
+      settingsMessage.textContent = 'Pengaturan berhasil disimpan ke server.';
       settingsMessage.className = 'message success';
     } catch (error) {
-      settingsMessage.textContent = error.message || 'Alamat IP / URL tidak valid.';
+      settingsMessage.textContent = error.message || 'Pengaturan gagal disimpan.';
       settingsMessage.className = 'message error';
+    } finally {
+      submitButton.disabled = false;
     }
   });
 
