@@ -37,7 +37,7 @@
     if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
     return url;
   }
-  if (faceRecIpInput) faceRecIpInput.value = localStorage.getItem(FACE_REC_IP_KEY) || 'http://192.168.18.165';
+  if (faceRecIpInput) faceRecIpInput.value = localStorage.getItem(FACE_REC_IP_KEY) || '192.168.18.165';
   if (faceRecDeviceIdInput) faceRecDeviceIdInput.value = localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || '1310023';
   if (faceRecUsernameInput) faceRecUsernameInput.value = sessionStorage.getItem('sportCenter.faceRecUsername') || '';
   if (faceRecPasswordInput) faceRecPasswordInput.value = sessionStorage.getItem('sportCenter.faceRecPassword') || '';
@@ -49,11 +49,11 @@
       if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Gunakan URL HTTP atau HTTPS.');
       const deviceId = Number(faceRecDeviceIdInput?.value || 0);
       if (!Number.isInteger(deviceId) || deviceId <= 0) throw new Error('Device ID harus berupa angka positif.');
-      localStorage.setItem(FACE_REC_IP_KEY, parsed.origin);
+      localStorage.setItem(FACE_REC_IP_KEY, parsed.host);
       localStorage.setItem(FACE_REC_DEVICE_ID_KEY, String(deviceId));
       sessionStorage.setItem('sportCenter.faceRecUsername', faceRecUsernameInput.value.trim());
       sessionStorage.setItem('sportCenter.faceRecPassword', faceRecPasswordInput.value);
-      faceRecIpInput.value = parsed.origin;
+      faceRecIpInput.value = parsed.host;
       settingsMessage.textContent = 'IP dan Device ID tersimpan. Username/password tidak disimpan dan diminta setiap sesi pengiriman.';
       settingsMessage.className = 'message success';
     } catch (error) {
@@ -294,7 +294,7 @@
       notify('Ambil foto terlebih dahulu.', 'error');
       return;
     }
-    const baseUrl = normalizeDeviceUrl(localStorage.getItem(FACE_REC_IP_KEY) || 'http://192.168.18.165');
+    const baseUrl = normalizeDeviceUrl(localStorage.getItem(FACE_REC_IP_KEY) || '192.168.18.165');
     const username = String(sessionStorage.getItem('sportCenter.faceRecUsername') || '').trim();
     const password = String(sessionStorage.getItem('sportCenter.faceRecPassword') || '');
     const deviceId = Number(localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || 1310023);
