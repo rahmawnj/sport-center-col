@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Sport;
-use App\Models\SportWalkInPricingRule;
+use App\Models\FacilityWalkInPricingRule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -19,7 +19,7 @@ class FacilityWalkInController extends Controller
         return back()->with('success', 'Aturan harga Walk-in berhasil ditambahkan.');
     }
 
-    public function updatePricingRule(Request $request, SportWalkInPricingRule $rule): RedirectResponse
+    public function updatePricingRule(Request $request, FacilityWalkInPricingRule $rule): RedirectResponse
     {
         abort_unless($rule->sport->has_walk_in, 422);
         $rule->update($this->validatedPricing($request, $rule->sport, $rule));
@@ -27,7 +27,7 @@ class FacilityWalkInController extends Controller
         return back()->with('success', 'Aturan harga Walk-in berhasil diperbarui.');
     }
 
-    public function destroyPricingRule(SportWalkInPricingRule $rule): RedirectResponse
+    public function destroyPricingRule(FacilityWalkInPricingRule $rule): RedirectResponse
     {
         abort_unless($rule->sport->has_walk_in, 422);
         $rule->delete();
@@ -35,7 +35,7 @@ class FacilityWalkInController extends Controller
         return back()->with('success', 'Aturan harga Walk-in berhasil dihapus.');
     }
 
-    private function validatedPricing(Request $request, Sport $sport, ?SportWalkInPricingRule $currentRule = null): array
+    private function validatedPricing(Request $request, Sport $sport, ?FacilityWalkInPricingRule $currentRule = null): array
     {
         $isDurationPromo = $request->input('pricing_type') === 'duration_promo';
 
