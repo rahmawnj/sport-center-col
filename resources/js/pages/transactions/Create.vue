@@ -30,6 +30,7 @@ type Sport = {
     id: number;
     name: string;
     icon: string | null;
+    unit_type: string;
     has_booking: boolean;
     has_session: boolean;
     has_membership: boolean;
@@ -208,6 +209,15 @@ const activeSport = computed(
 );
 const isClassSport = computed(() => Boolean(activeSport.value?.has_session));
 const isWalkIn = computed(() => activeService.value === 'walk_in');
+const unitTypeLabels: Record<string, { singular: string; plural: string }> = {
+    court: { singular: 'lapangan', plural: 'lapangan' },
+    table: { singular: 'meja', plural: 'meja' },
+    room: { singular: 'ruangan', plural: 'ruangan' },
+    area: { singular: 'area', plural: 'area' },
+    rink: { singular: 'arena', plural: 'arena' },
+    bike: { singular: 'sepeda spinning', plural: 'sepeda spinning' },
+};
+const unitLabel = computed(() => unitTypeLabels[activeSport.value?.unit_type ?? ''] ?? { singular: 'unit', plural: 'unit' });
 const isTrainerPurchase = computed(() => activeService.value === 'membership' && !selected.value && !!trainerPackageId.value);
 const visibleTrainerPackages = computed(() => props.trainerPackages.filter((item) => item.sport_id === sportId.value));
 const visibleTrainers = computed(() => props.trainers.filter((item) => item.sport_ids.includes(sportId.value ?? -1)));
@@ -827,7 +837,7 @@ function formatDate(value: Date) {
                                 </span>
                                 <span class="min-w-0">
                                     <span class="block text-sm font-semibold">{{ service.label }}</span>
-                                    <span class="block text-[11px] text-muted-foreground">{{ service.value === 'booking' ? 'Tipe unit' : service.value === 'session' ? 'Tiket atau kelas' : service.value === 'walk_in' ? 'Penggunaan langsung' : 'Paket member' }}</span>
+                                    <span class="block text-[11px] text-muted-foreground">{{ service.value === 'booking' ? 'Pilih ' + unitLabel.plural : service.value === 'session' ? 'Tiket atau kelas' : service.value === 'walk_in' ? 'Penggunaan langsung' : 'Paket member' }}</span>
                                 </span>
                                 <Check v-if="activeService === service.value" class="ml-auto size-4 shrink-0 text-primary" />
                             </button>
@@ -952,7 +962,7 @@ function formatDate(value: Date) {
                             </div>
                         </div>
                         <div v-if="walkInQuote.requires_unit" class="space-y-2">
-                            <Label>Pilih tipe unit</Label>
+                            <Label>Pilih {{ unitLabel.singular }}</Label>
                             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                                 <div v-for="unit in walkInQuote.units" :key="unit.id" class="rounded-lg border p-3 text-sm transition-all"
                                     :class="[
@@ -994,7 +1004,7 @@ function formatDate(value: Date) {
                                 <span>{{ formatIDR(line.amount) }}</span>
                             </div>
                             <div v-if="walkInQuote.units.find((unit) => unit.id === unitId)?.price_adjustment" class="flex justify-between gap-3">
-                                <span class="text-muted-foreground">Penyesuaian tipe unit</span>
+                                <span class="text-muted-foreground">Penyesuaian {{ unitLabel.singular }}</span>
                                 <span>{{ formatIDR(walkInQuote.units.find((unit) => unit.id === unitId)?.price_adjustment ?? 0) }}</span>
                             </div>
                             <div class="flex justify-between border-t pt-2 font-semibold">
@@ -1081,7 +1091,7 @@ function formatDate(value: Date) {
                 >
                     <div class="flex items-center gap-2">
                         <Clock class="size-4 text-primary" />
-                        <h2 class="font-semibold">{{ isBooking ? 'Jadwal booking' : 'Jadwal & tipe unit' }}</h2>
+                        <h2 class="font-semibold">{{ isBooking ? 'Jadwal booking' : `Jadwal & ${unitLabel.plural}` }}</h2>
                     </div>
 
                     <div class="grid gap-2">
@@ -1140,7 +1150,7 @@ function formatDate(value: Date) {
                                         <span
                                             class="block text-xs"
                                             :class="!item.units.some((unit) => unit.is_available !== false) ? 'text-slate-400' : 'text-muted-foreground'"
-                                        >{{ item.units.filter((unit) => unit.is_available !== false).length }} tipe unit tersedia</span>
+                                        >{{ item.units.filter((unit) => unit.is_available !== false).length }} {{ unitLabel.plural }} tersedia</span>
                                     </span>
                                 </label>
                             </div>
