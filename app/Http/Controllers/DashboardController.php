@@ -266,6 +266,7 @@ class DashboardController extends Controller
             ->map(fn (UserMembership $membership) => [
                 'id' => $membership->id,
                 'user_id' => $membership->user_id,
+                'sport_id' => $membership->package?->sport?->id,
                 'member_name' => $membership->user?->name ?? 'Member',
                 'image_profile_url' => $membership->user?->image_profile ? '/storage/'.ltrim($membership->user->image_profile, '/') : null,
                 'sport' => $membership->package?->sport?->name ?? '—',
@@ -273,7 +274,7 @@ class DashboardController extends Controller
                 'device' => $membership->lastDevice?->name ?? 'Perangkat tidak tercatat',
                 'scanned_at' => $membership->last_scanned_at?->format('H:i:s'),
             ])
-            ->unique('user_id')
+            ->unique(fn (array $item) => $item['user_id'].'-'.($item['sport_id'] ?? 'none'))
             ->values();
 
         $recentTransactions = Transaction::with('user:id,name')
