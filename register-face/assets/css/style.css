@@ -28,3 +28,19 @@ button.side-link{font:inherit;text-align:left;width:100%;border:0;cursor:pointer
 .settings-actions .button:hover:not(:disabled){background:#176b4c}
 .settings-form .message{grid-column:1/-1;margin-top:-8px}
 @media(max-width:600px){.settings-panel{padding:21px 18px}.settings-form{grid-template-columns:1fr;gap:15px}.settings-actions{grid-column:auto;align-items:stretch;flex-direction:column}.settings-actions .button{width:100%}.settings-form .message{grid-column:auto}}
+
+
+/* Member status groups and live refresh */
+.member-groups{display:flex;flex-direction:column;gap:19px;margin-top:15px;max-height:510px;overflow:auto;padding-right:3px}
+.member-group{min-width:0}
+.member-group-heading{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;padding-bottom:8px;border-bottom:1px solid #edf0f4}
+.member-group-heading strong{font:700 12px Manrope,sans-serif;color:#344154}
+.member-group-heading span{font-size:10px;font-weight:700;color:#8792a2;background:#f1f3f6;border-radius:20px;padding:4px 8px}
+.member-group-items{display:flex;flex-direction:column;gap:5px}
+.member-status{flex-shrink:0;font-size:9px;font-weight:700;padding:5px 8px;border-radius:20px}
+.status-active{background:#e8f7ef;color:#21835e}
+.status-inactive{background:#f1f2f4;color:#7c8795}
+.group-empty{padding:12px 10px;color:#a0a9b5;font-size:11px}
+.member-refresh{margin:5px 0 0;color:#9aa4b1;font-size:10px;font-weight:400;letter-spacing:0}
+.member-item[hidden],.member-group[hidden]{display:none!important}
+@media(max-width:780px){.member-groups{max-height:320px}}
