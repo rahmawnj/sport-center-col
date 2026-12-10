@@ -49,6 +49,17 @@ const search = ref(props.filters.search ?? '');
 const status = ref(props.filters.status ?? 'all');
 const from = ref(props.filters.from ?? '');
 const to = ref(props.filters.to ?? '');
+
+const exportUrl = computed(() => {
+    const params = new URLSearchParams({
+        search: search.value || '',
+        status: status.value === 'all' ? '' : status.value,
+        from: from.value || '',
+        to: to.value || '',
+    });
+
+    return '/transactions/export?' + params.toString();
+});
 const rangeOpen = ref(false);
 const datePresets = [
     { value: 'today', label: 'Hari ini' },
@@ -269,7 +280,7 @@ function formatDateTime(value: string | null) {
         >
             <div class="flex flex-wrap gap-2">
                 <Button variant="outline" as-child>
-                    <a :href="`/transactions/export?${new URLSearchParams({ search: search || '', status: status === 'all' ? '' : status, from: from || '', to: to || '' }).toString()}">
+                    <a :href="exportUrl">
                         <Download class="mr-2 size-4" />
                         Export Excel
                     </a>
