@@ -143,14 +143,13 @@ const durationLabel = (days: number) => {
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
                                         <p class="font-extrabold">{{ trainerPackage.name }}</p>
-                                        <p class="mt-1 text-xs text-slate-500">{{ trainerPackage.total_sessions }} sesi · {{ durationLabel(trainerPackage.duration_days) }}</p>
+                                        <p class="mt-2 text-base font-semibold text-slate-600">{{ trainerPackage.total_sessions }} sesi · {{ durationLabel(trainerPackage.duration_days) }}</p>
                                     </div>
                                     <span class="flex size-5 shrink-0 items-center justify-center text-[10px]" :class="selectedTrainerPackageId === trainerPackage.id ? 'text-[#6f9e00]' : 'text-transparent'">
                                         <i class="fa-solid fa-check"></i>
                                     </span>
                                 </div>
                                 <p class="mt-4 text-lg font-black text-[#426400]">{{ formatCurrency(trainerPackage.price) }}</p>
-                                <p v-if="trainerPackage.description" class="mt-2 text-xs leading-5 text-slate-500">{{ trainerPackage.description }}</p>
                             </button>
                         </div>
                         <div v-else class="mt-5 rounded-xl bg-slate-50 px-4 py-5 text-sm text-slate-500">
