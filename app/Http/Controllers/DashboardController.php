@@ -252,7 +252,7 @@ class DashboardController extends Controller
 
         $todayMembershipScans = UserMembership::query()
             ->with([
-                'user:id,name',
+                'user:id,name,image_profile',
                 'package.sport:id,name,icon',
                 'lastDevice:id,name',
             ])
@@ -267,6 +267,7 @@ class DashboardController extends Controller
                 'id' => $membership->id,
                 'user_id' => $membership->user_id,
                 'member_name' => $membership->user?->name ?? 'Member',
+                'image_profile_url' => $membership->user?->image_profile ? '/storage/'.ltrim($membership->user->image_profile, '/') : null,
                 'sport' => $membership->package?->sport?->name ?? '—',
                 'sport_icon' => $membership->package?->sport?->icon,
                 'device' => $membership->lastDevice?->name ?? 'Perangkat tidak tercatat',
