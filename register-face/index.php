@@ -131,7 +131,7 @@ if ($response === false) {
     <main class="main-content">
       <header class="topbar">
         <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1><?= $isSettingsPage ? 'Pengaturan FaceRec' : 'Register Face' ?></h1><p class="page-subtitle"><?= $isSettingsPage ? 'Kelola koneksi perangkat untuk pendaftaran wajah member.' : 'Daftarkan wajah member ke perangkat FaceRec.' ?></p></div>
-        <div class="topbar-actions"><div class="local-badge"><span class="status-dot"></span> FACEREC DEVICE</div><?php if ($isSettingsPage): ?><a class="logout-link" href="?logout=1">Keluar</a><?php endif; ?></div>
+        <div class="topbar-actions"><?php if ($isSettingsPage): ?><a class="logout-link" href="?logout=1">Keluar</a><?php else: ?><button type="button" class="button button-secondary" id="cameraButton">Aktifkan Kamera</button><?php endif; ?></div>
       </header>
 
       <section class="settings-panel panel" id="settingsPanel" <?= $isSettingsPage ? '' : 'hidden' ?>>
@@ -209,7 +209,6 @@ if ($response === false) {
         <div class="panel capture-panel">
           <div class="panel-heading"><div><div class="eyebrow">PHOTO CAPTURE</div><h2>Ambil Foto Wajah</h2></div><span class="camera-tag">● Camera</span></div>
           <div class="selected-member" id="selectedMember"><div class="selected-avatar">?</div><div><small>MEMBER DIPILIH</small><strong id="selectedName">Pilih member di sebelah kiri</strong></div></div>
-          <div class="camera-start-row"><button type="button" class="button button-secondary" id="cameraButton">Aktifkan Kamera</button></div>
           <div class="camera-stage" id="cameraStage">
             <div class="camera-placeholder" id="cameraPlaceholder"><div class="camera-symbol">◎</div><strong>Kamera belum diaktifkan</strong><span>Pastikan kamera tersedia dan izinkan akses browser.</span></div>
             <video id="cameraVideo" autoplay playsinline muted hidden></video>
