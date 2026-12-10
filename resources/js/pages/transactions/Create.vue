@@ -285,6 +285,13 @@ const visibleClassSchedules = computed(() => {
         && item.day === dateDay
     );
 });
+function isClassSchedulePast(item: CashierClassSchedule) {
+    if (classDate.value !== today) return false;
+
+    const [hours, minutes] = item.end_time.split(':').map(Number);
+    return hours * 60 + minutes <= clock.value.getHours() * 60 + clock.value.getMinutes();
+}
+
 const selectedClassSchedule = computed(() => props.classSchedules.find((item) => item.id === classScheduleId.value) ?? null);
 const classRemaining = computed(() => selectedClassSchedule.value
     ? Math.max(0, selectedClassSchedule.value.capacity - (selectedClassSchedule.value.registered_by_date?.[classDate.value] ?? 0))
@@ -337,7 +344,7 @@ const isClassRegistration = computed(() => activeService.value === 'session' && 
 const canSubmit = computed(() => {
     if (isWalkIn.value) return !!walkInQuote.value && (!walkInQuote.value.requires_unit || !!unitId.value) && !loadingWalkInQuote.value;
     if (isBooking.value) return !!date.value && selectedSlots.value.length > 0 && !!unitId.value;
-    if (isClassRegistration.value) return !!classScheduleId.value && !!classDate.value && classRemaining.value >= 1;
+    if (isClassRegistration.value) return !!classScheduleId.value && !!classDate.value && classRemaining.value >= 1 && !!selectedClassSchedule.value && !isClassSchedulePast(selectedClassSchedule.value);
     if (isTrainerPurchase.value) return !!trainerPackageId.value && !!trainerId.value && !!memberId.value;
     if (!selected.value) return false;
 
@@ -1046,7 +1053,7 @@ function formatDate(value: Date) {
                     </div>
                     <div v-if="classDate && selectedClassId" class="grid gap-2 sm:grid-cols-2">
                         <button v-for="item in visibleClassSchedules" :key="item.id" type="button"
-                            :disabled="item.capacity - (item.registered_by_date?.[classDate] ?? 0) <= 0"
+                            :disabled="isClassSchedulePast(item) || item.capacity - (item.registered_by_date?.[classDate] ?? 0) <= 0"
                             class="rounded-xl border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:border-dashed disabled:bg-muted/50 disabled:opacity-60"
                             :class="[
                                 classScheduleId === item.id ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'hover:border-primary',
@@ -1054,7 +1061,8 @@ function formatDate(value: Date) {
                             @click="classScheduleId = item.id">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="font-semibold">{{ item.start_time }}–{{ item.end_time }}</div>
-                                <span v-if="item.capacity - (item.registered_by_date?.[classDate] ?? 0) <= 0" class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">Penuh</span>
+                                <span v-if="isClassSchedulePast(item)" class="rounded-full bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-600">Berakhir</span>
+                                <span v-else-if="item.capacity - (item.registered_by_date?.[classDate] ?? 0) <= 0" class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">Penuh</span>
                             </div>
                             <div class="text-xs text-muted-foreground">{{ item.trainer || 'Tanpa trainer' }}</div>
                             <div class="mt-1 text-sm font-semibold">{{ formatIDR(item.price) }}</div>
