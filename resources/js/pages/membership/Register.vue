@@ -84,7 +84,7 @@ const confirmSubmit = () => {
                         Silakan datang ke kasir untuk melakukan pengambilan foto wajah. Foto ini akan digunakan untuk verifikasi identitas saat kamu masuk dan menggunakan fasilitas {{ appName }}.
                     </p>
                     <p class="mt-3 rounded-2xl bg-[#f6f8f2] px-4 py-3 text-center text-xs leading-5 text-slate-500">
-                        Pastikan kamu sudah melakukan pengambilan foto di kasir sebelum mulai menggunakan fasilitas.
+                        Setelah pembayaran berhasil, silakan melapor kepada admin atau petugas kasir untuk melakukan pendaftaran wajah. Pendaftaran ini diperlukan agar kamu dapat menggunakan fasilitas.
                     </p>
                     <button type="button" @click="confirmSubmit" class="mt-6 w-full rounded-full bg-[#a4da01] px-6 py-3.5 font-black text-[#001428] transition hover:bg-[#b8ec24]">
                         Saya mengerti, lanjutkan
