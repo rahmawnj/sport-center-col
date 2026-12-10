@@ -10,14 +10,14 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsurePublicPurchaseAllowed
 {
     /**
-     * Prevent staff accounts from using customer-facing purchase flows.
-     * Staff can still create and manage transactions from the admin area.
+     * Trainer accounts cannot use customer-facing purchase flows.
+     * Admin and Superadmin may also create purchases through the cashier flow.
      */
     public function handle(Request $request, Closure $next): Response
     {
         $role = $request->user()?->role?->name;
 
-        if (in_array($role, ['Superadmin', 'Admin', 'Trainer'], true)) {
+        if ($role === 'Trainer') {
             Log::warning('Public purchase blocked by EnsurePublicPurchaseAllowed middleware.', [
                 'user_id' => $request->user()?->id,
                 'user_email' => $request->user()?->email,
@@ -30,12 +30,12 @@ class EnsurePublicPurchaseAllowed
                 'unit_id' => $request->input('unit_id'),
                 'duration_minutes' => $request->input('duration_minutes'),
                 'scheduled_start_time' => $request->input('scheduled_start_time'),
-                'reason' => 'Staff accounts are not allowed to use customer-facing purchase routes.',
+                'reason' => 'Trainer accounts are not allowed to use customer-facing purchase routes.',
             ]);
 
             return redirect()
                 ->route('home')
-                ->with('error', 'Akun admin dan trainer tidak dapat melakukan pembelian melalui halaman pelanggan.');
+                ->with('error', 'Akun trainer tidak dapat melakukan pembelian melalui halaman pelanggan.');
         }
 
         return $next($request);
