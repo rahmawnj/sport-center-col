@@ -49,16 +49,17 @@ if (empty($_SESSION['face_register_authorized'])) {
     if (empty($_SESSION['pin_csrf'])) {
         $_SESSION['pin_csrf'] = bin2hex(random_bytes(32));
     }
-    ?><!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Akses Register Face</title><link rel="stylesheet" href="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css?v=20261210-7"></head><body class="pin-page"><main class="pin-card"><div class="brand-mark">SC</div><div class="eyebrow">SPORT CENTER / SECURITY</div><h1>Register Face</h1><p>Masukkan PIN untuk membuka halaman pendaftaran wajah.</p><?php if ($loginError): ?><div class="pin-error"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?><form method="post"><input type="hidden" name="action" value="unlock"><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['pin_csrf'], ENT_QUOTES, 'UTF-8') ?>"><label for="pin">PIN Akses</label><input id="pin" name="pin" type="password" autocomplete="current-password" placeholder="Masukkan PIN" required autofocus><button class="button button-primary" type="submit">Buka Halaman</button></form></main></body></html><?php
+    ?><!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sport Center</title><link rel="stylesheet" href="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css?v=20261210-8"></head><body class="pin-page"><main class="pin-card"><div class="brand-mark">SC</div><div class="eyebrow">SPORT CENTER / SECURITY</div><h1>Sport Center</h1><p>Masukkan PIN untuk membuka halaman pendaftaran wajah.</p><?php if ($loginError): ?><div class="pin-error"><?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?><form method="post"><input type="hidden" name="action" value="unlock"><input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['pin_csrf'], ENT_QUOTES, 'UTF-8') ?>"><label for="pin">PIN Akses</label><input id="pin" name="pin" type="password" autocomplete="current-password" placeholder="Masukkan PIN" required autofocus><button class="button button-primary" type="submit">Buka Halaman</button></form></main></body></html><?php
     exit;
 }
 
 }
 
 
-$faceSettingsEnv = $isSettingsPage && is_file(__DIR__ . '/.env')
+$faceSettingsEnv = is_file(__DIR__ . '/.env')
     ? (parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW) ?: [])
     : [];
+$serverUrl = rtrim((string) ($faceSettingsEnv['SERVER_URL'] ?? 'https://7zone.id'), '/');
 $settingsCsrf = '';
 if ($isSettingsPage) {
     if (empty($_SESSION['settings_csrf'])) {
@@ -67,13 +68,14 @@ if ($isSettingsPage) {
     $settingsCsrf = (string) $_SESSION['settings_csrf'];
 }
 $faceSettings = [
+    'server_url' => $serverUrl,
     'ip' => (string) ($faceSettingsEnv['FACEREC_IP'] ?? '192.168.18.165'),
     'device_id' => (string) ($faceSettingsEnv['FACEREC_DEVICE_ID'] ?? '1310023'),
     'username' => (string) ($faceSettingsEnv['FACEREC_USERNAME'] ?? ''),
     'password' => (string) ($faceSettingsEnv['FACEREC_PASSWORD'] ?? ''),
 ];
 
-$apiUrl = getenv('MEMBERS_API_URL') ?: 'http://127.0.0.1:8000/api/members';
+$apiUrl = getenv('MEMBERS_API_URL') ?: $serverUrl . '/api/members';
 if (isset($_GET['members'])) {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -118,11 +120,11 @@ if ($response === false) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Register Face — Sport Center</title>
+  <title>Sport Center</title>
   <?php if ($isSettingsPage): ?>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <?php endif; ?>
-  <link rel="stylesheet" href="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css?v=20261210-7">
+  <link rel="stylesheet" href="<?= htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8') ?>assets/css/style.css?v=20261210-8">
 </head>
 <body>
   <div class="app-shell">
@@ -144,6 +146,11 @@ if ($response === false) {
         </div>
         <form id="faceRecSettingsForm" class="settings-form"><input type="hidden" id="settingsCsrf" value="<?= htmlspecialchars($settingsCsrf, ENT_QUOTES, 'UTF-8') ?>">
           <div class="row g-3">
+            <div class="col-12">
+              <label for="serverUrl" class="form-label">URL Server</label>
+              <input id="serverUrl" name="serverUrl" type="url" class="form-control form-control-lg" value="<?= htmlspecialchars($faceSettings['server_url'], ENT_QUOTES, 'UTF-8') ?>" placeholder="https://7zone.id" autocomplete="url" required>
+              <div class="form-text">Alamat server Laravel untuk mengambil data member dan menyimpan foto wajah.</div>
+            </div>
             <div class="col-12">
               <label for="faceRecIp" class="form-label">IP perangkat</label>
               <input id="faceRecIp" name="faceRecIp" type="text" class="form-control form-control-lg" value="<?= htmlspecialchars(preg_replace('#^https?://#i', '', $faceSettings['ip']), ENT_QUOTES, 'UTF-8') ?>" placeholder="192.168.18.165:8080" autocomplete="off" spellcheck="false" required>
@@ -229,7 +236,7 @@ if ($response === false) {
   <nav class="floating-menu" aria-label="Navigasi Register Face">
     <div class="floating-menu-items">
       <a class="floating-menu-item <?= !$isSettingsPage ? 'active' : '' ?>" href="./">
-        <span class="floating-menu-tooltip">Register Face</span><span class="floating-menu-icon">◉</span>
+        <span class="floating-menu-tooltip">Sport Center</span><span class="floating-menu-icon">◉</span>
       </a>
       <a class="floating-menu-item <?= $isSettingsPage ? 'active' : '' ?>" href="settings">
         <span class="floating-menu-tooltip">Pengaturan FaceRec</span><span class="floating-menu-icon">⚙</span>
