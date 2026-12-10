@@ -139,18 +139,30 @@ class DashboardController extends Controller
             ->whereDate('session_date', $selectedDate)
             ->where('status', '!=', 'cancelled')
             ->get()
-            ->map(fn (SessionParticipant $participant) => [
-                'id' => $participant->id,
-                'class_name' => $participant->schedule?->sportClass?->name ?? 'Kelas',
-                'sport' => $participant->schedule?->sportClass?->sport?->name,
-                'trainer' => $participant->schedule?->trainer?->name,
-                'customer' => $participant->user?->name ?? $participant->guest_name ?? 'Peserta',
-                'start_time' => substr((string) $participant->schedule?->start_time, 0, 5),
-                'end_time' => substr((string) $participant->schedule?->end_time, 0, 5),
-                'status' => $participant->status,
-                'payment_status' => $participant->transaction?->payment_status,
-                'invoice_number' => $participant->transaction?->invoice_number,
-            ])
+            ->groupBy('class_schedule_id')
+            ->map(function ($participants) {
+                $participant = $participants->first();
+                $schedule = $participant->schedule;
+                $classNames = $participants
+                    ->map(fn (SessionParticipant $item) => $item->user?->name ?? $item->guest_name ?? 'Peserta')
+                    ->unique()
+                    ->values();
+
+                return [
+                    'id' => $participant->id,
+                    'class_name' => $schedule?->sportClass?->name ?? 'Kelas',
+                    'sport' => $schedule?->sportClass?->sport?->name,
+                    'trainer' => $schedule?->trainer?->name,
+                    'customer' => $classNames->implode(', '),
+                    'participant_count' => $participants->count(),
+                    'capacity' => (int) ($schedule?->capacity ?? $schedule?->sportClass?->default_capacity ?? 0),
+                    'start_time' => substr((string) $schedule?->start_time, 0, 5),
+                    'end_time' => substr((string) $schedule?->end_time, 0, 5),
+                    'status' => $participant->status,
+                    'payment_status' => $participant->transaction?->payment_status,
+                    'invoice_number' => $participant->transaction?->invoice_number,
+                ];
+            })
             ->sortBy('start_time')
             ->values();
 
