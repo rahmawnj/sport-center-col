@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\FacilityUsageSession;
 use App\Models\Unit;
 use App\Models\Transaction;
+use App\Models\UserMembership;
 use App\Models\SessionParticipant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
