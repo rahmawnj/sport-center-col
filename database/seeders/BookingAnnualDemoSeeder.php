@@ -50,7 +50,7 @@ class BookingAnnualDemoSeeder extends Seeder
 
         $from = Carbon::today()->subDays(364);
         $until = Carbon::today();
-        $days = $from->diffInDays($until) + 1;
+        $days = (int) $from->diffInDays($until) + 1;
         $basePerDay = intdiv(self::TOTAL_BOOKINGS, $days);
         $extraDays = self::TOTAL_BOOKINGS % $days;
         $created = 0;
