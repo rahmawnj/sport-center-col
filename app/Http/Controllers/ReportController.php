@@ -268,7 +268,7 @@ class ReportController extends Controller
                 'invoice_number' => $session->transaction?->invoice_number,
                 'customer_name' => $session->transaction?->user?->name ?? $session->transaction?->guest_name ?? 'Umum',
                 'sport_name' => $session->sport?->name ?? '—',
-                'unit_name' => $session->court?->name ?? 'Tanpa unit',
+                'unit_name' => $session->court?->name ?? 'Tanpa tipe unit',
                 'start_date' => $session->start_time?->toDateString(),
                 'start_time' => $session->start_time?->format('H:i'),
                 'end_time' => $session->end_time?->format('H:i'),
