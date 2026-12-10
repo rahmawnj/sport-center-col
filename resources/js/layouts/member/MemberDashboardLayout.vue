@@ -17,6 +17,7 @@ import { computed, ref } from 'vue';
 
 const page = usePage();
 const profileMenuOpen = ref(false);
+const sidebarProfileMenuOpen = ref(false);
 const user = computed(() => (page.props.auth as { user?: { name?: string; email?: string; image_profile_url?: string | null } } | undefined)?.user);
 const currentPath = computed(() => page.url.split('?')[0]);
 const isNavigationActive = (href: string) => currentPath.value === href || currentPath.value.startsWith(href + '/');
@@ -44,8 +45,15 @@ const navigation = [
                 </Link>
             </div>
 
-            <div class="border-b border-slate-100 px-5 py-5">
-                <div class="mt-3 flex items-center gap-3">
+            <div class="relative border-b border-slate-100 px-5 py-5">
+                <button
+                    type="button"
+                    class="mt-3 flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500"
+                    :aria-expanded="sidebarProfileMenuOpen"
+                    aria-haspopup="menu"
+                    aria-label="Buka menu profil"
+                    @click="sidebarProfileMenuOpen = !sidebarProfileMenuOpen"
+                >
                     <img v-if="user?.image_profile_url" :src="user.image_profile_url" :alt="'Foto ' + user.name" class="size-11 shrink-0 rounded-full border border-slate-200 object-cover" />
                     <div v-else class="grid size-11 shrink-0 place-items-center rounded-full bg-lime-100 font-bold text-lime-800">
                         {{ (user?.name || 'M').slice(0, 1).toUpperCase() }}
@@ -54,7 +62,27 @@ const navigation = [
                         <p class="truncate text-sm font-semibold">{{ user?.name || 'Member' }}</p>
                         <p class="truncate text-xs text-slate-500">{{ user?.email || 'Akun member' }}</p>
                     </div>
-                </div>
+                    <ChevronDown class="size-4 shrink-0 text-slate-400 transition" :class="sidebarProfileMenuOpen ? 'rotate-180' : ''" />
+                </button>
+
+                <template v-if="sidebarProfileMenuOpen">
+                    <button type="button" class="fixed inset-0 z-[60] cursor-default" aria-label="Tutup menu profil" @click="sidebarProfileMenuOpen = false" />
+                    <div class="absolute left-5 right-5 top-full z-[70] mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl shadow-slate-900/10" role="menu">
+                        <Link href="/member/profile" class="flex items-center gap-3 px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50" role="menuitem" @click="sidebarProfileMenuOpen = false">
+                            <CircleUserRound class="size-[18px] text-slate-500" />
+                            Profil Saya
+                        </Link>
+                        <Link href="/" class="flex items-center gap-3 px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50" role="menuitem" @click="sidebarProfileMenuOpen = false">
+                            <House class="size-[18px] text-slate-500" />
+                            Kembali ke Website
+                        </Link>
+                        <div class="my-1 border-t border-slate-100" />
+                        <Link href="/logout" method="post" as="button" class="flex w-full items-center gap-3 px-3 py-3 text-left text-sm font-semibold text-rose-600 transition hover:bg-rose-50" role="menuitem" @click="sidebarProfileMenuOpen = false">
+                            <LogOut class="size-[18px]" />
+                            Logout
+                        </Link>
+                    </div>
+                </template>
             </div>
 
             <nav class="flex-none space-y-1 px-4 py-5">
