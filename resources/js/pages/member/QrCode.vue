@@ -76,7 +76,7 @@ function downloadQr() {
                     <div v-if="active" id="member-access-qr" class="mx-auto flex aspect-square w-full max-w-[300px] items-center justify-center">
                         <QrcodeVue :value="qrValue" :size="300" level="H" render-as="svg" />
                     </div>
-                    <div v-else class="flex aspect-square w-full max-w-[300px] flex-col items-center justify-center gap-3 text-slate-500">
+                    <div v-else class="mx-auto flex aspect-square w-full max-w-[300px] flex-col items-center justify-center gap-3 text-center text-slate-500">
                         <ShieldCheck class="size-12 text-slate-300" /><p class="font-semibold">QR belum tersedia</p>
                         <p class="max-w-xs text-xs leading-5">QR Access hanya bisa digunakan ketika akun memiliki membership aktif.</p>
                     </div>
