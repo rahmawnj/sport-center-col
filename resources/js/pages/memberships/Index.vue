@@ -222,6 +222,7 @@ function formatDate(value: string | null) {
                 <table class="w-full text-sm">
                     <thead class="border-b bg-muted/40 text-left">
                         <tr>
+                            <th class="w-14 px-4 py-3 font-medium">No.</th>
                             <th class="px-4 py-3 font-medium">Member</th>
                             <th class="px-4 py-3 font-medium">Paket</th>
                             <th class="px-4 py-3 font-medium">Periode</th>
@@ -235,10 +236,13 @@ function formatDate(value: string | null) {
                     </thead>
                     <tbody class="divide-y">
                         <tr
-                            v-for="row in props.memberships.data"
+                            v-for="(row, index) in props.memberships.data"
                             :key="row.id"
                             class="hover:bg-muted/30"
                         >
+                            <td class="px-4 py-3 text-muted-foreground tabular-nums">
+                                {{ (props.memberships.current_page - 1) * 10 + index + 1 }}
+                            </td>
                             <td class="px-4 py-3 font-medium">
                                 {{ row.member_name || '—' }}
                             </td>
