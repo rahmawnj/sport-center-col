@@ -149,7 +149,7 @@ if ($response === false) {
               <input id="faceRecIp" name="faceRecIp" type="text" class="form-control form-control-lg" value="<?= htmlspecialchars(preg_replace('#^https?://#i', '', $faceSettings['ip']), ENT_QUOTES, 'UTF-8') ?>" placeholder="192.168.18.165:8080" autocomplete="off" spellcheck="false" required>
               <div class="form-text">Masukkan IP atau domain perangkat, opsional dengan port. Tanpa protokol.</div>
             </div>
-            <div class="col-md-6">
+            <div class="col-12">
               <label for="faceRecDeviceId" class="form-label">ID perangkat</label>
               <input id="faceRecDeviceId" name="faceRecDeviceId" type="number" class="form-control form-control-lg" min="1" value="<?= htmlspecialchars($faceSettings['device_id'], ENT_QUOTES, 'UTF-8') ?>" inputmode="numeric" required>
             </div>
