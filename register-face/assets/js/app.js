@@ -291,15 +291,40 @@
   });
 
   saveButton.addEventListener('click', async () => {
-    if (!capturedBlob || !selectedMember) return;
-    const confirmed = window.confirm('Daftarkan wajah ' + selectedMember + ' ke perangkat FaceRec? Foto tidak akan disimpan di server aplikasi.');
+    if (!capturedBlob || !selectedMemberId || !selectedMember) {
+      notify('Pilih member dan ambil foto terlebih dahulu.', 'error');
+      return;
+    }
+    const confirmed = window.confirm('Daftarkan wajah ' + selectedMember + ' ke FaceRec dan simpan fotonya ke server Sport Center?');
     if (!confirmed) return;
     saveButton.disabled = true;
-    saveButton.textContent = 'Mengirim ke FaceRec...';
+    let serverSaved = false;
     try {
+      saveButton.textContent = 'Menyimpan foto ke server...';
+      const formData = new FormData();
+      formData.append('member_id', String(selectedMemberId));
+      formData.append('photo', capturedBlob, 'face-' + selectedMemberId + '.jpg');
+      const serverResponse = await fetch('save-face-photo.php', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: formData
+      });
+      const serverResult = await serverResponse.json();
+      if (!serverResponse.ok || !serverResult.success) throw new Error(serverResult.message || 'Foto gagal disimpan ke server.');
+      serverSaved = true;
       lastSavedDataUrl = await blobToDataUrl(capturedBlob);
+      saveButton.textContent = 'Mengirim ke FaceRec...';
       await sendToFaceRec();
-    } finally {
+      notify('Berhasil. Foto tersimpan di server Sport Center dan wajah ' + selectedMember + ' terdaftar di FaceRec.', 'success');
+      capturedBlob = null;
+      preview.hidden = true;
+      retakeButton.disabled = true;
+      saveButton.disabled = true;
+      saveButton.textContent = 'Selesai';
+    } catch (error) {
+      notify(serverSaved
+        ? 'Foto sudah tersimpan di server, tetapi pendaftaran FaceRec gagal: ' + (error.message || 'Periksa koneksi perangkat.')
+        : (error.message || 'Proses pendaftaran gagal.'), 'error');
       saveButton.disabled = !capturedBlob;
       saveButton.textContent = 'Daftarkan';
     }
@@ -389,10 +414,9 @@
       }
       notify('Wajah ' + selectedMember + ' berhasil didaftarkan ke FaceRec. Respons perangkat: ' + (result.device_response || '(kosong)'), 'success');
     } catch (error) {
-      notify('Pendaftaran ke FaceRec gagal. ' + (error.message || 'Periksa koneksi perangkat.'), 'error');
+      throw new Error('Pendaftaran ke FaceRec gagal. ' + (error.message || 'Periksa koneksi perangkat.'));
     } finally {
       button.disabled = false;
-      button.textContent = 'Daftarkan';
     }
   }
 
