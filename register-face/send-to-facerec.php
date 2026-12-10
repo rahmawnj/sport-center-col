@@ -1,23 +1,8 @@
 <?php
 declare(strict_types=1);
-ini_set('session.gc_maxlifetime', '28800');
-$secureCookie = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-session_set_cookie_params([
-    'lifetime' => 28800,
-    'path' => '/',
-    'httponly' => true,
-    'secure' => $secureCookie,
-    'samesite' => 'Lax',
-]);
-session_start();
-if (empty($_SESSION['face_register_authorized'])) {
-    http_response_code(401);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['success' => false, 'message' => 'Akses Register Face terkunci.']);
-    exit;
-}
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
 
 function respond(int $status, array $data): never
 {
@@ -30,36 +15,32 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
     respond(405, ['success' => false, 'message' => 'Metode tidak diizinkan.']);
 }
-
 if (!function_exists('curl_init')) {
     respond(500, ['success' => false, 'message' => 'Ekstensi PHP cURL belum aktif. Aktifkan extension=curl.']);
 }
 
+$faceEnvPath = __DIR__ . '/.env';
+$faceEnv = is_file($faceEnvPath) ? (parse_ini_file($faceEnvPath, false, INI_SCANNER_RAW) ?: []) : [];
+$deviceHost = trim((string) ($faceEnv['FACEREC_IP'] ?? ''));
+$deviceUrl = rtrim($deviceHost, '/');
+if ($deviceUrl !== '' && !preg_match('#^https?://#i', $deviceUrl)) {
+    $deviceUrl = 'http://' . $deviceUrl;
+}
+$username = (string) ($faceEnv['FACEREC_USERNAME'] ?? '');
+$password = (string) ($faceEnv['FACEREC_PASSWORD'] ?? '');
+$deviceId = filter_var($faceEnv['FACEREC_DEVICE_ID'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($deviceUrl === '' || $username === '' || $password === '' || $deviceId === false) {
+    respond(503, ['success' => false, 'message' => 'Konfigurasi FACEREC_IP, FACEREC_DEVICE_ID, FACEREC_USERNAME, dan FACEREC_PASSWORD belum lengkap di register-face/.env.']);
+}
+
 $input = json_decode((string) file_get_contents('php://input'), true);
-if (!is_array($input)) {
-    respond(400, ['success' => false, 'message' => 'Body request harus berupa JSON.']);
+$payload = is_array($input) ? ($input['payload'] ?? null) : null;
+if (!is_array($payload)) {
+    respond(400, ['success' => false, 'message' => 'Payload pendaftaran tidak valid.']);
 }
-
-$deviceUrl = rtrim(trim((string) ($input['device_url'] ?? '')), '/');
-$username = (string) ($input['username'] ?? '');
-$password = (string) ($input['password'] ?? '');
-$payload = $input['payload'] ?? null;
-
-if ($deviceUrl === '' || $username === '' || $password === '' || !is_array($payload)) {
-    respond(422, ['success' => false, 'message' => 'IP perangkat, username, password, dan payload wajib diisi.']);
-}
-
-$parsed = parse_url($deviceUrl);
-if (!is_array($parsed) || !in_array(strtolower((string) ($parsed['scheme'] ?? '')), ['http', 'https'], true)
-    || empty($parsed['host']) || isset($parsed['user']) || isset($parsed['pass'])
-    || isset($parsed['query']) || isset($parsed['fragment'])) {
-    respond(422, ['success' => false, 'message' => 'URL perangkat tidak valid. Gunakan alamat IP/host HTTP(S) tanpa kredensial.']);
-}
-
 if (($payload['operator'] ?? null) !== 'AddPersons'
-    || !isset($payload['DeviceID'], $payload['Total'], $payload['Personinfo_0'])
-    || (int) $payload['Total'] !== 1
-    || !is_array($payload['Personinfo_0'])
+    || (int) ($payload['Total'] ?? 0) !== 1
+    || !is_array($payload['Personinfo_0'] ?? null)
     || empty($payload['Personinfo_0']['Name'])
     || empty($payload['Personinfo_0']['picinfo'])) {
     respond(422, ['success' => false, 'message' => 'Format payload AddPersons tidak lengkap.']);
@@ -75,7 +56,7 @@ if ($photoBytes === false || strlen($photoBytes) > 10 * 1024 * 1024 || @getimage
     respond(422, ['success' => false, 'message' => 'Data foto JPEG tidak valid atau melebihi 10 MB.']);
 }
 
-$payload['Personinfo_0']['picinfo'] = $photoData;
+$payload['DeviceID'] = (int) $deviceId;
 $jsonBody = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 if ($jsonBody === false) {
     respond(422, ['success' => false, 'message' => 'Payload gagal dikonversi ke JSON.']);
@@ -96,7 +77,6 @@ curl_setopt_array($ch, [
     ],
     CURLOPT_POSTFIELDS => $jsonBody,
 ]);
-
 $responseBody = curl_exec($ch);
 $curlError = curl_error($ch);
 $httpStatus = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -105,7 +85,6 @@ curl_close($ch);
 if ($responseBody === false) {
     respond(502, ['success' => false, 'message' => 'Tidak bisa terhubung ke perangkat FaceRec: ' . $curlError]);
 }
-
 if ($httpStatus < 200 || $httpStatus >= 300) {
     respond(502, [
         'success' => false,
@@ -114,7 +93,6 @@ if ($httpStatus < 200 || $httpStatus >= 300) {
         'device_http_status' => $httpStatus,
     ]);
 }
-
 respond(200, [
     'success' => true,
     'message' => 'Request AddPersons berhasil diteruskan ke perangkat.',
