@@ -8,3 +8,23 @@
 /* FaceRec settings and navigation */
 button.side-link{font:inherit;text-align:left;width:100%;border:0;cursor:pointer;background:transparent}.side-link{margin-bottom:5px}.side-link:not(.active):hover{background:#22324e;color:#fff}.settings-panel{margin-bottom:22px}.settings-description{color:var(--muted);font-size:12px;line-height:1.7;margin:-5px 0 22px}.settings-form{display:flex;flex-direction:column;gap:10px}.settings-form label{font-size:12px;font-weight:700}.settings-input-row{display:flex;gap:10px;max-width:760px}.settings-input-row input{flex:1;min-width:0;border:1px solid #dfe6ef;border-radius:9px;padding:12px 13px;font:inherit;color:var(--ink);outline:none}.settings-input-row input:focus{border-color:#8093f2;box-shadow:0 0 0 3px #3459d914}.settings-form small{color:#8995a6;font-size:11px}.settings-form code{color:#5367c8}.save-row #sendFaceRecButton{white-space:nowrap} [hidden]{display:none!important}
 @media(max-width:550px){.settings-input-row{flex-direction:column}.settings-input-row .button{width:100%}}
+
+
+/* Cleaner FaceRec settings form */
+.settings-panel{max-width:920px;padding:28px 30px}
+.settings-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-bottom:22px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.settings-heading h2{font:800 22px Manrope,sans-serif;letter-spacing:-.7px;margin:7px 0 6px}
+.settings-heading p{margin:0;color:var(--muted);font-size:12px}
+.settings-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#eef8f3;color:#21835e;font-size:21px;flex-shrink:0}
+.settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 18px}
+.settings-field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.settings-field label{font-size:12px;font-weight:700;color:#344154}
+.settings-field input{width:100%;height:45px;border:1px solid #dfe5ec;border-radius:9px;padding:0 13px;background:#fbfcfd;color:var(--ink);font:500 13px 'DM Sans',sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+.settings-field input::placeholder{color:#a3adba;font-weight:400}
+.settings-field input:focus{border-color:#48a982;background:#fff;box-shadow:0 0 0 3px #1b9a7017}
+.settings-actions{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:19px;margin-top:2px;border-top:1px solid var(--line)}
+.settings-actions span{font-size:11px;color:#8995a4}
+.settings-actions .button{min-width:175px;padding:13px 18px;background:#21835e;box-shadow:0 4px 10px #21835e20}
+.settings-actions .button:hover:not(:disabled){background:#176b4c}
+.settings-form .message{grid-column:1/-1;margin-top:-8px}
+@media(max-width:600px){.settings-panel{padding:21px 18px}.settings-form{grid-template-columns:1fr;gap:15px}.settings-actions{grid-column:auto;align-items:stretch;flex-direction:column}.settings-actions .button{width:100%}.settings-form .message{grid-column:auto}}
