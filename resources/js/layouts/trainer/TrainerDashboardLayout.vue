@@ -59,7 +59,7 @@ const navigation = [
         <div v-if="sidebarOpen" class="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" @click="sidebarOpen = false" />
 
         <aside
-            class="member-sidebar fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col overflow-y-auto overscroll-contain border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0"
+            class="member-sidebar fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col overflow-hidden border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
         >
             <div class="flex h-[76px] items-center justify-between border-b border-slate-100 px-6">
@@ -72,39 +72,45 @@ const navigation = [
                 </button>
             </div>
 
-            <div class="border-b border-slate-100 px-5 py-5">
-                <p class="text-[11px] font-bold uppercase tracking-[.16em] text-slate-400">Trainer area</p>
+            <div class="relative shrink-0 border-b border-slate-100 py-3">
                 <button
                     type="button"
-                    class="mt-3 flex w-full items-center gap-3 text-left"
+                    class="flex w-full items-center gap-3 px-5 py-2 text-left transition hover:bg-transparent focus-visible:outline-none"
                     :aria-expanded="sidebarProfileOpen"
-                    aria-controls="trainer-sidebar-profile-menu"
+                    aria-label="Buka menu profil"
                     @click="sidebarProfileOpen = !sidebarProfileOpen"
                 >
-                    <div class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-lime-100 font-bold text-lime-800">
-                        <img v-if="user?.image_profile_url" :src="user.image_profile_url" :alt="user?.name || 'Foto trainer'" class="size-full object-cover" />
-                        <span v-else>{{ (user?.name || 'M').slice(0, 1).toUpperCase() }}</span>
+                    <img v-if="user?.image_profile_url" :src="user.image_profile_url" :alt="'Foto ' + user.name" class="size-11 shrink-0 rounded-full object-cover" />
+                    <div v-else class="grid size-11 shrink-0 place-items-center rounded-full bg-lime-100 font-bold text-lime-800">
+                        {{ (user?.name || 'T').slice(0, 1).toUpperCase() }}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-semibold">{{ user?.name || 'Trainer' }}</p>
-                        <p class="truncate text-xs text-slate-500">{{ user?.email || 'Akun trainer' }}</p>
+                        <p class="truncate text-sm font-semibold leading-tight">{{ user?.name || 'Trainer' }}</p>
+                        <p class="truncate text-xs leading-tight text-slate-500">{{ user?.email || 'Akun trainer' }}</p>
                     </div>
-                    <ChevronDown class="size-4 shrink-0 text-slate-400 transition-transform" :class="sidebarProfileOpen ? 'rotate-180' : ''" />
+                    <ChevronDown class="size-4 shrink-0 text-slate-400 transition" :class="sidebarProfileOpen ? 'rotate-180' : ''" />
                 </button>
-                <div v-if="sidebarProfileOpen" id="trainer-sidebar-profile-menu" class="mt-3">
-                    <Link
-                        href="/trainer/profile"
-                        class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:text-slate-950"
-                        :class="currentPath === '/trainer/profile' ? 'text-[#719900]' : ''"
-                        @click="sidebarOpen = false"
-                    >
-                        <CircleUserRound class="size-[18px]" />
-                        Profil Trainer
-                    </Link>
-                </div>
+
+                <Transition
+                    enter-active-class="transition-[grid-template-rows,opacity] duration-300 ease-in-out"
+                    enter-from-class="grid-rows-[0fr] opacity-0"
+                    enter-to-class="grid-rows-[1fr] opacity-100"
+                    leave-active-class="transition-[grid-template-rows,opacity] duration-250 ease-in-out"
+                    leave-from-class="grid-rows-[1fr] opacity-100"
+                    leave-to-class="grid-rows-[0fr] opacity-0"
+                >
+                    <div v-if="sidebarProfileOpen" id="trainer-sidebar-profile-menu" class="mt-2 grid overflow-hidden" aria-label="Menu profil">
+                        <div class="min-h-0 space-y-1 overflow-hidden">
+                            <Link href="/trainer/profile" class="flex w-full items-center gap-3 px-8 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950" @click="sidebarProfileOpen = false; sidebarOpen = false">
+                                <CircleUserRound class="size-[18px]" />
+                                Profil Trainer
+                            </Link>
+                        </div>
+                    </div>
+                </Transition>
             </div>
 
-            <nav class="flex-none space-y-1 px-4 py-5">
+            <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-4 py-5">
                 <p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Menu Trainer</p>
                 <Link
                     v-for="item in navigation"
