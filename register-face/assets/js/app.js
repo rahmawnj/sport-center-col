@@ -358,22 +358,11 @@
   }
 
   async function sendToFaceRec() {
-    const button = saveButton;
     if (!selectedMember || !lastSavedDataUrl) {
       throw new Error('Ambil foto terlebih dahulu.');
     }
-    const baseUrl = normalizeDeviceUrl(localStorage.getItem(FACE_REC_IP_KEY) || '192.168.18.165');
-    const username = String(sessionStorage.getItem('sportCenter.faceRecUsername') || '').trim();
-    const password = String(sessionStorage.getItem('sportCenter.faceRecPassword') || '');
-    const deviceId = Number(localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || 1310023);
-    if (!baseUrl) {
-      throw new Error('Atur IP FaceRec terlebih dahulu di menu Setting FaceRec.');
-    }
-    if (!username || !password) {
-      throw new Error('Isi username dan password Basic Auth perangkat di menu Setting FaceRec.');
-    }
-    button.disabled = true;
-    button.textContent = 'Mengirim...';
+    saveButton.disabled = true;
+    saveButton.textContent = 'Mengirim...';
     const now = new Date();
     const dateTime = value => value.toISOString().slice(0, 19);
     const validBegin = dateTime(now);
@@ -405,7 +394,6 @@
     };
     const payload = {
       operator: 'AddPersons',
-      DeviceID: deviceId,
       Total: 1,
       Personinfo_0: person
     };
@@ -413,12 +401,7 @@
       const response = await fetch('send-to-facerec.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          device_url: baseUrl,
-          username,
-          password,
-          payload
-        })
+        body: JSON.stringify({ payload })
       });
       const result = await response.json();
       if (!response.ok || !result.success) {
@@ -427,8 +410,6 @@
       notify('Wajah ' + selectedMember + ' berhasil didaftarkan ke FaceRec. Respons perangkat: ' + (result.device_response || '(kosong)'), 'success');
     } catch (error) {
       throw new Error('Pendaftaran ke FaceRec gagal. ' + (error.message || 'Periksa koneksi perangkat.'));
-    } finally {
-      button.disabled = false;
     }
   }
 
