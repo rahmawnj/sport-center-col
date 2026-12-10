@@ -185,13 +185,22 @@ class TransactionController extends Controller
 
     public function create(): Response
     {
+        $todayDay = strtolower(now()->englishDayOfWeek);
+
         $sports = Sport::query()
             ->where('status', 'active')
-            ->with(['packages' => fn ($query) => $query
-                ->orderBy('name')
-                ->with([
-                    'pricingRules' => fn ($rules) => $rules->orderByDesc('priority'),
-                ])])
+            ->with([
+                'packages' => fn ($query) => $query
+                    ->orderBy('name')
+                    ->with([
+                        'pricingRules' => fn ($rules) => $rules->orderByDesc('priority'),
+                    ]),
+                'walkInPricingRules' => fn ($query) => $query
+                    ->where('day_of_week', $todayDay)
+                    ->where('is_active', true)
+                    ->whereIn('pricing_type', ['regular', 'promo'])
+                    ->orderBy('start_time'),
+            ])
             ->orderBy('name')
             ->get()
             ->map(fn (Sport $sport) => [
@@ -203,6 +212,15 @@ class TransactionController extends Controller
                 'has_session' => (bool) $sport->has_session,
                 'has_membership' => (bool) $sport->has_membership,
                 'has_walk_in' => (bool) $sport->has_walk_in,
+                'walk_in_pricing_rules' => $sport->walkInPricingRules->map(fn ($rule) => [
+                    'id' => $rule->id,
+                    'day_of_week' => $rule->day_of_week,
+                    'start_time' => substr((string) $rule->start_time, 0, 5),
+                    'end_time' => substr((string) $rule->end_time, 0, 5),
+                    'pricing_type' => $rule->pricing_type,
+                    'price' => (float) $rule->price,
+                    'min_duration_minutes' => (int) ($rule->min_duration_minutes ?? 30),
+                ])->values(),
                 'packages' => $sport->packages
                     ->filter(fn (Package $package) => match ($package->type) {
                         'membership' => (bool) $sport->has_membership,
