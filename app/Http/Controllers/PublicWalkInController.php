@@ -268,7 +268,8 @@ class PublicWalkInController extends Controller
         $pricing = $this->calculatePrice($sport, $start, (int) $data['duration_minutes']);
         $courtAdjustment = (float) ($court?->price_adjustment ?? 0);
         $total = max(0, (int) round($pricing['total'] + $courtAdjustment));
-        $isCashier = ($data['source'] ?? null) === 'cashier' && $user?->role?->name === 'Superadmin';
+        $isCashier = ($data['source'] ?? null) === 'cashier'
+            && in_array($user?->role?->name, ['Superadmin', 'Admin'], true);
         $session = DB::transaction(function () use ($request, $user, $data, $sport, $court, $start, $end, $pricing, $courtAdjustment, $total, $isCashier, $startMode) {
             if ($court && $this->courtHasConflict($sport, (int) $court->id, $start, $end, true)) {
                 throw ValidationException::withMessages(['unit_id' => 'Unit baru saja digunakan atau dibooking. Silakan pilih jadwal atau unit lain.']);
