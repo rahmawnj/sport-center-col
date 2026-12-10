@@ -87,7 +87,7 @@ const navigation = [
             <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-4 py-5">
                 <p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Menu utama</p>
                 <Link
-                    v-for="item in navigation"
+                    v-for="item in navigation.filter((item) => item.href !== '/member/profile')"
                     :key="item.href"
                     :href="item.href"
                     class="group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors"
