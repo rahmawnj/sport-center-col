@@ -4,7 +4,7 @@ import { Activity, CalendarDays, CheckCircle2, Clock3, Receipt, RefreshCw } from
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 type Court = {
-    id: number; name: string; sport: string | null; sport_icon: string | null; sport_id: number | null; status: string;
+    id: number; name: string; sport: string | null; sport_icon: string | null; sport_unit_type: string | null; sport_id: number | null; status: string;
     in_use: boolean; current: { type: string; state: string; customer: string; start_time: string; end_time: string } | null;
     upcoming: { type: string; customer: string; start_time: string; end_time: string; status: string }[];
 };
@@ -73,6 +73,7 @@ const filteredUnitsBySport = computed(() => {
     return Array.from(groups, ([sport, units]) => ({
         sport,
         sportIcon: units[0]?.sport_icon ?? null,
+        unitType: units[0]?.sport_unit_type ?? null,
         units,
         inUse: units.filter(unit => unit.in_use).length,
         available: units.filter(unit => unit.status === 'available' && !unit.in_use).length,
@@ -94,6 +95,14 @@ const membershipScansBySport = computed(() => {
         members,
     })).sort((a, b) => a.sport.localeCompare(b.sport, 'id'));
 });
+const unitTypeLabel = (type: string | null) => ({
+    court: 'lapangan',
+    table: 'meja',
+    area: 'area',
+    rink: 'arena',
+    room: 'ruangan',
+    bike: 'sepeda spinning',
+}[type ?? ''] ?? 'unit');
 const unitStatusLabel = (unit: Court) => unit.in_use ? 'Sedang digunakan' : unit.status === 'available' ? 'Tersedia' : 'Tidak tersedia';
 const unitStatusClass = (unit: Court) => unit.in_use
     ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-700 dark:text-emerald-400'
@@ -226,7 +235,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                             <span class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-primary"><span v-if="group.sportIcon" class="text-2xl leading-none" :aria-label="'Ikon ' + group.sport">{{ group.sportIcon }}</span><Activity v-else class="size-4" /></span>
                             <div class="min-w-0">
                                 <h3 class="truncate font-semibold">{{ group.sport }}</h3>
-                                <p class="mt-0.5 text-xs text-muted-foreground">{{ group.units.length }} unit dipantau</p>
+                                <p class="mt-0.5 text-xs text-muted-foreground">{{ group.units.length }} {{ unitTypeLabel(group.unitType) }} dipantau</p>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-3">
