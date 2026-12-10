@@ -78,14 +78,6 @@ const navigation = [
                             <CircleUserRound class="size-[18px]" />
                             Profil Saya
                         </Link>
-                        <Link href="/" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950" @click="sidebarProfileMenuOpen = false">
-                            <House class="size-[18px]" />
-                            Kembali ke Website
-                        </Link>
-                        <Link href="/logout" method="post" as="button" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50" @click="sidebarProfileMenuOpen = false">
-                            <LogOut class="size-[18px]" />
-                            Logout
-                        </Link>
                     </div>
                 </Transition>
             </div>
