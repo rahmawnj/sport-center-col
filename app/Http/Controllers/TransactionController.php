@@ -108,6 +108,7 @@ class TransactionController extends Controller
             ->when($filters['from'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
             ->when($filters['to'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
             ->latest()
+            ->limit(10000)
             ->get();
 
         $from = $filters['from'] ?? null;
@@ -193,16 +194,14 @@ class TransactionController extends Controller
         $sheetRows[] = '<row r="1" ht="30" customHeight="1">'.$cell('A1', 'LAPORAN TRANSAKSI SPORT CENTER', 1).'</row>';
         $sheetRows[] = '<row r="2" ht="23" customHeight="1">'.$cell('A2', 'Periode transaksi: '.$period, 2).'</row>';
         $sheetRows[] = '<row r="3" ht="20" customHeight="1">'.$cell('A3', 'Diekspor pada: '.now()->format('d/m/Y H:i:s').' | Total data: '.number_format(count($rows), 0, ',', '.'), 3).'</row>';
-        $sheetRows[] = '<row r="4">'.$cell('A4', 'LAPORAN DETAIL', 3).'</row>';
-
         $headerCells = '';
         foreach ($headers as $index => $header) {
-            $headerCells .= $cell($columnName($index + 1).'5', $header, 4);
+            $headerCells .= $cell($columnName($index + 1).'4', $header, 4);
         }
-        $sheetRows[] = '<row r="5" ht="30" customHeight="1">'.$headerCells.'</row>';
+        $sheetRows[] = '<row r="4" ht="26" customHeight="1">'.$headerCells.'</row>';
 
         foreach ($rows as $rowIndex => $row) {
-            $excelRow = $rowIndex + 6;
+            $excelRow = $rowIndex + 5;
             $cells = '';
             foreach ($row as $columnIndex => $value) {
                 $style = $columnIndex === 12 ? 6 : 5;
@@ -211,7 +210,7 @@ class TransactionController extends Controller
             $sheetRows[] = '<row r="'.$excelRow.'">'.$cells.'</row>';
         }
 
-        $lastRow = max(5, count($rows) + 5);
+        $lastRow = max(4, count($rows) + 4);
         $widths = [7, 20, 18, 24, 14, 24, 24, 18, 48, 20, 22, 16, 20];
         $cols = '';
         foreach ($widths as $index => $width) {
@@ -222,10 +221,10 @@ class TransactionController extends Controller
         $worksheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             .'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
             .'<dimension ref="A1:M'.$lastRow.'"/>'
-            .'<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A6" sqref="A6"/></sheetView></sheetViews>'
+            .'<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A5" sqref="A5"/></sheetView></sheetViews>'
             .'<sheetFormatPr defaultRowHeight="18"/>'
             .'<cols>'.$cols.'</cols><sheetData>'.implode('', $sheetRows).'</sheetData>'
-            .'<autoFilter ref="A5:M'.$lastRow.'"/>'
+            .'<autoFilter ref="A4:M'.$lastRow.'"/>'
             .'<mergeCells count="3"><mergeCell ref="A1:M1"/><mergeCell ref="A2:M2"/><mergeCell ref="A3:M3"/></mergeCells>'
             .'<pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>'
             .'</worksheet>';
