@@ -221,10 +221,12 @@ class TransactionController extends Controller
 
         $worksheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             .'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            .'<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+            .'<dimension ref="A1:M'.$lastRow.'"/>'
+            .'<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A6" sqref="A6"/></sheetView></sheetViews>'
+            .'<sheetFormatPr defaultRowHeight="18"/>'
             .'<cols>'.$cols.'</cols><sheetData>'.implode('', $sheetRows).'</sheetData>'
-            .'<mergeCells count="3"><mergeCell ref="A1:M1"/><mergeCell ref="A2:M2"/><mergeCell ref="A3:M3"/></mergeCells>'
             .'<autoFilter ref="A5:M'.$lastRow.'"/>'
+            .'<mergeCells count="3"><mergeCell ref="A1:M1"/><mergeCell ref="A2:M2"/><mergeCell ref="A3:M3"/></mergeCells>'
             .'<pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>'
             .'</worksheet>';
 
@@ -244,7 +246,10 @@ class TransactionController extends Controller
         $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
         $zip->addFromString('xl/styles.xml', $styles);
         $zip->addFromString('xl/worksheets/sheet1.xml', $worksheet);
-        $zip->close();
+        if (! $zip->close() || ! is_file($tempPath) || filesize($tempPath) < 500) {
+            @unlink($tempPath);
+            abort(500, 'File Excel gagal dibuat. Periksa ekstensi ZIP PHP dan izin folder temporary.');
+        }
 
         return response()->download($tempPath, $filename, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
