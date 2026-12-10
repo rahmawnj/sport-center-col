@@ -303,7 +303,7 @@
     }
     if (!username || !password) {
       notify('Isi username dan password Basic Auth perangkat di menu Setting FaceRec.', 'error');
-      showView('settings');
+      window.location.href = 'settings.php';
       faceRecUsernameInput?.focus();
       return;
     }
