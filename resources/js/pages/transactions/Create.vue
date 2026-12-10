@@ -827,7 +827,7 @@ function formatDate(value: Date) {
                                 </span>
                                 <span class="min-w-0">
                                     <span class="block text-sm font-semibold">{{ service.label }}</span>
-                                    <span class="block text-[11px] text-muted-foreground">{{ service.value === 'booking' ? 'Unit / meja' : service.value === 'session' ? 'Tiket atau kelas' : service.value === 'walk_in' ? 'Penggunaan langsung' : 'Paket member' }}</span>
+                                    <span class="block text-[11px] text-muted-foreground">{{ service.value === 'booking' ? 'Tipe unit' : service.value === 'session' ? 'Tiket atau kelas' : service.value === 'walk_in' ? 'Penggunaan langsung' : 'Paket member' }}</span>
                                 </span>
                                 <Check v-if="activeService === service.value" class="ml-auto size-4 shrink-0 text-primary" />
                             </button>
@@ -952,7 +952,7 @@ function formatDate(value: Date) {
                             </div>
                         </div>
                         <div v-if="walkInQuote.requires_unit" class="space-y-2">
-                            <Label>Pilih unit</Label>
+                            <Label>Pilih tipe unit</Label>
                             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                                 <div v-for="unit in walkInQuote.units" :key="unit.id" class="rounded-lg border p-3 text-sm transition-all"
                                     :class="[
@@ -994,7 +994,7 @@ function formatDate(value: Date) {
                                 <span>{{ formatIDR(line.amount) }}</span>
                             </div>
                             <div v-if="walkInQuote.units.find((unit) => unit.id === unitId)?.price_adjustment" class="flex justify-between gap-3">
-                                <span class="text-muted-foreground">Penyesuaian unit</span>
+                                <span class="text-muted-foreground">Penyesuaian tipe unit</span>
                                 <span>{{ formatIDR(walkInQuote.units.find((unit) => unit.id === unitId)?.price_adjustment ?? 0) }}</span>
                             </div>
                             <div class="flex justify-between border-t pt-2 font-semibold">
@@ -1081,7 +1081,7 @@ function formatDate(value: Date) {
                 >
                     <div class="flex items-center gap-2">
                         <Clock class="size-4 text-primary" />
-                        <h2 class="font-semibold">{{ isBooking ? 'Jadwal booking' : 'Jadwal & unit' }}</h2>
+                        <h2 class="font-semibold">{{ isBooking ? 'Jadwal booking' : 'Jadwal & tipe unit' }}</h2>
                     </div>
 
                     <div class="grid gap-2">
@@ -1140,7 +1140,7 @@ function formatDate(value: Date) {
                                         <span
                                             class="block text-xs"
                                             :class="!item.units.some((unit) => unit.is_available !== false) ? 'text-slate-400' : 'text-muted-foreground'"
-                                        >{{ item.units.filter((unit) => unit.is_available !== false).length }} unit tersedia</span>
+                                        >{{ item.units.filter((unit) => unit.is_available !== false).length }} tipe unit tersedia</span>
                                     </span>
                                 </label>
                             </div>
@@ -1172,7 +1172,7 @@ function formatDate(value: Date) {
                                         <MapPin class="size-4" />
                                     </div>
                                     <span class="font-semibold"
-                                        >Pilih unit</span
+                                        >Pilih tipe unit</span
                                     >
                                     <span
                                         v-if="unitId === null"
@@ -1340,7 +1340,7 @@ function formatDate(value: Date) {
                     </div>
                     <div class="space-y-1 rounded-xl bg-muted/40 p-3 text-sm">
                         <div class="flex justify-between gap-2"><span class="text-muted-foreground">Jam</span><span class="font-medium">{{ isBooking ? (selectedSlots.length ? `${bookingStartTime}–${bookingEndTime}` : '—') : (selectedSlot ? `${selectedSlot.start_time}–${selectedSlot.end_time}` : '—') }}</span></div>
-                        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Unit</span><span class="font-medium">{{ (isBooking ? bookingUnits : (selectedSlot?.units ?? [])).find((unit) => unit.id === unitId)?.name ?? '—' }}</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Tipe unit</span><span class="font-medium">{{ (isBooking ? bookingUnits : (selectedSlot?.units ?? [])).find((unit) => unit.id === unitId)?.name ?? '—' }}</span></div>
                     </div>
                     <div class="grid gap-2">
                         <Label for="pos-customer-booking" class="text-xs">Nama pelanggan (opsional)</Label>
@@ -1469,7 +1469,7 @@ function formatDate(value: Date) {
                             </span>
                         </div>
                         <div class="flex justify-between gap-2">
-                            <span class="text-muted-foreground">Unit</span>
+                            <span class="text-muted-foreground">Tipe unit</span>
                             <span class="font-medium">
                                 {{
                                     selectedSlot?.units.find(
