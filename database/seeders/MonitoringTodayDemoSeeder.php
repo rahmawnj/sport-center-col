@@ -60,6 +60,38 @@ class MonitoringTodayDemoSeeder extends Seeder
                 ->whereIn('id', $oldBookingIds)
                 ->delete();
 
+            // Demo last successful membership scans for today's Monitoring screen.
+            $activeMemberships = DB::table('user_memberships')
+                ->join('packages', 'packages.id', '=', 'user_memberships.package_id')
+                ->where('packages.type', 'membership')
+                ->where('user_memberships.status', 'active')
+                ->whereDate('user_memberships.start_date', '<=', $today->toDateString())
+                ->whereDate('user_memberships.end_date', '>=', $today->toDateString())
+                ->select('user_memberships.id', 'user_memberships.user_id', 'packages.sport_id')
+                ->orderBy('user_memberships.id')
+                ->get();
+
+            foreach ($activeMemberships as $index => $membership) {
+                $device = DB::table('devices')
+                    ->where('status', 'active')
+                    ->where('sport_id', $membership->sport_id)
+                    ->orderByRaw('unit_id IS NULL DESC')
+                    ->orderBy('id')
+                    ->first(['id']);
+
+                if (! $device) {
+                    continue;
+                }
+
+                DB::table('user_memberships')
+                    ->where('id', $membership->id)
+                    ->update([
+                        'last_scanned_at' => $now->copy()->subMinutes(($index * 7) % 55),
+                        'last_device_id' => $device->id,
+                        'updated_at' => $now,
+                    ]);
+            }
+
             $transactionNumber = 0;
             $bookingNumber = 0;
 
