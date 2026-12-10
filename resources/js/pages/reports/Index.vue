@@ -324,7 +324,7 @@ function stateClass(value?: string) {
                             <td v-if="props.type === 'trainer'" class="px-4 py-3">{{ row.package_name }}</td>
                             <td v-if="props.type === 'booking'" class="px-4 py-3">{{ row.unit_name }}</td>
                             <td v-if="props.type === 'booking'" class="whitespace-nowrap px-4 py-3">{{ formatDate(row.booking_date) }} · {{ row.start_time }}–{{ row.end_time }}</td>
-                            <td v-if="props.type === 'walkin'" class="px-4 py-3">{{ row.unit_name || 'Tanpa unit' }}</td>
+                            <td v-if="props.type === 'walkin'" class="px-4 py-3">{{ row.unit_name || 'Tanpa tipe unit' }}</td>
                             <td v-if="props.type === 'walkin'" class="whitespace-nowrap px-4 py-3">{{ formatDate(row.start_date) }} · {{ row.start_time }}–{{ row.end_time }} ({{ row.duration_minutes }} menit)</td>
                             <td v-if="props.type === 'class'" class="px-4 py-3">{{ row.class_name }}</td>
                             <td v-if="props.type === 'class'" class="px-4 py-3">{{ row.trainer_name }}</td>
