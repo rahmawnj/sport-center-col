@@ -167,7 +167,7 @@ class DashboardController extends Controller
             ->sortBy('start_time')
             ->values();
 
-        $trainerSchedules = \\App\\Models\\TrainerSessionSchedule::query()
+        $trainerSchedules = \App\Models\TrainerSessionSchedule::query()
             ->with([
                 'memberTrainerPackage.trainer.user:id,name,image_profile',
                 'memberTrainerPackage.trainerPackage:id,name',
