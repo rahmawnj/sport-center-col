@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowUpRight, CalendarDays, CreditCard, ReceiptText } from '@lucide/vue';
+import { AlertCircle, ArrowUpRight, CalendarDays, CreditCard, ReceiptText } from '@lucide/vue';
 import MemberDashboardLayout from '@/layouts/member/MemberDashboardLayout.vue';
 
 defineOptions({ layout: MemberDashboardLayout });
@@ -20,6 +20,8 @@ defineProps<{
         data: Payment[];
         links: { url: string | null; label: string; active: boolean }[];
     };
+    pendingPaymentsCount: number;
+    latestPendingPaymentId: number | null;
 }>();
 
 const currency = (value: number) =>
@@ -75,6 +77,31 @@ const methodLabel = (value: string | null) =>
             <p class="text-xs font-bold uppercase tracking-[.18em] text-orange-700">Riwayat transaksi</p>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">Pembayaran Saya</h1>
         </header>
+
+        <div
+            v-if="pendingPaymentsCount > 0"
+            class="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="flex items-start gap-3">
+                <AlertCircle class="mt-0.5 size-5 shrink-0 text-amber-700" />
+                <div>
+                    <p class="text-sm font-bold text-amber-900">
+                        Ada {{ pendingPaymentsCount }} pembayaran yang belum diselesaikan
+                    </p>
+                    <p class="mt-1 text-sm leading-5 text-amber-800">
+                        Segera selesaikan pembayaran agar pesananmu dapat diproses.
+                    </p>
+                </div>
+            </div>
+            <Link
+                v-if="latestPendingPaymentId"
+                :href="`/member/payments/${latestPendingPaymentId}`"
+                class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-amber-700 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-800 sm:self-center"
+            >
+                Lihat pembayaran
+                <ArrowUpRight class="size-4" />
+            </Link>
+        </div>
 
         <div v-if="payments.data.length" class="grid gap-4 md:grid-cols-2">
             <article
