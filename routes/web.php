@@ -143,6 +143,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware([EnsureUserRole::class.':Superadmin,Admin'])->group(function () {
 
         Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
+        Route::get('transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
         Route::get('transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
         Route::post('transactions', [TransactionController::class, 'store'])->name('transactions.store');
         Route::get('transactions/{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
