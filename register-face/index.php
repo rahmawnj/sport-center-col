@@ -127,32 +127,31 @@ if ($response === false) {
           <div>
             <div class="eyebrow">PENGATURAN PERANGKAT</div>
             <h2>Koneksi FaceRec</h2>
-            <p>Isi alamat perangkat dan akun yang digunakan untuk mengakses FaceRec.</p>
+            <p>Atur alamat perangkat dan kredensial untuk koneksi FaceRec.</p>
           </div>
-          <span class="settings-icon">⚙</span>
         </div>
         <form id="faceRecSettingsForm" class="settings-form">
-          <div class="row g-4">
+          <div class="row g-3">
             <div class="col-12">
-              <label for="faceRecIp" class="form-label">Alamat IP / URL perangkat</label>
+              <label for="faceRecIp" class="form-label">Alamat perangkat (IP atau URL)</label>
               <input id="faceRecIp" name="faceRecIp" type="text" class="form-control form-control-lg" placeholder="http://192.168.18.165" autocomplete="url" spellcheck="false" required>
-              <div class="form-text">Contoh: http://192.168.18.165</div>
+              <div class="form-text">Contoh alamat: http://192.168.18.165</div>
             </div>
             <div class="col-md-6">
-              <label for="faceRecDeviceId" class="form-label">Device ID</label>
+              <label for="faceRecDeviceId" class="form-label">ID perangkat</label>
               <input id="faceRecDeviceId" name="faceRecDeviceId" type="number" class="form-control form-control-lg" min="1" value="1310023" inputmode="numeric" required>
             </div>
             <div class="col-md-6">
-              <label for="faceRecUsername" class="form-label">Username FaceRec</label>
+              <label for="faceRecUsername" class="form-label">Username</label>
               <input id="faceRecUsername" name="faceRecUsername" type="text" class="form-control form-control-lg" autocomplete="username" placeholder="Masukkan username" required>
             </div>
             <div class="col-12">
-              <label for="faceRecPassword" class="form-label">Password FaceRec</label>
+              <label for="faceRecPassword" class="form-label">Password</label>
               <input id="faceRecPassword" name="faceRecPassword" type="password" class="form-control form-control-lg" autocomplete="current-password" placeholder="Masukkan password" required>
             </div>
           </div>
           <div class="settings-actions">
-            <span>IP dan Device ID disimpan di browser. Username dan password digunakan untuk autentikasi perangkat.</span>
+            <span>Alamat dan ID perangkat disimpan di browser. Username dan password dipakai untuk masuk ke FaceRec.</span>
             <button type="submit" class="btn btn-success btn-lg px-4">Simpan Pengaturan</button>
           </div>
           <div id="settingsMessage" class="message" role="status" aria-live="polite"></div>
