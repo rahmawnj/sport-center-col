@@ -128,8 +128,8 @@ if ($response === false) {
           <div class="row g-3">
             <div class="col-12">
               <label for="faceRecIp" class="form-label">IP perangkat</label>
-              <input id="faceRecIp" name="faceRecIp" type="text" class="form-control form-control-lg" placeholder="192.168.18.165" autocomplete="off" spellcheck="false" required>
-              <div class="form-text">Contoh IP: 192.168.18.165</div>
+              <input id="faceRecIp" name="faceRecIp" type="text" class="form-control form-control-lg" placeholder="192.168.18.165:8080" autocomplete="off" spellcheck="false" required>
+              <div class="form-text">Masukkan IP atau domain perangkat, opsional dengan port. Tidak perlu menulis http:// atau https://.</div>
             </div>
             <div class="col-md-6">
               <label for="faceRecDeviceId" class="form-label">ID perangkat</label>
