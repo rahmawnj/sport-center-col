@@ -47,7 +47,7 @@ function isSportExpanded(sport: string) {
     return expandedSports.value.includes(sport);
 }
 const unitStatusOptions: { value: 'all' | 'in_use' | 'available' | 'unavailable'; label: string }[] = [
-    { value: 'all', label: 'Semua unit' },
+    { value: 'all', label: 'Semua tipe unit' },
     { value: 'in_use', label: 'Sedang digunakan' },
     { value: 'available', label: 'Tersedia' },
     { value: 'unavailable', label: 'Tidak tersedia' },
@@ -91,7 +91,7 @@ const unitTypeLabel = (type: string | null) => ({
     rink: 'arena',
     room: 'ruangan',
     bike: 'sepeda spinning',
-}[type ?? ''] ?? 'unit');
+}[type ?? ''] ?? 'tipe unit');
 const unitStatusLabel = (unit: Court) => unit.in_use ? 'Sedang digunakan' : unit.status === 'available' ? 'Tersedia' : 'Tidak tersedia';
 const unitStatusClass = (unit: Court) => unit.in_use
     ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-700 dark:text-emerald-400'
@@ -139,7 +139,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                     MONITORING OPERASIONAL
                 </div>
                 <h1 class="mt-2 text-2xl font-semibold tracking-tight">Monitoring</h1>
-                <p class="mt-1 text-sm text-muted-foreground">Pantau kondisi unit dan aktivitas operasional hari ini secara langsung.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Pantau kondisi tipe unit dan aktivitas operasional hari ini secara langsung.</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
                 <div class="rounded-xl border bg-card px-4 py-2.5">
@@ -160,9 +160,9 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
 
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-5">
             <div class="rounded-2xl border bg-card p-4">
-                <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Unit sedang digunakan</span><Activity class="size-4 text-emerald-600" /></div>
+                <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Tipe unit sedang digunakan</span><Activity class="size-4 text-emerald-600" /></div>
                 <p class="mt-3 text-3xl font-semibold tabular-nums">{{ usedCourts }}<span class="text-base font-normal text-muted-foreground"> / {{ courtMonitor.length }}</span></p>
-                <p class="mt-1 text-xs text-muted-foreground">{{ availableCourts }} unit tersedia saat ini</p>
+                <p class="mt-1 text-xs text-muted-foreground">{{ availableCourts }} tipe unit tersedia saat ini</p>
             </div>
             <div class="rounded-2xl border bg-card p-4">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Booking hari ini</span><Clock3 class="size-4" /></div>
@@ -191,9 +191,9 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <div>
                     <div class="flex items-center gap-2">
                         <Activity class="size-5 text-emerald-600" />
-                        <h2 class="text-lg font-semibold tracking-tight">Status unit saat ini</h2>
+                        <h2 class="text-lg font-semibold tracking-tight">Status tipe unit saat ini</h2>
                     </div>
-                    <p class="mt-1 text-sm text-muted-foreground">Kondisi seluruh unit berdasarkan olahraga, diperbarui otomatis setiap 10 detik.</p>
+                    <p class="mt-1 text-sm text-muted-foreground">Kondisi seluruh tipe unit berdasarkan olahraga, diperbarui otomatis setiap 10 detik.</p>
                 </div>
                 <div class="grid grid-cols-3 gap-2 sm:min-w-[360px]">
                     <div class="rounded-xl bg-emerald-500/10 px-3 py-2.5">
@@ -303,7 +303,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 </section>
             </div>
             <div v-else class="mt-6 rounded-xl border border-dashed py-10 text-center">
-                <p class="font-medium">Tidak ada unit pada status ini</p>
+                <p class="font-medium">Tidak ada tipe unit pada status ini</p>
                 <p class="mt-1 text-sm text-muted-foreground">Coba pilih kategori status yang lain.</p>
             </div>
         </section>
@@ -375,7 +375,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <div class="mb-4"><h2 class="font-semibold">Jadwal booking hari ini</h2><p class="text-xs text-muted-foreground">Urutan jadwal pemesanan dari paling awal.</p></div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
-                        <thead class="border-b text-left text-muted-foreground"><tr><th class="pb-3 pr-3 font-medium">Waktu</th><th class="pb-3 pr-3 font-medium">Unit</th><th class="pb-3 pr-3 font-medium">Pelanggan</th><th class="pb-3 font-medium">Status</th></tr></thead>
+                        <thead class="border-b text-left text-muted-foreground"><tr><th class="pb-3 pr-3 font-medium">Waktu</th><th class="pb-3 pr-3 font-medium">Tipe unit</th><th class="pb-3 pr-3 font-medium">Pelanggan</th><th class="pb-3 font-medium">Status</th></tr></thead>
                         <tbody class="divide-y">
                             <tr v-for="booking in bookings" :key="booking.id"><td class="whitespace-nowrap py-3 pr-3 font-mono text-xs">{{ booking.start_time }}–{{ booking.end_time }}</td><td class="py-3 pr-3">{{ booking.court || '—' }}</td><td class="py-3 pr-3">{{ booking.customer }}</td><td class="py-3"><span class="rounded-full px-2 py-1 text-xs" :class="statusClass(booking.status)">{{ statusLabel(booking.status) }}</span></td></tr>
                             <tr v-if="!bookings.length"><td colspan="4" class="py-8 text-center text-muted-foreground">Belum ada jadwal booking hari ini.</td></tr>
