@@ -151,8 +151,8 @@ if ($response === false) {
             </div>
           </div>
           <div class="settings-actions">
-            <span>Alamat dan ID perangkat disimpan di browser. Username dan password dipakai untuk masuk ke FaceRec.</span>
-            <button type="submit" class="btn btn-success btn-lg px-4">Simpan Pengaturan</button>
+            <p class="settings-note">Alamat dan ID perangkat disimpan di browser. Username dan password digunakan untuk autentikasi FaceRec.</p>
+            <div class="settings-submit"><button type="submit" class="btn btn-success px-4">Simpan Pengaturan</button></div>
           </div>
           <div id="settingsMessage" class="message" role="status" aria-live="polite"></div>
         </form>
