@@ -350,6 +350,7 @@ function formatDateTime(value: string | null) {
                 <table class="w-full min-w-[1400px] text-sm">
                     <thead class="border-b bg-muted/40 text-left">
                         <tr>
+                            <th class="w-14 px-4 py-3 text-center font-medium">No.</th>
                             <th class="px-4 py-3 font-medium">Waktu</th>
                             <th class="px-4 py-3 font-medium">Invoice</th>
                             <th class="px-4 py-3 font-medium">Pelanggan</th>
@@ -369,10 +370,15 @@ function formatDateTime(value: string | null) {
                     </thead>
                     <tbody class="divide-y">
                         <tr
-                            v-for="row in props.transactions.data"
+                            v-for="(row, index) in props.transactions.data"
                             :key="row.id"
                             class="hover:bg-muted/30"
                         >
+                            <td class="px-4 py-3 text-center">
+                                <span class="inline-flex size-7 items-center justify-center rounded-lg bg-muted text-xs font-semibold tabular-nums text-muted-foreground">
+                                    {{ (props.transactions.current_page - 1) * 10 + index + 1 }}
+                                </span>
+                            </td>
                             <td class="px-4 py-3 text-muted-foreground">
                                 {{ formatDateTime(row.created_at) }}
                             </td>
@@ -466,7 +472,7 @@ function formatDateTime(value: string | null) {
                         </tr>
                         <tr v-if="!props.transactions.data.length">
                             <td
-                                colspan="11"
+                                colspan="12"
                                 class="px-4 py-12 text-center text-muted-foreground"
                             >
                                 <Receipt
