@@ -126,6 +126,7 @@
     if (sendButton) sendButton.hidden = true;
     captureButton.disabled = !stream || !selectedMember;
     saveButton.disabled = true;
+    saveButton.hidden = true;
     saveButton.textContent = 'Daftarkan';
     retakeButton.disabled = true;
     preview.hidden = true;
@@ -286,6 +287,7 @@
     preview.hidden = false;
     video.hidden = true;
     retakeButton.disabled = false;
+    saveButton.hidden = false;
     saveButton.disabled = false;
     saveButton.textContent = 'Daftarkan';
     notify('Foto berhasil diambil. Periksa pratinjau sebelum mendaftarkan.', 'success');
@@ -300,6 +302,7 @@
     preview.hidden = true;
     video.hidden = false;
     saveButton.disabled = true;
+    saveButton.hidden = true;
     retakeButton.disabled = true;
     notify('');
   });
@@ -334,6 +337,7 @@
       preview.hidden = true;
       retakeButton.disabled = true;
       saveButton.disabled = true;
+      saveButton.hidden = true;
       saveButton.textContent = 'Selesai';
     } catch (error) {
       notify(serverSaved
