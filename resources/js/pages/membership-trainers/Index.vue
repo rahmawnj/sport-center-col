@@ -172,6 +172,7 @@ const membershipMeta: Record<MembershipStatus, { label: string; className: strin
                 <table class="w-full min-w-[1120px] text-sm">
                     <thead class="border-b bg-muted/40 text-left">
                         <tr>
+                            <th class="w-14 px-4 py-3 font-medium">No.</th>
                             <th class="px-4 py-3 font-medium">Member</th>
                             <th class="px-4 py-3 font-medium">Olahraga</th>
                             <th class="px-4 py-3 font-medium">Nama Trainer</th>
@@ -184,7 +185,8 @@ const membershipMeta: Record<MembershipStatus, { label: string; className: strin
                         </tr>
                     </thead>
                     <tbody class="divide-y">
-                        <tr v-for="row in rows.data" :key="row.id" class="hover:bg-muted/30">
+                        <tr v-for="(row, index) in rows.data" :key="row.id" class="hover:bg-muted/30">
+                            <td class="px-4 py-3 text-muted-foreground tabular-nums">{{ (rows.current_page - 1) * 15 + index + 1 }}</td>
                             <td class="px-4 py-3 font-medium">{{ row.member_name || '—' }}</td>
                             <td class="px-4 py-3">{{ row.sport_name || '—' }}</td>
                             <td class="px-4 py-3">
@@ -215,7 +217,7 @@ const membershipMeta: Record<MembershipStatus, { label: string; className: strin
                             <td class="px-4 py-3 text-right"><Button size="sm" variant="outline" as-child><Link :href="'/membership-trainers/' + row.id"><Eye class="mr-2 size-4"/>Detail</Link></Button></td>
                         </tr>
                         <tr v-if="!rows.data.length">
-                            <td colspan="9" class="px-4 py-12 text-center text-muted-foreground">
+                            <td colspan="10" class="px-4 py-12 text-center text-muted-foreground">
                                 <Users class="mx-auto size-9 opacity-40" />
                                 <p class="mt-3 font-medium">Tidak ada paket trainer aktif</p>
                                 <p class="mt-1 text-xs">Data akan muncul ketika member memiliki paket trainer yang sedang berjalan.</p>
