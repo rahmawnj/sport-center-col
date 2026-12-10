@@ -105,7 +105,6 @@ function downloadQr() {
                     </div>
                 </div>
 
-                <div class="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-6 text-sky-900"><strong>Tips scan tripod:</strong> naikkan kecerahan layar, tampilkan QR secara penuh, dan arahkan layar ke kamera dari jarak yang disarankan petugas.</div>
             </div>
         </section>
     </div>
