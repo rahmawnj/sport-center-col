@@ -71,7 +71,7 @@ const confirmSubmit = () => {
 </script>
 
 <template>
-    <Head :title="selection.purchase_type === 'trainer' ? 'Pendaftaran Personal Trainer — {{ appName }}' : 'Pendaftaran Membership — DreamSports'" />
+    <Head :title="`Pendaftaran ${selection.purchase_type === 'trainer' ? 'Personal Trainer' : 'Membership'} — ${appName}`" />
     <PublicLayout>
         <main class="min-h-screen bg-[#f7f9f3] text-[#001428]">
             <div v-if="showPhotoNotice" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 px-4 py-8" role="dialog" aria-modal="true" aria-labelledby="photo-notice-title">
@@ -81,7 +81,7 @@ const confirmSubmit = () => {
                     </div>
                     <h2 id="photo-notice-title" class="mt-5 text-center text-xl font-black text-[#001428]">Setelah melakukan pembayaran</h2>
                     <p class="mt-3 text-center text-sm leading-7 text-slate-600">
-                        Silakan datang ke kasir untuk melakukan pengambilan foto wajah. Foto ini akan digunakan untuk verifikasi identitas saat kamu masuk dan menggunakan fasilitas DreamSports.
+                        Silakan datang ke kasir untuk melakukan pengambilan foto wajah. Foto ini akan digunakan untuk verifikasi identitas saat kamu masuk dan menggunakan fasilitas {{ appName }}.
                     </p>
                     <p class="mt-3 rounded-2xl bg-[#f6f8f2] px-4 py-3 text-center text-xs leading-5 text-slate-500">
                         Pastikan kamu sudah melakukan pengambilan foto di kasir sebelum mulai menggunakan fasilitas.
