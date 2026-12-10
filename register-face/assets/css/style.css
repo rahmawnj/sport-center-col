@@ -151,3 +151,16 @@ button,input{font:inherit}
 .settings-actions span{max-width:360px;color:#829087;font-size:11px;line-height:1.6}
 .settings-form .message{margin-top:15px}
 @media(max-width:560px){.settings-panel{padding:22px 18px}.settings-actions{align-items:stretch;flex-direction:column}.settings-actions .btn{width:100%}}
+
+/* Compact FaceRec settings controls */
+.settings-panel{max-width:760px;padding:25px 28px}
+.settings-heading{margin-bottom:20px;padding-bottom:17px}
+.settings-heading h2{font-size:19px}
+.settings-heading p{font-size:12px}
+.settings-form .form-label{margin-bottom:6px;font-size:12px}
+.settings-form .form-control{min-height:40px;height:40px;padding:8px 11px;font-size:13px}
+.settings-form .form-control-lg{min-height:40px;height:40px;font-size:13px}
+.settings-form .form-text{margin-top:5px;font-size:10px}
+.settings-actions{margin-top:19px;padding-top:16px}
+.settings-actions .btn{min-height:40px;padding:9px 16px;font-size:12px}
+@media(max-width:560px){.settings-panel{padding:20px 17px}}
