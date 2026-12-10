@@ -6,12 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\MemberProfile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MemberController extends Controller
 {
-    /**
-     * Public list of member names for the standalone face-registration app.
-     */
     public function index(): JsonResponse
     {
         $members = MemberProfile::query()
@@ -27,14 +25,9 @@ class MemberController extends Controller
                     ->map(function ($membership): array {
                         $pending = $membership->status === 'pending';
                         $cancelled = $membership->status === 'cancelled';
-                        $scheduled = ! $pending && ! $cancelled
-                            && $membership->start_date
-                            && $membership->start_date->gt(today());
-                        $expired = ! $pending && ! $cancelled && ! $scheduled
-                            && $membership->end_date
-                            && $membership->end_date->lt(today());
+                        $scheduled = ! $pending && ! $cancelled && $membership->start_date && $membership->start_date->gt(today());
+                        $expired = ! $pending && ! $cancelled && ! $scheduled && $membership->end_date && $membership->end_date->lt(today());
                         $active = $membership->isActive();
-
                         $status = match (true) {
                             $pending => 'pending',
                             $cancelled => 'cancelled',
@@ -56,18 +49,43 @@ class MemberController extends Controller
                             'end_date' => $membership->end_date?->toDateString(),
                             'can_access' => $active,
                         ];
-                    })
-                    ->values(),
+                    })->values(),
                 'has_active_package' => $profile->user->userMemberships->contains(fn ($membership) => $membership->isActive()),
                 'has_pending_package' => $profile->user->userMemberships->contains(fn ($membership) => $membership->status === 'pending'),
-            ])
-            ->values();
+            ])->values();
+
+        return response()->json(['success' => true, 'count' => $members->count(), 'data' => $members]);
+    }
+
+    public function storeFacePhoto(Request $request, MemberProfile $member): JsonResponse
+    {
+        $faceEnvPath = base_path('register-face/.env');
+        $faceEnv = is_file($faceEnvPath) ? (parse_ini_file($faceEnvPath, false, INI_SCANNER_RAW) ?: []) : [];
+        $expectedToken = (string) ($faceEnv['FACE_REGISTER_PIN'] ?? '');
+
+        if ($expectedToken === '' || ! hash_equals($expectedToken, (string) $request->header('X-Face-Register-Token', ''))) {
+            return response()->json(['success' => false, 'message' => 'Autentikasi Register Face tidak valid.'], 401);
+        }
+
+        $validated = $request->validate([
+            'photo' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png', 'max:10240'],
+        ]);
+        $path = $validated['photo']->store('member-faces', 'public');
+        if (! $path) {
+            return response()->json(['success' => false, 'message' => 'Foto gagal disimpan ke storage server.'], 500);
+        }
+
+        $previousPath = $member->face_photo_path;
+        $member->update(['face_photo_path' => $path]);
+        if ($previousPath && $previousPath !== $path && str_starts_with($previousPath, 'member-faces/')) {
+            Storage::disk('public')->delete($previousPath);
+        }
 
         return response()->json([
             'success' => true,
-            'count' => $members->count(),
-            'data' => $members,
+            'message' => 'Foto wajah berhasil disimpan ke server dan profil member.',
+            'face_photo_path' => $path,
+            'face_photo_url' => Storage::disk('public')->url($path),
         ]);
     }
-
 }
