@@ -56,11 +56,15 @@ if (empty($_SESSION['face_register_authorized'])) {
 }
 
 
-$faceSettingsEnv = is_file(__DIR__ . '/.env')
+$faceSettingsEnv = $isSettingsPage && is_file(__DIR__ . '/.env')
     ? (parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW) ?: [])
     : [];
-if (empty($_SESSION['settings_csrf'])) {
-    $_SESSION['settings_csrf'] = bin2hex(random_bytes(32));
+$settingsCsrf = '';
+if ($isSettingsPage) {
+    if (empty($_SESSION['settings_csrf'])) {
+        $_SESSION['settings_csrf'] = bin2hex(random_bytes(32));
+    }
+    $settingsCsrf = (string) $_SESSION['settings_csrf'];
 }
 $faceSettings = [
     'ip' => (string) ($faceSettingsEnv['FACEREC_IP'] ?? '192.168.18.165'),
@@ -138,7 +142,7 @@ if ($response === false) {
             <p>Atur alamat perangkat dan kredensial untuk koneksi FaceRec.</p>
           </div>
         </div>
-        <form id="faceRecSettingsForm" class="settings-form"><input type="hidden" id="settingsCsrf" value="<?= htmlspecialchars($_SESSION['settings_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+        <form id="faceRecSettingsForm" class="settings-form"><input type="hidden" id="settingsCsrf" value="<?= htmlspecialchars($settingsCsrf, ENT_QUOTES, 'UTF-8') ?>">
           <div class="row g-3">
             <div class="col-12">
               <label for="faceRecIp" class="form-label">IP perangkat</label>
