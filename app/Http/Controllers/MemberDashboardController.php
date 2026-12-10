@@ -243,9 +243,20 @@ class MemberDashboardController extends Controller
                 'status' => $item->status,
             ]);
 
+        $hasUnpaidMembership = UserMembership::query()
+            ->where('user_id', $request->user()->id)
+            ->where('status', 'pending')
+            ->exists()
+            || Transaction::query()
+                ->where('user_id', $request->user()->id)
+                ->where('transactionable_type', 'membership')
+                ->where('payment_status', 'unpaid')
+                ->exists();
+
         return Inertia::render('member/Membership', [
             'memberships' => $memberships,
             'trainerPackages' => $trainerPackages,
+            'hasUnpaidMembership' => $hasUnpaidMembership,
         ]);
     }
 
