@@ -206,8 +206,11 @@ button,input{font:inherit}
 
 
 /* Red-to-green camera activation button */
-.button-camera{border:1px solid transparent;background:linear-gradient(110deg,#dc4545 0%,#16845b 100%);color:#fff;box-shadow:0 4px 12px #16845b2b}
-.button-camera:hover:not(:disabled){background:linear-gradient(110deg,#bd3030 0%,#106b49 100%);color:#fff;transform:translateY(-1px)}
+.button-camera{border:1px solid #c93434;background:#d94343;color:#fff;box-shadow:0 4px 12px #d9434330;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
+.button-camera.is-active{border-color:#11734f;background:#16845b;box-shadow:0 4px 12px #16845b30}
+.button-camera:hover:not(:disabled){transform:translateY(-1px)}
+.button-camera:not(.is-active):hover:not(:disabled){border-color:#b72e2e;background:#c93434;color:#fff}
+.button-camera.is-active:hover:not(:disabled){border-color:#0e6042;background:#106b49;color:#fff}
 
 
 /* Compact refresh control beside camera activation */
