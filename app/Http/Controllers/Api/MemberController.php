@@ -25,6 +25,44 @@ class MemberController extends Controller
                 'name' => $profile->user->name,
                 'face_photo_path' => $profile->face_photo_path,
                 'face_photo_url' => $profile->face_photo_path ? Storage::disk('public')->url($profile->face_photo_path) : null,
+                'packages' => $profile->user->userMemberships
+                    ->sortByDesc('created_at')
+                    ->map(function ($membership): array {
+                        $pending = $membership->status === 'pending';
+                        $cancelled = $membership->status === 'cancelled';
+                        $scheduled = ! $pending && ! $cancelled
+                            && $membership->start_date
+                            && $membership->start_date->gt(today());
+                        $expired = ! $pending && ! $cancelled && ! $scheduled
+                            && $membership->end_date
+                            && $membership->end_date->lt(today());
+                        $active = $membership->isActive();
+
+                        $status = match (true) {
+                            $pending => 'pending',
+                            $cancelled => 'cancelled',
+                            $scheduled => 'scheduled',
+                            $expired => 'expired',
+                            $active => 'active',
+                            default => $membership->status,
+                        };
+
+                        return [
+                            'membership_id' => $membership->id,
+                            'package_id' => $membership->package_id,
+                            'package_name' => $membership->package?->name,
+                            'sport' => $membership->package?->sport?->name,
+                            'status' => $status,
+                            'raw_status' => $membership->status,
+                            'payment_status' => $membership->transaction?->payment_status,
+                            'start_date' => $membership->start_date?->toDateString(),
+                            'end_date' => $membership->end_date?->toDateString(),
+                            'can_access' => $active,
+                        ];
+                    })
+                    ->values(),
+                'has_active_package' => $profile->user->userMemberships->contains(fn ($membership) => $membership->isActive()),
+                'has_pending_package' => $profile->user->userMemberships->contains(fn ($membership) => $membership->status === 'pending'),
             ])
             ->values();
 
