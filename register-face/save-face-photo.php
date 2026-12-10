@@ -37,10 +37,18 @@ if ($pin === '') {
 $serverUrl = rtrim((string) ($faceEnv['SERVER_URL'] ?? 'https://7zone.id'), '/');
 $membersApiUrl = rtrim((string) (getenv('MEMBERS_API_URL') ?: $serverUrl . '/api/members'), '/');
 $targetUrl = $membersApiUrl . '/' . $memberId . '/face-photo';
-$mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-if (!in_array($mime, ['image/jpeg', 'image/png'], true)) {
-    respond(422, ['success' => false, 'message' => 'Format foto harus JPEG atau PNG.']);
+$imageInfo = @getimagesize($file['tmp_name']);
+$imageType = is_array($imageInfo) ? ($imageInfo[2] ?? null) : null;
+$mime = match ($imageType) {
+    IMAGETYPE_JPEG => 'image/jpeg',
+    IMAGETYPE_PNG => 'image/png',
+    default => null,
+};
+if ($mime === null) {
+    respond(422, ['success' => false, 'message' => 'Format foto harus JPEG atau PNG dan file harus berupa gambar yang valid.']);
 }
+
+$extension = $mime === 'image/png' ? 'png' : 'jpg';
 
 $ch = curl_init($targetUrl);
 curl_setopt_array($ch, [
@@ -49,7 +57,7 @@ curl_setopt_array($ch, [
     CURLOPT_CONNECTTIMEOUT => 8,
     CURLOPT_TIMEOUT => 30,
     CURLOPT_HTTPHEADER => ['Accept: application/json', 'X-Face-Register-Token: ' . $pin],
-    CURLOPT_POSTFIELDS => ['photo' => new CURLFile($file['tmp_name'], $mime, basename((string) ($file['name'] ?? 'face-photo.jpg')))],
+    CURLOPT_POSTFIELDS => ['photo' => new CURLFile($file['tmp_name'], $mime, 'face-photo.' . $extension)],
 ]);
 $response = curl_exec($ch);
 $error = curl_error($ch);
