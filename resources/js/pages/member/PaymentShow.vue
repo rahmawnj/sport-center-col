@@ -124,7 +124,6 @@ const typeLabel = (value: string | null) =>
             </Link>
             <p class="text-xs font-bold uppercase tracking-[.18em] text-emerald-700">Riwayat transaksi</p>
             <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"><CreditCard class="size-6 text-emerald-700" />Detail Pembayaran</h1>
-            <p class="mt-1 text-sm text-slate-500">Informasi produk dan transaksi dalam satu ringkasan.</p>
         </header>
 
         <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -184,7 +183,7 @@ const typeLabel = (value: string | null) =>
                             <span v-if="payment.qris_expiry_at" class="text-xs text-slate-400">Berlaku sampai {{ dateLabel(payment.qris_expiry_at) }}</span>
                         </div>
                         <div v-if="payment.qris_url" class="mt-4 flex flex-col items-center gap-3 rounded-xl bg-slate-50 p-4">
-                            <img :src="payment.qris_url" :alt="'QRIS pembayaran invoice ' + (payment.invoice_number || payment.id)" class="aspect-square w-56 max-w-full object-contain sm:w-64" />
+                            <img :src="payment.qris_url" :alt="'QRIS pembayaran invoice ' + (payment.invoice_number || payment.id)" class="aspect-square w-full max-w-full object-contain sm:w-64" />
                             <a :href="payment.qris_url" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-emerald-700 underline underline-offset-4">Buka gambar QRIS</a>
                         </div>
                         <p v-else class="mt-3 rounded-lg bg-amber-50 p-3 text-sm leading-5 text-amber-800">
