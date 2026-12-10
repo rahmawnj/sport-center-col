@@ -57,7 +57,6 @@ const paymentMethodLabel = (method: string | null) => ({
         <header>
             <p class="text-xs font-bold uppercase tracking-[.18em] text-lime-700">Aktivitas olahraga</p>
             <h1 class="mt-2 text-2xl font-bold text-slate-900">Kelas Saya</h1>
-            <p class="mt-1 text-sm text-slate-500">Daftar kelas yang sudah kamu beli dan lunasi.</p>
         </header>
 
         <div v-if="schedules.length" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -96,9 +95,8 @@ const paymentMethodLabel = (method: string | null) => ({
         <div v-else class="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
             <div class="text-3xl">🧘</div>
             <h2 class="mt-3 font-bold text-slate-900">Belum ada kelas yang dibeli</h2>
-            <p class="mt-1 text-sm text-slate-500">Kelas yang sudah dibeli dan lunas akan muncul di halaman ini.</p>
             <a href="/kelas" class="mt-5 inline-flex rounded-full bg-[#a4da01] px-5 py-3 text-sm font-bold text-[#001428]">
-                Cari kelas
+                Beli kelas
             </a>
         </div>
     </div>
