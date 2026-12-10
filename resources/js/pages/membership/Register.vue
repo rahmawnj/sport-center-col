@@ -15,6 +15,7 @@ type CurrentUser = { name: string; email: string } | null;
 
 const props = defineProps<{ selection: Selection; currentUser: CurrentUser; appName: string }>();
 const showPhotoNotice = ref(false);
+const isRedirecting = ref(false);
 const form = useForm({
     purchase_type: props.selection.purchase_type,
     package_id: props.selection.package?.id ?? null as number | null,
@@ -54,7 +55,11 @@ const currency = (amount: number) => new Intl.NumberFormat('id-ID', {
 const duration = (days: number) => days >= 30 && days % 30 === 0 ? `${days / 30} bulan` : `${days} hari`;
 
 const switchToMemberLogin = () => {
-    router.post('/membership/register/switch-account');
+    if (isRedirecting.value) return;
+    router.post('/membership/register/switch-account', {}, {
+        onStart: () => { isRedirecting.value = true; },
+        onFinish: () => { isRedirecting.value = false; },
+    });
 };
 
 const submit = () => {
@@ -62,6 +67,7 @@ const submit = () => {
 };
 
 const confirmSubmit = () => {
+    if (form.processing || isRedirecting.value) return;
     showPhotoNotice.value = false;
     form.post('/membership/register', {
         preserveScroll: true,
@@ -74,6 +80,13 @@ const confirmSubmit = () => {
     <Head :title="`Pendaftaran ${selection.purchase_type === 'trainer' ? 'Personal Trainer' : 'Membership'} — ${appName}`" />
     <PublicLayout>
         <main class="min-h-screen bg-[#f7f9f3] text-[#001428]">
+            <div v-if="form.processing || isRedirecting" class="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-white/85 px-6 text-center backdrop-blur-sm" role="status" aria-live="polite">
+                <div class="grid size-16 place-items-center rounded-full bg-[#f1f8df]">
+                    <span class="size-9 animate-spin rounded-full border-[3px] border-[#dce8bd] border-t-[#789900]"></span>
+                </div>
+                <p class="mt-5 text-base font-extrabold text-[#001428]">Sedang memproses pendaftaran</p>
+                <p class="mt-1 text-sm text-slate-500">Mohon tunggu, jangan tutup atau muat ulang halaman.</p>
+            </div>
             <div v-if="showPhotoNotice" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 px-4 py-8" role="dialog" aria-modal="true" aria-labelledby="photo-notice-title">
                 <div class="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl sm:p-8">
                     <div class="mx-auto grid size-14 place-items-center rounded-2xl bg-[#f1f8df] text-2xl text-[#668500]">
@@ -83,7 +96,7 @@ const confirmSubmit = () => {
                     <p class="mt-4 text-center text-base leading-7 text-slate-600">
                         Setelah membayar, lapor ke admin atau kasir untuk mendaftarkan wajah sebagai akses masuk fasilitas.
                     </p>
-                    <button type="button" @click="confirmSubmit" class="mt-6 w-full rounded-full bg-[#a4da01] px-6 py-3.5 font-black text-[#001428] transition hover:bg-[#b8ec24]">
+                    <button type="button" :disabled="form.processing || isRedirecting" @click="confirmSubmit" class="mt-6 w-full disabled:cursor-not-allowed disabled:opacity-60 rounded-full bg-[#a4da01] px-6 py-3.5 font-black text-[#001428] transition hover:bg-[#b8ec24]">
                         Saya mengerti, lanjutkan
                     </button>
                 </div>
@@ -136,7 +149,7 @@ const confirmSubmit = () => {
 
                     <div v-if="!currentUser" class="mt-6 rounded-2xl bg-slate-50 p-4 text-center text-sm text-slate-600">
                         <p>Sudah punya akun member?</p>
-                        <button type="button" @click="switchToMemberLogin" class="mt-2 font-bold text-[#668500] underline underline-offset-4">Keluar dari halaman ini dan login dengan akun member</button>
+                        <button type="button" :disabled="isRedirecting" @click="switchToMemberLogin" class="mt-2 font-bold disabled:cursor-not-allowed disabled:opacity-50 text-[#668500] underline underline-offset-4">Keluar dari halaman ini dan login dengan akun member</button>
                     </div>
                 </div>
 
