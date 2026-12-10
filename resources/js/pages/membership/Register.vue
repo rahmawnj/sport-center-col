@@ -161,7 +161,6 @@ const confirmSubmit = () => {
                     </div>
                     <div class="mt-6 rounded-2xl border border-[#dce9b8] bg-[#f7fbe9] p-4"><p class="text-sm font-extrabold uppercase tracking-wider text-slate-600">Metode pembayaran</p><div class="mt-3 flex items-center gap-3"><span class="grid size-11 place-items-center rounded-xl bg-white text-xl text-[#668500]"><i class="fa-solid fa-qrcode"></i></span><div><strong class="text-base text-[#001428]">QRIS</strong></div></div></div>
                     <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-5"><span class="font-bold text-slate-600">Total pilihan</span><strong class="text-2xl font-black text-[#001428]">{{ currency(selection.total) }}</strong></div>
-                    <p class="mt-4 text-xs leading-5 text-slate-400">Pilihan paket tersimpan dalam satu invoice dan satu transaksi. Status pembayaran dapat dipantau melalui menu Pembayaran.</p>
                 </aside>
             </section>
         </main>
