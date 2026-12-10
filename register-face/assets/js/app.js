@@ -17,10 +17,12 @@
   const settingsPanel = document.getElementById('settingsPanel');
   const settingsForm = document.getElementById('faceRecSettingsForm');
   const faceRecIpInput = document.getElementById('faceRecIp');
+  const serverUrlInput = document.getElementById('serverUrl');
   const faceRecDeviceIdInput = document.getElementById('faceRecDeviceId');
   const faceRecUsernameInput = document.getElementById('faceRecUsername');
   const faceRecPasswordInput = document.getElementById('faceRecPassword');
   const settingsMessage = document.getElementById('settingsMessage');
+  const SERVER_URL_KEY = 'sportCenter.serverUrl';
   const FACE_REC_IP_KEY = 'sportCenter.faceRecIp';
   const FACE_REC_DEVICE_ID_KEY = 'sportCenter.faceRecDeviceId';
   let selectedMember = '';
@@ -37,12 +39,21 @@
     if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
     return url;
   }
+  if (serverUrlInput) serverUrlInput.value = serverUrlInput.value || 'https://7zone.id';
   if (faceRecIpInput) faceRecIpInput.value = String(faceRecIpInput.value || localStorage.getItem(FACE_REC_IP_KEY) || '192.168.18.165').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
   if (faceRecDeviceIdInput) faceRecDeviceIdInput.value = faceRecDeviceIdInput.value || localStorage.getItem(FACE_REC_DEVICE_ID_KEY) || '1310023';
   if (faceRecUsernameInput) faceRecUsernameInput.value = faceRecUsernameInput.value || sessionStorage.getItem('sportCenter.faceRecUsername') || '';
   if (faceRecPasswordInput) faceRecPasswordInput.value = faceRecPasswordInput.value || sessionStorage.getItem('sportCenter.faceRecPassword') || '';
   settingsForm?.addEventListener('submit', async event => {
     event.preventDefault();
+    const serverUrl = String(serverUrlInput?.value || '').trim().replace(/\/+$/, '');
+    let parsedServerUrl;
+    try { parsedServerUrl = new URL(serverUrl); } catch { parsedServerUrl = null; }
+    if (!parsedServerUrl || !['http:', 'https:'].includes(parsedServerUrl.protocol) || parsedServerUrl.username || parsedServerUrl.password || parsedServerUrl.search || parsedServerUrl.hash) {
+      settingsMessage.textContent = 'Masukkan URL server yang valid, misalnya https://7zone.id.';
+      settingsMessage.className = 'message error';
+      return;
+    }
     const rawAddress = String(faceRecIpInput.value || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
     const deviceId = Number(faceRecDeviceIdInput?.value || 0);
     if (!rawAddress || /[\s/\?#@]/.test(rawAddress) || !/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i.test(rawAddress)) {
@@ -63,6 +74,7 @@
         headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
         body: JSON.stringify({
           csrf: document.getElementById('settingsCsrf')?.value || '',
+          server_url: parsedServerUrl.origin + parsedServerUrl.pathname.replace(/\/+$/, ''),
           ip: rawAddress,
           device_id: deviceId,
           username: faceRecUsernameInput.value.trim(),
@@ -71,6 +83,8 @@
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message || 'Pengaturan gagal disimpan.');
+      serverUrlInput.value = parsedServerUrl.origin + parsedServerUrl.pathname.replace(/\/+$/, '');
+      localStorage.setItem(SERVER_URL_KEY, serverUrlInput.value);
       faceRecIpInput.value = rawAddress;
       localStorage.setItem(FACE_REC_IP_KEY, rawAddress);
       localStorage.setItem(FACE_REC_DEVICE_ID_KEY, String(deviceId));
