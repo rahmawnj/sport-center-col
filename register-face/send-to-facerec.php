@@ -1,5 +1,12 @@
 <?php
 declare(strict_types=1);
+session_start();
+if (empty($_SESSION['face_register_authorized'])) {
+    http_response_code(401);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['success' => false, 'message' => 'Akses Register Face terkunci.']);
+    exit;
+}
 
 header('Content-Type: application/json; charset=utf-8');
 
