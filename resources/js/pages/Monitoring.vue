@@ -80,6 +80,20 @@ const filteredUnitsBySport = computed(() => {
         incoming: units.filter(unit => unit.upcoming.length > 0).length,
     })).sort((a, b) => a.sport.localeCompare(b.sport, 'id'));
 });
+const membershipScansBySport = computed(() => {
+    const groups = new Map<string, typeof props.todayMembershipScans>();
+    for (const member of props.todayMembershipScans) {
+        const sportName = member.sport?.trim() || 'Olahraga lainnya';
+        const items = groups.get(sportName) ?? [];
+        items.push(member);
+        groups.set(sportName, items);
+    }
+    return Array.from(groups, ([sport, members]) => ({
+        sport,
+        sportIcon: members[0]?.sport_icon ?? null,
+        members,
+    })).sort((a, b) => a.sport.localeCompare(b.sport, 'id'));
+});
 const unitStatusLabel = (unit: Court) => unit.in_use ? 'Sedang digunakan' : unit.status === 'available' ? 'Tersedia' : 'Tidak tersedia';
 const unitStatusClass = (unit: Court) => unit.in_use
     ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-700 dark:text-emerald-400'
@@ -307,17 +321,34 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                     <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">member</span>
                 </div>
             </div>
-            <div v-if="todayMembershipScans.length" class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-                <article v-for="item in todayMembershipScans" :key="item.id" class="flex min-w-0 flex-col items-center rounded-xl border bg-card px-3 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
-                    <img v-if="item.image_profile_url" :src="item.image_profile_url" :alt="'Foto ' + item.member_name" class="size-14 rounded-full border-2 border-background object-cover shadow-sm" />
-                    <div v-else class="flex size-14 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{{ item.member_name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }}</div>
-                    <p class="mt-2.5 w-full truncate text-sm font-semibold">{{ item.member_name }}</p>
-                    <p class="mt-1 w-full truncate text-[11px] text-muted-foreground">{{ item.sport }} · {{ item.device }}</p>
-                    <div class="mt-3 w-full rounded-lg bg-muted/60 px-2 py-2">
-                        <p class="font-mono text-sm font-semibold tabular-nums">{{ item.scanned_at || '—' }}</p>
-                        <p class="mt-0.5 text-[10px] text-muted-foreground">Scan terakhir</p>
+            <div v-if="todayMembershipScans.length" class="space-y-5 p-4">
+                <section v-for="group in membershipScansBySport" :key="group.sport" class="overflow-hidden rounded-xl border">
+                    <div class="flex items-center justify-between gap-3 border-b bg-muted/30 px-4 py-3">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <span v-if="group.sportIcon" class="text-2xl leading-none">{{ group.sportIcon }}</span>
+                                <Activity v-else class="size-4" />
+                            </span>
+                            <div class="min-w-0">
+                                <h3 class="truncate text-sm font-semibold">{{ group.sport }}</h3>
+                                <p class="text-xs text-muted-foreground">{{ group.members.length }} member scan</p>
+                            </div>
+                        </div>
+                        <span class="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">{{ group.members.length }} member</span>
                     </div>
-                </article>
+                    <div class="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+                        <article v-for="item in group.members" :key="item.id" class="flex min-w-0 flex-col items-center rounded-xl border bg-card px-3 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
+                            <img v-if="item.image_profile_url" :src="item.image_profile_url" :alt="'Foto ' + item.member_name" class="size-14 rounded-full border-2 border-background object-cover shadow-sm" />
+                            <div v-else class="flex size-14 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{{ item.member_name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }}</div>
+                            <p class="mt-2.5 w-full truncate text-sm font-semibold">{{ item.member_name }}</p>
+                            <p class="mt-1 w-full truncate text-[11px] text-muted-foreground">{{ item.device }}</p>
+                            <div class="mt-3 w-full rounded-lg bg-muted/60 px-2 py-2">
+                                <p class="font-mono text-sm font-semibold tabular-nums">{{ item.scanned_at || '—' }}</p>
+                                <p class="mt-0.5 text-[10px] text-muted-foreground">Scan terakhir</p>
+                            </div>
+                        </article>
+                    </div>
+                </section>
             </div>
             <div v-else class="px-5 py-10 text-center">
                 <div class="mx-auto flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground"><Activity class="size-5" /></div>
