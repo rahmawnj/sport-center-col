@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { CalendarDays, CheckCircle2, Clock3, MapPin, Receipt, RefreshCw } from '@lucide/vue';
+import { Activity, CalendarDays, CheckCircle2, Clock3, Receipt, RefreshCw } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 type Court = {
@@ -213,7 +213,6 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                                 <span class="text-emerald-600">{{ group.inUse }} digunakan</span>
                                 <span class="text-muted-foreground">{{ group.available }} tersedia</span>
                                 <span class="text-sky-600">{{ group.incoming }} incoming</span>
-                                <span v-if="group.sportWideScans" class="text-sky-600">{{ group.sportWideScans }} scan perangkat umum</span>
                             </div>
                             <span class="text-xs font-medium text-muted-foreground sm:hidden">{{ group.inUse }} digunakan</span>
                             <span class="text-muted-foreground">{{ isSportExpanded(group.sport) ? '−' : '+' }}</span>
@@ -226,27 +225,45 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                             <span class="text-sky-600">{{ group.incoming }} incoming</span>
                         </div>
                         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                            <article v-for="unit in group.units" :key="unit.id" class="flex min-h-32 flex-col justify-between rounded-xl border bg-card p-4 transition-colors" :class="unitStatusClass(unit)">
-                                <div class="flex items-start justify-between gap-2">
+                            <article v-for="unit in group.units" :key="unit.id" class="group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-2xl border p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                                :class="unit.in_use
+                                    ? 'border-emerald-500/50 bg-gradient-to-br from-emerald-500/[0.13] via-emerald-500/[0.06] to-card ring-1 ring-emerald-500/15'
+                                    : unit.status === 'available'
+                                        ? 'border-border/80 bg-card hover:border-emerald-500/30'
+                                        : 'border-rose-500/30 bg-gradient-to-br from-rose-500/[0.08] to-card' ">
+                                <div v-if="unit.in_use" class="pointer-events-none absolute -right-8 -top-8 size-24 rounded-full bg-emerald-500/10 blur-xl"></div>
+                                <div class="relative flex items-start justify-between gap-2">
                                     <div class="min-w-0">
                                         <p class="font-semibold leading-snug">{{ unit.name }}</p>
                                         <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                                         </div>
                                     </div>
-                                    <span class="shrink-0 rounded-full bg-background/80 px-2 py-1 text-[11px] font-semibold">{{ unitStatusLabel(unit) }}</span>
+                                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm"
+                                :class="unit.in_use ? 'bg-emerald-600 text-white' : unit.status === 'available' ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400'">
+                                <span class="size-1.5 rounded-full" :class="unit.in_use ? 'animate-pulse bg-white' : unit.status === 'available' ? 'bg-slate-400' : 'bg-rose-500'"></span>
+                                {{ unitStatusLabel(unit) }}
+                            </span>
                                 </div>
-                                <div v-if="unit.current" class="mt-4 border-t border-current/10 pt-3">
-                                    <div class="flex items-center justify-between gap-2"><p class="text-[11px] font-semibold uppercase tracking-wide opacity-70">{{ unit.current.state === 'in_use' ? 'Sedang digunakan' : 'Jadwal sekarang' }}</p><span class="text-[10px] font-semibold uppercase tracking-wide opacity-60">{{ unit.current.type === 'walkin' ? 'Walk-in' : 'Booking' }}</span></div>
-                                    <p class="mt-1 truncate text-sm font-medium">{{ unit.current.customer }}</p>
-                                    <p class="mt-1 font-mono text-xs opacity-75">{{ unit.current.start_time }}–{{ unit.current.end_time }}</p>
+                                <div v-if="unit.current" class="relative mt-4 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.08] p-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                                            <span class="size-1.5 animate-pulse rounded-full bg-emerald-500"></span>
+                                            {{ unit.current.state === 'in_use' ? 'Sedang berlangsung' : 'Jadwal sekarang' }}
+                                        </p>
+                                        <span class="rounded-md bg-emerald-600/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">{{ unit.current.type === 'walkin' ? 'Walk-in' : 'Booking' }}</span>
+                                    </div>
+                                    <p class="mt-2 truncate text-sm font-semibold text-foreground">{{ unit.current.customer }}</p>
+                                    <p class="mt-1 font-mono text-xs font-medium text-muted-foreground">{{ unit.current.start_time }}–{{ unit.current.end_time }}</p>
                                 </div>
-                                <div v-else-if="unit.status === 'available'" class="mt-4 border-t border-current/10 pt-3">
-                                    <p class="text-xs opacity-70">Siap digunakan</p>
+                                <div v-else-if="unit.status === 'available'" class="relative mt-4 flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2.5">
+                                    <CheckCircle2 class="size-4 text-emerald-600" />
+                                    <p class="text-xs font-medium text-muted-foreground">Siap digunakan</p>
                                 </div>
-                                <div v-else class="mt-4 border-t border-current/10 pt-3">
-                                    <p class="text-xs opacity-75">Perlu pemeriksaan / tidak dapat digunakan</p>
+                                <div v-else class="relative mt-4 flex items-center gap-2 rounded-xl bg-rose-500/[0.07] px-3 py-2.5">
+                                    <span class="size-2 rounded-full bg-rose-500"></span>
+                                    <p class="text-xs font-medium text-rose-700 dark:text-rose-400">Perlu pemeriksaan / tidak dapat digunakan</p>
                                 </div>
-                                <div v-if="unit.upcoming.length" class="mt-3 rounded-lg border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2.5">
+                                <div v-if="unit.upcoming.length" class="relative mt-3 rounded-xl border border-sky-500/20 bg-sky-500/[0.06] px-3 py-2.5">
                                     <div class="mb-2 flex items-center justify-between gap-2">
                                         <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">Jadwal incoming</p>
                                         <span class="rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-400">{{ unit.upcoming.length }} jadwal</span>
