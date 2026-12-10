@@ -288,6 +288,7 @@ function stateClass(value?: string) {
                 <table class="w-full min-w-[1100px] text-sm">
                     <thead class="border-b bg-muted/40 text-left">
                         <tr>
+                            <th class="w-14 px-4 py-3 font-medium">No.</th>
                             <th class="px-4 py-3 font-medium">Tanggal pembelian</th>
                             <th class="px-4 py-3 font-medium">Invoice</th>
                             <th v-if="props.type !== 'booking'" class="px-4 py-3 font-medium">{{ props.type === 'class' ? 'Peserta' : (props.type === 'walkin' ? 'Pelanggan' : 'Member') }}</th>
@@ -313,7 +314,8 @@ function stateClass(value?: string) {
                         </tr>
                     </thead>
                     <tbody class="divide-y">
-                        <tr v-for="row in props.transactions.data" :key="`${props.type}-${row.id}`" class="hover:bg-muted/30">
+                        <tr v-for="(row, index) in props.transactions.data" :key="`${props.type}-${row.id}`" class="hover:bg-muted/30">
+                            <td class="px-4 py-3 text-muted-foreground tabular-nums">{{ (props.transactions.current_page - 1) * 10 + index + 1 }}</td>
                             <td class="whitespace-nowrap px-4 py-3 text-muted-foreground">{{ formatDateTime(row.created_at) }}</td>
                             <td class="px-4 py-3 font-mono text-xs">{{ row.invoice_number || '—' }}</td>
                             <td class="px-4 py-3">{{ row.customer_name || 'Umum' }}</td>
@@ -353,7 +355,7 @@ function stateClass(value?: string) {
                             </td>
                         </tr>
                         <tr v-if="!props.transactions.data.length">
-                            <td colspan="15" class="px-4 py-12 text-center text-muted-foreground">
+                            <td colspan="16" class="px-4 py-12 text-center text-muted-foreground">
                                 <FileChartColumn class="mx-auto size-10 text-muted-foreground/50" />
                                 <p class="mt-3 font-medium">Belum ada data pembelian</p>
                                 <p class="mt-1 text-sm">Coba ubah rentang tanggal.</p>
