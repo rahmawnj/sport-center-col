@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { CalendarRange, CheckCircle2, Clock, Download, Eye, Pencil, Receipt, Wallet } from '@lucide/vue';
+import { CheckCircle2, Clock, Download, Eye, Pencil, Receipt, Wallet } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SummaryCards from '@/components/SummaryCards.vue';
@@ -60,16 +60,6 @@ const exportUrl = computed(() => {
 
     return '/transactions/export?' + params.toString();
 });
-const rangeOpen = ref(false);
-const datePresets = [
-    { value: 'today', label: 'Hari ini' },
-    { value: '7days', label: '7 hari terakhir' },
-    { value: '30days', label: '30 hari terakhir' },
-    { value: 'month', label: 'Bulan ini' },
-] as const;
-const rangeStart = ref(from.value);
-const rangeEnd = ref(to.value);
-const viewMonth = ref(monthStart(from.value || toISO(new Date())));
 const statusOptions = [
     { value: 'all', label: 'Semua status' },
     { value: 'paid', label: 'Lunas' },
@@ -143,86 +133,6 @@ const statCards = computed(() => [
     },
 ]);
 
-function parseDate(value: string) {
-    const [year, month, day] = value.split('-').map(Number);
-    return new Date(year, month - 1, day);
-}
-function toISO(date: Date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
-function monthStart(value: string | Date) {
-    const date = typeof value === 'string' ? parseDate(value) : value;
-    return new Date(date.getFullYear(), date.getMonth(), 1);
-}
-const monthViews = computed(() => [0, 1].map((offset) => {
-    const month = new Date(viewMonth.value.getFullYear(), viewMonth.value.getMonth() + offset, 1);
-    const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
-    const mondayOffset = (firstDay.getDay() + 6) % 7;
-    const gridStart = new Date(firstDay);
-    gridStart.setDate(firstDay.getDate() - mondayOffset);
-    const days = Array.from({ length: 42 }, (_, index) => {
-        const date = new Date(gridStart);
-        date.setDate(gridStart.getDate() + index);
-        return { value: toISO(date), day: date.getDate(), inMonth: date.getMonth() === month.getMonth() };
-    });
-    return {
-        key: `${month.getFullYear()}-${month.getMonth()}`,
-        title: new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(month),
-        days,
-    };
-}));
-const rangeLabel = computed(() => {
-    if (!from.value && !to.value) return 'Pilih rentang tanggal';
-    return `${formatDate(from.value)} – ${formatDate(to.value)}`;
-});
-function formatDate(value: string) {
-    if (!value) return 'Pilih tanggal';
-    return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(parseDate(value));
-}
-function shiftMonths(amount: number) {
-    viewMonth.value = new Date(viewMonth.value.getFullYear(), viewMonth.value.getMonth() + amount, 1);
-}
-function isInRange(value: string) {
-    return !!rangeStart.value && !!rangeEnd.value && value >= rangeStart.value && value <= rangeEnd.value;
-}
-function isRangeEdge(value: string) {
-    return value === rangeStart.value || value === rangeEnd.value;
-}
-function chooseDay(value: string) {
-    if (!rangeStart.value || rangeEnd.value) {
-        rangeStart.value = value;
-        rangeEnd.value = '';
-        return;
-    }
-    if (value < rangeStart.value) {
-        rangeStart.value = value;
-        rangeEnd.value = '';
-        return;
-    }
-    rangeEnd.value = value;
-    from.value = rangeStart.value;
-    to.value = rangeEnd.value;
-    rangeOpen.value = false;
-    filter();
-}
-function applyPreset(preset: 'today' | '7days' | '30days' | 'month') {
-    const end = new Date();
-    const start = new Date(end);
-    if (preset === '7days') start.setDate(end.getDate() - 6);
-    if (preset === '30days') start.setDate(end.getDate() - 29);
-    if (preset === 'month') start.setDate(1);
-    from.value = toISO(start);
-    to.value = toISO(end);
-    rangeStart.value = from.value;
-    rangeEnd.value = to.value;
-    viewMonth.value = monthStart(from.value);
-    rangeOpen.value = false;
-    filter();
-}
-
 function filter() {
     router.get(
         '/transactions',
@@ -241,9 +151,6 @@ function reset() {
     status.value = 'all';
     from.value = '';
     to.value = '';
-    rangeStart.value = '';
-    rangeEnd.value = '';
-    rangeOpen.value = false;
     filter();
 }
 
@@ -317,47 +224,15 @@ function formatDateTime(value: string | null) {
                         @reset="reset"
                     >
                         <template #after-search>
-                            <div class="relative">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="icon"
-                                    class="size-10 shrink-0"
-                                    title="Filter rentang tanggal"
-                                    aria-label="Filter rentang tanggal"
-                                    :aria-expanded="rangeOpen"
-                                    @click="rangeOpen = !rangeOpen"
-                                >
-                                    <CalendarRange class="size-4" />
-                                </Button>
-                                <div v-if="rangeOpen" class="absolute left-0 z-30 mt-2 w-[min(680px,calc(100vw-2.5rem))] rounded-xl border bg-popover p-4 text-popover-foreground shadow-xl">
-                                    <div class="mb-3 flex items-center justify-between gap-3">
-                                        <p class="text-sm font-medium">{{ rangeLabel }}</p>
-                                        <button type="button" class="text-xs font-medium text-primary hover:underline" @click="reset">Hapus rentang</button>
-                                    </div>
-                                    <div class="mb-4 flex flex-wrap gap-2">
-                                        <button v-for="preset in datePresets" :key="preset.value" type="button" class="rounded-md border px-3 py-1.5 text-xs hover:bg-muted" @click="applyPreset(preset.value)">{{ preset.label }}</button>
-                                    </div>
-                                    <div class="mb-3 flex items-center justify-between">
-                                        <button type="button" class="rounded-md border px-2.5 py-1 text-sm hover:bg-muted" aria-label="Bulan sebelumnya" @click="shiftMonths(-1)">‹</button>
-                                        <p class="text-xs text-muted-foreground">Pilih tanggal awal, lalu tanggal akhir</p>
-                                        <button type="button" class="rounded-md border px-2.5 py-1 text-sm hover:bg-muted" aria-label="Bulan berikutnya" @click="shiftMonths(1)">›</button>
-                                    </div>
-                                    <div class="grid gap-5 sm:grid-cols-2">
-                                        <div v-for="month in monthViews" :key="month.key" class="min-w-0">
-                                            <p class="mb-3 text-center text-sm font-semibold capitalize">{{ month.title }}</p>
-                                            <div class="mb-1 grid grid-cols-7 text-center text-xs text-muted-foreground">
-                                                <span v-for="day in ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']" :key="day" class="py-1">{{ day }}</span>
-                                            </div>
-                                            <div class="grid grid-cols-7 gap-y-1">
-                                                <button v-for="day in month.days" :key="day.value" type="button" class="mx-auto flex size-8 items-center justify-center rounded-full text-xs transition-colors" :class="[!day.inMonth ? 'text-muted-foreground/40' : 'hover:bg-muted', isInRange(day.value) ? 'rounded-none bg-primary/10 text-primary' : '', isRangeEdge(day.value) ? 'rounded-full bg-primary text-primary-foreground hover:bg-primary' : '']" @click="chooseDay(day.value)">{{ day.day }}</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="mt-4 border-t pt-3 text-xs text-muted-foreground">
-                                        {{ rangeStart ? formatDate(rangeStart) : 'Tanggal awal' }} – {{ rangeEnd ? formatDate(rangeEnd) : 'Tanggal akhir' }}
-                                    </div>
-                                </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="flex h-10 items-center gap-2 rounded-lg border bg-background px-3">
+                                    <span class="text-xs text-muted-foreground">Dari</span>
+                                    <input v-model="from" type="date" class="w-[132px] bg-transparent text-xs outline-none" aria-label="Tanggal mulai" @change="filter" />
+                                </label>
+                                <label class="flex h-10 items-center gap-2 rounded-lg border bg-background px-3">
+                                    <span class="text-xs text-muted-foreground">Sampai</span>
+                                    <input v-model="to" type="date" class="w-[132px] bg-transparent text-xs outline-none" aria-label="Tanggal akhir" :min="from || undefined" @change="filter" />
+                                </label>
                             </div>
                         </template>
                     </TableFilters>
@@ -367,18 +242,18 @@ function formatDateTime(value: string | null) {
             <div class="overflow-hidden rounded-2xl border bg-card shadow-sm">
                 <div class="overflow-x-auto">
                 <table class="w-full min-w-[1400px] text-sm">
-                    <thead class="border-b bg-muted/40 text-left">
+                    <thead class="border-b bg-muted/40 text-left text-xs">
                         <tr>
                             <th class="w-14 px-4 py-3 text-center font-medium">No.</th>
-                            <th class="px-4 py-3 font-medium">Waktu</th>
-                            <th class="px-4 py-3 font-medium">Invoice</th>
-                            <th class="px-4 py-3 font-medium">Pelanggan</th>
-                            <th class="px-4 py-3 font-medium">Sumber & Petugas</th>
-                            <th class="px-4 py-3 font-medium">Jenis & detail pesanan</th>
-                            <th class="px-4 py-3 font-medium">Referensi</th>
-                            <th class="px-4 py-3 font-medium">Jumlah Scan</th>
-                            <th class="px-4 py-3 font-medium">Metode</th>
-                            <th class="px-4 py-3 font-medium">Status</th>
+                            <th class="px-3 py-2 font-medium">Waktu</th>
+                            <th class="px-3 py-2 font-medium">Invoice</th>
+                            <th class="px-3 py-2 font-medium">Pelanggan</th>
+                            <th class="px-3 py-2 font-medium">Sumber & Petugas</th>
+                            <th class="px-3 py-2 font-medium">Jenis & detail pesanan</th>
+                            <th class="px-3 py-2 font-medium">Referensi</th>
+                            <th class="px-3 py-2 font-medium">Jumlah Scan</th>
+                            <th class="px-3 py-2 font-medium">Metode</th>
+                            <th class="px-3 py-2 font-medium">Status</th>
                             <th class="px-4 py-3 text-right font-medium">
                                 Jumlah
                             </th>
