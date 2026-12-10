@@ -249,6 +249,30 @@ class DashboardController extends Controller
             'status' => $booking->status,
         ])->values();
 
+        $todayMembershipScans = UserMembership::query()
+            ->with([
+                'user:id,name',
+                'package.sport:id,name,icon',
+                'lastDevice:id,name',
+            ])
+            ->whereNotNull('last_scanned_at')
+            ->whereDate('last_scanned_at', $selectedDate)
+            ->where('status', 'active')
+            ->whereDate('start_date', '<=', $selectedDate)
+            ->whereDate('end_date', '>=', $selectedDate)
+            ->orderByDesc('last_scanned_at')
+            ->get()
+            ->map(fn (UserMembership $membership) => [
+                'id' => $membership->id,
+                'user_id' => $membership->user_id,
+                'member_name' => $membership->user?->name ?? 'Member',
+                'sport' => $membership->package?->sport?->name ?? '—',
+                'sport_icon' => $membership->package?->sport?->icon,
+                'device' => $membership->lastDevice?->name ?? 'Perangkat tidak tercatat',
+                'scanned_at' => $membership->last_scanned_at?->format('H:i:s'),
+            ])
+            ->values();
+
         $recentTransactions = Transaction::with('user:id,name')
             ->whereDate('created_at', $selectedDate)
             ->latest()
@@ -269,6 +293,7 @@ class DashboardController extends Controller
             'bookings' => $bookings,
             'todaysClasses' => $selectedClasses,
             'recentTransactions' => $recentTransactions,
+            'todayMembershipScans' => $todayMembershipScans,
         ]);
     }
 }
