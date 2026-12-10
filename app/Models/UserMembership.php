@@ -15,6 +15,8 @@ class UserMembership extends Model
         'start_date',
         'end_date',
         'status',
+        'last_scanned_at',
+        'last_device_id',
     ];
 
     protected function casts(): array
@@ -22,6 +24,7 @@ class UserMembership extends Model
         return [
             'start_date' => 'date',
             'end_date' => 'date',
+            'last_scanned_at' => 'datetime',
         ];
     }
 
@@ -38,6 +41,11 @@ class UserMembership extends Model
     public function device(): BelongsTo
     {
         return $this->belongsTo(Device::class);
+    }
+
+    public function lastDevice(): BelongsTo
+    {
+        return $this->belongsTo(Device::class, 'last_device_id');
     }
 
     public function transaction(): BelongsTo
