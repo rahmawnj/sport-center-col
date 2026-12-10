@@ -221,7 +221,6 @@ const durationLabel = (days: number) => {
                         <button v-else type="button" disabled class="mt-6 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-4 text-sm font-bold text-slate-400">
                             Pilih trainer terlebih dahulu
                         </button>
-                        <p class="mt-3 text-center text-xs leading-5 text-slate-400">Pembayaran dilakukan melalui QRIS pada tahap berikutnya.</p>
                     </div>
                 </aside>
             </section>
