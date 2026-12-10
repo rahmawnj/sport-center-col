@@ -154,7 +154,7 @@ class BookingAnnualDemoSeeder extends Seeder
                     $endTime = $this->toTime($candidate['end']);
 
                     $createdAt = $date->copy()->setTime(
-                        random_int(7, 20),
+                        max(0, intdiv($candidate['start'], 60) - 1),
                         random_int(0, 59)
                     );
 
