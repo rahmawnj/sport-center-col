@@ -106,13 +106,12 @@ if ($response === false) {
       <div class="side-label">WORKSPACE</div>
       <button type="button" class="side-link active" id="navRegister"><span class="side-icon">◉</span> Register Face</button>
       <button type="button" class="side-link" id="navSettings"><span class="side-icon">⚙</span> Setting FaceRec</button>
-      <div class="sidebar-note"><span class="status-dot"></span> Laravel connected</div>
-      <div class="sidebar-bottom">Face registration is sent directly to the FaceRec device.</div>
+      
     </aside>
 
     <main class="main-content">
       <header class="topbar">
-        <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1>Register Face</h1><p class="page-subtitle">Daftarkan foto wajah member untuk kebutuhan pengenalan wajah.</p></div>
+        <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1 id="pageTitle">Register Face</h1><p class="page-subtitle" id="pageSubtitle">Daftarkan wajah member ke perangkat FaceRec.</p></div>
         <div class="topbar-actions"><div class="local-badge"><span class="status-dot"></span> FACEREC DEVICE</div><a class="logout-link" href="?logout=1">Keluar</a></div>
       </header>
 
@@ -203,7 +202,7 @@ if ($response === false) {
         </div>
       </section>
       </div>
-      <footer class="footer"><span>SPORT CENTER · REGISTER FACE</span><span>Standalone PHP · Laravel API</span></footer>
+      
     </main>
   </div>
   <script src="assets/js/app.js"></script>
