@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+$isSettingsPage = basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')) === 'settings.php';
+
+if ($isSettingsPage) {
 $secureCookie = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 session_set_cookie_params(['httponly' => true, 'secure' => $secureCookie, 'samesite' => 'Strict', 'path' => '/']);
 session_start();
@@ -49,8 +52,8 @@ if (empty($_SESSION['face_register_authorized'])) {
     exit;
 }
 
+}
 
-$isSettingsPage = basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')) === 'settings.php';
 $apiUrl = getenv('MEMBERS_API_URL') ?: 'http://127.0.0.1:8000/api/members';
 if (isset($_GET['members'])) {
     header('Content-Type: application/json; charset=utf-8');
@@ -106,14 +109,14 @@ if ($response === false) {
       <div class="brand-copy"><strong>SPORT CENTER</strong><span>MEMBER SYSTEM</span></div>
       <div class="side-label">WORKSPACE</div>
       <a class="side-link <?= !$isSettingsPage ? 'active' : '' ?>" href="./"><span class="side-icon">◉</span> Register Face</a>
-      <a class="side-link <?= $isSettingsPage ? 'active' : '' ?>" href="settings.php"><span class="side-icon">⚙</span> Pengaturan FaceRec</a>
+      <a class="side-link <?= $isSettingsPage ? 'active' : '' ?>" href="settings"><span class="side-icon">⚙</span> Pengaturan FaceRec</a>
       
     </aside>
 
     <main class="main-content">
       <header class="topbar">
         <div><div class="eyebrow">MEMBER MANAGEMENT / BIOMETRICS</div><h1><?= $isSettingsPage ? 'Pengaturan FaceRec' : 'Register Face' ?></h1><p class="page-subtitle"><?= $isSettingsPage ? 'Kelola koneksi perangkat untuk pendaftaran wajah member.' : 'Daftarkan wajah member ke perangkat FaceRec.' ?></p></div>
-        <div class="topbar-actions"><div class="local-badge"><span class="status-dot"></span> FACEREC DEVICE</div><a class="logout-link" href="?logout=1">Keluar</a></div>
+        <div class="topbar-actions"><div class="local-badge"><span class="status-dot"></span> FACEREC DEVICE</div><?php if ($isSettingsPage): ?><a class="logout-link" href="?logout=1">Keluar</a><?php endif; ?></div>
       </header>
 
       <section class="settings-panel panel" id="settingsPanel" <?= $isSettingsPage ? '' : 'hidden' ?>>
@@ -121,29 +124,29 @@ if ($response === false) {
           <div>
             <div class="eyebrow">PENGATURAN PERANGKAT</div>
             <h2>Koneksi FaceRec</h2>
-            <p>Atur alamat perangkat dan kredensial untuk pendaftaran wajah.</p>
+            <p>Masukkan alamat perangkat dan akun akses FaceRec.</p>
           </div>
           <span class="settings-icon">⚙</span>
         </div>
         <form id="faceRecSettingsForm" class="settings-form">
-          <div class="settings-field">
-            <label for="faceRecIp">Alamat IP / URL</label>
-            <input id="faceRecIp" name="faceRecIp" type="url" placeholder="http://192.168.18.165" autocomplete="url" required>
+          <div class="settings-field settings-field-wide">
+            <label for="faceRecIp">Alamat IP / URL perangkat</label>
+            <div class="input-shell"><span class="input-prefix">URL</span><input id="faceRecIp" name="faceRecIp" type="text" placeholder="http://192.168.18.165" autocomplete="url" spellcheck="false" required></div>
           </div>
           <div class="settings-field">
             <label for="faceRecDeviceId">Device ID</label>
-            <input id="faceRecDeviceId" name="faceRecDeviceId" type="number" min="1" value="1310023" inputmode="numeric" required>
+            <div class="input-shell"><span class="input-prefix">ID</span><input id="faceRecDeviceId" name="faceRecDeviceId" type="number" min="1" value="1310023" inputmode="numeric" required></div>
           </div>
           <div class="settings-field">
             <label for="faceRecUsername">Username</label>
-            <input id="faceRecUsername" name="faceRecUsername" type="text" autocomplete="username" placeholder="Username perangkat" required>
+            <div class="input-shell"><span class="input-prefix">@</span><input id="faceRecUsername" name="faceRecUsername" type="text" autocomplete="username" placeholder="Username FaceRec" required></div>
           </div>
           <div class="settings-field">
             <label for="faceRecPassword">Password</label>
-            <input id="faceRecPassword" name="faceRecPassword" type="password" autocomplete="current-password" placeholder="Password perangkat" required>
+            <div class="input-shell"><span class="input-prefix">••</span><input id="faceRecPassword" name="faceRecPassword" type="password" autocomplete="current-password" placeholder="Password FaceRec" required></div>
           </div>
           <div class="settings-actions">
-            <span>Kredensial hanya digunakan saat pendaftaran wajah.</span>
+            <span>Pengaturan tersimpan di browser ini.</span>
             <button type="submit" class="button button-primary">Simpan Pengaturan</button>
           </div>
           <div id="settingsMessage" class="message" role="status" aria-live="polite"></div>
