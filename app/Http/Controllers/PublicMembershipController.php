@@ -34,8 +34,30 @@ class PublicMembershipController extends Controller
             ->whereKey($package)
             ->firstOrFail();
 
+        $trainerPackages = TrainerPackage::query()
+            ->where('sport_id', $item->sport_id)
+            ->where('is_active', true)
+            ->with(['sport:id,name', 'sport.trainers:id,name,specialty'])
+            ->orderBy('price')
+            ->get()
+            ->map(fn (TrainerPackage $trainerPackage) => [
+                'id' => $trainerPackage->id,
+                'name' => $trainerPackage->name,
+                'total_sessions' => (int) $trainerPackage->total_sessions,
+                'duration_days' => (int) $trainerPackage->duration_days,
+                'price' => (float) $trainerPackage->price,
+                'description' => $trainerPackage->description,
+                'trainers' => $trainerPackage->sport?->trainers
+                    ->map(fn ($trainer) => [
+                        'id' => $trainer->id,
+                        'name' => $trainer->name,
+                        'specialty' => $trainer->specialty,
+                    ])->values() ?? collect(),
+            ])->values();
+
         return Inertia::render('membership/Show', [
             'package' => $this->packageData($item),
+            'trainerPackages' => $trainerPackages,
         ]);
     }
 
