@@ -338,7 +338,7 @@ function formatDate(value: string | null) {
                         </tr>
                         <tr v-if="!props.memberships.data.length">
                             <td
-                                colspan="7"
+                                colspan="8"
                                 class="px-4 py-12 text-center text-muted-foreground"
                             >
                                 <BadgeCheck
