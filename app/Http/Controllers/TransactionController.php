@@ -260,7 +260,7 @@ class TransactionController extends Controller
         return match ($type) {
             'membership' => 'Membership',
             'trainer_package' => 'Paket Trainer',
-            'booking' => 'Booking Unit',
+            'booking' => 'Booking Tipe Unit',
             'class' => 'Kelas',
             'entry' => 'Tiket Masuk',
             'walk_in' => 'Walk-in',
@@ -969,7 +969,7 @@ class TransactionController extends Controller
                     $booking->court?->sport_id ? (int) $booking->court->sport_id : null,
                     $booking->device_id ? (int) $booking->device_id : null,
                 );
-                $itemName = 'Booking Unit';
+                $itemName = 'Booking Tipe Unit';
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Booking unit'],
                     ['label' => 'Fasilitas / olahraga', 'value' => $booking->court?->sport?->name ?? 'Belum ditentukan'],
