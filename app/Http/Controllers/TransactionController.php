@@ -372,6 +372,7 @@ class TransactionController extends Controller
                 'id' => $sport->id,
                 'name' => $sport->name,
                 'icon' => $sport->icon,
+                'unit_type' => $sport->unit_type,
                 'has_booking' => (bool) $sport->has_booking,
                 'turnaround_minutes' => max(0, (int) $sport->turnaround_minutes),
                 'has_session' => (bool) $sport->has_session,
