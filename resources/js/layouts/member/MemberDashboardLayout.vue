@@ -56,7 +56,6 @@ const navigation = [
             >
                 <div class="flex flex-col items-center gap-3">
                     <span class="size-10 animate-spin rounded-full border-[3px] border-slate-200 border-t-[#86b400]" />
-                    <span class="text-sm font-semibold text-slate-700">Memuat halaman...</span>
                 </div>
             </div>
         </Transition>
