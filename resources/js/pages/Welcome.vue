@@ -424,12 +424,12 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         </div>
                     </div>
                     <div ref="trainerCarousel" class="trainer-carousel" @mouseenter="stopTrainerAutoplay" @mouseleave="startTrainerAutoplay" @focusin="stopTrainerAutoplay" @focusout="startTrainerAutoplay">
-                        <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" class="trainer-card group block w-full shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_55px_rgba(0,20,40,0.13)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
+                        <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" class="trainer-card group block w-full shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-[0_10px_28px_rgba(0,20,40,0.08)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
                                 <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
                                 <div class="absolute inset-0">
-                                    <img v-if="trainer.image" :src="trainer.image" :alt="'Foto ' + trainer.name" class="size-full object-cover transition duration-700 group-hover:scale-105" />
-                                    <div v-else class="trainer-avatar-icon absolute inset-0 grid place-items-center text-7xl text-[#001428]/70 transition duration-500 group-hover:scale-105 group-hover:-rotate-6">
+                                    <img v-if="trainer.image" :src="trainer.image" :alt="'Foto ' + trainer.name" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+                                    <div v-else class="trainer-avatar-icon absolute inset-0 grid place-items-center text-7xl text-[#001428]/70 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
                                         <i class="fa-solid fa-user-tie"></i>
                                     </div>
                                 </div>
@@ -445,7 +445,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                 <p v-else class="mt-4 min-h-14 text-sm text-slate-400">Spesialisasi olahraga segera diperbarui.</p>
                                 <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-medium text-[#001428] transition group-hover:text-[#6d9000]">
                                     <span>Lihat profil pelatih</span>
-                                    <span class="grid size-9 place-items-center rounded-full bg-[#a4da01] transition group-hover:translate-x-1"><i class="fa-solid fa-arrow-right"></i></span>
+                                    <span class="grid size-9 place-items-center rounded-full bg-[#a4da01] transition-colors duration-200 group-hover:bg-[#b8ec24]"><i class="fa-solid fa-arrow-right"></i></span>
                                 </div>
                             </div>
                         </Link>
@@ -618,7 +618,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     transition: background .2s ease, color .2s ease, transform .2s ease;
 }
 .trainer-carousel-control:hover { transform: translateY(-2px); background: var(--lime); color: var(--navy); }
-.trainer-card { min-width: 0; height: 100%; transition: transform .25s ease, box-shadow .25s ease; }
+.trainer-card { min-width: 0; height: 100%; transition: box-shadow .25s ease; }
+.trainer-card:hover { box-shadow: 0 18px 38px rgba(0,20,40,.14); }
 .trainer-card > div:last-child { display: flex; min-height: 220px; flex-direction: column; }
 .trainer-card > div:last-child > div:nth-of-type(1) { margin-top: auto; }
 .trainer-avatar { width: 100%; height: 230px; overflow: hidden; border-radius: 0; color: var(--navy); isolation: isolate; }
