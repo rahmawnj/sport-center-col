@@ -424,7 +424,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         </div>
                     </div>
                     <div ref="trainerCarousel" class="trainer-carousel" @mouseenter="stopTrainerAutoplay" @mouseleave="startTrainerAutoplay" @focusin="stopTrainerAutoplay" @focusout="startTrainerAutoplay">
-                        <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" class="trainer-card group block w-full shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-[0_10px_28px_rgba(0,20,40,0.08)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
+                        <article v-for="(trainer, index) in trainers" :key="trainer.id" class="trainer-card group block w-full shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-[0_10px_28px_rgba(0,20,40,0.08)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
                                 <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
                                 <div class="absolute inset-0">
@@ -436,19 +436,15 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                 <span class="relative z-10 max-w-full truncate rounded-full bg-[#001428] px-3 py-2 text-xs font-medium text-white shadow-lg">{{ trainer.specialty || 'Pelatih olahraga' }}</span>
                             </div>
                             <div class="p-5">
-                                <p class="text-[10px] font-medium uppercase tracking-[.18em] text-[#789900]">Kenali pelatih</p>
+                                <p class="text-[10px] font-medium uppercase tracking-[.18em] text-[#789900]">Personal trainer</p>
                                 <h3 class="mt-1 truncate text-xl font-medium tracking-tight text-[#001428]">{{ trainer.name }}</h3>
                                 <div v-if="trainer.sports?.length" class="mt-4 flex min-h-14 flex-wrap content-start gap-2">
                                     <span v-for="sport in trainer.sports.slice(0, 3)" :key="sport" class="rounded-full bg-lime-50 px-3 py-1.5 text-xs font-medium text-lime-900">{{ sport }}</span>
                                     <span v-if="trainer.sports.length > 3" class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">+{{ trainer.sports.length - 3 }}</span>
                                 </div>
                                 <p v-else class="mt-4 min-h-14 text-sm text-slate-400">Spesialisasi olahraga segera diperbarui.</p>
-                                <div class="mt-4 flex items-center justify-end border-t border-slate-100 pt-4 text-sm font-medium text-[#001428] transition group-hover:text-[#6d9000]">
-                                    
-                                    <span class="grid size-9 place-items-center rounded-full bg-[#a4da01] transition-colors duration-200 group-hover:bg-[#b8ec24]"><i class="fa-solid fa-arrow-right"></i></span>
                                 </div>
-                            </div>
-                        </Link>
+                        </article>
                     </div>
                 </div>
             </section>
