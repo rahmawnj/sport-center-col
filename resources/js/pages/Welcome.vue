@@ -598,7 +598,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     display: flex;
     gap: 24px;
     overflow-x: auto;
-    padding: 2px 2px 18px;
+    padding: 12px 10px 24px;
     scroll-behavior: smooth;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -618,8 +618,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     transition: background .2s ease, color .2s ease, transform .2s ease;
 }
 .trainer-carousel-control:hover { transform: translateY(-2px); background: var(--lime); color: var(--navy); }
-.trainer-card { min-width: 0; height: 100%; transition: box-shadow .25s ease; }
-.trainer-card:hover { box-shadow: 0 18px 38px rgba(0,20,40,.14); }
+.trainer-card { min-width: 0; height: 100%; transform: scale(1); transition: transform .25s ease, box-shadow .25s ease; }
+.trainer-card:hover { transform: scale(1.035); box-shadow: 0 18px 38px rgba(0,20,40,.14); }
 .trainer-card > div:last-child { display: flex; min-height: 220px; flex-direction: column; }
 .trainer-card > div:last-child > div:nth-of-type(1) { margin-top: auto; }
 .trainer-avatar { width: 100%; height: 230px; overflow: hidden; border-radius: 0; color: var(--navy); isolation: isolate; }
