@@ -305,12 +305,16 @@ function durationLabel(value: number) {
 
                         <div v-if="!isFormStep && sport && sport.units.length > 0" class="border-t border-slate-100 pt-5">
                             <h2 class="text-lg font-extrabold">2. Pilih {{ unitLabel.toLowerCase() }}</h2>
-                            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                            <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                 <button v-for="unit in sport.units" :key="unit.id" type="button"
-                                    class="group flex min-h-20 items-center justify-between gap-4 rounded-2xl border bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
+                                    class="group flex min-h-24 items-center justify-between gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
                                     :class="selectedUnitId === unit.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
                                     @click="selectedUnitId = unit.id">
-                                    <span class="font-bold text-slate-900">{{ unit.name }}</span><span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedUnitId === unit.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
+                                    <span class="flex min-w-0 flex-col">
+                                        <span class="text-xs font-bold tracking-wider text-[#587600] uppercase">{{ unitLabel }}</span>
+                                        <span class="mt-1 font-bold text-slate-900">{{ unit.name }}</span>
+                                    </span>
+                                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedUnitId === unit.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
                                 </button>
                             </div>
                         </div>
