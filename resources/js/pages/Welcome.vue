@@ -391,7 +391,6 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                     <h3 class="text-xl font-medium">{{ sport.name }}</h3>
                                     <p class="mt-2 text-sm leading-6 text-slate-500">{{ sportDescription(sport.slug) }}</p>
                                 </div>
-                                <span class="sport-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
                             </div>
                             <div class="mt-6 flex items-end justify-between border-t border-slate-100 pt-5">
                                 <div>
