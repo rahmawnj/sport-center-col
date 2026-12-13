@@ -305,7 +305,7 @@ function formatIDR(value: number) {
     <Head title="Booking" />
     <PublicLayout>
         <div class="min-h-screen bg-slate-50 text-slate-900">
-            <main class="mx-auto w-full max-w-5xl px-4 py-8">
+            <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <section v-if="props.success" class="flex min-h-[75vh] items-center justify-center py-10">
                     <div class="w-full max-w-3xl rounded-3xl bg-white p-8 text-center shadow-xl sm:p-12">
                         <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-lime-100 text-lime-700"><Check class="size-10" /></div>
