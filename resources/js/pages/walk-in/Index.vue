@@ -389,24 +389,24 @@ function durationLabel(value: number) {
                                 </button>
                             </div>
                         </div>
-                        <div v-if="!isFormStep" class="border-t border-slate-100 pt-5">
-                            <button type="button" :disabled="!sport || selectedUnitId === null"
-                                class="w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50"
+                        <div v-if="!isFormStep" class="flex justify-end border-t border-slate-100 pt-5">
+                            <button type="button" :disabled="!sport || selectedUnitId === null" aria-label="Lanjut" title="Lanjut"
+                                class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
                                 @click="navigateToStep('form')">
-                                Lanjut <ArrowRight class="ml-2 inline size-4" />
+                                <ArrowRight class="mx-auto size-5" />
                             </button>
                         </div>
-                        <div v-else class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-between">
-                            <button v-if="formStage === 2" type="button" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700" @click="navigateToStep('select')">
-                                <ArrowLeft class="mr-2 size-4" /> Ganti olahraga/unit
+                        <div v-else class="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
+                            <button v-if="formStage === 2" type="button" aria-label="Kembali ke pilihan olahraga dan unit" title="Kembali ke pilihan olahraga dan unit" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="navigateToStep('select')">
+                                <ArrowLeft class="mx-auto size-5" />
                             </button>
-                            <button v-else type="button" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700" @click="formStage = 2">
-                                <ArrowLeft class="mr-2 size-4" /> Kembali
+                            <button v-else type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="formStage = 2">
+                                <ArrowLeft class="mx-auto size-5" />
                             </button>
-                            <button v-if="formStage === 2" type="button" :disabled="!canContinueForm"
-                                class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] disabled:opacity-40"
+                            <button v-if="formStage === 2" type="button" :disabled="!canContinueForm" aria-label="Lanjut" title="Lanjut"
+                                class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400"
                                 @click="formStage = 3">
-                                Lanjut data & pembayaran <ArrowRight class="ml-2 size-4" />
+                                <ArrowRight class="mx-auto size-5" />
                             </button>
                         </div>
                     </section>
@@ -436,8 +436,9 @@ function durationLabel(value: number) {
                         <div v-if="isFormStep && formStage === 3 && Object.keys(form.errors).length" class="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">
                             <p v-for="(message, key) in form.errors" :key="key">{{ message }}</p>
                         </div>
-                        <button v-if="isFormStep && formStage === 3" type="button" :disabled="!canSubmit" class="mt-5 w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50" @click="submit">
-                            {{ form.processing ? 'Menyimpan...' : 'Buat pembelian Walk-in' }}
+                        <button v-if="isFormStep && formStage === 3" type="button" :disabled="!canSubmit" aria-label="Buat pembelian Walk-in" :title="form.processing ? 'Menyimpan...' : 'Buat pembelian Walk-in'" class="mt-5 ml-auto flex size-11 items-center justify-center rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" @click="submit">
+                            <Loader2 v-if="form.processing" class="size-5 animate-spin" />
+                            <Check v-else class="size-5" />
                         </button>
                         <p v-if="isFormStep && formStage === 3" class="mt-3 text-center text-xs leading-5 text-slate-500">Status transaksi belum dibayar sampai pembayaran diverifikasi.</p>
                     </aside>
