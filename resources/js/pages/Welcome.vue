@@ -376,7 +376,6 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <h2 class="section-title">Temukan <span>olahraga favoritmu</span></h2>
                         <p class="mt-3 max-w-xl text-slate-500">Pilih olahraga yang kamu suka, cek tarifnya, lalu pesan waktu bermainmu.</p>
                     </div>
-                    <Link href="/book" class="inline-flex items-center gap-2 self-start text-sm font-medium text-[#001428] hover:text-[#729700] sm:self-auto">Lihat semua olahraga <i class="fa-solid fa-arrow-right"></i></Link>
                 </div>
 
                 <div v-if="featuredSports.length" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
