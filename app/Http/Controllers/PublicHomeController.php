@@ -79,6 +79,15 @@ class PublicHomeController extends Controller
                 'can_walk_in' => (bool) $sport->has_walk_in,
                 'walk_in_lowest_price' => $sport->walkInPricingRules->isNotEmpty() ? (float) $sport->walkInPricingRules->min('price') : null,
                 'available_units' => $sport->units_count,
+                'unit_label' => match ($sport->unit_type) {
+                    'court' => 'lapangan',
+                    'table' => 'meja',
+                    'area' => 'area',
+                    'rink' => 'lintasan',
+                    'room' => 'ruangan',
+                    'bike' => 'sepeda',
+                    default => 'unit',
+                },
                 'packages' => $sport->packages->map(fn ($package) => [
                     'id' => $package->id,
                     'name' => $package->name,
