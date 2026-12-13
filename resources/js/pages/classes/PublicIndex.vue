@@ -279,7 +279,7 @@ onMounted(() => {
                             <p class="mt-1 text-sm text-slate-500">Kelas online akan muncul di sini setelah jadwal tersedia.</p>
                         </div>
                         <div class="mt-6 flex justify-end border-t border-slate-100 pt-5">
-                            <button type="button" :disabled="!canContinue" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] disabled:opacity-40" @click="goNext">Lanjut pilih kelas <ArrowRight class="ml-2 size-4" /></button>
+                            <button type="button" :disabled="!canContinue" aria-label="Lanjut" title="Lanjut" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext"><ArrowRight class="mx-auto size-5" /></button>
                         </div>
                     </section>
 
@@ -303,9 +303,9 @@ onMounted(() => {
                                 <span class="mt-4 inline-flex items-center text-sm font-semibold text-lime-800">Pilih kelas <ArrowRight class="ml-2 size-4" /></span>
                             </button>
                         </div>
-                        <div class="mt-6 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-between">
-                            <button type="button" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700" @click="goBack"><ArrowLeft class="mr-2 size-4" /> Kembali</button>
-                            <button type="button" :disabled="!canContinue" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] disabled:opacity-40" @click="goNext">Lanjut pilih sesi <ArrowRight class="ml-2 size-4" /></button>
+                        <div class="mt-6 flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
+                            <button type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="goBack"><ArrowLeft class="mx-auto size-5" /></button>
+                            <button type="button" :disabled="!canContinue" aria-label="Lanjut" title="Lanjut" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext"><ArrowRight class="mx-auto size-5" /></button>
                         </div>
                     </section>
 
@@ -358,7 +358,7 @@ onMounted(() => {
                             <p class="mt-1 text-sm text-slate-500">Silakan pilih kelas lain.</p>
                         </div>
                         <div class="mt-6 flex border-t border-slate-100 pt-5">
-                            <button type="button" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700" @click="goBack"><ArrowLeft class="mr-2 size-4" /> Kembali</button>
+                            <button type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="goBack"><ArrowLeft class="mx-auto size-5" /></button>
                         </div>
                     </section>
 
@@ -441,14 +441,12 @@ onMounted(() => {
                                 <p v-if="form.errors.payment_method" role="alert" class="text-sm text-red-600">{{ form.errors.payment_method }}</p>
                             </form>
 
-                            <div class="mt-6 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-between">
-                                <button type="button" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700" @click="goBack"><ArrowLeft class="mr-2 size-4" /> Kembali</button>
-                                <button v-if="step === 5" type="button" :disabled="!canContinue" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] disabled:opacity-40" @click="goNext">Lanjut konfirmasi <ArrowRight class="ml-2 size-4" /></button>
-                                <button v-else-if="step === 6" type="button" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428]" @click="goNext">Lanjut ke pembayaran <ArrowRight class="ml-2 size-4" /></button>
-                                <button v-else type="button" :disabled="form.processing" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] disabled:opacity-50" @click="submit">
-                                    <Loader2 v-if="form.processing" class="mr-2 size-4 animate-spin" />
-                                    {{ form.processing ? 'Memproses pendaftaran...' : 'Konfirmasi pendaftaran' }}
-                                    <Check v-if="!form.processing" class="ml-2 size-4" />
+                            <div class="mt-6 flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
+                                <button type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="goBack"><ArrowLeft class="mx-auto size-5" /></button>
+                                <button v-if="step === 5 || step === 6" type="button" :disabled="step === 5 && !canContinue" aria-label="Lanjut" title="Lanjut" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext"><ArrowRight class="mx-auto size-5" /></button>
+                                <button v-else type="button" :disabled="form.processing" :aria-label="form.processing ? 'Memproses pendaftaran' : 'Konfirmasi pendaftaran'" :title="form.processing ? 'Memproses pendaftaran' : 'Konfirmasi pendaftaran'" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400" @click="submit">
+                                    <Loader2 v-if="form.processing" class="mx-auto size-5 animate-spin" />
+                                    <Check v-else class="mx-auto size-5" />
                                 </button>
                             </div>
                         </section>
