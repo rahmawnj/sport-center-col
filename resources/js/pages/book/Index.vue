@@ -348,7 +348,7 @@ function formatIDR(value: number) {
                         <section v-if="step === 1" class="space-y-6">
                             <div class="flex flex-wrap items-end justify-between gap-3">
                                 <div>
-                                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Mulai booking</p>
+                                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-lime-800">Mulai booking</p>
                                     <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Pilih olahraga</h2>
                                     <p class="mt-2 text-sm text-slate-500">Pilih aktivitas yang ingin kamu lakukan. Jadwal dan unit tersedia akan ditampilkan berikutnya.</p>
                                 </div>
@@ -462,7 +462,7 @@ function formatIDR(value: number) {
                                                     <span class="block font-semibold text-slate-800">{{ item.start_time }}–{{ item.end_time }}</span>
                                                     <span class="block text-sm font-medium text-slate-700">{{ formatIDR(item.price) }}</span>
                                                     <span class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold"
-                                                        :class="isSlotAvailable(item) ? 'bg-lime-100 text-emerald-800' : 'bg-rose-100 text-rose-700'">
+                                                        :class="isSlotAvailable(item) ? 'bg-lime-100 text-lime-800' : 'bg-rose-100 text-rose-700'">
                                                         <span class="size-1.5 rounded-full" :class="isSlotAvailable(item) ? 'bg-[#a4da01]' : 'bg-rose-500'"></span>
                                                         {{ isSlotAvailable(item) ? `${item.units.filter((unit) => unit.is_available).length} ${unitLabel} tersedia` : 'Penuh' }}
                                                     </span>
@@ -487,9 +487,9 @@ function formatIDR(value: number) {
                                                 <span class="block font-medium" :class="item.is_available ? 'text-slate-800' : 'text-slate-500'">{{ item.name }}</span>
                                                 <span class="mt-0.5 block text-xs font-semibold text-slate-600">Kapasitas: {{ item.capacity ? `${item.capacity} orang` : 'Tidak dibatasi' }}</span>
                                                 <span v-if="item.amenities?.length" class="mt-0.5 block text-xs text-slate-500">{{ item.amenities.join(' · ') }}</span>
-                                                <span v-if="item.price_adjustment" class="mt-0.5 block text-xs font-medium text-emerald-700">+{{ formatIDR(item.price_adjustment) }}</span>
+                                                <span v-if="item.price_adjustment" class="mt-0.5 block text-xs font-medium text-lime-800">+{{ formatIDR(item.price_adjustment) }}</span>
                                                 <span v-if="slot && !item.is_available" class="mt-1 block text-xs font-semibold text-rose-600">Sudah dibooking pada jam ini</span>
-                                                <span v-else-if="slot && item.is_available" class="mt-1 block text-xs font-semibold text-emerald-700">Tersedia</span>
+                                                <span v-else-if="slot && item.is_available" class="mt-1 block text-xs font-semibold text-lime-800">Tersedia</span>
                                             </div>
                                             <Check v-if="unitId === item.id" class="ml-auto size-4 shrink-0 text-primary" />
                                         </button>
