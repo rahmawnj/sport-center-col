@@ -97,6 +97,17 @@ const props = defineProps<{
 
 const featuredSports = computed(() => props.sports);
 
+const trainerCarousel = ref<HTMLElement | null>(null);
+const scrollTrainers = (direction: number) => {
+    const carousel = trainerCarousel.value;
+    if (!carousel) return;
+
+    carousel.scrollBy({
+        left: direction * carousel.clientWidth * 0.85,
+        behavior: 'smooth',
+    });
+};
+
 const statsPanel = ref<HTMLElement | null>(null);
 const animatedStats = ref({
     sports: 0,
@@ -367,15 +378,23 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 
             <section v-if="trainers.length" id="pelatih" class="trainer-section relative overflow-hidden">
                 <div class="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
-                    <div class="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                         <div>
                             <p class="section-kicker">Berlatih bersama ahlinya</p>
                             <h2 class="section-title">Kenalan dengan <span>pelatih kami</span></h2>
                             <p class="mt-3 max-w-xl text-slate-500">Temukan dukungan latihan dari pelatih yang terdaftar di pusat olahraga kami.</p>
                         </div>
+                        <div v-if="trainers.length > 1" class="flex shrink-0 items-center gap-2">
+                            <button type="button" aria-label="Pelatih sebelumnya" class="trainer-carousel-control" @click="scrollTrainers(-1)">
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                            <button type="button" aria-label="Pelatih berikutnya" class="trainer-carousel-control" @click="scrollTrainers(1)">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" class="trainer-card group block w-full overflow-hidden rounded-3xl bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_55px_rgba(0,20,40,0.13)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
+                    <div ref="trainerCarousel" class="trainer-carousel">
+                        <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" class="trainer-card group block w-full shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_55px_rgba(0,20,40,0.13)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
                                 <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
                                 <div class="absolute inset-0">
@@ -545,6 +564,30 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .sport-card:hover { transform: translateY(-6px); box-shadow: 0 24px 50px rgba(0,20,40,.11); }
 .sport-card-image { height: 245px; overflow: hidden; background: #e9eee1; }
 .sport-icon { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: 50%; background: #f2f7df; color: #6e9000; }
+.trainer-carousel {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    padding: 2px 2px 18px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.trainer-carousel::-webkit-scrollbar { display: none; }
+.trainer-carousel > .trainer-card { flex: 0 0 calc((100% - 48px) / 3); }
+.trainer-carousel-control {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    color: white;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.trainer-carousel-control:hover { transform: translateY(-2px); background: var(--lime); color: var(--navy); }
 .trainer-card { min-width: 0; height: 100%; transition: transform .25s ease, box-shadow .25s ease; }
 .trainer-card > div:last-child { display: flex; min-height: 220px; flex-direction: column; }
 .trainer-card > div:last-child > div:nth-of-type(1) { margin-top: auto; }
@@ -592,7 +635,13 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 @media (min-width: 641px) and (max-width: 1023px) {
     .trainer-card { flex-basis: calc(50% - 10px); }
 }
+@media (min-width: 641px) and (max-width: 1023px) {
+    .trainer-carousel > .trainer-card { flex-basis: calc((100% - 24px) / 2); }
+}
 @media (max-width: 640px) {
+    .trainer-carousel { gap: 16px; }
+    .trainer-carousel > .trainer-card { flex-basis: 88%; }
+    .trainer-carousel-control { width: 40px; height: 40px; }
     .trainer-avatar { height: 210px; }
     .hero-visual { min-height: 350px; }    .hero-image-main { height: 305px; width: 82%; }
     .hero-image-small { height: 140px; width: 43%; }
