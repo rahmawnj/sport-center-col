@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
-type Sport = { id: number; name: string; slug: string };
+type Sport = { id: number; name: string; slug: string; unit_type: string };
 type Unit = {
     id: number;
     name: string;
@@ -91,6 +91,7 @@ const steps = [
     { id: 5, label: 'Pembayaran' },
 ];
 
+const unitLabel = computed(() => ({ court: 'lapangan', table: 'meja', area: 'area', rink: 'arena', room: 'ruangan', bike: 'sepeda spinning' }[sport.value?.unit_type ?? ''] ?? 'unit'));
 const selectedDurationHours = computed(() => selectedSlots.value.length);
 const selectedDurationLabel = computed(() => selectedDurationHours.value === 1 ? '1 jam' : `${selectedDurationHours.value} jam`);
 const displayUnits = computed(() => units.value.map((unit) => ({
@@ -438,7 +439,7 @@ function formatIDR(value: number) {
                                                     <span class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold"
                                                         :class="isSlotAvailable(item) ? 'bg-lime-100 text-emerald-800' : 'bg-rose-100 text-rose-700'">
                                                         <span class="size-1.5 rounded-full" :class="isSlotAvailable(item) ? 'bg-[#a4da01]' : 'bg-rose-500'"></span>
-                                                        {{ isSlotAvailable(item) ? `${item.units.filter((unit) => unit.is_available).length} lapangan tersedia` : 'Penuh' }}
+                                                        {{ isSlotAvailable(item) ? `${item.units.filter((unit) => unit.is_available).length} ${unitLabel} tersedia` : 'Penuh' }}
                                                     </span>
                                                 </span>
                                             </label>
@@ -447,7 +448,7 @@ function formatIDR(value: number) {
                                 </template>
 
                                 <div class="space-y-3 border-t border-slate-100 pt-5">
-                                    <div><h3 class="font-semibold">Pilih tipe unit</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
+                                    <div><h3 class="font-semibold">Pilih {{ unitLabel }}</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
                                     <div v-if="displayUnits.length" class="grid gap-3 sm:grid-cols-2">
                                         <button v-for="item in displayUnits" :key="item.id" type="button" :disabled="!item.is_available"
                                             class="flex items-center gap-3 rounded-xl border p-4 text-left transition-colors"
@@ -474,7 +475,7 @@ function formatIDR(value: number) {
                                     <div><p class="text-slate-500">Tanggal</p><p class="mt-1 font-semibold">{{ date || 'Belum dipilih' }}</p></div>
                                     <div><p class="text-slate-500">Jam mulai – selesai</p><p class="mt-1 font-semibold">{{ slot ? slot.start_time + '–' + slot.end_time : 'Belum dipilih' }}</p></div>
                                     <div><p class="text-slate-500">Durasi</p><p class="mt-1 font-semibold">{{ slot && selectedDurationHours ? selectedDurationLabel : 'Belum dipilih' }}</p></div>
-                                    <div><p class="text-slate-500">Lapangan</p><p class="mt-1 font-semibold">{{ selectedUnit?.name || 'Belum dipilih' }}</p></div>
+                                    <div><p class="text-slate-500">{{ unitLabel.charAt(0).toUpperCase() + unitLabel.slice(1) }}</p><p class="mt-1 font-semibold">{{ selectedUnit?.name || 'Belum dipilih' }}</p></div>
                                     <div class="border-t border-slate-200 pt-4"><p class="text-slate-500">Total</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</p></div>
                                 </div>
                             </aside>
@@ -486,7 +487,7 @@ function formatIDR(value: number) {
                             <div class="rounded-xl bg-slate-50 p-4 text-sm">
                                 <div class="flex justify-between gap-2"><span class="text-muted-foreground">Olahraga</span><span class="font-medium">{{ sport?.name }}</span></div>
                                 <div class="mt-1 flex justify-between gap-2"><span class="text-muted-foreground">Jadwal</span><span class="font-medium">{{ date }} · {{ slot?.start_time }}–{{ slot?.end_time }}</span></div>
-                                <div class="mt-1 flex justify-between gap-2"><span class="text-muted-foreground">Lapangan</span><span class="font-medium">{{ selectedUnit?.name }}</span></div>
+                                <div class="mt-1 flex justify-between gap-2"><span class="text-muted-foreground">{{ unitLabel.charAt(0).toUpperCase() + unitLabel.slice(1) }}</span><span class="font-medium">{{ selectedUnit?.name }}</span></div>
                                 <div class="mt-2 flex justify-between gap-2 border-t pt-2"><span class="text-muted-foreground">Total</span><span class="font-semibold text-primary">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</span></div>
                             </div>
                             <div v-if="props.currentUser" class="rounded-2xl border border-lime-200 bg-lime-50/70 p-5">
@@ -512,7 +513,7 @@ function formatIDR(value: number) {
                                     <div><p class="text-sm text-slate-500">Nama pemesan</p><p class="mt-1 font-semibold">{{ props.currentUser?.name || form.guest_name }}</p></div>
                                     <div><p class="text-sm text-slate-500">Email</p><p class="mt-1 break-all font-semibold">{{ props.currentUser?.email || form.guest_email }}</p></div>
                                     <div><p class="text-sm text-slate-500">Nomor HP</p><p class="mt-1 font-semibold">{{ form.guest_phone || '—' }}</p></div>
-                                    <div><p class="text-sm text-slate-500">Lapangan</p><p class="mt-1 font-semibold">{{ selectedUnit?.name }}</p></div>
+                                    <div><p class="text-sm text-slate-500">{{ unitLabel.charAt(0).toUpperCase() + unitLabel.slice(1) }}</p><p class="mt-1 font-semibold">{{ selectedUnit?.name }}</p></div>
                                     <div><p class="text-sm text-slate-500">Durasi</p><p class="mt-1 font-semibold">{{ selectedDurationLabel }}</p></div>
                                 </div>
                                 <div class="flex items-center justify-between border-t border-slate-200 pt-4"><div><p class="font-semibold">Total pesanan</p></div><p class="text-2xl font-bold">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</p></div>
