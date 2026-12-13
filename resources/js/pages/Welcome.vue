@@ -100,16 +100,51 @@ const trainerSlider = ref<HTMLElement | null>(null);
 const activeTrainerIndex = ref(0);
 let trainerAutoSlide: ReturnType<typeof setInterval> | null = null;
 
-const moveTrainerSlider = (index: number) => {
-    if (!props.trainers.length) return;
-    activeTrainerIndex.value = (index + props.trainers.length) % props.trainers.length;
-    const card = trainerSlider.value?.children[activeTrainerIndex.value] as HTMLElement | undefined;
-    if (!card || !trainerSlider.value) return;
+const trainerSliderPaused = ref(false);
 
-    trainerSlider.value.scrollTo({
-        left: card.offsetLeft - (trainerSlider.value.clientWidth - card.clientWidth) / 2,
+const moveTrainerSlider = (index: number) => {
+    const slider = trainerSlider.value;
+    if (!slider || !props.trainers.length) return;
+
+    activeTrainerIndex.value = (index + props.trainers.length) % props.trainers.length;
+    const card = slider.children[activeTrainerIndex.value] as HTMLElement | undefined;
+    if (!card) return;
+
+    const cardLeft = card.offsetLeft - slider.offsetLeft;
+    slider.scrollTo({
+        left: cardLeft - (slider.clientWidth - card.clientWidth) / 2,
         behavior: 'smooth',
     });
+};
+
+const updateActiveTrainer = () => {
+    const slider = trainerSlider.value;
+    if (!slider) return;
+
+    const sliderCenter = slider.scrollLeft + slider.clientWidth / 2;
+    let closestIndex = 0;
+    let closestDistance = Number.POSITIVE_INFINITY;
+
+    Array.from(slider.children).forEach((element, index) => {
+        const card = element as HTMLElement;
+        const cardCenter = card.offsetLeft - slider.offsetLeft + card.clientWidth / 2;
+        const distance = Math.abs(sliderCenter - cardCenter);
+
+        if (distance < closestDistance) {
+            closestDistance = distance;
+            closestIndex = index;
+        }
+    });
+
+    activeTrainerIndex.value = closestIndex;
+};
+
+const pauseTrainerAutoSlide = () => {
+    trainerSliderPaused.value = true;
+};
+
+const resumeTrainerAutoSlide = () => {
+    trainerSliderPaused.value = false;
 };
 
 const nextTrainer = () => moveTrainerSlider(activeTrainerIndex.value + 1);
@@ -161,8 +196,10 @@ animationFrame = requestAnimationFrame(tick);
 };
 
 onMounted(() => {
-    if (props.trainers.length > 1) {
-        trainerAutoSlide = setInterval(nextTrainer, 3000);
+    if (props.trainers.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        trainerAutoSlide = setInterval(() => {
+            if (!trainerSliderPaused.value) nextTrainer();
+        }, 4500);
     }
 
     if (!statsPanel.value) return;
@@ -399,7 +436,15 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                     </div>
                     <div class="relative">
                         <button v-if="trainers.length > 1" type="button" @click="previousTrainer" aria-label="Pelatih sebelumnya" class="trainer-arrow trainer-arrow-left"><i class="fa-solid fa-chevron-left"></i></button>
-                        <div ref="trainerSlider" class="trainer-slider flex snap-x snap-mandatory gap-5 overflow-x-hidden py-5">
+                        <div
+                            ref="trainerSlider"
+                            class="trainer-slider flex snap-x snap-mandatory gap-5 overflow-x-auto py-5"
+                            @scroll.passive="updateActiveTrainer"
+                            @mouseenter="pauseTrainerAutoSlide"
+                            @mouseleave="resumeTrainerAutoSlide"
+                            @focusin="pauseTrainerAutoSlide"
+                            @focusout="resumeTrainerAutoSlide"
+                        >
                         <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" :class="{ 'is-active': activeTrainerIndex === index }" class="trainer-card group block shrink-0 snap-center overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_55px_rgba(0,20,40,0.16)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
                                 <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
@@ -572,8 +617,9 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .sport-card:hover { transform: translateY(-6px); box-shadow: 0 24px 50px rgba(0,20,40,.11); }
 .sport-card-image { height: 245px; overflow: hidden; background: #e9eee1; }
 .sport-icon { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: 50%; background: #f2f7df; color: #6e9000; }
-.trainer-card { flex: 0 0 310px; transition: transform .25s ease, box-shadow .25s ease; }
-.trainer-slider { scrollbar-width: thin; scrollbar-color: #a4da01 #e8eddf; }
+.trainer-card { flex: 0 0 min(31%, 340px); min-width: 0; transition: transform .25s ease, box-shadow .25s ease; }
+.trainer-card.is-active { box-shadow: 0 18px 42px rgba(0,20,40,.13); }
+.trainer-slider { scroll-behavior: smooth; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: #a4da01 #e8eddf; }
 .trainer-slider::-webkit-scrollbar { height: 8px; }
 .trainer-slider::-webkit-scrollbar-track { border-radius: 999px; background: #e8eddf; }
 .trainer-slider::-webkit-scrollbar-thumb { border-radius: 999px; background: #a4da01; }
@@ -623,8 +669,11 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 @media (max-width: 768px) {
     .cta-section { background-attachment: scroll; }
 }
+@media (min-width: 641px) and (max-width: 1023px) {
+    .trainer-card { flex-basis: calc(50% - 10px); }
+}
 @media (max-width: 640px) {
-    .trainer-card { flex-basis: min(84vw, 310px); }
+    .trainer-card { flex-basis: min(86vw, 340px); }
     .trainer-avatar { height: 210px; }
     .trainer-slider { --trainer-card-width: 86%; }
     .trainer-arrow { width: 36px; height: 36px; }
