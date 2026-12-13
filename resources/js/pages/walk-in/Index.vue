@@ -412,7 +412,7 @@ function durationLabel(value: number) {
                     </section>
 
                     <aside v-if="isFormStep" class="h-fit rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-6">
-                        <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-extrabold">Ringkasan pembelian</h2><button v-if="isFormStep" type="button" class="text-xs font-bold text-emerald-700 hover:underline" @click="navigateToStep('select')">Ubah sport/meja</button></div>
+                        <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-extrabold">Ringkasan pembelian</h2><button v-if="isFormStep" type="button" class="text-xs font-bold text-lime-800 hover:underline" @click="navigateToStep('select')">Ubah sport/meja</button></div>
                         <div class="mt-4 space-y-3 text-sm">
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ liveDate }}</span></div>
@@ -423,7 +423,7 @@ function durationLabel(value: number) {
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Rincian tarif</p>
                             <div v-for="(item, index) in quote.breakdown" :key="index" class="mt-3 flex justify-between gap-3 text-sm">
                                 <span class="text-slate-600">{{ item.label }}<small v-if="item.minutes" class="block text-xs text-slate-400">{{ item.minutes }} menit</small></span>
-                                <span class="shrink-0 font-semibold" :class="item.amount < 0 ? 'text-emerald-700' : ''">{{ money(item.amount) }}</span>
+                                <span class="shrink-0 font-semibold" :class="item.amount < 0 ? 'text-lime-800' : ''">{{ money(item.amount) }}</span>
                             </div>
                             <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian lapangan</span><span class="font-semibold">{{ money(selectedUnitInfo?.price_adjustment ?? 0) }}</span></div>
                             <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-bold">Total</span><strong class="text-2xl font-black text-[#001428]">{{ money(total) }}</strong></div>
