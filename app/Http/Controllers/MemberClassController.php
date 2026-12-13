@@ -120,6 +120,7 @@ class MemberClassController extends Controller
                     'id' => $sport->id,
                     'name' => $sport->name,
                     'slug' => $sport->slug,
+                    'image' => $sport->image,
                     'classes' => $classes,
                 ];
             })
