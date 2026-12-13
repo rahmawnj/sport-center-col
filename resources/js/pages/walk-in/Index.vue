@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check } from '@lucide/vue';
 
 type Unit = { id: number; name: string; price_adjustment: number };
 type PricingRule = { day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; min_duration_minutes: number };
-type Sport = { id: number; name: string; slug: string; units: Unit[]; has_pricing: boolean; pricing_rules: PricingRule[] };
+type Sport = { id: number; name: string; slug: string; image?: string | null; units: Unit[]; has_pricing: boolean; pricing_rules: PricingRule[] };
 type Quote = {
     server_now: string;
     start_time: string;
@@ -280,10 +280,13 @@ function durationLabel(value: number) {
                             <h2 class="text-lg font-extrabold">1. Pilih sport</h2>
                             <div v-if="sports.length" class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="item in sports" :key="item.id" type="button"
-                                    class="group flex min-h-20 items-center justify-between gap-4 rounded-2xl border bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
+                                    class="group flex min-h-28 items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
                                     :class="sport?.id === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
                                     @click="selectSport(item)">
-                                    <span class="font-bold text-slate-900">{{ item.name }}</span><span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="sport?.id === item.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
+                                    <img v-if="item.image" :src="item.image" :alt="item.name" class="size-20 shrink-0 rounded-xl object-cover" />
+                                    <span v-else class="grid size-20 shrink-0 place-items-center rounded-xl bg-[#f1f9d8] text-[#587600] text-xs font-bold">SPORT</span>
+                                    <span class="min-w-0 flex-1 font-bold text-slate-900">{{ item.name }}</span>
+                                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="sport?.id === item.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
                                 </button>
                             </div>
                             <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada fasilitas yang membuka layanan Walk-in.</p>
