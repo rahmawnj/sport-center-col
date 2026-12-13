@@ -356,12 +356,12 @@ function formatIDR(value: number) {
                             </div>
                             <div v-if="props.sports.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                 <button v-for="item in props.sports" :key="item.id" type="button"
-                                    class="group flex min-h-28 items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
+                                    class="group flex min-h-56 flex-col items-stretch gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
                                     :class="sport?.id === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
                                     @click="chooseSport(item)">
-                                    <img v-if="item.image" :src="item.image" :alt="item.name" class="size-16 shrink-0 rounded-xl object-cover" />
-                                    <span v-else class="grid size-16 shrink-0 place-items-center rounded-xl bg-[#f1f9d8] text-[#587600]"><Building2 class="size-7" /></span>
-                                    <span class="min-w-0 flex-1">
+                                    <img v-if="item.image" :src="item.image" :alt="item.name" class="h-36 w-full rounded-xl object-cover" />
+                                    <span v-else class="grid h-36 w-full place-items-center rounded-xl bg-[#f1f9d8] text-[#587600]"><Building2 class="size-7" /></span>
+                                    <span class="flex min-w-0 items-center justify-between gap-3">
                                         <span class="block text-xs font-bold uppercase tracking-wider text-[#587600]">Olahraga</span>
                                         <span class="mt-1 block text-lg font-bold text-slate-900">{{ item.name }}</span>
                                         <span class="mt-1 block text-sm text-slate-500">Lihat jadwal dan pilih unit</span>
