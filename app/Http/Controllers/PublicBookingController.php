@@ -38,6 +38,7 @@ class PublicBookingController extends Controller
                 'name' => $sport->name,
                 'slug' => $sport->slug,
                 'unit_type' => $sport->unit_type,
+                'image' => $sport->image,
             ]);
 
         $requestedSport = (string) $request->query('sport', '');
