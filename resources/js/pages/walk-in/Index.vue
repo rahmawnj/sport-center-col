@@ -286,10 +286,10 @@ function durationLabel(value: number) {
                             <h2 class="text-lg font-extrabold">1. Pilih sport</h2>
                             <div v-if="sports.length" class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="item in sports" :key="item.id" type="button"
-                                    class="rounded-2xl border p-4 text-left transition"
-                                    :class="sport?.id === item.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200 hover:border-slate-300'"
+                                    class="group flex min-h-20 items-center justify-between gap-4 rounded-2xl border bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
+                                    :class="sport?.id === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
                                     @click="selectSport(item)">
-                                    <span class="font-bold">{{ item.name }}</span>
+                                    <span class="font-bold text-slate-900">{{ item.name }}</span><span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="sport?.id === item.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
                                 </button>
                             </div>
                             <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada fasilitas yang membuka layanan Walk-in.</p>
@@ -299,10 +299,10 @@ function durationLabel(value: number) {
                             <h2 class="text-lg font-extrabold">2. Pilih tipe unit</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="unit in sport.units" :key="unit.id" type="button"
-                                    class="rounded-xl border p-4 text-left transition"
-                                    :class="selectedUnitId === unit.id ? 'border-[#a4da01] bg-lime-50 ring-1 ring-[#a4da01]' : 'border-slate-200 hover:border-slate-300'"
+                                    class="group flex min-h-20 items-center justify-between gap-4 rounded-2xl border bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
+                                    :class="selectedUnitId === unit.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
                                     @click="selectedUnitId = unit.id">
-                                    <span class="font-bold">{{ unit.name }}</span>
+                                    <span class="font-bold text-slate-900">{{ unit.name }}</span><span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedUnitId === unit.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
                                 </button>
                             </div>
                         </div>
