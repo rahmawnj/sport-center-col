@@ -290,7 +290,7 @@ function durationLabel(value: number) {
                     <section class="space-y-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
                         <div v-if="!isFormStep">
                             <h2 class="text-lg font-extrabold">1. Pilih sport</h2>
-                            <div v-if="sports.length" class="mt-3 grid gap-3 sm:grid-cols-2">
+                            <div v-if="sports.length" class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                 <button v-for="item in sports" :key="item.id" type="button"
                                     class="group flex min-h-56 flex-col items-stretch gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
                                     :class="sport?.id === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
