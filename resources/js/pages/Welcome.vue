@@ -695,4 +695,27 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     border: 0 !important;
 }
 
+
+/* Homepage typography: use a restrained, consistent type scale. */
+.dream-home .text-xs { font-size: 12px !important; }
+.dream-home .text-sm { font-size: 14px !important; }
+.dream-home .text-base { font-size: 15px !important; }
+.dream-home .text-lg { font-size: 18px !important; }
+.dream-home .text-xl { font-size: 21px !important; }
+.dream-home .text-2xl { font-size: 28px !important; }
+.dream-home .text-3xl { font-size: 32px !important; }
+.dream-home .text-4xl { font-size: 42px !important; }
+.dream-home .section-title { font-size: clamp(30px, 3vw, 38px); }
+.dream-home h1 { font-size: clamp(42px, 5.2vw, 64px) !important; }
+.dream-home .stat-number { font-size: 26px !important; }
+.dream-home .stat-label { font-size: 14px !important; }
+.dream-home .section-kicker { font-size: 11px !important; }
+@media (max-width: 640px) {
+    .dream-home .text-2xl { font-size: 25px !important; }
+    .dream-home .text-3xl { font-size: 28px !important; }
+    .dream-home .text-4xl { font-size: 36px !important; }
+    .dream-home h1 { font-size: clamp(40px, 10vw, 48px) !important; }
+    .dream-home .section-title { font-size: 30px; }
+}
+
 </style>
