@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check } from '@lucide/vue';
 
 type Unit = { id: number; name: string; price_adjustment: number };
 type PricingRule = { day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; min_duration_minutes: number };
-type Sport = { id: number; name: string; slug: string; image?: string | null; units: Unit[]; has_pricing: boolean; pricing_rules: PricingRule[] };
+type Sport = { id: number; name: string; slug: string; unit_type?: string | null; image?: string | null; units: Unit[]; has_pricing: boolean; pricing_rules: PricingRule[] };
 type Quote = {
     server_now: string;
     start_time: string;
@@ -58,6 +58,18 @@ const minuteKey = computed(() => {
 });
 
 const isFormStep = computed(() => props.step === 'form');
+const unitLabel = computed(() => {
+    const type = (sport.value?.unit_type ?? '').toLowerCase();
+    const labels: Record<string, string> = {
+        table: 'Meja',
+        court: 'Lapangan',
+        field: 'Lapangan',
+        room: 'Ruangan',
+        lane: 'Lintasan',
+        bike: 'Sepeda',
+    };
+    return labels[type] ?? 'Unit';
+});
 const formStage = ref<2 | 3>(2);
 const canContinueForm = computed(() => !!sport.value && !!selectedUnit.value?.is_available && !!quote.value
     && (startMode.value === 'now' || !!scheduledStartTime.value) && !loading.value);
@@ -270,7 +282,7 @@ function durationLabel(value: number) {
                     <p class="text-xs font-bold uppercase tracking-wider text-lime-800">Pilihan sport dan lapangan</p>
                     <div class="mt-2 grid grid-cols-2 gap-3">
                         <div><p class="text-xs text-slate-500">Sport</p><p class="font-extrabold text-slate-900">{{ sport?.name ?? 'Belum dipilih' }}</p></div>
-                        <div><p class="text-xs text-slate-500">Tipe unit</p><p class="font-extrabold text-slate-900">{{ selectedUnitInfo?.name ?? 'Belum dipilih' }}</p></div>
+                        <div><p class="text-xs text-slate-500">{{ unitLabel }}</p><p class="font-extrabold text-slate-900">{{ selectedUnitInfo?.name ?? 'Belum dipilih' }}</p></div>
                     </div>
                 </div>
 
@@ -292,7 +304,7 @@ function durationLabel(value: number) {
                         </div>
 
                         <div v-if="!isFormStep && sport && sport.units.length > 0" class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">2. Pilih tipe unit</h2>
+                            <h2 class="text-lg font-extrabold">2. Pilih {{ unitLabel.toLowerCase() }}</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                 <button v-for="unit in sport.units" :key="unit.id" type="button"
                                     class="group flex min-h-20 items-center justify-between gap-4 rounded-2xl border bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
@@ -413,7 +425,7 @@ function durationLabel(value: number) {
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ liveDate }}</span></div>
                             <div v-if="isFormStep" class="flex justify-between gap-4"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
-                            <div v-if="selectedUnitInfo" class="flex justify-between gap-4"><span class="text-slate-500">Tipe unit</span><span class="font-semibold">{{ selectedUnitInfo.name }}</span></div>
+                            <div v-if="selectedUnitInfo" class="flex justify-between gap-4"><span class="text-slate-500">{{ unitLabel }}</span><span class="font-semibold">{{ selectedUnitInfo.name }}</span></div>
                         </div>
                         <div v-if="isFormStep && quote" class="mt-5 border-t border-dashed border-slate-200 pt-4">
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Rincian tarif</p>
