@@ -57,6 +57,9 @@ const minuteKey = computed(() => {
 });
 
 const isFormStep = computed(() => props.step === 'form');
+const formStage = ref<2 | 3>(2);
+const canContinueForm = computed(() => !!sport.value && !!selectedUnit.value?.is_available && !!quote.value
+    && (startMode.value === 'now' || !!scheduledStartTime.value) && !loading.value);
 const sport = ref<Sport | null>(props.sports.find((item) => item.id === props.initialSportId) ?? null);
 function getMinimumDuration(item: Sport | null): number {
     if (!item) return 60;
@@ -247,6 +250,21 @@ function durationLabel(value: number) {
                     </div>
                 </header>
 
+                <nav v-if="!props.success" aria-label="Langkah pembelian walk-in" class="mb-6 flex flex-wrap items-center gap-2">
+                    <template v-for="(item, index) in [{ id: 1, label: 'Pilih olahraga & unit' }, { id: 2, label: 'Atur penggunaan' }, { id: 3, label: 'Data & pembayaran' }]" :key="item.id">
+                        <div class="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
+                            :class="(isFormStep ? formStage : 1) === item.id ? 'bg-[#a4da01] text-[#001428]' : (isFormStep && item.id < formStage) ? 'bg-slate-200 text-slate-700' : 'bg-white text-slate-400'">
+                            <span class="flex size-5 items-center justify-center rounded-full text-xs"
+                                :class="(isFormStep && item.id < formStage) ? 'bg-[#001428] text-white' : 'bg-white/70'">
+                                <Check v-if="isFormStep && item.id < formStage" class="size-3" />
+                                <template v-else>{{ item.id }}</template>
+                            </span>
+                            {{ item.label }}
+                        </div>
+                        <ArrowRight v-if="index < 2" class="size-4 text-slate-400" />
+                    </template>
+                </nav>
+
                 <div v-if="!isFormStep && (props.initialSelectionLabel || props.initialSelectionWarning)" class="mt-4 rounded-2xl border px-4 py-3 text-sm" :class="props.initialSelectionLabel ? 'border-lime-200 bg-lime-50 text-lime-900' : 'border-amber-200 bg-amber-50 text-amber-900'">
                     <p v-if="props.initialSelectionLabel" class="font-bold">QR meja terdeteksi: {{ props.initialSelectionLabel }}</p>
                     <p v-if="props.initialSelectionWarning">{{ props.initialSelectionWarning }}</p>
@@ -374,12 +392,25 @@ function durationLabel(value: number) {
                             <button type="button" :disabled="!sport || selectedUnitId === null"
                                 class="w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50"
                                 @click="navigateToStep('form')">
-                                Lanjut pilih durasi dan pembayaran
+                                Lanjut <ArrowRight class="ml-2 inline size-4" />
+                            </button>
+                        </div>
+                        <div v-else class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-between">
+                            <button v-if="formStage === 2" type="button" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700" @click="navigateToStep('select')">
+                                <ArrowLeft class="mr-2 size-4" /> Ganti olahraga/unit
+                            </button>
+                            <button v-else type="button" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700" @click="formStage = 2">
+                                <ArrowLeft class="mr-2 size-4" /> Kembali
+                            </button>
+                            <button v-if="formStage === 2" type="button" :disabled="!canContinueForm"
+                                class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] disabled:opacity-40"
+                                @click="formStage = 3">
+                                Lanjut data & pembayaran <ArrowRight class="ml-2 size-4" />
                             </button>
                         </div>
                     </section>
 
-                    <aside v-if="isFormStep" class="h-fit rounded-3xl bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-6">
+                    <aside v-if="isFormStep" class="h-fit rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-6">
                         <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-extrabold">Ringkasan pembelian</h2><button v-if="isFormStep" type="button" class="text-xs font-bold text-emerald-700 hover:underline" @click="navigateToStep('select')">Ubah sport/meja</button></div>
                         <div class="mt-4 space-y-3 text-sm">
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
@@ -397,17 +428,17 @@ function durationLabel(value: number) {
                             <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-bold">Total</span><strong class="text-2xl font-black text-[#001428]">{{ money(total) }}</strong></div>
                         </div>
 
-                        <label v-if="isFormStep" class="mt-5 flex items-start gap-3 text-xs leading-5 text-slate-600">
+                        <label v-if="isFormStep && formStage === 3" class="mt-5 flex items-start gap-3 text-xs leading-5 text-slate-600">
                             <input v-model="termsAccepted" type="checkbox" class="mt-1 rounded border-slate-300 text-lime-600 focus:ring-lime-500" />
                             Saya menyetujui detail waktu, durasi, dan total biaya Walk-in.
                         </label>
-                        <div v-if="isFormStep && Object.keys(form.errors).length" class="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">
+                        <div v-if="isFormStep && formStage === 3 && Object.keys(form.errors).length" class="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">
                             <p v-for="(message, key) in form.errors" :key="key">{{ message }}</p>
                         </div>
-                        <button v-if="isFormStep" type="button" :disabled="!canSubmit" class="mt-5 w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50" @click="submit">
+                        <button v-if="isFormStep && formStage === 3" type="button" :disabled="!canSubmit" class="mt-5 w-full rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#001428] disabled:cursor-not-allowed disabled:opacity-50" @click="submit">
                             {{ form.processing ? 'Menyimpan...' : 'Buat pembelian Walk-in' }}
                         </button>
-                        <p v-if="isFormStep" class="mt-3 text-center text-xs leading-5 text-slate-500">Status transaksi belum dibayar sampai pembayaran diverifikasi.</p>
+                        <p v-if="isFormStep && formStage === 3" class="mt-3 text-center text-xs leading-5 text-slate-500">Status transaksi belum dibayar sampai pembayaran diverifikasi.</p>
                     </aside>
                 </div>
             </div>
