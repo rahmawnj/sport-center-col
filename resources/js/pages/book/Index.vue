@@ -354,20 +354,19 @@ function formatIDR(value: number) {
                                 </div>
                                 <span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ props.sports.length }} olahraga</span>
                             </div>
-                            <div v-if="props.sports.length" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                            <div v-if="props.sports.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                 <button v-for="item in props.sports" :key="item.id" type="button"
-                                    class="group relative isolate min-h-64 overflow-hidden rounded-2xl bg-[#001428] text-left text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#d3ef83]"
-                                    :class="sport?.id === item.id ? 'ring-4 ring-inset ring-[#a4da01]' : ''"
+                                    class="group flex min-h-28 items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
+                                    :class="sport?.id === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
                                     @click="chooseSport(item)">
-                                    <img v-if="item.image" :src="item.image" :alt="item.name" class="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                                    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-[#001428] via-[#001428]/55 to-[#001428]/10"></div>
-                                    <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                                        <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">Olahraga</span>
-                                        <h3 class="mt-3 text-2xl font-bold tracking-tight">{{ item.name }}</h3>
-                                        <p class="mt-1 text-sm text-white/75">Lihat jadwal dan pilih unit</p>
-                                    </div>
-                                    <span class="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border border-white/40 bg-black/20 text-white backdrop-blur-sm transition-colors group-hover:border-[#a4da01] group-hover:bg-[#a4da01] group-hover:text-[#001428]"
-                                        :class="sport?.id === item.id ? 'border-[#a4da01] bg-[#a4da01] text-[#001428]' : ''">
+                                    <img v-if="item.image" :src="item.image" :alt="item.name" class="size-16 shrink-0 rounded-xl object-cover" />
+                                    <span v-else class="grid size-16 shrink-0 place-items-center rounded-xl bg-[#f1f9d8] text-[#587600]"><Building2 class="size-7" /></span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-xs font-bold uppercase tracking-wider text-[#587600]">Olahraga</span>
+                                        <span class="mt-1 block text-lg font-bold text-slate-900">{{ item.name }}</span>
+                                        <span class="mt-1 block text-sm text-slate-500">Lihat jadwal dan pilih unit</span>
+                                    </span>
+                                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]">
                                         <Check v-if="sport?.id === item.id" class="size-5" />
                                         <ArrowRight v-else class="size-4" />
                                     </span>
@@ -476,8 +475,8 @@ function formatIDR(value: number) {
                                     <div><h3 class="font-semibold">Pilih {{ unitLabel }}</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
                                     <div v-if="displayUnits.length" class="grid gap-3 sm:grid-cols-2">
                                         <button v-for="item in displayUnits" :key="item.id" type="button" :disabled="!item.is_available"
-                                            class="group flex items-center gap-4 rounded-2xl border p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-                                            :class="unitId === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : item.is_available ? 'border-slate-100 bg-slate-50 hover:bg-[#f7fbe9]' : 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-60'"
+                                            class="group flex min-h-28 items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
+                                            :class="unitId === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : item.is_available ? 'border-slate-200 bg-white' : 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-60'"
                                             @click="chooseUnit(item.id)">
                                             <img v-if="item.image" :src="item.image" :alt="item.name" class="h-24 w-28 shrink-0 rounded-xl object-cover shadow-sm" />
                                             <div v-else class="flex h-24 w-28 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
