@@ -96,59 +96,6 @@ const props = defineProps<{
 }>();
 
 const featuredSports = computed(() => props.sports);
-const trainerSlider = ref<HTMLElement | null>(null);
-const activeTrainerIndex = ref(0);
-let trainerAutoSlide: ReturnType<typeof setInterval> | null = null;
-
-const trainerSliderPaused = ref(false);
-
-const moveTrainerSlider = (index: number) => {
-    const slider = trainerSlider.value;
-    if (!slider || !props.trainers.length) return;
-
-    activeTrainerIndex.value = (index + props.trainers.length) % props.trainers.length;
-    const card = slider.children[activeTrainerIndex.value] as HTMLElement | undefined;
-    if (!card) return;
-
-    const cardLeft = card.offsetLeft - slider.offsetLeft;
-    slider.scrollTo({
-        left: cardLeft - (slider.clientWidth - card.clientWidth) / 2,
-        behavior: 'smooth',
-    });
-};
-
-const updateActiveTrainer = () => {
-    const slider = trainerSlider.value;
-    if (!slider) return;
-
-    const sliderCenter = slider.scrollLeft + slider.clientWidth / 2;
-    let closestIndex = 0;
-    let closestDistance = Number.POSITIVE_INFINITY;
-
-    Array.from(slider.children).forEach((element, index) => {
-        const card = element as HTMLElement;
-        const cardCenter = card.offsetLeft - slider.offsetLeft + card.clientWidth / 2;
-        const distance = Math.abs(sliderCenter - cardCenter);
-
-        if (distance < closestDistance) {
-            closestDistance = distance;
-            closestIndex = index;
-        }
-    });
-
-    activeTrainerIndex.value = closestIndex;
-};
-
-const pauseTrainerAutoSlide = () => {
-    trainerSliderPaused.value = true;
-};
-
-const resumeTrainerAutoSlide = () => {
-    trainerSliderPaused.value = false;
-};
-
-const nextTrainer = () => moveTrainerSlider(activeTrainerIndex.value + 1);
-const previousTrainer = () => moveTrainerSlider(activeTrainerIndex.value - 1);
 
 const statsPanel = ref<HTMLElement | null>(null);
 const animatedStats = ref({
@@ -196,12 +143,6 @@ animationFrame = requestAnimationFrame(tick);
 };
 
 onMounted(() => {
-    if (props.trainers.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        trainerAutoSlide = setInterval(() => {
-            if (!trainerSliderPaused.value) nextTrainer();
-        }, 4500);
-    }
-
     if (!statsPanel.value) return;
 
     statsObserver = new IntersectionObserver(
@@ -470,8 +411,6 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                 </div>
                             </div>
                         </Link>
-                        </div>
-                        <button v-if="trainers.length > 1" type="button" @click="nextTrainer" aria-label="Pelatih berikutnya" class="trainer-arrow trainer-arrow-right"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
                 </div>
             </section>
@@ -617,31 +556,9 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .sport-card:hover { transform: translateY(-6px); box-shadow: 0 24px 50px rgba(0,20,40,.11); }
 .sport-card-image { height: 245px; overflow: hidden; background: #e9eee1; }
 .sport-icon { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: 50%; background: #f2f7df; color: #6e9000; }
-.trainer-card { flex: 0 0 min(31%, 340px); min-width: 0; transition: transform .25s ease, box-shadow .25s ease; }
-.trainer-card.is-active { box-shadow: 0 18px 42px rgba(0,20,40,.13); }
-.trainer-slider { scroll-behavior: smooth; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: #a4da01 #e8eddf; }
-.trainer-slider::-webkit-scrollbar { height: 8px; }
-.trainer-slider::-webkit-scrollbar-track { border-radius: 999px; background: #e8eddf; }
-.trainer-slider::-webkit-scrollbar-thumb { border-radius: 999px; background: #a4da01; }
-.trainer-arrow {
-    position: absolute;
-    z-index: 5;
-    top: 50%;
-    display: grid;
-    width: 44px;
-    height: 44px;
-    place-items: center;
-    border: 1px solid rgba(0,20,40,.08);
-    border-radius: 50% !important;
-    background: white;
-    color: var(--navy);
-    box-shadow: 0 8px 24px rgba(0,20,40,.16);
-    transform: translateY(-50%);
-    transition: background .2s ease, color .2s ease, transform .2s ease;
-}
-.trainer-arrow:hover { background: var(--lime); color: var(--navy); }
-.trainer-arrow-left { left: -18px; }
-.trainer-arrow-right { right: -18px; }
+.trainer-card { min-width: 0; height: 100%; transition: transform .25s ease, box-shadow .25s ease; }
+.trainer-card > div:last-child { display: flex; min-height: 220px; flex-direction: column; }
+.trainer-card > div:last-child > div:nth-of-type(1) { margin-top: auto; }
 .trainer-avatar { width: 100%; height: 230px; overflow: hidden; border-radius: 0; color: var(--navy); isolation: isolate; }
 .trainer-avatar::before { position: absolute; inset: 0; background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(0,20,40,.04)); content: ''; }
 .trainer-avatar-icon { z-index: 0; backdrop-filter: blur(2px); }
@@ -673,12 +590,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     .trainer-card { flex-basis: calc(50% - 10px); }
 }
 @media (max-width: 640px) {
-    .trainer-card { flex-basis: min(86vw, 340px); }
     .trainer-avatar { height: 210px; }
-    .trainer-slider { --trainer-card-width: 86%; }
-    .trainer-arrow { width: 36px; height: 36px; }
-    .trainer-arrow-left { left: -8px; }
-    .trainer-arrow-right { right: -8px; }
     .hero-visual { min-height: 350px; }    .hero-image-main { height: 305px; width: 82%; }
     .hero-image-small { height: 140px; width: 43%; }
     .hero-floating-card { right: 0; bottom: 16px; min-width: 185px; padding: 13px 15px; }
