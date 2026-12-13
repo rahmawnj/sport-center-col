@@ -365,7 +365,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                 <div v-else class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">Olahraga belum tersedia. Silakan cek kembali nanti.</div>
             </section>
 
-            <section v-if="trainers.length" id="pelatih" class="bg-[#f6f8f2]">
+            <section v-if="trainers.length" id="pelatih" class="trainer-section relative overflow-hidden">
                 <div class="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
                     <div class="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                         <div>
@@ -572,6 +572,20 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 }
 .cta-strip { position: relative; z-index: 1; }
 .cta-section .section-kicker { color: var(--lime); }
+.trainer-section {
+    background-image: linear-gradient(rgba(0, 12, 25, .78), rgba(0, 12, 25, .78)), url('https://images.daznservices.com/di/library/dazn_news_bet/3c/4f/baloncesto-generico_1q0koa9f3ca2l14rnv2pc05jmx.png?t=807791258');
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+}
+.trainer-section .section-kicker { color: var(--lime); }
+.trainer-section .section-title { color: white; }
+.trainer-section .section-title span { color: var(--lime); }
+.trainer-section .section-heading p,
+.trainer-section > div > div:first-child p:last-child { color: rgba(255,255,255,.78); }
+@media (max-width: 768px) {
+    .trainer-section { background-attachment: scroll; }
+}
 @media (max-width: 768px) {
     .cta-section { background-attachment: scroll; }
 }
