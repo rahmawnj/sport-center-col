@@ -102,10 +102,35 @@ const scrollTrainers = (direction: number) => {
     const carousel = trainerCarousel.value;
     if (!carousel) return;
 
-    carousel.scrollBy({
-        left: direction * carousel.clientWidth * 0.85,
-        behavior: 'smooth',
-    });
+    const card = carousel.querySelector<HTMLElement>('.trainer-card');
+    const gap = Number.parseFloat(getComputedStyle(carousel).columnGap) || 24;
+    const distance = card ? card.offsetWidth + gap : carousel.clientWidth;
+
+    if (direction > 0 && carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 4) {
+        carousel.scrollTo({ left: 0, behavior: 'smooth' });
+        return;
+    }
+
+    if (direction < 0 && carousel.scrollLeft <= 4) {
+        carousel.scrollTo({ left: carousel.scrollWidth, behavior: 'smooth' });
+        return;
+    }
+
+    carousel.scrollBy({ left: direction * distance, behavior: 'smooth' });
+};
+
+let trainerAutoplayTimer: ReturnType<typeof setInterval> | null = null;
+const stopTrainerAutoplay = () => {
+    if (trainerAutoplayTimer) {
+        clearInterval(trainerAutoplayTimer);
+        trainerAutoplayTimer = null;
+    }
+};
+const startTrainerAutoplay = () => {
+    stopTrainerAutoplay();
+    if (props.trainers.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    trainerAutoplayTimer = setInterval(() => scrollTrainers(1), 3500);
 };
 
 const statsPanel = ref<HTMLElement | null>(null);
@@ -154,6 +179,10 @@ animationFrame = requestAnimationFrame(tick);
 };
 
 onMounted(() => {
+    startTrainerAutoplay();
+});
+
+onMounted(() => {
     if (!statsPanel.value) return;
 
     statsObserver = new IntersectionObserver(
@@ -172,6 +201,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
     statsObserver?.disconnect();
     cancelAnimationFrame(animationFrame);
+    stopTrainerAutoplay();
 });
 
 const dayLabel = (day: string) => ({
@@ -377,7 +407,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
             </section>
 
             <section v-if="trainers.length" id="pelatih" class="trainer-section relative overflow-hidden">
-                <div class="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
+                <div class="w-full px-5 py-20 sm:px-7 lg:px-10 lg:py-24">
                     <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                         <div>
                             <p class="section-kicker">Berlatih bersama ahlinya</p>
@@ -393,7 +423,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             </button>
                         </div>
                     </div>
-                    <div ref="trainerCarousel" class="trainer-carousel">
+                    <div ref="trainerCarousel" class="trainer-carousel" @mouseenter="stopTrainerAutoplay" @mouseleave="startTrainerAutoplay" @focusin="stopTrainerAutoplay" @focusout="startTrainerAutoplay">
                         <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" class="trainer-card group block w-full shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_55px_rgba(0,20,40,0.13)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
                                 <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
