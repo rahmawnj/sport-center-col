@@ -11,6 +11,7 @@ type Sport = { id: number; name: string; slug: string; unit_type: string };
 type Unit = {
     id: number;
     name: string;
+    image?: string | null;
     capacity?: number | null;
     amenities?: string[];
     price_adjustment?: number;
@@ -455,7 +456,10 @@ function formatIDR(value: number) {
                                             class="flex items-center gap-3 rounded-xl border p-4 text-left transition-colors"
                                             :class="unitId === item.id ? 'border-[#a4da01] bg-lime-100 ring-2 ring-inset ring-[#a4da01]' : item.is_available ? 'border-slate-100 bg-slate-50 hover:bg-lime-50' : 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-60'"
                                             @click="chooseUnit(item.id)">
-                                            <MapPin class="size-4 shrink-0" :class="item.is_available ? 'text-primary' : 'text-slate-400'" />
+                                            <img v-if="item.image" :src="item.image" :alt="item.name" class="h-20 w-24 shrink-0 rounded-lg object-cover" />
+                                            <div v-else class="flex h-20 w-24 shrink-0 items-center justify-center rounded-lg bg-slate-200 text-slate-400">
+                                                <Building2 class="size-7" />
+                                            </div>
                                             <div class="min-w-0 flex-1">
                                                 <span class="block font-medium" :class="item.is_available ? 'text-slate-800' : 'text-slate-500'">{{ item.name }}</span>
                                                 <span class="mt-0.5 block text-xs font-semibold text-slate-600">Kapasitas: {{ item.capacity ? `${item.capacity} orang` : 'Tidak dibatasi' }}</span>
