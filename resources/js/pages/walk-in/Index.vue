@@ -266,12 +266,6 @@ function durationLabel(value: number) {
                     </template>
                 </nav>
 
-                <div v-if="!isFormStep && (props.initialSelectionLabel || props.initialSelectionWarning)" class="mt-4 rounded-2xl border px-4 py-3 text-sm" :class="props.initialSelectionLabel ? 'border-lime-200 bg-lime-50 text-lime-900' : 'border-amber-200 bg-amber-50 text-amber-900'">
-                    <p v-if="props.initialSelectionLabel" class="font-bold">QR meja terdeteksi: {{ props.initialSelectionLabel }}</p>
-                    <p v-if="props.initialSelectionWarning">{{ props.initialSelectionWarning }}</p>
-                    <p v-if="props.initialSelectionLabel" class="mt-1 text-xs font-normal">Fasilitas dan meja sudah dipilih otomatis. Pastikan meja sesuai sebelum melanjutkan.</p>
-                </div>
-
                 <div v-if="isFormStep" class="mb-5 rounded-2xl border border-lime-200 bg-lime-50 p-4">
                     <p class="text-xs font-bold uppercase tracking-wider text-lime-800">Pilihan sport dan lapangan</p>
                     <div class="mt-2 grid grid-cols-2 gap-3">
