@@ -2,7 +2,7 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-vue-next';
+import { ArrowLeft, ArrowRight, Check } from '@lucide/vue';
 
 type Unit = { id: number; name: string; price_adjustment: number };
 type PricingRule = { day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; min_duration_minutes: number };
