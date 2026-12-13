@@ -236,11 +236,15 @@ function durationLabel(value: number) {
 <template>
     <Head title="Beli Walk-in" />
     <PublicLayout>
-        <main class="min-h-screen bg-slate-50 px-4 py-10 text-slate-900">
-            <div class="mx-auto max-w-5xl">
-                <header class="mb-6">
-                    <h1 class="text-2xl font-black text-slate-900 sm:text-3xl">{{ isFormStep ? 'Pembelian Walk-in' : 'Pilih Sport & Lapangan' }}</h1>
-                    <p class="mt-1 text-sm text-slate-500">{{ isFormStep ? 'Atur durasi dan selesaikan pembayaran.' : 'Pilih sport dan lapangan untuk melanjutkan.' }}</p>
+        <main class="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-7xl">
+                <header class="relative mb-6 overflow-hidden rounded-3xl bg-[#001428] px-6 py-7 text-white shadow-lg sm:px-8 sm:py-9">
+                    <div class="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full border-[28px] border-white/5"></div>
+                    <div class="relative max-w-2xl">
+                        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#c9f36a]">Sport Center · Walk-in</p>
+                        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{{ isFormStep ? 'Pembelian Walk-in' : 'Pilih olahraga & unit' }}</h1>
+                        <p class="mt-2 text-sm text-slate-300">{{ isFormStep ? 'Atur waktu, durasi, dan selesaikan pembayaran.' : 'Pilih olahraga dan unit yang ingin digunakan.' }}</p>
+                    </div>
                 </header>
 
                 <div v-if="!isFormStep && (props.initialSelectionLabel || props.initialSelectionWarning)" class="mt-4 rounded-2xl border px-4 py-3 text-sm" :class="props.initialSelectionLabel ? 'border-lime-200 bg-lime-50 text-lime-900' : 'border-amber-200 bg-amber-50 text-amber-900'">
@@ -257,8 +261,8 @@ function durationLabel(value: number) {
                     </div>
                 </div>
 
-                <div class="grid gap-5" :class="isFormStep ? 'lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,.8fr)]' : 'max-w-3xl'">
-                    <section class="space-y-6 rounded-3xl bg-white p-5 shadow-sm sm:p-7">
+                <div class="grid gap-6" :class="isFormStep ? 'lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,.9fr)]' : 'max-w-7xl'">
+                    <section class="space-y-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
                         <div v-if="!isFormStep">
                             <h2 class="text-lg font-extrabold">1. Pilih sport</h2>
                             <div v-if="sports.length" class="mt-3 grid gap-3 sm:grid-cols-2">
