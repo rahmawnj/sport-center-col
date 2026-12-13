@@ -36,7 +36,6 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [PublicHomeController::class, 'index'])->name('home');
-Route::get('pelatih/{trainer}', [PublicHomeController::class, 'showTrainer'])->name('public.trainers.show');
 
 // Read-only availability endpoints are shared by public booking pages and the cashier.
 // Purchase restrictions remain on the actual customer-facing checkout routes.
