@@ -28,6 +28,7 @@ type SportItem = {
     can_walk_in: boolean;
     walk_in_lowest_price: number | null;
     available_units: number;
+    unit_label: string;
     packages: PackageItem[];
 };
 
@@ -383,7 +384,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         <div class="sport-card-image relative">
                             <img :src="sportImage(sport)" :alt="sport.name" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                             <span class="absolute left-4 top-4 rounded-full bg-[#a4da01] px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-[#001428]">0{{ index + 1 }}</span>
-                            <span class="absolute bottom-4 right-4 rounded-full bg-[#001428]/90 px-3 py-2 text-xs font-medium text-white"><i class="fa-solid fa-location-dot mr-1.5 text-[#a4da01]"></i>{{ sport.available_units }} tersedia</span>
+                            <span class="absolute bottom-4 right-4 rounded-full bg-[#001428]/90 px-3 py-2 text-xs font-medium text-white"><i class="fa-solid fa-location-dot mr-1.5 text-[#a4da01]"></i>{{ sport.available_units }} {{ sport.unit_label }}</span>
                         </div>
                         <div class="p-6">
                             <div class="flex items-start justify-between gap-4">
