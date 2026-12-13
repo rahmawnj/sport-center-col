@@ -11,6 +11,7 @@ type Sport = { id: number; name: string; slug: string; unit_type: string };
 type Unit = {
     id: number;
     name: string;
+    capacity?: number | null;
     amenities?: string[];
     price_adjustment?: number;
     is_available: boolean;
@@ -457,6 +458,7 @@ function formatIDR(value: number) {
                                             <MapPin class="size-4 shrink-0" :class="item.is_available ? 'text-primary' : 'text-slate-400'" />
                                             <div class="min-w-0 flex-1">
                                                 <span class="block font-medium" :class="item.is_available ? 'text-slate-800' : 'text-slate-500'">{{ item.name }}</span>
+                                                <span class="mt-0.5 block text-xs font-semibold text-slate-600">Kapasitas: {{ item.capacity ? `${item.capacity} orang` : 'Tidak dibatasi' }}</span>
                                                 <span v-if="item.amenities?.length" class="mt-0.5 block text-xs text-slate-500">{{ item.amenities.join(' · ') }}</span>
                                                 <span v-if="item.price_adjustment" class="mt-0.5 block text-xs font-medium text-emerald-700">+{{ formatIDR(item.price_adjustment) }}</span>
                                                 <span v-if="slot && !item.is_available" class="mt-1 block text-xs font-semibold text-rose-600">Sudah dibooking pada jam ini</span>
