@@ -37,6 +37,7 @@ class PublicWalkInController extends Controller
                 'id' => $sport->id,
                 'name' => $sport->name,
                 'slug' => $sport->slug,
+                'unit_type' => $sport->unit_type,
                 'image' => $sport->image,
                 'units' => $sport->units->map(fn ($court) => [
                     'id' => $court->id,
