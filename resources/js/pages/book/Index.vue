@@ -565,10 +565,10 @@ function formatIDR(value: number) {
 
                         <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
                             <Button type="button" variant="ghost" :disabled="step === 1" @click="back"><ArrowLeft class="mr-2 size-4" /> Kembali</Button>
-                            <Button v-if="step < 5" type="button" :disabled="!canNext" @click="next">
+                            <Button v-if="step < 5" type="button" :disabled="!canNext" class="!bg-[#a4da01] !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-500" @click="next">
                                 {{ step === 3 ? 'Lanjut ke konfirmasi' : step === 4 ? 'Lanjut ke pembayaran' : 'Lanjut' }} <ArrowRight class="ml-2 size-4" />
                             </Button>
-                            <Button v-else type="button" :disabled="!canNext || form.processing" @click="submit">
+                            <Button v-else type="button" :disabled="!canNext || form.processing" class="!bg-[#a4da01] !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-500" @click="submit">
                                 <Loader2 v-if="form.processing" class="mr-2 size-4 animate-spin" />
                                 {{ form.processing ? 'Mengonfirmasi booking...' : 'Setujui & konfirmasi booking' }} <Check v-if="!form.processing" class="ml-2 size-4" />
                             </Button>
