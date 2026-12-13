@@ -407,8 +407,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
             </section>
 
             <section v-if="trainers.length" id="pelatih" class="trainer-section relative overflow-hidden">
-                <div class="w-full px-5 py-20 sm:px-7 lg:px-10 lg:py-24">
-                    <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div class="w-full py-20 lg:py-24">
+                    <div class="mx-auto mb-10 flex max-w-7xl flex-col gap-5 px-5 sm:flex-row sm:items-end sm:justify-between lg:px-8">
                         <div>
                             <p class="section-kicker">Berlatih bersama ahlinya</p>
                             <h2 class="section-title">Kenalan dengan <span>pelatih kami</span></h2>
