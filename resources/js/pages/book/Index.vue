@@ -45,7 +45,7 @@ const weekDates = computed(() => Array.from({ length: 7 }, (_, index) => {
     const value = new Date(now.getFullYear(), now.getMonth(), now.getDate() + index);
     return { value: toDateInputValue(value), day: calendarWeekdays[(value.getDay() + 6) % 7], number: value.getDate() };
 }));
-const calendarMonths = computed(() => [0, 1].map((offset) => {
+const calendarMonths = computed(() => [0].map((offset) => {
     const first = new Date(calendarMonth.value.getFullYear(), calendarMonth.value.getMonth() + offset, 1);
     const startOffset = (first.getDay() + 6) % 7;
     const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -385,7 +385,7 @@ function formatIDR(value: number) {
                                             <span class="text-sm font-semibold text-slate-700">Pilih tanggal booking</span>
                                             <button type="button" class="rounded-lg p-2 hover:bg-slate-100" aria-label="Bulan berikutnya" @click="shiftCalendarMonth(1)"><ArrowRight class="size-4" /></button>
                                         </div>
-                                        <div class="grid gap-6 md:grid-cols-2">
+                                        <div class="grid gap-6">
                                             <div v-for="month in calendarMonths" :key="month.title" class="min-w-0">
                                                 <h3 class="mb-3 text-center font-semibold capitalize">{{ month.title }}</h3>
                                                 <div class="mb-2 grid grid-cols-7 text-center text-xs font-medium text-slate-400">
