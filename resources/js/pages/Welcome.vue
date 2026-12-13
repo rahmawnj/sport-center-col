@@ -444,7 +444,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                 </div>
                                 <p v-else class="mt-4 min-h-14 text-sm text-slate-400">Spesialisasi olahraga segera diperbarui.</p>
                                 <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-medium text-[#001428] transition group-hover:text-[#6d9000]">
-                                    <span>Lihat profil pelatih</span>
+                                    
                                     <span class="grid size-9 place-items-center rounded-full bg-[#a4da01] transition-colors duration-200 group-hover:bg-[#b8ec24]"><i class="fa-solid fa-arrow-right"></i></span>
                                 </div>
                             </div>
