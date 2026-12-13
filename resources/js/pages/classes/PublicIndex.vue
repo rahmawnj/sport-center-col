@@ -264,7 +264,7 @@ onMounted(() => {
                             <h2 class="font-semibold">Pilih olahraga</h2>
                             <p class="mt-1 text-xs text-slate-500">Pilih fasilitas olahraga yang menyediakan kelas.</p>
                         </div>
-                        <div v-if="sports.length" class="grid gap-3 sm:grid-cols-2">
+                        <div v-if="sports.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             <button v-for="sport in sports" :key="sport.id" type="button"
                                 class="group flex min-h-56 flex-col items-stretch gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
                                 :class="selectedSport?.id === sport.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
