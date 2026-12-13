@@ -473,24 +473,24 @@ function formatIDR(value: number) {
 
                                 <div class="space-y-3 border-t border-slate-100 pt-5">
                                     <div><h3 class="font-semibold">Pilih {{ unitLabel }}</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
-                                    <div v-if="displayUnits.length" class="grid gap-3 sm:grid-cols-2">
+                                    <div v-if="displayUnits.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                         <button v-for="item in displayUnits" :key="item.id" type="button" :disabled="!item.is_available"
-                                            class="group flex min-h-28 items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
+                                            class="group flex min-h-24 items-center justify-between gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
                                             :class="unitId === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : item.is_available ? 'border-slate-200 bg-white' : 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-60'"
                                             @click="chooseUnit(item.id)">
-                                            <img v-if="item.image" :src="item.image" :alt="item.name" class="h-24 w-28 shrink-0 rounded-xl object-cover shadow-sm" />
-                                            <div v-else class="flex h-24 w-28 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
-                                                <Building2 class="size-7" />
-                                            </div>
-                                            <div class="min-w-0 flex-1">
-                                                <span class="block font-medium" :class="item.is_available ? 'text-slate-800' : 'text-slate-500'">{{ item.name }}</span>
-                                                <span class="mt-0.5 block text-xs font-semibold text-slate-600">Kapasitas: {{ item.capacity ? `${item.capacity} orang` : 'Tidak dibatasi' }}</span>
+                                            <span class="flex min-w-0 flex-col">
+                                                <span class="text-xs font-bold tracking-wider text-[#587600] uppercase">{{ unitLabel }}</span>
+                                                <span class="mt-1 font-bold" :class="item.is_available ? 'text-slate-900' : 'text-slate-500'">{{ item.name }}</span>
+                                                <span class="mt-1 block text-xs text-slate-600">Kapasitas: {{ item.capacity ? `${item.capacity} orang` : 'Tidak dibatasi' }}</span>
                                                 <span v-if="item.amenities?.length" class="mt-0.5 block text-xs text-slate-500">{{ item.amenities.join(' · ') }}</span>
                                                 <span v-if="item.price_adjustment" class="mt-0.5 block text-xs font-medium text-[#587600]">+{{ formatIDR(item.price_adjustment) }}</span>
                                                 <span v-if="slot && !item.is_available" class="mt-1 block text-xs font-semibold text-rose-600">Sudah dibooking pada jam ini</span>
                                                 <span v-else-if="slot && item.is_available" class="mt-1 block text-xs font-semibold text-[#587600]">Tersedia</span>
-                                            </div>
-                                            <Check v-if="unitId === item.id" class="ml-auto size-4 shrink-0 text-primary" />
+                                            </span>
+                                            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]">
+                                                <Check v-if="unitId === item.id" class="size-5" />
+                                                <ArrowRight v-else class="size-4" />
+                                            </span>
                                         </button>
                                     </div>
                                 </div>
