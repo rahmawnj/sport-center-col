@@ -272,9 +272,12 @@ onMounted(() => {
                                 <img v-if="sport.image" :src="sport.image" :alt="sport.name" class="h-36 w-full rounded-xl object-cover" />
                                 <span v-else class="grid h-36 w-full place-items-center rounded-xl bg-[#f1f9d8] text-[#587600] text-xs font-bold">SPORT</span>
                                 <span class="flex min-w-0 items-center justify-between gap-3">
-                                    <span class="block text-xs font-bold tracking-wider text-[#587600] uppercase">Olahraga</span>
-                                    <span class="mt-1 block text-lg font-bold text-slate-900">{{ sport.name }}</span>
-                                    <span class="mt-1 block text-sm text-slate-500">{{ sport.classes.length }} kelas tersedia</span><span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedSport?.id === sport.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
+                                    <span class="flex min-w-0 flex-col">
+                                        <span class="text-xs font-bold tracking-wider text-[#587600] uppercase">Olahraga</span>
+                                        <span class="mt-1 text-lg font-bold text-slate-900">{{ sport.name }}</span>
+                                        <span class="mt-1 text-sm text-slate-500">{{ sport.classes.length }} kelas tersedia</span>
+                                    </span>
+                                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedSport?.id === sport.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
                                 </span>
                                 
                             </button>
