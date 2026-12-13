@@ -103,6 +103,7 @@ class PublicBookingController extends Controller
             ->map(fn ($court) => [
                 'id' => $court->id,
                 'name' => $court->name,
+                'capacity' => $court->capacity !== null ? (int) $court->capacity : null,
                 'amenities' => $court->amenities ?? [],
                 'price_adjustment' => (float) $court->price_adjustment,
                 'status' => $court->status,
@@ -374,6 +375,7 @@ class PublicBookingController extends Controller
                         return [
                             'id' => $court->id,
                             'name' => $court->name,
+                            'capacity' => $court->capacity !== null ? (int) $court->capacity : null,
                             'image' => $court->image ? asset('storage/'.$court->image) : null,
                             'amenities' => $court->amenities ?? [],
                             'price_adjustment' => (float) $court->price_adjustment,
