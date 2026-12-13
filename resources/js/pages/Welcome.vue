@@ -161,7 +161,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
     statsObserver?.disconnect();
     cancelAnimationFrame(animationFrame);
-    if (trainerAutoSlide) clearInterval(trainerAutoSlide);
 });
 
 const dayLabel = (day: string) => ({
@@ -376,7 +375,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                         </div>
                     </div>
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" :class="{ 'is-active': activeTrainerIndex === index }" class="trainer-card group block w-full overflow-hidden rounded-3xl bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_55px_rgba(0,20,40,0.13)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
+                        <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" class="trainer-card group block w-full overflow-hidden rounded-3xl bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_55px_rgba(0,20,40,0.13)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
                                 <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
                                 <div class="absolute inset-0">
