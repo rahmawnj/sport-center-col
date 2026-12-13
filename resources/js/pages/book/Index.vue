@@ -345,18 +345,39 @@ function formatIDR(value: number) {
                     </div>
 
                     <div class="mt-6 rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
-                        <section v-if="step === 1" class="space-y-4">
-                            <h2 class="font-semibold">Pilih olahraga</h2>
-                            <div v-if="props.sports.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <section v-if="step === 1" class="space-y-6">
+                            <div class="flex flex-wrap items-end justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Mulai booking</p>
+                                    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Pilih olahraga</h2>
+                                    <p class="mt-2 text-sm text-slate-500">Pilih aktivitas yang ingin kamu lakukan. Jadwal dan unit tersedia akan ditampilkan berikutnya.</p>
+                                </div>
+                                <span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ props.sports.length }} olahraga</span>
+                            </div>
+                            <div v-if="props.sports.length" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                 <button v-for="item in props.sports" :key="item.id" type="button"
-                                    class="flex items-center gap-3 rounded-xl bg-slate-50 p-4 text-left transition-all hover:bg-lime-50 hover:shadow-sm"
-                                    :class="sport?.id === item.id ? 'bg-lime-100 ring-2 ring-inset ring-[#a4da01]' : ''"
+                                    class="group relative isolate min-h-64 overflow-hidden rounded-2xl bg-[#001428] text-left text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime-300"
+                                    :class="sport?.id === item.id ? 'ring-4 ring-inset ring-[#a4da01]' : ''"
                                     @click="chooseSport(item)">
-                                    <div class="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><Building2 class="size-5" /></div>
-                                    <div class="min-w-0"><div class="truncate font-medium">{{ item.name }}</div><div class="text-xs text-muted-foreground">Booking tersedia</div></div>
+                                    <img v-if="item.image" :src="item.image" :alt="item.name" class="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-[#001428] via-[#001428]/55 to-[#001428]/10"></div>
+                                    <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                                        <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">Olahraga</span>
+                                        <h3 class="mt-3 text-2xl font-bold tracking-tight">{{ item.name }}</h3>
+                                        <p class="mt-1 text-sm text-white/75">Lihat jadwal dan pilih unit</p>
+                                    </div>
+                                    <span class="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border border-white/40 bg-black/20 text-white backdrop-blur-sm transition-colors group-hover:border-[#a4da01] group-hover:bg-[#a4da01] group-hover:text-[#001428]"
+                                        :class="sport?.id === item.id ? 'border-[#a4da01] bg-[#a4da01] text-[#001428]' : ''">
+                                        <Check v-if="sport?.id === item.id" class="size-5" />
+                                        <ArrowRight v-else class="size-4" />
+                                    </span>
                                 </button>
                             </div>
-                            <p v-else class="text-sm text-muted-foreground">Belum ada olahraga yang bisa dibooking online.</p>
+                            <div v-else class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
+                                <Building2 class="mx-auto size-9 text-slate-400" />
+                                <p class="mt-3 font-semibold text-slate-700">Belum ada olahraga tersedia</p>
+                                <p class="mt-1 text-sm text-slate-500">Olahraga yang bisa dibooking online akan muncul di sini.</p>
+                            </div>
                         </section>
 
                         <section v-else-if="step === 2" class="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.9fr)]">
