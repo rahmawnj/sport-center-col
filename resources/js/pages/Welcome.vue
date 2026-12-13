@@ -443,7 +443,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                     <span v-if="trainer.sports.length > 3" class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">+{{ trainer.sports.length - 3 }}</span>
                                 </div>
                                 <p v-else class="mt-4 min-h-14 text-sm text-slate-400">Spesialisasi olahraga segera diperbarui.</p>
-                                <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-medium text-[#001428] transition group-hover:text-[#6d9000]">
+                                <div class="mt-4 flex items-center justify-end border-t border-slate-100 pt-4 text-sm font-medium text-[#001428] transition group-hover:text-[#6d9000]">
                                     
                                     <span class="grid size-9 place-items-center rounded-full bg-[#a4da01] transition-colors duration-200 group-hover:bg-[#b8ec24]"><i class="fa-solid fa-arrow-right"></i></span>
                                 </div>
