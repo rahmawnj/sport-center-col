@@ -30,6 +30,7 @@ type Sport = {
     id: number;
     name: string;
     slug: string;
+    image?: string | null;
     classes: SportClass[];
 };
 
@@ -265,12 +266,16 @@ onMounted(() => {
                         </div>
                         <div v-if="sports.length" class="grid gap-3 sm:grid-cols-2">
                             <button v-for="sport in sports" :key="sport.id" type="button"
-                                class="group flex min-h-28 items-center justify-between gap-4 rounded-2xl border bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
-                                :class="selectedSport?.id === sport.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200' "
+                                class="group flex min-h-28 items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
+                                :class="selectedSport?.id === sport.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
                                 @click="chooseSport(sport)">
-                                <p class="text-xs font-bold tracking-wider text-[#587600] uppercase">Olahraga</p>
-                                <h3 class="mt-2 text-xl font-bold">{{ sport.name }}</h3>
-                                <p class="mt-1 text-sm text-slate-500">{{ sport.classes.length }} kelas tersedia</p>
+                                <img v-if="sport.image" :src="sport.image" :alt="sport.name" class="size-20 shrink-0 rounded-xl object-cover" />
+                                <span v-else class="grid size-20 shrink-0 place-items-center rounded-xl bg-[#f1f9d8] text-[#587600] text-xs font-bold">SPORT</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-xs font-bold tracking-wider text-[#587600] uppercase">Olahraga</span>
+                                    <span class="mt-1 block text-lg font-bold text-slate-900">{{ sport.name }}</span>
+                                    <span class="mt-1 block text-sm text-slate-500">{{ sport.classes.length }} kelas tersedia</span>
+                                </span>
                                 <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedSport?.id === sport.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
                             </button>
                         </div>
