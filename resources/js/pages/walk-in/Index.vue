@@ -215,7 +215,7 @@ async function checkPrice() {
             ? previousUnitId
             : null;
         if (data.requires_unit && !data.units.some((unit: Quote['units'][number]) => unit.is_available)) {
-            quoteError.value = 'Tidak ada lapangan yang tersedia pada rentang waktu tersebut.';
+            quoteError.value = 'Tidak ada {{ unitLabel.toLowerCase() }} yang tersedia pada rentang waktu tersebut.';
         }
     } catch (error) {
         if (requestId === quoteRequest) {
@@ -258,8 +258,8 @@ function durationLabel(value: number) {
                     <div class="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full border-[28px] border-white/5"></div>
                     <div class="relative max-w-2xl">
                         <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#c9f36a]">Sport Center · Walk-in</p>
-                        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{{ isFormStep ? 'Pembelian Walk-in' : 'Pilih olahraga & unit' }}</h1>
-                        <p class="mt-2 text-sm text-slate-300">{{ isFormStep ? 'Atur waktu, durasi, dan selesaikan pembayaran.' : 'Pilih olahraga dan unit yang ingin digunakan.' }}</p>
+                        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{{ isFormStep ? 'Pembelian Walk-in' : 'Pilih olahraga & area' }}</h1>
+                        <p class="mt-2 text-sm text-slate-300">{{ isFormStep ? 'Atur waktu, durasi, dan selesaikan pembayaran.' : 'Pilih olahraga dan area yang ingin digunakan.' }}</p>
                     </div>
                 </header>
 
@@ -279,7 +279,7 @@ function durationLabel(value: number) {
                 </nav>
 
                 <div v-if="isFormStep" class="mb-5 rounded-2xl border border-lime-200 bg-lime-50 p-4">
-                    <p class="text-xs font-bold uppercase tracking-wider text-lime-800">Pilihan sport dan lapangan</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-lime-800">Pilihan olahraga dan {{ unitLabel.toLowerCase() }}</p>
                     <div class="mt-2 grid grid-cols-2 gap-3">
                         <div><p class="text-xs text-slate-500">Sport</p><p class="font-extrabold text-slate-900">{{ sport?.name ?? 'Belum dipilih' }}</p></div>
                         <div><p class="text-xs text-slate-500">{{ unitLabel }}</p><p class="font-extrabold text-slate-900">{{ selectedUnitInfo?.name ?? 'Belum dipilih' }}</p></div>
@@ -338,7 +338,7 @@ function durationLabel(value: number) {
                                     <span class="text-xs capitalize text-slate-500">{{ booking.status }}</span>
                                 </div>
                             </div>
-                            <p v-else-if="selectedUnitId !== null" class="mt-3 text-xs text-slate-500">Belum ada booking pada lapangan ini hari ini.</p>
+                            <p v-else-if="selectedUnitId !== null" class="mt-3 text-xs text-slate-500">Belum ada booking pada {{ unitLabel.toLowerCase() }} ini hari ini.</p>
                         </div>
 
                         <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
@@ -405,7 +405,7 @@ function durationLabel(value: number) {
                             </button>
                         </div>
                         <div v-else class="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
-                            <button v-if="formStage === 2" type="button" aria-label="Kembali ke pilihan olahraga dan unit" title="Kembali ke pilihan olahraga dan unit" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="navigateToStep('select')">
+                            <button v-if="formStage === 2" type="button" aria-label="Kembali ke pilihan olahraga dan area" title="Kembali ke pilihan olahraga dan unit" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="navigateToStep('select')">
                                 <ArrowLeft class="mx-auto size-5" />
                             </button>
                             <button v-else type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="formStage = 2">
@@ -420,7 +420,7 @@ function durationLabel(value: number) {
                     </section>
 
                     <aside v-if="isFormStep" class="h-fit rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-6">
-                        <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-extrabold">Ringkasan pembelian</h2><button v-if="isFormStep" type="button" class="text-xs font-bold text-lime-800 hover:underline" @click="navigateToStep('select')">Ubah sport/meja</button></div>
+                        <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-extrabold">Ringkasan pembelian</h2><button v-if="isFormStep" type="button" class="text-xs font-bold text-lime-800 hover:underline" @click="navigateToStep('select')">Ubah olahraga/{{ unitLabel.toLowerCase() }}</button></div>
                         <div class="mt-4 space-y-3 text-sm">
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><span class="font-semibold">{{ liveDate }}</span></div>
@@ -433,7 +433,7 @@ function durationLabel(value: number) {
                                 <span class="text-slate-600">{{ item.label }}<small v-if="item.minutes" class="block text-xs text-slate-400">{{ item.minutes }} menit</small></span>
                                 <span class="shrink-0 font-semibold" :class="item.amount < 0 ? 'text-lime-800' : ''">{{ money(item.amount) }}</span>
                             </div>
-                            <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian lapangan</span><span class="font-semibold">{{ money(selectedUnitInfo?.price_adjustment ?? 0) }}</span></div>
+                            <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span class="text-slate-500">Penyesuaian {{ unitLabel.toLowerCase() }}</span><span class="font-semibold">{{ money(selectedUnitInfo?.price_adjustment ?? 0) }}</span></div>
                             <div class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4"><span class="font-bold">Total</span><strong class="text-2xl font-black text-[#001428]">{{ money(total) }}</strong></div>
                         </div>
 
