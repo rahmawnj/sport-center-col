@@ -564,13 +564,39 @@ function formatIDR(value: number) {
                         </section>
 
                         <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
-                            <Button type="button" variant="ghost" :disabled="step === 1" class="!bg-white !text-[#001428] border border-slate-200 shadow-sm transition-colors hover:!border-[#d3ef83] hover:!bg-[#f7fbe9] hover:!text-[#001428] disabled:!bg-slate-100 disabled:!text-slate-400 disabled:opacity-100" @click="back"><ArrowLeft class="mr-2 size-4" /> Kembali</Button>
-                            <Button v-if="step < 5" type="button" :disabled="!canNext" class="!bg-[#a4da01] !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-500" @click="next">
-                                {{ step === 3 ? 'Lanjut ke konfirmasi' : step === 4 ? 'Lanjut ke pembayaran' : 'Lanjut' }} <ArrowRight class="ml-2 size-4" />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                :disabled="step === 1"
+                                aria-label="Kembali"
+                                title="Kembali"
+                                class="size-11 rounded-xl !bg-[#a4da01] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
+                                @click="back"
+                            >
+                                <ArrowLeft class="size-5" />
                             </Button>
-                            <Button v-else type="button" :disabled="!canNext || form.processing" class="!bg-[#a4da01] !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-500" @click="submit">
-                                <Loader2 v-if="form.processing" class="mr-2 size-4 animate-spin" />
-                                {{ form.processing ? 'Mengonfirmasi booking...' : 'Setujui & konfirmasi booking' }} <Check v-if="!form.processing" class="ml-2 size-4" />
+                            <Button
+                                v-if="step < 5"
+                                type="button"
+                                :disabled="!canNext"
+                                aria-label="Lanjut"
+                                title="Lanjut"
+                                class="size-11 rounded-xl !bg-[#a4da01] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
+                                @click="next"
+                            >
+                                <ArrowRight class="size-5" />
+                            </Button>
+                            <Button
+                                v-else
+                                type="button"
+                                :disabled="!canNext || form.processing"
+                                aria-label="Konfirmasi booking"
+                                :title="form.processing ? 'Memproses booking' : 'Konfirmasi booking'"
+                                class="size-11 rounded-xl !bg-[#a4da01] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
+                                @click="submit"
+                            >
+                                <Loader2 v-if="form.processing" class="size-5 animate-spin" />
+                                <Check v-else class="size-5" />
                             </Button>
                         </div>
                     </div>
