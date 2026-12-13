@@ -375,18 +375,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             <p class="mt-3 max-w-xl text-slate-500">Temukan dukungan latihan dari pelatih yang terdaftar di pusat olahraga kami.</p>
                         </div>
                     </div>
-                    <div class="relative">
-                        <button v-if="trainers.length > 1" type="button" @click="previousTrainer" aria-label="Pelatih sebelumnya" class="trainer-arrow trainer-arrow-left"><i class="fa-solid fa-chevron-left"></i></button>
-                        <div
-                            ref="trainerSlider"
-                            class="trainer-slider flex snap-x snap-mandatory gap-5 overflow-x-auto py-5"
-                            @scroll.passive="updateActiveTrainer"
-                            @mouseenter="pauseTrainerAutoSlide"
-                            @mouseleave="resumeTrainerAutoSlide"
-                            @focusin="pauseTrainerAutoSlide"
-                            @focusout="resumeTrainerAutoSlide"
-                        >
-                        <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" :class="{ 'is-active': activeTrainerIndex === index }" class="trainer-card group block shrink-0 snap-center overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_55px_rgba(0,20,40,0.16)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        <Link v-for="(trainer, index) in trainers" :key="trainer.id" :href="`/pelatih/${trainer.id}`" :class="{ 'is-active': activeTrainerIndex === index }" class="trainer-card group block w-full overflow-hidden rounded-3xl bg-white shadow-[0_12px_35px_rgba(0,20,40,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_55px_rgba(0,20,40,0.13)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
                                 <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
                                 <div class="absolute inset-0">
