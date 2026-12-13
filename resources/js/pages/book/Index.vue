@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
-type Sport = { id: number; name: string; slug: string; unit_type: string };
+type Sport = { id: number; name: string; slug: string; unit_type: string; image?: string | null };
 type Unit = {
     id: number;
     name: string;
@@ -361,9 +361,14 @@ function formatIDR(value: number) {
 
                         <section v-else-if="step === 2" class="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.9fr)]">
                             <div class="space-y-5">
-                                <div>
-                                    <h2 class="text-lg font-semibold">Pilih tanggal, jam & lapangan</h2>
-                                    <p class="mt-1 text-sm text-slate-500">{{ sport?.name }}</p>
+                                <div class="relative isolate flex min-h-44 items-end overflow-hidden rounded-2xl bg-[#001428] p-6 text-white shadow-lg sm:min-h-52 sm:p-8">
+                                    <img v-if="sport?.image" :src="sport.image" :alt="sport.name" class="absolute inset-0 -z-20 h-full w-full object-cover" />
+                                    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#001428]/95 via-[#001428]/75 to-[#001428]/20"></div>
+                                    <div>
+                                        <span class="inline-flex rounded-full bg-[#a4da01] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#001428]">Booking olahraga</span>
+                                        <h2 class="mt-3 text-2xl font-bold sm:text-3xl">{{ sport?.name }}</h2>
+                                        <p class="mt-1 text-sm text-white/80">Pilih tanggal, waktu, dan {{ unitLabel }} untuk booking.</p>
+                                    </div>
                                 </div>
                                 <div class="space-y-3">
                                     <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
@@ -423,13 +428,10 @@ function formatIDR(value: number) {
                                         Tidak ada jam booking tersisa pada tanggal ini.
                                     </div>
                                     <div v-else class="space-y-3">
-                                        <div class="flex flex-wrap gap-3 text-xs">
-                                            <span class="inline-flex items-center gap-2 rounded-full bg-lime-50 px-3 py-1.5 font-medium text-emerald-800"><span class="size-2 rounded-full bg-[#a4da01]"></span>Tersedia</span>
-                                            <span class="inline-flex items-center gap-2 rounded-full bg-rose-50 px-3 py-1.5 font-medium text-rose-700"><span class="size-2 rounded-full bg-rose-500"></span>Penuh</span>
-                                        </div>
+                                        
                                         <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                                             <label v-for="item in slots" :key="item.start_time"
-                                                class="flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors"
+                                                class="group flex cursor-pointer items-start gap-3 rounded-2xl border p-4 shadow-sm transition-all duration-200"
                                                 :class="isSlotAvailable(item)
                                                     ? selectedSlots.includes(item.start_time) ? 'border-[#a4da01] bg-lime-50 ring-1 ring-inset ring-[#a4da01]' : 'border-slate-200 bg-white hover:border-[#a4da01] hover:bg-lime-50'
                                                     : 'cursor-not-allowed border-rose-100 bg-rose-50/70 opacity-80'">
@@ -453,11 +455,11 @@ function formatIDR(value: number) {
                                     <div><h3 class="font-semibold">Pilih {{ unitLabel }}</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
                                     <div v-if="displayUnits.length" class="grid gap-3 sm:grid-cols-2">
                                         <button v-for="item in displayUnits" :key="item.id" type="button" :disabled="!item.is_available"
-                                            class="flex items-center gap-3 rounded-xl border p-4 text-left transition-colors"
+                                            class="group flex items-center gap-4 rounded-2xl border p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                                             :class="unitId === item.id ? 'border-[#a4da01] bg-lime-100 ring-2 ring-inset ring-[#a4da01]' : item.is_available ? 'border-slate-100 bg-slate-50 hover:bg-lime-50' : 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-60'"
                                             @click="chooseUnit(item.id)">
-                                            <img v-if="item.image" :src="item.image" :alt="item.name" class="h-20 w-24 shrink-0 rounded-lg object-cover" />
-                                            <div v-else class="flex h-20 w-24 shrink-0 items-center justify-center rounded-lg bg-slate-200 text-slate-400">
+                                            <img v-if="item.image" :src="item.image" :alt="item.name" class="h-24 w-28 shrink-0 rounded-xl object-cover shadow-sm" />
+                                            <div v-else class="flex h-24 w-28 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
                                                 <Building2 class="size-7" />
                                             </div>
                                             <div class="min-w-0 flex-1">
