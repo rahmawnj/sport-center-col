@@ -265,13 +265,13 @@ onMounted(() => {
                         </div>
                         <div v-if="sports.length" class="grid gap-3 sm:grid-cols-2">
                             <button v-for="sport in sports" :key="sport.id" type="button"
-                                class="rounded-2xl border p-5 text-left transition hover:border-lime-300 hover:bg-lime-50/40"
-                                :class="selectedSport?.id === sport.id ? 'border-[#a4da01] bg-lime-50 ring-2 ring-[#a4da01]/30' : 'border-slate-200' "
+                                class="group flex min-h-28 items-center justify-between gap-4 rounded-2xl border bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
+                                :class="selectedSport?.id === sport.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200' "
                                 @click="chooseSport(sport)">
-                                <p class="text-xs font-bold tracking-wider text-lime-800 uppercase">Olahraga</p>
+                                <p class="text-xs font-bold tracking-wider text-[#587600] uppercase">Olahraga</p>
                                 <h3 class="mt-2 text-xl font-bold">{{ sport.name }}</h3>
                                 <p class="mt-1 text-sm text-slate-500">{{ sport.classes.length }} kelas tersedia</p>
-                                <span class="mt-4 inline-flex items-center text-sm font-semibold text-lime-800">Pilih olahraga <ArrowRight class="ml-2 size-4" /></span>
+                                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedSport?.id === sport.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
                             </button>
                         </div>
                         <div v-else class="rounded-xl bg-slate-50 px-5 py-12 text-center">
@@ -294,13 +294,13 @@ onMounted(() => {
                         <div v-if="selectedSport?.classes.length" class="grid gap-3 sm:grid-cols-2">
                             <button v-for="sportClass in selectedSport.classes" :key="sportClass.id" type="button"
                                 class="rounded-2xl border p-5 text-left transition hover:border-lime-300 hover:bg-lime-50/40"
-                                :class="selectedClass?.id === sportClass.id ? 'border-[#a4da01] bg-lime-50 ring-2 ring-[#a4da01]/30' : 'border-slate-200'"
+                                :class="selectedClass?.id === sportClass.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
                                 @click="chooseClass(sportClass)">
-                                <p class="text-xs font-bold tracking-wider text-lime-800 uppercase">{{ selectedSport.name }}</p>
+                                <p class="text-xs font-bold tracking-wider text-[#587600] uppercase">{{ selectedSport.name }}</p>
                                 <h3 class="mt-2 text-xl font-bold">{{ sportClass.name }}</h3>
                                 <p v-if="sportClass.description" class="mt-2 line-clamp-2 text-sm leading-5 text-slate-500">{{ sportClass.description }}</p>
                                 <p class="mt-3 text-xs text-slate-500">{{ new Set(sportClass.schedules.map((schedule) => schedule.id)).size }} jadwal mingguan tersedia</p>
-                                <span class="mt-4 inline-flex items-center text-sm font-semibold text-lime-800">Pilih kelas <ArrowRight class="ml-2 size-4" /></span>
+                                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedClass?.id === sportClass.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
                             </button>
                         </div>
                         <div class="mt-6 flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
