@@ -572,19 +572,19 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 }
 .cta-strip { position: relative; z-index: 1; }
 .cta-section .section-kicker { color: var(--lime); }
-.trainer-section {
-    background-image: linear-gradient(rgba(0, 12, 25, .78), rgba(0, 12, 25, .78)), url('https://images.daznservices.com/di/library/dazn_news_bet/3c/4f/baloncesto-generico_1q0koa9f3ca2l14rnv2pc05jmx.png?t=807791258');
+.dream-home .trainer-section {
+    background-color: #001428 !important;
+    background-image: linear-gradient(rgba(0, 12, 25, .58), rgba(0, 12, 25, .68)), url('https://images.daznservices.com/di/library/dazn_news_bet/3c/4f/baloncesto-generico_1q0koa9f3ca2l14rnv2pc05jmx.png?t=807791258') !important;
     background-position: center;
     background-size: cover;
     background-attachment: fixed;
 }
-.trainer-section .section-kicker { color: var(--lime); }
-.trainer-section .section-title { color: white; }
-.trainer-section .section-title span { color: var(--lime); }
-.trainer-section .section-heading p,
-.trainer-section > div > div:first-child p:last-child { color: rgba(255,255,255,.78); }
+.dream-home .trainer-section .section-kicker { color: var(--lime); }
+.dream-home .trainer-section .section-title { color: white; }
+.dream-home .trainer-section .section-title span { color: var(--lime); }
+.dream-home .trainer-section > div > div:first-child p:last-child { color: rgba(255,255,255,.78); }
 @media (max-width: 768px) {
-    .trainer-section { background-attachment: scroll; }
+    .dream-home .trainer-section { background-attachment: scroll; }
 }
 @media (max-width: 768px) {
     .cta-section { background-attachment: scroll; }
