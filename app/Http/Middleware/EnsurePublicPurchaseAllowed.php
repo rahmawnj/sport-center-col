@@ -17,7 +17,10 @@ class EnsurePublicPurchaseAllowed
     {
         $role = $request->user()?->role?->name;
 
-        if (in_array($role, ['Admin', 'Superadmin', 'Trainer'], true) && ! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
+        $isPublicBookingSubmission = $request->is('walk-in') || $request->is('book') || $request->is('kelas/*');
+
+        if (($role === 'Trainer' || (in_array($role, ['Admin', 'Superadmin'], true) && $isPublicBookingSubmission))
+            && ! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
             Log::warning('Public purchase blocked by EnsurePublicPurchaseAllowed middleware.', [
                 'user_id' => $request->user()?->id,
                 'user_email' => $request->user()?->email,
