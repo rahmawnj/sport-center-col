@@ -254,7 +254,7 @@ function durationLabel(value: number) {
     <Head title="Beli Walk-in" />
     <PublicLayout>
         <div class="min-h-screen bg-[#f6f8f3] text-slate-900">
-            <header class="relative overflow-hidden bg-[linear-gradient(rgba(0,5,14,0.28),rgba(0,5,14,0.28)),radial-gradient(ellipse_at_top_right,rgba(120,153,0,0.08),transparent_45%)] bg-gradient-to-br from-[#00040b] via-[#000b16] to-[#001526] px-4 py-8 text-white sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+            <header class="relative overflow-hidden [background-image:linear-gradient(rgba(0,4,11,0.82),rgba(0,4,11,0.82)),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2000&q=90')] bg-cover bg-center px-4 py-8 text-white sm:px-6 sm:py-10 lg:px-8 lg:py-12">
                 <div class="mx-auto w-full max-w-7xl">
                     <h1 class="mb-3 text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">Pembelian walk-in</h1>
                     <CheckoutBreadcrumbs href="/" parent="Beranda" current="Walk-in" />
