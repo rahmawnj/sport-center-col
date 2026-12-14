@@ -328,7 +328,7 @@ function durationLabel(value: number) {
                             <h2 class="text-lg font-extrabold">Waktu mulai</h2>
                             <div class="mt-3 grid grid-cols-2 gap-2">
                                 <button type="button" class="rounded-xl border-0 px-4 py-3 text-sm font-bold transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="startMode === 'now' ? 'bg-[#e8f3c9] text-[#001428]' : 'bg-[#f5f7f0] text-slate-600'" @click="startMode = 'now'">Sekarang (Now)</button>
-                                <button type="button" class="rounded-xl border-0 px-4 py-3 text-sm font-bold transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="startMode === 'scheduled' ? 'bg-[#e8f3c9] text-[#001428]' : 'bg-[#f5f7f0] text-slate-600'" @click="startMode = 'scheduled'">Pilih waktu</button>
+                                <button type="button" class="hidden rounded-xl border-0 px-4 py-3 text-sm font-bold transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="startMode === 'scheduled' ? 'bg-[#e8f3c9] text-[#001428]' : 'bg-[#f5f7f0] text-slate-600'" @click="startMode = 'scheduled'">Pilih waktu</button>
                             </div>
                             <div v-if="startMode === 'scheduled'" class="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                                 <label for="scheduled-start-time" class="block text-sm font-bold text-slate-800">Pilih jam mulai hari ini</label>
