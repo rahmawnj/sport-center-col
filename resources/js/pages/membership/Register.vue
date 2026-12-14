@@ -102,7 +102,7 @@ const confirmSubmit = () => {
                     </button>
                 </div>
             </div>
-            <section class="relative overflow-hidden bg-[linear-gradient(rgba(0,5,14,0.28),rgba(0,5,14,0.28)),radial-gradient(ellipse_at_top_right,rgba(120,153,0,0.08),transparent_45%)] bg-gradient-to-br from-[#00040b] via-[#000b16] to-[#001526] px-5 py-14 text-white sm:py-16 md:py-20">
+            <section class="relative overflow-hidden [background-image:linear-gradient(rgba(0,4,11,0.82),rgba(0,4,11,0.82)),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2000&q=90')] bg-cover bg-center px-5 py-14 text-white sm:py-16 md:py-20">
                 <div class="mx-auto max-w-6xl">
                     <p class="text-xs font-black uppercase tracking-[.2em] text-[#b7e934]">Langkah terakhir</p>
                     <h1 class="mt-2 text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">Lengkapi pendaftaranmu</h1>
