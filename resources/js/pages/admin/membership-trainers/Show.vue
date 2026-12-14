@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock3, Pencil, X, Save, Check, Ban } from '@lucide/vue';
+import { CalendarDays, CheckCircle2, Clock3, Pencil, X, Save, Check, Ban } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 type Item = { id:number; member_name:string|null; member_email:string|null; trainer_name:string|null; package_name:string|null; sport_name:string|null; start_date:string|null; expires_at:string|null; total_sessions:number; used_sessions:number; remaining_sessions:number; status:string; package_price:number; trainer_share_percentage:number; maximum_trainer_share:number; completed_sessions:number; earned_trainer_share:number; membership_active:boolean; membership_package:string|null; membership_end:string|null; membership_status:string };
 type Schedule = { id:number; date:string; start_time:string; end_time:string; member_attended:boolean; trainer_attended:boolean; member_confirmed_at:string|null; trainer_confirmed_at:string|null; status:string };
@@ -24,7 +24,7 @@ function formatDate(value:string|null){ return value ? new Intl.DateTimeFormat('
 <template>
 <Head :title="'Detail Paket Trainer · '+(item.member_name || 'Member')" />
 <div class="space-y-6 p-4 md:p-6">
-<div class="flex items-center gap-3"><Button variant="ghost" size="icon" as-child><Link href="/admin/membership-trainers"><ArrowLeft class="size-4"/></Link></Button><div><p class="text-sm text-muted-foreground">Membership Trainer / Detail</p><h1 class="text-xl font-semibold">Detail Paket Trainer</h1></div></div>
+<div class="flex items-center gap-3"><div><p class="text-sm text-muted-foreground">Membership Trainer / Detail</p><h1 class="text-xl font-semibold">Detail Paket Trainer</h1></div></div>
 <section class="rounded-2xl border bg-card p-5 shadow-sm md:p-6">
 <div class="flex flex-col justify-between gap-4 md:flex-row md:items-start"><div><p class="text-sm text-muted-foreground">Member</p><h2 class="mt-1 text-2xl font-semibold">{{item.member_name || '—'}}</h2><p class="mt-1 text-sm text-muted-foreground">{{item.member_email || '—'}}</p></div><span class="w-fit rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700">{{item.status}}</span></div>
 <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"><div><p class="text-xs text-muted-foreground">Trainer</p><p class="mt-1 font-medium">{{item.trainer_name || '—'}}</p></div><div><p class="text-xs text-muted-foreground">Paket</p><p class="mt-1 font-medium">{{item.package_name || '—'}}</p></div><div><p class="text-xs text-muted-foreground">Olahraga</p><p class="mt-1 font-medium">{{item.sport_name || '—'}}</p></div><div><p class="text-xs text-muted-foreground">Periode</p><p class="mt-1 font-medium">{{formatDate(item.start_date)}} – {{formatDate(item.expires_at)}}</p></div></div>
