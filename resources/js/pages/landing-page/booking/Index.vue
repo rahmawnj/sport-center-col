@@ -30,6 +30,7 @@ const props = defineProps<{
     sports: Sport[];
     initialSportId: number | null;
     currentUser: { id: number; name: string; email: string } | null;
+    canPurchase: boolean;
     success?: string | null;
 }>();
 
@@ -315,7 +316,8 @@ function formatIDR(value: number) {
                 </div>
             </header>
 
-            <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <div v-if="!canPurchase" class="mx-auto mt-6 w-full max-w-7xl px-4 sm:px-6 lg:px-8"><div class="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-medium text-amber-900">Akun admin dan trainer hanya dapat melihat informasi booking. Fitur pemilihan dan pemesanan dinonaktifkan.</div></div>
+            <main :inert="!canPurchase" :class="!canPurchase ? 'opacity-60' : ''" class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <section v-if="props.success" class="flex min-h-[75vh] items-center justify-center py-10">
                     <div class="w-full max-w-3xl rounded-3xl bg-white p-8 text-center shadow-xl sm:p-12">
                         <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-[#f1f9d8] text-[#587600]"><Check class="size-10" /></div>
