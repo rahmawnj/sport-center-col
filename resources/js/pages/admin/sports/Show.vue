@@ -181,7 +181,7 @@ function submitWalkInPricing() {
     if (editingWalkInPricing.value) {
         walkInPricingForm.transform(() => payload).put('/walk-in/pricing-rules/' + editingWalkInPricing.value.id, options);
     } else {
-        walkInPricingForm.transform(() => payload).post('/sports/' + props.sport.id + '/walk-in/pricing-rules', options);
+        walkInPricingForm.transform(() => payload).post('/admin/sports/' + props.sport.id + '/walk-in/pricing-rules', options);
     }
 }
 function editWalkInPricing(rule: WalkInPricingRule) {
@@ -278,7 +278,7 @@ function resetBookingSlotForm() {
     bookingSlotForm.is_active = true;
 }
 function submitBookingSlot() {
-    const url = `/sports/${props.sport.id}/booking-time-slots`;
+    const url = `/admin/sports/${props.sport.id}/booking-time-slots`;
     const options = { preserveScroll: true, onSuccess: resetBookingSlotForm };
     if (bookingSlotEditing.value) {
         bookingSlotForm.put(`${url}/${bookingSlotEditing.value.id}`, options);
@@ -288,7 +288,7 @@ function submitBookingSlot() {
 }
 function removeBookingSlot(slot: BookingTimeSlot) {
     if (!window.confirm(`Hapus rentang jam ${slot.start_time}–${slot.end_time}?`)) return;
-    router.delete(`/sports/${props.sport.id}/booking-time-slots/${slot.id}`, { preserveScroll: true });
+    router.delete(`/admin/sports/${props.sport.id}/booking-time-slots/${slot.id}`, { preserveScroll: true });
 }
 
 const statusMeta: Record<
@@ -377,8 +377,8 @@ const formTitle = computed(() =>
 );
 const formAction = computed(() =>
     editing.value
-        ? `/packages/${editing.value.id}`
-        : `/sports/${props.sport.id}/packages`,
+        ? `/admin/packages/${editing.value.id}`
+        : `/admin/sports/${props.sport.id}/admin/packages`,
 );
 const formMethod = computed(() => (editing.value ? 'put' : 'post'));
 
@@ -425,7 +425,7 @@ function updateSportStatus(status: string) {
 
     updatingCapability.value = 'status';
     router.patch(
-        `/sports/${props.sport.id}/capabilities`,
+        `/admin/sports/${props.sport.id}/capabilities`,
         { capability: 'status', status },
         {
             preserveScroll: true,
@@ -441,7 +441,7 @@ function toggleCapability(item: (typeof info.value)[number]) {
 
     updatingCapability.value = item.key;
     router.patch(
-        `/sports/${props.sport.id}/capabilities`,
+        `/admin/sports/${props.sport.id}/capabilities`,
         { capability: item.key, enabled: !item.enabled },
         {
             preserveScroll: true,
@@ -529,7 +529,7 @@ function removePackage(pkg: Package) {
         return;
     }
 
-    router.delete(`/packages/${pkg.id}`, { preserveScroll: true });
+    router.delete(`/admin/packages/${pkg.id}`, { preserveScroll: true });
 }
 
 
@@ -618,8 +618,8 @@ const unitFormTitle = computed(() =>
 );
 const unitFormAction = computed(() =>
     editingUnit.value
-        ? `/units/${editingUnit.value.id}`
-        : `/sports/${props.sport.id}/units`,
+        ? `/admin/units/${editingUnit.value.id}`
+        : `/admin/sports/${props.sport.id}/admin/units`,
 );
 const unitFormMethod = computed(() => (editingUnit.value ? 'put' : 'post'));
 
@@ -647,7 +647,7 @@ function removeUnit(unit: Unit) {
         return;
     }
 
-    router.delete(`/units/${unit.id}`, { preserveScroll: true });
+    router.delete(`/admin/units/${unit.id}`, { preserveScroll: true });
 }
 
 const showDeviceForm = ref(false);
@@ -695,8 +695,8 @@ const deviceFormTitle = computed(() =>
 );
 const deviceFormAction = computed(() =>
     editingDevice.value
-        ? `/devices/${editingDevice.value.id}`
-        : `/sports/${props.sport.id}/devices`,
+        ? `/admin/devices/${editingDevice.value.id}`
+        : `/admin/sports/${props.sport.id}/admin/devices`,
 );
 const deviceFormMethod = computed(() => (editingDevice.value ? 'put' : 'post'));
 
@@ -728,7 +728,7 @@ function removeDevice(device: Device) {
         return;
     }
 
-    router.delete(`/devices/${device.id}`, { preserveScroll: true });
+    router.delete(`/admin/devices/${device.id}`, { preserveScroll: true });
 }
 
 function formatDuration(minutes: number) {
@@ -777,7 +777,7 @@ function promoRange(rule: PricingRule) {
     <Head :title="`Olahraga · ${props.sport.name}`" />
     <div class="space-y-6 p-4 md:p-6">
         <Link
-            href="/sports"
+            href="/admin/sports"
             class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
             <ArrowLeft class="size-4" />
