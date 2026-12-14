@@ -53,7 +53,7 @@ class MemberClassController extends Controller
             })
             ->values();
 
-        return Inertia::render('member/Classes', ['schedules' => $participants]);
+        return Inertia::render('landing-page/dashboard-member/Classes', ['schedules' => $participants]);
     }
 
     public function publicIndex(Request $request): Response
