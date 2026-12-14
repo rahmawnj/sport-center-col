@@ -3,6 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 
 type ApiResult = { status: number | null; elapsed: number | null; body: string; error: string; headers: string };
+type ApiDevice = { id: number; name: string; device_code: string | null; connection_type: 'api' | 'mqtt' | null; status: string };
+const props = defineProps<{ devices: ApiDevice[] }>();
 const emptyResult = (): ApiResult => ({ status: null, elapsed: null, body: '', error: '', headers: '' });
 const origin = ref('');
 const membersResult = ref<ApiResult>(emptyResult());
@@ -19,15 +21,16 @@ const memberId = ref('1');
 const faceFile = ref<File | null>(null);
 const faceFileInput = ref<HTMLInputElement | null>(null);
 const accessExample = ref<'member' | 'qrcode' | 'walkin' | 'class'>('member');
-const accessDeviceId = ref('DEVICE_CODE');
+const accessDeviceId = ref('');
 const accessMemberCode = ref('MEMBER_CODE');
 const accessScanCode = ref('BK-000001');
-const walkinDeviceId = ref('DEVICE_CODE');
 const walkinScanCode = ref('INV20261207123456WALK');
-const classDeviceId = ref('DEVICE_CODE');
 const classScanCode = ref('INV20261207123456CLS');
 const accessTestDate = ref(new Date().toLocaleDateString('en-CA'));
 const accessTestTime = ref(new Date().toTimeString().slice(0, 8));
+const selectedAccessDevice = computed(() => props.devices.find((device) => String(device.id) === accessDeviceId.value));
+const selectedDeviceCanTest = computed(() => selectedAccessDevice.value?.connection_type === 'api' && selectedAccessDevice.value.status === 'active');
+const selectedDeviceConnectionLabel = computed(() => selectedAccessDevice.value?.connection_type === 'mqtt' ? 'MQTT' : selectedAccessDevice.value?.connection_type === 'api' ? 'API' : 'Belum dipilih / tidak diketahui');
 const faceCallbackResult = ref<ApiResult>(emptyResult());
 const faceCallbackLoading = ref(false);
 const faceDeviceId = ref('DEVICE_CODE');
@@ -40,8 +43,8 @@ const accessPayload = computed(() => {
         : accessExample.value === 'qrcode'
             ? { device_id: accessDeviceId.value, device_type: 'qrcode', scan_code: accessScanCode.value }
             : accessExample.value === 'walkin'
-                ? { device_id: walkinDeviceId.value, device_type: 'walkin', scan_code: walkinScanCode.value }
-                : { device_id: classDeviceId.value, device_type: 'class', scan_code: classScanCode.value };
+                ? { device_id: accessDeviceId.value, device_type: 'walkin', scan_code: walkinScanCode.value }
+                : { device_id: accessDeviceId.value, device_type: 'class', scan_code: classScanCode.value };
 
     return JSON.stringify({
         ...payload,
@@ -151,6 +154,11 @@ async function sendMidtransSimulation() {
     });
 }
 async function sendAccess() {
+    if (!selectedDeviceCanTest.value) {
+        accessResult.value = emptyResult();
+        accessResult.value.error = 'Pengujian hanya tersedia untuk perangkat berstatus aktif dengan connection_type API. Perangkat MQTT tidak dapat diuji melalui simulator HTTP ini.';
+        return;
+    }
     await runRequest(accessResult.value, accessLoading, '/api/device/access', {
         method: 'POST', headers: jsonHeaders(), body: accessPayload.value,
     });
@@ -270,8 +278,17 @@ function curl(method: string, path: string, body?: string) {
                         <div class="space-y-3">
                             <h3 class="text-sm font-semibold">Request parameters</h3>
                             <div class="flex flex-wrap gap-2"><button v-for="item in (['member','qrcode','walkin','class'] as const)" :key="item" class="rounded-lg border px-3 py-2 text-xs font-semibold" :class="accessExample === item ? 'border-[#a4da01] bg-[#a4da01]/20 text-[#001428]' : 'border-slate-200 text-slate-600 hover:border-[#a4da01] hover:text-[#001428]'" @click="setAccessExample(item)">{{ item === 'member' ? 'Member scan' : item === 'qrcode' ? 'QR booking' : item === 'walkin' ? 'QR walk-in' : 'QR sesi kelas' }}</button></div>
+                            <div class="space-y-2">
+                                <label class="block text-xs text-slate-500">Pilih perangkat <span class="font-semibold text-rose-600">Wajib</span>
+                                    <select v-model="accessDeviceId" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-emerald-600">
+                                        <option value="">Pilih device dari database</option>
+                                        <option v-for="device in props.devices" :key="device.id" :value="String(device.id)">{{ device.name }} · ID {{ device.id }} · {{ device.connection_type?.toUpperCase() ?? 'TIDAK DIATUR' }} · {{ device.status }}</option>
+                                    </select>
+                                </label>
+                                <p v-if="selectedAccessDevice" class="text-xs" :class="selectedDeviceCanTest ? 'text-emerald-700' : 'text-rose-700'">Koneksi: <strong>{{ selectedDeviceConnectionLabel }}</strong> · {{ selectedAccessDevice.status }}. {{ selectedDeviceCanTest ? 'Perangkat siap diuji melalui HTTP API.' : selectedAccessDevice.connection_type === 'mqtt' ? 'Perangkat MQTT tidak dapat diuji melalui simulator HTTP.' : 'Perangkat harus aktif dan memiliki connection_type API.' }}</p>
+                                <p v-else class="text-xs text-slate-500">Pilih perangkat untuk memeriksa jenis koneksinya sebelum pengujian.</p>
+                            </div>
                             <template v-if="['member', 'qrcode'].includes(accessExample)">
-                                <label class="block text-xs text-slate-500">Device ID / Device Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="accessDeviceId" type="text" placeholder="Contoh: GATE-001 atau 1" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                                 <div v-if="accessExample === 'member'">
                                     <label class="block text-xs text-slate-500">Device type <span class="font-semibold text-rose-600">Wajib</span><select disabled class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm text-slate-700"><option>member</option></select></label>
                                     <label class="mt-3 block text-xs text-slate-500">Member Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="accessMemberCode" type="text" placeholder="Contoh: MBR-0001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
@@ -284,8 +301,6 @@ function curl(method: string, path: string, body?: string) {
 
                             <template v-else>
                                 <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600">Mode simulasi dokumentasi. Scan Code menggunakan <code>invoice_number</code> transaksi. Walk-in akan memulai sesi saat QR valid dipindai, sedangkan Sesi Kelas hanya diterima pada jadwal yang aktif dan sudah dibayar.</div>
-                                <label v-if="accessExample === 'walkin'" class="block text-xs text-slate-500">Device ID / Device Code<input v-model="walkinDeviceId" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
-                                <label v-else class="block text-xs text-slate-500">Device ID / Device Code<input v-model="classDeviceId" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                                 <label v-if="accessExample === 'walkin'" class="block text-xs text-slate-500">Walk-in QR / Scan Code<input v-model="walkinScanCode" type="text" placeholder="INV20261207123456WALK" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                                 <label v-else class="block text-xs text-slate-500">Sesi Kelas QR / Scan Code<input v-model="classScanCode" type="text" placeholder="INV20261207123456CLS" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                             </template>
@@ -304,7 +319,7 @@ function curl(method: string, path: string, body?: string) {
                                 </div>
                             </div>
                             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="mb-2 flex items-center justify-between"><span class="text-xs font-semibold text-slate-600">Generated JSON body</span><button class="text-xs font-semibold text-emerald-700" @click="copyText('access-json', accessPayload)">{{ copied === 'access-json' ? 'Tersalin ✓' : 'Salin JSON' }}</button></div><pre class="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-5 text-emerald-800">{{ accessPayload }}</pre></div>
-                            <button :disabled="accessLoading || (accessExample === 'member' ? !accessDeviceId.trim() || !accessMemberCode.trim() : accessExample === 'qrcode' ? !accessDeviceId.trim() || !accessScanCode.trim() : accessExample === 'walkin' ? !walkinDeviceId.trim() || !walkinScanCode.trim() : !classDeviceId.trim() || !classScanCode.trim())" class="rounded-lg bg-[#a4da01] px-4 py-2.5 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
+                            <button :disabled="accessLoading || !selectedDeviceCanTest || (accessExample === 'member' ? !accessMemberCode.trim() : accessExample === 'qrcode' ? !accessScanCode.trim() : accessExample === 'walkin' ? !walkinScanCode.trim() : !classScanCode.trim())" class="rounded-lg bg-[#a4da01] px-4 py-2.5 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
                         </div>
                         <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
                             <div class="flex items-center justify-between border-b border-slate-200 p-3"><strong class="text-sm">Response · Device access</strong><span v-if="accessResult.status" class="font-mono text-xs" :class="accessResult.status < 300 ? 'text-emerald-700' : 'text-rose-700'">HTTP {{ accessResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
