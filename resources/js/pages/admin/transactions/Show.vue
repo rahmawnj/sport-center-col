@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowLeft, CreditCard, ReceiptText } from '@lucide/vue';
+import { CreditCard, ReceiptText } from '@lucide/vue';
 import QrcodeVue from 'qrcode.vue';
 import { computed } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
@@ -107,13 +107,6 @@ function formatDateTime(value: string | null) {
             title="Detail Transaksi"
             description="Informasi pembayaran dan rincian pesanan."
         >
-            <Link
-                href="/admin/transactions"
-                class="inline-flex h-10 items-center gap-2 rounded-lg border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted"
-            >
-                <ArrowLeft class="size-4" />
-                Kembali
-            </Link>
         </PageHeader>
 
         <section class="overflow-hidden rounded-2xl border bg-card shadow-sm">
