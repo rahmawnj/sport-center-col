@@ -179,7 +179,7 @@ function submitWalkInPricing() {
         walkInPricingForm.clearErrors();
     }};
     if (editingWalkInPricing.value) {
-        walkInPricingForm.transform(() => payload).put('/walk-in/pricing-rules/' + editingWalkInPricing.value.id, options);
+        walkInPricingForm.transform(() => payload).put('/admin/walk-in/pricing-rules/' + editingWalkInPricing.value.id, options);
     } else {
         walkInPricingForm.transform(() => payload).post('/admin/sports/' + props.sport.id + '/walk-in/pricing-rules', options);
     }
@@ -207,7 +207,7 @@ function cancelEditWalkInPricing() {
     walkInPricingForm.clearErrors();
 }
 function deleteWalkInPricing(rule: WalkInPricingRule) {
-    if (confirm('Hapus tarif Walk-in ini?')) router.delete('/walk-in/pricing-rules/' + rule.id, { preserveScroll: true });
+    if (confirm('Hapus tarif Walk-in ini?')) router.delete('/admin/walk-in/pricing-rules/' + rule.id, { preserveScroll: true });
 }
 
 const showBookingSlotForm = ref(false);
@@ -378,7 +378,7 @@ const formTitle = computed(() =>
 const formAction = computed(() =>
     editing.value
         ? `/admin/packages/${editing.value.id}`
-        : `/admin/sports/${props.sport.id}/admin/packages`,
+        : `/admin/sports/${props.sport.id}/packages`,
 );
 const formMethod = computed(() => (editing.value ? 'put' : 'post'));
 
@@ -582,14 +582,14 @@ function closeTrainerPackageForm() {
 function saveTrainerPackage() {
     const options = { preserveScroll: true, onSuccess: closeTrainerPackageForm };
     if (editingTrainerPackage.value) {
-        trainerPackageForm.put('/trainer-packages/' + editingTrainerPackage.value.id, options);
+        trainerPackageForm.put('/admin/trainer-packages/' + editingTrainerPackage.value.id, options);
     } else {
-        trainerPackageForm.post('/trainer-packages', options);
+        trainerPackageForm.post('/admin/trainer-packages', options);
     }
 }
 function removeTrainerPackage(item: TrainerPackage) {
     if (window.confirm('Hapus paket trainer ' + item.name + '?')) {
-        router.delete('/trainer-packages/' + item.id, { preserveScroll: true });
+        router.delete('/admin/trainer-packages/' + item.id, { preserveScroll: true });
     }
 }
 function formatTrainerPackagePrice(value: number) {
@@ -619,7 +619,7 @@ const unitFormTitle = computed(() =>
 const unitFormAction = computed(() =>
     editingUnit.value
         ? `/admin/units/${editingUnit.value.id}`
-        : `/admin/sports/${props.sport.id}/admin/units`,
+        : `/admin/sports/${props.sport.id}/units`,
 );
 const unitFormMethod = computed(() => (editingUnit.value ? 'put' : 'post'));
 
@@ -696,7 +696,7 @@ const deviceFormTitle = computed(() =>
 const deviceFormAction = computed(() =>
     editingDevice.value
         ? `/admin/devices/${editingDevice.value.id}`
-        : `/admin/sports/${props.sport.id}/admin/devices`,
+        : `/admin/sports/${props.sport.id}/devices`,
 );
 const deviceFormMethod = computed(() => (editingDevice.value ? 'put' : 'post'));
 
