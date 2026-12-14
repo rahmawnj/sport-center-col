@@ -108,7 +108,7 @@ function formatDateTime(value: string | null) {
             description="Informasi pembayaran dan rincian pesanan."
         >
             <Link
-                href="/admin/transactions"
+                href="/admin/admin/transactions"
                 class="inline-flex h-10 items-center gap-2 rounded-lg border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted"
             >
                 <ArrowLeft class="size-4" />
