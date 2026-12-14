@@ -40,7 +40,7 @@ it('creates a membership when sold from the cashier', function () {
     $member = User::factory()->create();
     $package = makeMembershipPackage();
 
-    $this->actingAs($staff)->post('/transactions', [
+    $this->actingAs($staff)->post('/admin/transactions', [
         'package_id' => $package->id,
         'user_id' => $member->id,
         'quantity' => 1,
@@ -72,7 +72,7 @@ it('renews a membership by extending from its end date', function () {
     ]);
 
     $this->actingAs($staff)
-        ->post("/memberships/{$membership->id}/renew", [
+        ->post("/admin/memberships/{$membership->id}/renew", [
             'payment_method' => 'cash',
         ])
         ->assertRedirect();
@@ -99,6 +99,6 @@ it('shows the membership detail with the member qr code', function () {
     ]);
 
     $this->actingAs($staff)
-        ->get("/memberships/{$membership->id}")
+        ->get("/admin/memberships/{$membership->id}")
         ->assertOk();
 });
