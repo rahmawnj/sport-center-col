@@ -85,9 +85,9 @@ const durationLabel = (days: number) => {
     <Head :title="package.name + ' — Membership DreamSports'" />
     <PublicLayout>
         <main class="min-h-screen bg-[#f6f8f3] text-slate-900">
-            <header class="bg-[#001428] px-4 py-4 text-white sm:px-6 lg:px-8">
+            <header class="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,rgba(164,218,1,0.12),transparent_45%)] bg-gradient-to-br from-[#000812] via-[#00101f] to-[#00243a] px-4 py-8 text-white sm:px-6 sm:py-10 lg:px-8 lg:py-12">
                 <div class="mx-auto w-full max-w-7xl">
-                    <h1 class="mb-2 text-xl font-extrabold sm:text-2xl">Checkout membership</h1>
+                    <h1 class="mb-3 text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">Checkout membership</h1>
                     <CheckoutBreadcrumbs href="/membership#pilih-paket" parent="Membership" current="Pilih paket" />
                 </div>
             </header>
