@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 it('creates a member with a profile', function () {
     $staff = User::factory()->create();
 
-    $this->actingAs($staff)->post('/members', [
+    $this->actingAs($staff)->post('/admin/members', [
         'name' => 'Andi',
         'email' => 'andi@example.com',
         'password' => 'password123',
@@ -28,7 +28,7 @@ it('creates a member with a profile', function () {
 it('auto-generates member code and qr code when omitted', function () {
     $staff = User::factory()->create();
 
-    $this->actingAs($staff)->post('/members', [
+    $this->actingAs($staff)->post('/admin/members', [
         'name' => 'Rina',
         'email' => 'rina@example.com',
         'password' => 'password123',
