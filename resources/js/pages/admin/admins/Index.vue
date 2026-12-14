@@ -22,7 +22,7 @@ const editing = ref<Admin | null>(null);
 const formKey = ref(0);
 const imagePreview = ref<string | null>(null);
 const title = computed(() => editing.value ? 'Edit admin' : 'Tambah admin');
-const action = computed(() => editing.value ? `/admin/admin/admins/${editing.value.id}` : '/admin/admin/admins');
+const action = computed(() => editing.value ? `/admin/admins/${editing.value.id}` : '/admin/admins');
 const method = computed(() => 'post');
 
 function openCreate() {
@@ -43,7 +43,7 @@ function closeForm() {
     editing.value = null;
 }
 function filter() {
-    router.get('/admin/admin/admins', { search: search.value || undefined }, { preserveState: true, replace: true });
+    router.get('/admin/admins', { search: search.value || undefined }, { preserveState: true, replace: true });
 }
 function remove(admin: Admin) {
     if (admin.id === props.currentUserId) {
@@ -51,7 +51,7 @@ function remove(admin: Admin) {
         return;
     }
     if (window.confirm(`Hapus akun admin ${admin.name}?`)) {
-        router.delete(`/admin/admin/admins/${admin.id}`, { preserveScroll: true });
+        router.delete(`/admin/admins/${admin.id}`, { preserveScroll: true });
     }
 }
 function handleImageChange(event: Event) {
