@@ -3,7 +3,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import CheckoutBreadcrumbs from '@/components/CheckoutBreadcrumbs.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import { ArrowLeft, ArrowRight, Check } from '@lucide/vue';
+import { ArrowLeft, ArrowRight, Check, Loader2 } from '@lucide/vue';
 
 type Unit = { id: number; name: string; price_adjustment: number };
 type PricingRule = { day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; min_duration_minutes: number };
@@ -106,7 +106,6 @@ const loading = ref(false);
 const quoteError = ref('');
 const selectedUnitId = ref<number | null>(props.initialUnitId);
 
-const paymentMethod = ref<'qris' | 'cash'>('qris');
 const startMode = ref<'now' | 'scheduled'>('now');
 const scheduledStartTime = ref('');
 const termsAccepted = ref(false);
@@ -121,7 +120,7 @@ const form = useForm({
     guest_name: props.currentUser?.name ?? '',
     guest_email: props.currentUser?.email ?? '',
     guest_phone: '',
-    payment_method: paymentMethod.value,
+    payment_method: 'qris',
     terms_accepted: false,
 });
 
@@ -235,7 +234,6 @@ function submit() {
     form.duration_minutes = duration.value;
     form.start_mode = startMode.value;
     form.scheduled_start_time = startMode.value === 'scheduled' ? scheduledStartTime.value : null;
-    form.payment_method = paymentMethod.value;
     form.terms_accepted = termsAccepted.value;
     form.post('/walk-in', { preserveScroll: true });
 }
@@ -395,17 +393,6 @@ function durationLabel(value: number) {
                             </div>
                         </div>
 
-                        <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">3. Metode pembayaran</h2>
-                            <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                                <button type="button" class="rounded-xl border-0 p-4 text-left shadow-sm transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="paymentMethod === 'qris' ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'" @click="paymentMethod = 'qris'">
-                                    <span class="block font-bold">Generate QRIS</span><span class="mt-1 block text-xs text-slate-500">Buat QRIS otomatis dan bayar melalui aplikasi pembayaran.</span>
-                                </button>
-                                <button type="button" class="rounded-xl border-0 p-4 text-left shadow-sm transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="paymentMethod === 'cash' ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'" @click="paymentMethod = 'cash'">
-                                    <span class="block font-bold">Bayar di tempat</span><span class="mt-1 block text-xs text-slate-500">Selesaikan pembayaran langsung di kasir.</span>
-                                </button>
-                            </div>
-                        </div>
                         <div v-if="!isFormStep" class="flex justify-end border-t border-slate-100 pt-5">
                             <button type="button" :disabled="!sport || selectedUnitId === null" aria-label="Lanjut" title="Lanjut"
                                 class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
@@ -453,9 +440,9 @@ function durationLabel(value: number) {
                         <div v-if="isFormStep && formStage === 3 && Object.keys(form.errors).length" class="mt-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">
                             <p v-for="(message, key) in form.errors" :key="key">{{ message }}</p>
                         </div>
-                        <button v-if="isFormStep && formStage === 3" type="button" :disabled="!canSubmit" aria-label="Buat pembelian Walk-in" :title="form.processing ? 'Menyimpan...' : 'Buat pembelian Walk-in'" class="mt-5 ml-auto flex size-11 items-center justify-center rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" @click="submit">
+                        <button v-if="isFormStep && formStage === 3" type="button" :disabled="!canSubmit" aria-label="Bayar sekarang" :title="form.processing ? 'Memproses...' : 'Bayar sekarang'" class="mt-5 ml-auto flex items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-5 py-3 text-sm font-extrabold text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" @click="submit">
                             <Loader2 v-if="form.processing" class="size-5 animate-spin" />
-                            <Check v-else class="size-5" />
+                            <template v-else><span>Bayar sekarang</span><ArrowRight class="size-4" /></template>
                         </button>
                         <p v-if="isFormStep && formStage === 3" class="mt-3 text-center text-xs leading-5 text-slate-500">Status transaksi belum dibayar sampai pembayaran diverifikasi.</p>
                     </aside>
