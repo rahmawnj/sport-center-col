@@ -108,7 +108,7 @@ class PublicWalkInController extends Controller
             return redirect()->route('walk-in.index', $initialSport ? ['sport' => $initialSport['id']] : []);
         }
 
-        return Inertia::render('walk-in/Index', [
+        return Inertia::render('landing-page/walk-in/Index', [
             'sports' => $sports,
             'serverNow' => now()->toIso8601String(),
             'todayBookings' => $initialCourt ? Booking::query()
@@ -543,7 +543,7 @@ class PublicWalkInController extends Controller
         $session = FacilityUsageSession::query()->with(['sport:id,name', 'court:id,name'])->where('transaction_id', $transaction->id)->firstOrFail();
         $transaction->load('user:id,name,email');
 
-        return Inertia::render('walk-in/Receipt', [
+        return Inertia::render('landing-page/walk-in/Receipt', [
             'receiptUrl' => route('walk-in.receipt', ['transaction' => $transaction->id]),
             'receipt' => [
                 'invoice' => $transaction->invoice_number,
