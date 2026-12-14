@@ -111,7 +111,7 @@ const durationLabel = (days: number) => {
                     <div class="bg-white p-5 shadow-[0_8px_30px_rgba(20,50,30,.04)] sm:p-7">
                         <div class="flex items-start gap-4">
                             <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#eff7df] text-[#547b00]">
-                                <i class="fa-solid fa-id-card text-lg"></i>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M6 15c.7-1.3 3.3-1.3 4 0M14 9h4M14 13h4"/></svg>
                             </div>
                             <div>
                                 <p class="text-xs font-extrabold uppercase tracking-[.15em] text-[#71951c]">Membership terpilih</p>
@@ -146,7 +146,7 @@ const durationLabel = (days: number) => {
                                         <p class="mt-2 text-base font-semibold text-slate-600">{{ trainerPackage.total_sessions }} sesi · {{ durationLabel(trainerPackage.duration_days) }}</p>
                                     </div>
                                     <span class="flex size-5 shrink-0 items-center justify-center text-[10px]" :class="selectedTrainerPackageId === trainerPackage.id ? 'text-[#6f9e00]' : 'text-transparent'">
-                                        <i class="fa-solid fa-check"></i>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
                                     </span>
                                 </div>
                                 <p class="mt-4 text-lg font-black text-[#426400]">{{ formatCurrency(trainerPackage.price) }}</p>
@@ -169,13 +169,13 @@ const durationLabel = (days: number) => {
                                     @click="selectedTrainerId = trainer.id"
                                 >
                                     <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#edf4e2] text-[#587b12]">
-                                        <i class="fa-solid fa-user"></i>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm font-bold">{{ trainer.name }}</span>
                                         <span class="mt-0.5 block truncate text-xs text-slate-500">{{ trainer.specialty || 'Personal trainer' }}</span>
                                     </span>
-                                    <i v-if="selectedTrainerId === trainer.id" class="fa-solid fa-circle-check text-[#6f9e00]"></i>
+                                    <svg v-if="selectedTrainerId === trainer.id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0 text-[#6f9e00]" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>
                                 </button>
                             </div>
                             <p v-else class="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -215,7 +215,7 @@ const durationLabel = (days: number) => {
                             :href="checkoutUrl"
                             class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#10251b] transition hover:-translate-y-0.5 hover:bg-[#b8ec24]"
                         >
-                            Lanjutkan pendaftaran <i class="fa-solid fa-arrow-right"></i>
+                            Lanjutkan pendaftaran <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                         </Link>
                         <button v-else type="button" disabled class="mt-6 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-4 text-sm font-bold text-slate-400">
                             Pilih trainer terlebih dahulu
