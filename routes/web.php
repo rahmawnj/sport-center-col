@@ -81,7 +81,7 @@ Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
 
 Route::get('verify', [VerifyController::class, 'show'])->name('verify');
 
-Route::get('api-docs', fn () => Inertia::render('landing-page/api-docs/Index'))->name('api-docs');
+Route::get('api-docs', fn () => Inertia::render('api-docs/Index'))->name('api-docs');
 Route::post('api-docs/midtrans/simulate', [PublicWalkInController::class, 'simulateMidtransNotification'])
     ->name('api-docs.midtrans.simulate');
 
