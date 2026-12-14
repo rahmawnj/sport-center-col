@@ -61,7 +61,7 @@ class ClassManagementController extends Controller
                 ])->values(),
             ]);
 
-        return Inertia::render('classes/Index', [
+        return Inertia::render('admin/classes/Index', [
             'classes' => $classes,
             'sports' => Sport::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'trainers' => Trainer::query()->orderBy('name')->get(['id', 'name']),
