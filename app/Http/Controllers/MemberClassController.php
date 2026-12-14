@@ -133,6 +133,7 @@ class MemberClassController extends Controller
                 'name' => $request->user()->name,
                 'email' => $request->user()->email,
             ] : null,
+            'canPurchase' => ! in_array($request->user()?->role?->name, ['Admin', 'Superadmin', 'Trainer'], true),
             'success' => $request->session()->get('success'),
             'selectedScheduleId' => $request->integer('schedule') ?: null,
         ]);
