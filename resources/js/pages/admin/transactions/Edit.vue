@@ -80,14 +80,14 @@ const formatCurrency = (value: number) => new Intl.NumberFormat('id-ID', {
 }).format(value);
 
 function submit() {
-    form.put(`/transactions/${props.transaction.id}`);
+    form.put(`/admin/transactions/${props.transaction.id}`);
 }
 </script>
 
 <template>
     <Head :title="`Ubah Transaksi #${transaction.id}`" />
     <div class="space-y-6 p-4 md:p-6">
-        <Link href="/transactions" class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+        <Link href="/admin/transactions" class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft class="size-4" /> Kembali ke transaksi
         </Link>
 
@@ -162,7 +162,7 @@ function submit() {
 
                 <div class="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
                     <Button type="button" variant="outline" as-child>
-                        <Link href="/transactions">Batal</Link>
+                        <Link href="/admin/transactions">Batal</Link>
                     </Button>
                     <Button type="submit" :disabled="form.processing" class="gap-2">
                         <Save class="size-4" />
