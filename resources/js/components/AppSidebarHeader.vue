@@ -67,14 +67,14 @@ const toTitle = (segment: string) =>
         .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 const sidebarRouteGroups: Record<string, { group?: string; title: string; href: string }> = {
-    '/admins': { group: 'Users', title: 'Admin', href: '/admins' },
-    '/members': { group: 'Users', title: 'Member', href: '/members' },
-    '/trainers': { group: 'Users', title: 'Trainer', href: '/trainers' },
-    '/reports/membership': { group: 'Laporan', title: 'Pembelian Membership', href: '/reports/membership' },
-    '/reports/trainer': { group: 'Laporan', title: 'Pembelian Paket Trainer', href: '/reports/trainer' },
-    '/reports/booking': { group: 'Laporan', title: 'Pembelian Booking Lapangan', href: '/reports/booking' },
-    '/reports/class': { group: 'Laporan', title: 'Pembelian Kelas', href: '/reports/class' },
-    '/reports/walkin': { group: 'Laporan', title: 'Walk-in', href: '/reports/walkin' },
+    '/admin/admins': { group: 'Users', title: 'Admin', href: '/admin/admins' },
+    '/admin/members': { group: 'Users', title: 'Member', href: '/admin/members' },
+    '/admin/trainers': { group: 'Users', title: 'Trainer', href: '/admin/trainers' },
+    '/admin/reports/admin/membership': { group: 'Laporan', title: 'Pembelian Membership', href: '/admin/reports/admin/membership' },
+    '/admin/reports/trainer': { group: 'Laporan', title: 'Pembelian Paket Trainer', href: '/admin/reports/trainer' },
+    '/admin/reports/booking': { group: 'Laporan', title: 'Pembelian Booking Lapangan', href: '/admin/reports/booking' },
+    '/admin/reports/class': { group: 'Laporan', title: 'Pembelian Kelas', href: '/admin/reports/class' },
+    '/admin/reports/walkin': { group: 'Laporan', title: 'Walk-in', href: '/admin/reports/walkin' },
 };
 
 const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
@@ -90,8 +90,8 @@ const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
     ];
 
     // Kasir is a separate sidebar item, not a child of Transaksi.
-    if (pathname === '/transactions/create') {
-        items.push({ title: 'Kasir', href: '/transactions/create' });
+    if (pathname === '/admin/admin/transactions/create') {
+        items.push({ title: 'Kasir', href: '/admin/admin/transactions/create' });
         return items;
     }
 
@@ -102,7 +102,7 @@ const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
     if (sidebarRoute) {
         const [, config] = sidebarRoute;
         if (config.group) {
-            items.push({ title: config.group, href: config.group === 'Users' ? '/members' : '/reports/membership' });
+            items.push({ title: config.group, href: config.group === 'Users' ? '/admin/members' : '/admin/reports/admin/membership' });
         }
         items.push({ title: config.title, href: config.href });
 
