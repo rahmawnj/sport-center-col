@@ -15,18 +15,18 @@ const scheduleForm=useForm({trainer_id:'',session_date:'',start_time:'08:00',end
 const classForm=useForm({sport_id:'',name:'',description:'',duration_minutes:'60',default_capacity:'10',is_active:true});
 const scheduleForms=ref<Record<number,{trainer_id:string;session_date:string;start_time:string;end_time:string;capacity:string;price:string}>>({});
 function openClass(item?:SportClass){editingClass.value=item?.id??null;classForm.reset();classForm.clearErrors();classForm.sport_id=String(item?.sport_id??props.sports[0]?.id??'');classForm.name=item?.name??'';classForm.description=item?.description??'';classForm.duration_minutes=String(item?.duration_minutes??60);classForm.default_capacity=String(item?.default_capacity??10);classForm.is_active=item?.is_active??true;classDialog.value=true;}
-function saveClass(){const options={preserveScroll:true,onSuccess:()=>classDialog.value=false};if(editingClass.value)classForm.put('/classes/'+editingClass.value,options);else classForm.post('/classes',options);}
+function saveClass(){const options={preserveScroll:true,onSuccess:()=>classDialog.value=false};if(editingClass.value)classForm.put('/admin/classes/'+editingClass.value,options);else classForm.post('/admin/classes',options);}
 function calculateEnd(start:string,duration:number){const [h,m]=start.split(':').map(Number);const total=h*60+m+duration;return String(Math.floor(total/60)%24).padStart(2,'0')+':'+String(total%60).padStart(2,'0');}
 function formFor(item:SportClass){return scheduleForms.value[item.id]??(scheduleForms.value[item.id]={trainer_id:'',session_date:'',start_time:'08:00',end_time:calculateEnd('08:00',item.duration_minutes),capacity:'',price:'0'});}
 function updateNewScheduleEnd(item:SportClass){const f=formFor(item);f.end_time=calculateEnd(f.start_time,item.duration_minutes);}
 function updateEditedScheduleEnd(){const item=props.classes.find(c=>c.schedules.some(s=>s.id===editingSchedule.value));if(item)scheduleForm.end_time=calculateEnd(scheduleForm.start_time,item.duration_minutes);}
-function addSchedule(item:SportClass){const f=formFor(item);router.post('/classes/'+item.id+'/schedules',{...f,trainer_id:f.trainer_id||null,capacity:f.capacity||null},{preserveScroll:true,onSuccess:()=>{scheduleForms.value[item.id]={trainer_id:'',session_date:'',start_time:'08:00',end_time:calculateEnd('08:00',item.duration_minutes),capacity:'',price:'0'};}});}
-function removeClass(item:SportClass){if(confirm('Hapus master kelas '+item.name+'?'))router.delete('/classes/'+item.id,{preserveScroll:true});}
-function setStatus(s:Schedule,status:string){router.put('/class-schedules/'+s.id+'/status',{status},{preserveScroll:true});}
+function addSchedule(item:SportClass){const f=formFor(item);router.post('/admin/classes/'+item.id+'/schedules',{...f,trainer_id:f.trainer_id||null,capacity:f.capacity||null},{preserveScroll:true,onSuccess:()=>{scheduleForms.value[item.id]={trainer_id:'',session_date:'',start_time:'08:00',end_time:calculateEnd('08:00',item.duration_minutes),capacity:'',price:'0'};}});}
+function removeClass(item:SportClass){if(confirm('Hapus master kelas '+item.name+'?'))router.delete('/admin/classes/'+item.id,{preserveScroll:true});}
+function setStatus(s:Schedule,status:string){router.put('/admin/class-schedules/'+s.id+'/status',{status},{preserveScroll:true});}
 function editSchedule(s:Schedule){editingSchedule.value=s.id;scheduleForm.clearErrors();scheduleForm.trainer_id=String(s.trainer_id??'');scheduleForm.session_date=s.date;scheduleForm.start_time=s.start_time;scheduleForm.end_time=s.end_time;scheduleForm.capacity=s.capacity===null?'':String(s.capacity);scheduleForm.price=String(s.price);scheduleForm.status=s.status;scheduleDialog.value=true;}
-function saveSchedule(){if(!editingSchedule.value)return;scheduleForm.put('/class-schedules/'+editingSchedule.value,{preserveScroll:true,onSuccess:()=>scheduleDialog.value=false});}
-function removeSchedule(s:Schedule){if(confirm('Hapus jadwal ini?'))router.delete('/class-schedules/'+s.id,{preserveScroll:true});}
-function setAttendance(id:number,status:'attended'|'no_show'){router.put('/session-participants/'+id+'/attendance',{status},{preserveScroll:true});}
+function saveSchedule(){if(!editingSchedule.value)return;scheduleForm.put('/admin/class-schedules/'+editingSchedule.value,{preserveScroll:true,onSuccess:()=>scheduleDialog.value=false});}
+function removeSchedule(s:Schedule){if(confirm('Hapus jadwal ini?'))router.delete('/admin/class-schedules/'+s.id,{preserveScroll:true});}
+function setAttendance(id:number,status:'attended'|'no_show'){router.put('/admin/session-participants/'+id+'/attendance',{status},{preserveScroll:true});}
 const money=(v:number)=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(v);
 const dateLabel=(v:string)=>new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
 </script>
