@@ -38,6 +38,7 @@ type Sport = {
 const props = defineProps<{
     sports: Sport[];
     currentUser: { name: string; email: string } | null;
+    canPurchase: boolean;
     success?: string | null;
     selectedScheduleId?: number | null;
 }>();
@@ -225,7 +226,8 @@ onMounted(() => {
                 </div>
             </header>
 
-            <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <div v-if="!canPurchase" class="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8"><div class="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-medium text-amber-900">Akun admin dan trainer hanya dapat melihat informasi kelas. Fitur pemilihan dan pendaftaran dinonaktifkan.</div></div>
+            <main :inert="!canPurchase" :class="!canPurchase ? 'opacity-60' : ''" class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <section v-if="props.success" class="overflow-hidden rounded-3xl bg-white shadow-[0_20px_80px_rgba(15,23,42,0.12)]">
                     <div class="bg-[#001428] px-6 py-12 text-center text-white sm:px-12 sm:py-16">
                         <div class="mx-auto flex size-24 items-center justify-center rounded-full bg-[#a4da01] text-[#001428]">
