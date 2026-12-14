@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { AtSign, MapPin, MessageCircle, Phone, ArrowUpRight } from '@lucide/vue';
+import { AtSign, MapPin, MessageCircle, Phone } from '@lucide/vue';
 import CheckoutBreadcrumbs from '@/components/CheckoutBreadcrumbs.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
@@ -10,7 +10,6 @@ const contact = {
     phone: '089637761500',
     whatsapp: '6289637761500',
     address: 'Alamat lengkap Sport Center',
-    addressNote: 'Informasi alamat akan diperbarui setelah lokasi resmi ditentukan.',
     instagram: 'Instagram Sport Center',
     instagramUrl: 'https://www.instagram.com/',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Sport+Center',
@@ -42,43 +41,38 @@ const contact = {
 
                         <div class="flex flex-1 flex-col gap-3">
                             <a :href="'https://wa.me/' + contact.whatsapp" target="_blank" rel="noopener noreferrer"
-                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#cce8d2] hover:shadow-lg sm:p-5">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#e9f9ed] text-[#159447]"><MessageCircle class="size-6" /></span>
+                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#dce8b9] hover:shadow-lg sm:p-5">
+                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#eef5df] text-[#587600]"><MessageCircle class="size-6" /></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-xs font-semibold text-slate-500">WhatsApp</span>
                                     <span class="mt-1 block break-words text-base font-bold text-[#001428] sm:text-lg">{{ contact.phone }}</span>
-                                    <span class="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-[#587600]">Chat sekarang <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                                 </span>
                             </a>
 
                             <a :href="'tel:' + contact.phone"
                                 class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#dce8b9] hover:shadow-lg sm:p-5">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#f1f6df] text-[#587600]"><Phone class="size-6" /></span>
+                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#eef5df] text-[#587600]"><Phone class="size-6" /></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-xs font-semibold text-slate-500">Telepon</span>
                                     <span class="mt-1 block break-words text-base font-bold text-[#001428] sm:text-lg">{{ contact.phone }}</span>
-                                    <span class="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-[#587600]">Hubungi kami <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                                 </span>
                             </a>
 
                             <a :href="contact.instagramUrl" target="_blank" rel="noopener noreferrer"
-                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#f2d7e5] hover:shadow-lg sm:p-5">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#fff0f5] text-[#c13584]"><AtSign class="size-6" /></span>
+                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#dce8b9] hover:shadow-lg sm:p-5">
+                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#eef5df] text-[#587600]"><AtSign class="size-6" /></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-xs font-semibold text-slate-500">Instagram</span>
                                     <span class="mt-1 block break-words text-base font-bold text-[#001428] sm:text-lg">{{ contact.instagram }}</span>
-                                    <span class="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-[#587600]">Kunjungi Instagram <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                                 </span>
                             </a>
 
                             <a :href="contact.mapsUrl" target="_blank" rel="noopener noreferrer"
-                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#d6e2f6] hover:shadow-lg sm:p-5">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#eef4ff] text-[#3b6fc4]"><MapPin class="size-6" /></span>
+                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#dce8b9] hover:shadow-lg sm:p-5">
+                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#eef5df] text-[#587600]"><MapPin class="size-6" /></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-xs font-semibold text-slate-500">Alamat</span>
                                     <span class="mt-1 block break-words text-base font-bold text-[#001428] sm:text-lg">{{ contact.address }}</span>
-                                    <span class="mt-1 block text-xs leading-5 text-slate-500">{{ contact.addressNote }}</span>
-                                    <span class="mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-[#587600]">Buka Google Maps <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                                 </span>
                             </a>
                         </div>
