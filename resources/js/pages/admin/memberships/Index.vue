@@ -167,7 +167,7 @@ function addDays(dateString: string, days: number) {
 
 function filter() {
     router.get(
-        '/admin/admin/memberships',
+        '/admin/memberships',
         {
             search: search.value || undefined,
             status: status.value === 'all' ? undefined : status.value,
@@ -311,7 +311,7 @@ function formatDate(value: string | null) {
                                         >
                                             <DropdownMenuItem :as-child="true">
                                                 <Link
-                                                    :href="`/admin/admin/memberships/${row.id}`"
+                                                    :href="`/admin/memberships/${row.id}`"
                                                     class="w-full cursor-pointer"
                                                 >
                                                     <Eye class="size-4" />
@@ -415,7 +415,7 @@ function formatDate(value: string | null) {
             </div>
             <Form
                 :key="renewKey"
-                :action="`/admin/admin/memberships/${renewing.id}/renew`"
+                :action="`/admin/memberships/${renewing.id}/renew`"
                 method="post"
                 class="space-y-5 p-5"
                 @success="closeRenew"
@@ -487,7 +487,7 @@ function formatDate(value: string | null) {
             </div>
             <Form
                 :key="editKey"
-                :action="`/admin/admin/memberships/${editing.id}`"
+                :action="`/admin/memberships/${editing.id}`"
                 method="put"
                 class="space-y-5 p-5"
                 @success="closeEdit"
