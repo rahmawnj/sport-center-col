@@ -308,9 +308,9 @@ function formatIDR(value: number) {
     <Head title="Booking" />
     <PublicLayout>
         <div class="min-h-screen bg-slate-50 text-slate-900">
-            <header v-if="!props.success" class="bg-[#001428] px-4 py-4 text-white sm:px-6 lg:px-8">
+            <header v-if="!props.success" class="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,rgba(164,218,1,0.12),transparent_45%)] bg-gradient-to-br from-[#000812] via-[#00101f] to-[#00243a] px-4 py-8 text-white sm:px-6 sm:py-10 lg:px-8 lg:py-12">
                 <div class="mx-auto w-full max-w-7xl">
-                    <h1 class="mb-2 text-xl font-extrabold sm:text-2xl">Booking olahraga</h1>
+                    <h1 class="mb-3 text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">Booking olahraga</h1>
                     <CheckoutBreadcrumbs href="/" parent="Beranda" current="Booking olahraga" />
                 </div>
             </header>
