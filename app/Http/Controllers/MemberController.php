@@ -46,7 +46,7 @@ class MemberController extends Controller
                 'created_at' => $user->created_at?->toISOString(),
             ]);
 
-        return Inertia::render('members/Index', [
+        return Inertia::render('admin/members/Index', [
             'members' => $members,
             'filters' => ['search' => $search],
             'stats' => [
@@ -118,7 +118,7 @@ class MemberController extends Controller
             ])
             ->values();
 
-        return Inertia::render('members/Show', [
+        return Inertia::render('admin/members/Show', [
             'member' => [
                 'id' => $member->id,
                 'user_id' => $user->id,
