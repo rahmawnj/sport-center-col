@@ -33,7 +33,7 @@ type DeviceStatus = 'active' | 'maintenance' | 'inactive';
 type Device = {
     id: number;
     name: string;
-    type: 'qrcode' | 'face';
+    type: 'qrcode' | 'faceid';
     device_code: string | null;
     mqtt_topic: string | null;
     connection_type: 'api' | 'mqtt';
@@ -652,7 +652,7 @@ function removeUnit(unit: Unit) {
 const showDeviceForm = ref(false);
 const editingDevice = ref<Device | null>(null);
 const deviceFormKey = ref(0);
-const deviceForm = ref({ status: 'active', unit_id: 'none', type: 'qrcode' as 'qrcode' | 'face', connection_type: 'api' as 'api' | 'mqtt' });
+const deviceForm = ref({ status: 'active', unit_id: 'none', type: 'qrcode' as 'qrcode' | 'faceid', connection_type: 'api' as 'api' | 'mqtt' });
 const deviceUnitOptions = computed(() => [
     { value: 'none', label: 'Seluruh olahraga (semua tipe unit)' },
     ...props.sport.units.map((unit) => ({
@@ -667,7 +667,7 @@ const deviceStatusOptions = [
 ];
 const deviceTypeOptions = [
     { value: 'qrcode', label: 'QR Code' },
-    { value: 'face', label: 'Face Recognition' },
+    { value: 'faceid', label: 'Face ID' },
 ];
 const deviceConnectionOptions = [
     { value: 'api', label: 'API' },
@@ -705,7 +705,7 @@ const deviceFormMethod = computed(() => (editingDevice.value ? 'put' : 'post'));
 
 function openDeviceCreate() {
     editingDevice.value = null;
-    deviceForm.value = { status: 'active', unit_id: 'none', type: props.sport.slug === 'gym' ? 'face' : 'qrcode', connection_type: 'api' };
+    deviceForm.value = { status: 'active', unit_id: 'none', type: props.sport.slug === 'gym' ? 'faceid' : 'qrcode', connection_type: 'api' };
     deviceFormKey.value++;
     showDeviceForm.value = true;
 }
@@ -1368,7 +1368,7 @@ function promoRange(rule: PricingRule) {
                                         {{ device.unit_name || 'Semua tipe unit' }}
                                     </div>
                                     <div class="truncate text-xs font-medium text-foreground">
-                                        {{ device.type === 'face' ? 'Face Recognition' : 'QR Code' }}
+                                        {{ device.type === 'faceid' ? 'Face ID' : 'QR Code' }}
                                     </div>
                                     <div class="truncate text-xs font-medium" :class="device.connection_type === 'mqtt' ? 'text-sky-600' : 'text-emerald-600'">
                                         {{ device.connection_type === 'mqtt' ? 'MQTT' : 'API' }}
