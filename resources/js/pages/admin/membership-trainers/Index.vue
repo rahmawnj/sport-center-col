@@ -41,7 +41,7 @@ const props = defineProps<{
 
 const search = ref(props.filters.search ?? '');
 function filter() {
-    router.get('/membership-trainers', { search: search.value || undefined }, {
+    router.get('/admin/admin/membership-trainers', { search: search.value || undefined }, {
         preserveState: true,
         replace: true,
     });
@@ -214,7 +214,7 @@ const membershipMeta: Record<MembershipStatus, { label: string; className: strin
                                     {{ membershipMeta[row.membership_status].label }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3 text-right"><Button size="sm" variant="outline" as-child><Link :href="'/membership-trainers/' + row.id"><Eye class="mr-2 size-4"/>Detail</Link></Button></td>
+                            <td class="px-4 py-3 text-right"><Button size="sm" variant="outline" as-child><Link :href="'/admin/admin/membership-trainers/' + row.id"><Eye class="mr-2 size-4"/>Detail</Link></Button></td>
                         </tr>
                         <tr v-if="!rows.data.length">
                             <td colspan="10" class="px-4 py-12 text-center text-muted-foreground">
