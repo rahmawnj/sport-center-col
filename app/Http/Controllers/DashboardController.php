@@ -101,7 +101,7 @@ class DashboardController extends Controller
             ])
             ->values();
 
-        return Inertia::render('Dashboard', [
+        return Inertia::render('admin/dashboard/Index', [
             'summary' => $summary,
             'categoryRows' => $categoryRows,
             'dailyRows' => $dailyRows,
@@ -340,7 +340,7 @@ class DashboardController extends Controller
                 'created_at' => $transaction->created_at?->format('H:i:s'),
             ]);
 
-        return Inertia::render('Monitoring', [
+        return Inertia::render('admin/monitoring/Index', [
             'generatedAt' => now()->format('H:i:s'),
             'courtMonitor' => $unitMonitor,
             'bookings' => $bookings,
