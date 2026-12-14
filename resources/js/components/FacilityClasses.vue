@@ -116,12 +116,12 @@ function openClass(item?: SportClass) {
 }
 function saveClass() {
     const options = { preserveScroll: true, onSuccess: () => { classDialog.value = false; } };
-    if (editingClass.value) classForm.put('/classes/' + editingClass.value, options);
-    else classForm.post('/sports/' + props.sportId + '/classes', options);
+    if (editingClass.value) classForm.put('/admin/classes/' + editingClass.value, options);
+    else classForm.post('/admin/sports/' + props.sportId + '/admin/classes', options);
 }
 function removeClass(item: SportClass) {
     if (confirm('Hapus master kelas ' + item.name + '?')) {
-        router.delete('/classes/' + item.id, { preserveScroll: true });
+        router.delete('/admin/classes/' + item.id, { preserveScroll: true });
     }
 }
 function openSchedule(item: SportClass, schedule?: Schedule) {
@@ -146,19 +146,19 @@ function saveSchedule() {
         capacity: scheduleForm.capacity || null,
     };
     const options = { preserveScroll: true, onSuccess: () => { scheduleDialog.value = false; } };
-    if (editingSchedule.value) router.put('/class-schedules/' + editingSchedule.value, data, options);
-    else router.post('/classes/' + item.id + '/schedules', data, options);
+    if (editingSchedule.value) router.put('/admin/class-schedules/' + editingSchedule.value, data, options);
+    else router.post('/admin/classes/' + item.id + '/schedules', data, options);
 }
 function removeSchedule(schedule: Schedule) {
     if (confirm('Hapus jadwal kelas ini?')) {
-        router.delete('/class-schedules/' + schedule.id, { preserveScroll: true });
+        router.delete('/admin/class-schedules/' + schedule.id, { preserveScroll: true });
     }
 }
 function setActive(schedule: Schedule, is_active: boolean) {
-    router.put('/class-schedules/' + schedule.id + '/status', { is_active }, { preserveScroll: true });
+    router.put('/admin/class-schedules/' + schedule.id + '/status', { is_active }, { preserveScroll: true });
 }
 function setAttendance(id: number, status: 'attended' | 'no_show') {
-    router.put('/session-participants/' + id + '/attendance', { status }, { preserveScroll: true });
+    router.put('/admin/session-participants/' + id + '/attendance', { status }, { preserveScroll: true });
 }
 </script>
 
