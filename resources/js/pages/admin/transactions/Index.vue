@@ -287,7 +287,7 @@ function formatDateTime(value: string | null) {
                     </a>
                 </Button>
                 <Button as-child>
-                <Link href="/admin/admin/transactions/create">
+                <Link href="/admin/transactions/create">
                     <Receipt class="mr-2 size-4" />
                     Buka Kasir
                 </Link>
