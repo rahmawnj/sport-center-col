@@ -42,7 +42,7 @@ class TrainerController extends Controller
                 'sports' => $trainer->sports->pluck('name')->all(),
             ]);
 
-        return Inertia::render('trainers/Index', [
+        return Inertia::render('admin/trainers/Index', [
             'trainers' => $items,
             'sports' => Sport::query()->where('status', 'active')->where('has_membership', true)->orderBy('name')->get(['id', 'name']),
             'filters' => ['search' => $search],
@@ -95,7 +95,7 @@ class TrainerController extends Controller
             ];
         })->values();
 
-        return Inertia::render('trainers/Show', [
+        return Inertia::render('admin/trainers/Show', [
             'trainer' => [
                 'id' => $trainer->id,
                 'name' => $trainer->name,
