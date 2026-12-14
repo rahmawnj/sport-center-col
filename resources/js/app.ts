@@ -12,23 +12,23 @@ createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'api-docs/Index':
+            case name === 'landing-page/api-docs/Index':
                 return null;
-            case name === 'Welcome' || name === 'PublicTrainerShow':
+            case name === 'landing-page/Welcome' || name === 'landing-page/PublicTrainerShow':
                 return null;
-            case name === 'contact/Index':
+            case name === 'landing-page/contact/Index':
                 return null;
-            case name === 'classes/PublicIndex' || name === 'classes/Receipt':
+            case name === 'landing-page/classes/PublicIndex' || name === 'landing-page/classes/Receipt':
                 return null;
-            case name.startsWith('membership/'):
+            case name.startsWith('landing-page/membership/'):
                 return null;
-            case name === 'trainer-packages/Show':
+            case name === 'admin/trainer-packages/Show':
                 return null;
-            case name.startsWith('book/'):
+            case name.startsWith('landing-page/booking/'):
                 return null;
-            case name.startsWith('walk-in/'):
+            case name.startsWith('landing-page/walk-in/'):
                 return null;
-            case name.startsWith('verify/'):
+            case name.startsWith('landing-page/verify/'):
                 return null;
             case name.startsWith('auth/'):
                 return name === 'auth/Login' ? AuthSplitLayout : AuthLayout;
