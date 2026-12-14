@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
-    ArrowLeft,
     BadgeCheck,
     CalendarDays,
     Clock3,
@@ -84,13 +83,6 @@ function formatDate(value: string | null) {
             title="Detail Member"
             description="Informasi lengkap anggota dan riwayat membership Sport Center."
         >
-            <Link
-                href="/admin/members"
-                class="inline-flex h-10 items-center gap-2 rounded-lg border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted"
-            >
-                <ArrowLeft class="size-4" />
-                Kembali
-            </Link>
         </PageHeader>
 
         <div class="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)]">
