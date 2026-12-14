@@ -118,8 +118,14 @@ const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
     }
 
     let href = '';
-    segments.forEach((segment) => {
+    segments.forEach((segment, index) => {
         href += `/${segment}`;
+
+        // Pada halaman Olahraga, "Admin" hanya prefix URL, bukan breadcrumb.
+        if (segment === 'admin' && ['sports', 'facilities'].includes(segments[index + 1] ?? '')) {
+            return;
+        }
+
         items.push({
             title: /^\d+$/.test(segment) ? 'Detail' : toTitle(segment),
             href,
