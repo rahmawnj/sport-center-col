@@ -35,7 +35,7 @@ class AdminController extends Controller
                 'created_at' => $user->created_at?->toISOString(),
             ]);
 
-        return Inertia::render('admins/Index', [
+        return Inertia::render('admin/admins/Index', [
             'admins' => $admins,
             'filters' => ['search' => $search],
             'stats' => ['total' => User::where('role_id', $adminRole->id)->count()],
