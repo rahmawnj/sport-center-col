@@ -34,7 +34,7 @@ class AccountsController extends Controller
                 'created_at' => $user->created_at?->toISOString(),
             ]);
 
-        return Inertia::render('accounts/Index', [
+        return Inertia::render('admin/accounts/Index', [
             'accounts' => $accounts,
             'filters' => ['search' => $search],
             'currentUserId' => $request->user()->id,
