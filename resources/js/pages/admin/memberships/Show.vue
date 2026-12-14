@@ -107,7 +107,7 @@ function formatIDR(value: number) {
     <Head :title="`Membership · ${meta.member.name ?? ''}`" />
     <div class="space-y-6 p-4 md:p-6">
         <Link
-            href="/admin/admin/memberships"
+            href="/admin/memberships"
             class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
             <ArrowLeft class="size-4" />
