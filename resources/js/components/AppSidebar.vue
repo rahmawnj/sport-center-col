@@ -36,7 +36,7 @@ const overviewItems: NavItem[] = [
 ];
 
 const operationalItems: NavItem[] = [
-    { title: 'Kasir', href: '/admin/admin/transactions/create', icon: ShoppingCart },
+    { title: 'Kasir', href: '/admin/transactions/create', icon: ShoppingCart },
     { title: 'Transaksi', href: '/admin/transactions', icon: ReceiptText },
 ];
 
@@ -52,8 +52,8 @@ const managementItems: (NavItem | NavGroup)[] = [
             { title: 'Trainer', href: '/admin/trainers', icon: Dumbbell },
         ],
     },
-    { title: 'Membership', href: '/admin/admin/memberships', icon: BadgeCheck },
-    { title: 'Membership Trainer', href: '/admin/admin/membership-trainers', icon: Dumbbell },
+    { title: 'Membership', href: '/admin/memberships', icon: BadgeCheck },
+    { title: 'Membership Trainer', href: '/admin/membership-trainers', icon: Dumbbell },
 ];
 
 const reportItems: (NavItem | NavGroup)[] = [
@@ -61,7 +61,7 @@ const reportItems: (NavItem | NavGroup)[] = [
         title: 'Laporan',
         icon: FileChartColumn,
         items: [
-            { title: 'Pembelian Membership', href: '/admin/reports/admin/membership', icon: BadgeCheck },
+            { title: 'Pembelian Membership', href: '/admin/reports/membership', icon: BadgeCheck },
             { title: 'Pembelian Paket Trainer', href: '/admin/reports/trainer', icon: Dumbbell },
             { title: 'Pembelian Booking Lapangan', href: '/admin/reports/booking', icon: MapPin },
             { title: 'Pembelian Kelas', href: '/admin/reports/class', icon: Users },
