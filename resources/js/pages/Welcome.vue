@@ -163,7 +163,8 @@ const animateStats = () => {
     const startedAt = performance.now();
     const tick = (now: number) => {
         const progress = Math.min((now - startedAt) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 4);
+        const eased = 1 - Math.
+        pow(1 - progress, 4);
         animatedStats.value = {
             sports: Math.round(targets.sports * eased),
             units: Math.round(targets.units * eased),

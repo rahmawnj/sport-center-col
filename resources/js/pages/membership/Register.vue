@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { onMounted, ref } from 'vue';
+import CheckoutBreadcrumbs from '@/components/CheckoutBreadcrumbs.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Selection = {
@@ -103,9 +104,13 @@ const confirmSubmit = () => {
             </div>
             <section class="bg-[#001428] px-5 py-12 text-white sm:py-16">
                 <div class="mx-auto max-w-6xl">
-                    <Link href="/membership#pilih-paket" class="inline-flex items-center gap-2 text-sm font-bold text-slate-300 transition hover:text-[#b7e934]"><i class="fa-solid fa-arrow-left"></i> Kembali ke homepage</Link>
-                    <p class="mt-8 text-xs font-black uppercase tracking-[.2em] text-[#b7e934]">Langkah terakhir</p>
+                    <p class="text-xs font-black uppercase tracking-[.2em] text-[#b7e934]">Langkah terakhir</p>
                     <h1 class="mt-2 text-3xl font-black sm:text-5xl">Lengkapi pendaftaranmu</h1>
+                    <CheckoutBreadcrumbs
+                        href="/membership#pilih-paket"
+                        parent="Membership"
+                        :current="selection.purchase_type === 'trainer' ? 'Pendaftaran personal trainer' : 'Pendaftaran membership'"
+                    />
                     <p class="mt-4 max-w-2xl leading-7 text-slate-300">Pilihan paket yang kamu tentukan sudah dibawa ke halaman ini. Periksa ringkasannya, lalu lengkapi data akun.</p>
                 </div>
             </section>

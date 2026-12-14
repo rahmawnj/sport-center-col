@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import CheckoutBreadcrumbs from '@/components/CheckoutBreadcrumbs.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 type Sport = { id: number; name: string; slug: string; unit_type: string; image?: string | null };
@@ -307,6 +308,13 @@ function formatIDR(value: number) {
     <Head title="Booking" />
     <PublicLayout>
         <div class="min-h-screen bg-slate-50 text-slate-900">
+            <header v-if="!props.success" class="bg-[#001428] px-4 py-4 text-white sm:px-6 lg:px-8">
+                <div class="mx-auto w-full max-w-7xl">
+                    <h1 class="mb-2 text-xl font-extrabold sm:text-2xl">Booking olahraga</h1>
+                    <CheckoutBreadcrumbs href="/" parent="Beranda" current="Booking olahraga" />
+                </div>
+            </header>
+
             <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <section v-if="props.success" class="flex min-h-[75vh] items-center justify-center py-10">
                     <div class="w-full max-w-3xl rounded-3xl bg-white p-8 text-center shadow-xl sm:p-12">
@@ -322,14 +330,7 @@ function formatIDR(value: number) {
                 </section>
 
                 <template v-else>
-                    <div class="relative mb-6 overflow-hidden rounded-3xl bg-[#001428] px-6 py-7 text-white shadow-lg sm:px-8 sm:py-9">
-                        <div class="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full border-[28px] border-white/5"></div>
-                        <div class="relative max-w-2xl">
-                            <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Booking olahraga</h1>
-                        </div>
-                    </div>
-
-                    <div class="mt-6 flex flex-wrap items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <template v-for="(item, index) in steps" :key="item.id">
                             <div class="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold"
                                 :class="step === item.id ? 'bg-[#a4da01] text-[#001428]' : step > item.id ? 'bg-slate-200 text-slate-700' : 'bg-white text-slate-400'">
@@ -379,7 +380,7 @@ function formatIDR(value: number) {
                             </div>
                         </section>
 
-                        <section v-else-if="step === 2" class="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.9fr)]">
+                        <section v-else-if="step === 2" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
                             <div class="space-y-5">
                                 <div class="relative isolate flex min-h-44 items-end overflow-hidden rounded-2xl bg-[#001428] p-6 text-white shadow-lg sm:min-h-52 sm:p-8">
                                     <img v-if="sport?.image" :src="sport.image" :alt="sport.name" class="absolute inset-0 -z-20 h-full w-full object-cover" />
@@ -495,7 +496,7 @@ function formatIDR(value: number) {
                                     </div>
                                 </div>
                             </div>
-                            <aside class="h-fit rounded-2xl border border-slate-200 bg-slate-50 p-5 lg:sticky lg:top-24">
+                            <aside class="h-fit rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] lg:sticky lg:top-24">
                                 <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Booking detail</p>
                                 <h3 class="mt-2 text-lg font-bold text-slate-900">Ringkasan pesanan</h3>
                                 <div class="mt-5 space-y-4 text-sm">

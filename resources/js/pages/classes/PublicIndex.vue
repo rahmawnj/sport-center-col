@@ -2,6 +2,7 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight, Check, Clock, Loader2, MapPin } from '@lucide/vue';
 import { computed, onMounted, ref } from 'vue';
+import CheckoutBreadcrumbs from '@/components/CheckoutBreadcrumbs.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 defineOptions({ layout: null });
@@ -216,17 +217,15 @@ onMounted(() => {
 <template>
     <Head title="Pendaftaran Kelas" />
     <PublicLayout>
-        <div class="min-h-screen bg-slate-50 text-slate-900">
-            <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                <header class="relative mb-6 overflow-hidden rounded-3xl bg-[#001428] px-6 py-7 text-white shadow-lg sm:px-8 sm:py-9">
-                    <div class="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full border-[28px] border-white/5"></div>
-                    <div class="relative max-w-2xl">
-                        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#c9f36a]">Sport Center · Kelas terjadwal</p>
-                        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Pendaftaran kelas</h1>
-                        <p class="mt-2 text-sm text-slate-300">Pilih olahraga, kelas, dan sesi yang ingin kamu ikuti.</p>
-                    </div>
-                </header>
+        <div class="min-h-screen bg-[#f6f8f3] text-slate-900">
+            <header class="bg-[#001428] px-4 py-4 text-white sm:px-6 lg:px-8">
+                <div class="mx-auto w-full max-w-7xl">
+                    <h1 class="mb-2 text-xl font-extrabold sm:text-2xl">Pendaftaran kelas</h1>
+                    <CheckoutBreadcrumbs href="/" parent="Beranda" current="Kelas" />
+                </div>
+            </header>
 
+            <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <section v-if="props.success" class="overflow-hidden rounded-3xl bg-white shadow-[0_20px_80px_rgba(15,23,42,0.12)]">
                     <div class="bg-[#001428] px-6 py-12 text-center text-white sm:px-12 sm:py-16">
                         <div class="mx-auto flex size-24 items-center justify-center rounded-full bg-[#a4da01] text-[#001428]">
@@ -243,7 +242,7 @@ onMounted(() => {
                 </section>
 
                 <template v-else>
-                    <nav aria-label="Langkah pendaftaran" class="mt-6 flex flex-wrap items-center gap-2">
+                    <nav aria-label="Langkah pendaftaran" class="flex flex-wrap items-center gap-2">
                         <template v-for="(item, index) in steps" :key="item.id">
                             <div class="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
                                 :class="step === item.id ? 'bg-[#a4da01] text-[#001428]' : step > item.id ? 'bg-slate-200 text-slate-700' : 'bg-white text-slate-400'"
@@ -291,7 +290,7 @@ onMounted(() => {
                         </div>
                     </section>
 
-                    <section v-else-if="step === 2" class="mt-6 rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
+                    <section v-else-if="step === 2" class="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
                         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 class="font-semibold">Pilih kelas</h2>
@@ -317,7 +316,7 @@ onMounted(() => {
                         </div>
                     </section>
 
-                    <section v-else-if="step === 3" class="mt-6 rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
+                    <section v-else-if="step === 3" class="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
                         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 class="font-semibold">Pilih jadwal dan tanggal kelas</h2>
@@ -459,7 +458,7 @@ onMounted(() => {
                             </div>
                         </section>
 
-                        <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)] lg:sticky lg:top-24">
+                        <aside class="h-fit rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] lg:sticky lg:top-24">
                             <p class="text-xs font-bold tracking-[0.16em] text-slate-500 uppercase">Ringkasan pendaftaran</p>
                             <h2 class="mt-2 text-lg font-bold">Detail sesi</h2>
                             <div v-if="selected" class="mt-5 space-y-4 text-sm">

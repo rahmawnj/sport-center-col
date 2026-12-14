@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import CheckoutBreadcrumbs from '@/components/CheckoutBreadcrumbs.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { ArrowLeft, ArrowRight, Check } from '@lucide/vue';
 
@@ -252,17 +253,15 @@ function durationLabel(value: number) {
 <template>
     <Head title="Beli Walk-in" />
     <PublicLayout>
-        <main class="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
-            <div class="mx-auto w-full max-w-7xl">
-                <header class="relative mb-6 overflow-hidden rounded-3xl bg-[#001428] px-6 py-7 text-white shadow-lg sm:px-8 sm:py-9">
-                    <div class="pointer-events-none absolute -right-10 -top-16 size-56 rounded-full border-[28px] border-white/5"></div>
-                    <div class="relative max-w-2xl">
-                        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#c9f36a]">Sport Center · Walk-in</p>
-                        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{{ isFormStep ? 'Pembelian Walk-in' : 'Pilih olahraga & area' }}</h1>
-                        <p class="mt-2 text-sm text-slate-300">{{ isFormStep ? 'Atur waktu, durasi, dan selesaikan pembayaran.' : 'Pilih olahraga dan area yang ingin digunakan.' }}</p>
-                    </div>
-                </header>
+        <div class="min-h-screen bg-[#f6f8f3] text-slate-900">
+            <header class="bg-[#001428] px-4 py-4 text-white sm:px-6 lg:px-8">
+                <div class="mx-auto w-full max-w-7xl">
+                    <h1 class="mb-2 text-xl font-extrabold sm:text-2xl">Pembelian walk-in</h1>
+                    <CheckoutBreadcrumbs href="/" parent="Beranda" current="Walk-in" />
+                </div>
+            </header>
 
+            <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <nav v-if="!props.success" aria-label="Langkah pembelian walk-in" class="mb-6 flex flex-wrap items-center gap-2">
                     <template v-for="(item, index) in [{ id: 1, label: 'Pilih olahraga & unit' }, { id: 2, label: 'Atur penggunaan' }, { id: 3, label: 'Data & pembayaran' }]" :key="item.id">
                         <div class="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
@@ -286,7 +285,7 @@ function durationLabel(value: number) {
                     </div>
                 </div>
 
-                <div class="grid gap-6" :class="isFormStep ? 'lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,.9fr)]' : 'max-w-7xl'">
+                <div class="grid gap-6" :class="isFormStep ? 'lg:grid-cols-[minmax(0,1fr)_320px]' : 'max-w-7xl'">
                     <section class="space-y-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
                         <div v-if="!isFormStep">
                             <h2 class="text-lg font-extrabold">1. Pilih sport</h2>
@@ -423,7 +422,7 @@ function durationLabel(value: number) {
                         </div>
                     </section>
 
-                    <aside v-if="isFormStep" class="h-fit rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-6">
+                    <aside v-if="isFormStep" class="h-fit rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-24">
                         <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-extrabold">Ringkasan pembelian</h2><button v-if="isFormStep" type="button" class="text-xs font-bold text-lime-800 hover:underline" @click="navigateToStep('select')">Ubah olahraga/{{ unitLabel.toLowerCase() }}</button></div>
                         <div class="mt-4 space-y-3 text-sm">
                             <div class="flex justify-between gap-4"><span class="text-slate-500">Fasilitas</span><span class="text-right font-semibold">{{ sport?.name ?? 'Belum dipilih' }}</span></div>
@@ -455,7 +454,7 @@ function durationLabel(value: number) {
                         <p v-if="isFormStep && formStage === 3" class="mt-3 text-center text-xs leading-5 text-slate-500">Status transaksi belum dibayar sampai pembayaran diverifikasi.</p>
                     </aside>
                 </div>
-            </div>
-        </main>
+            </main>
+        </div>
     </PublicLayout>
 </template>
