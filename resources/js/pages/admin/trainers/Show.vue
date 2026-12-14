@@ -57,7 +57,7 @@ function statusClass(value: string) {
     <Head :title="`${props.trainer.name} · Trainer`" />
     <div class="space-y-6 p-4 md:p-6">
         <div class="flex items-center gap-3">
-            <Button variant="ghost" size="icon" as-child><Link href="/trainers"><ArrowLeft class="size-4" /></Link></Button>
+            <Button variant="ghost" size="icon" as-child><Link href="/admin/trainers"><ArrowLeft class="size-4" /></Link></Button>
             <div><p class="text-sm text-muted-foreground">Trainers / Detail</p><h1 class="text-xl font-semibold">Detail trainer</h1></div>
         </div>
 
@@ -73,7 +73,7 @@ function statusClass(value: string) {
                             <p class="mt-1 text-sm font-medium text-primary">{{ props.trainer.user_email || "Akun login belum terhubung" }}</p>
                         </div>
                     </div>
-                    <div class="flex gap-2"><Button variant="outline" as-child><Link href="/trainers">Kembali</Link></Button><Button as-child><Link :href="`/trainers?edit=${props.trainer.id}`"><Pencil class="mr-2 size-4" /> Edit trainer</Link></Button></div>
+                    <div class="flex gap-2"><Button variant="outline" as-child><Link href="/admin/trainers">Kembali</Link></Button><Button as-child><Link :href="`/admin/trainers?edit=${props.trainer.id}`"><Pencil class="mr-2 size-4" /> Edit trainer</Link></Button></div>
                 </div>
             </div>
         </section>
