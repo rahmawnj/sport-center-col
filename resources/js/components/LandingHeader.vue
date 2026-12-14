@@ -34,7 +34,6 @@ const initials = computed(() => {
 
             <nav class="hidden flex-1 items-center justify-center gap-6 text-sm font-semibold lg:flex xl:gap-8" aria-label="Navigasi utama">
                 <Link href="/#membership" class="public-nav-link">Paket</Link>
-                <Link href="/book" class="public-nav-link">Booking</Link>
                 <Link href="/kelas" class="public-nav-link">Kelas</Link>
                 <Link href="/contact" class="public-nav-link">Kontak</Link>
             </nav>
@@ -99,7 +98,6 @@ const initials = computed(() => {
                 <div class="mx-auto flex max-w-7xl flex-col">
                     <Link href="/#olahraga" class="mobile-nav-link" @click="closeMenu">Olahraga</Link>
                     <Link href="/#membership" class="mobile-nav-link" @click="closeMenu">Paket</Link>
-                    <Link href="/book" class="mobile-nav-link" @click="closeMenu">Booking</Link>
                     <Link href="/kelas" class="mobile-nav-link" @click="closeMenu">Kelas</Link>
                     <Link href="/contact" class="mobile-nav-link" @click="closeMenu">Kontak</Link>
                     <template v-if="authUser">
