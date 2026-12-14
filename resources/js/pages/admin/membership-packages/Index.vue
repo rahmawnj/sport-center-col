@@ -50,12 +50,12 @@ function closeForm() {
 }
 function savePackage() {
     const options = { preserveScroll: true, onSuccess: closeForm };
-    if (editing.value) form.put('/membership-packages/' + editing.value.id, options);
-    else form.post('/membership-packages', options);
+    if (editing.value) form.put('/admin/membership-packages/' + editing.value.id, options);
+    else form.post('/admin/membership-packages', options);
 }
 function deletePackage(item: MembershipPackage) {
     if (window.confirm('Hapus paket membership ' + item.name + '?')) {
-        router.delete('/membership-packages/' + item.id, { preserveScroll: true });
+        router.delete('/admin/membership-packages/' + item.id, { preserveScroll: true });
     }
 }
 function goToPage(url: string | null) {
