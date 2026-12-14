@@ -117,7 +117,7 @@ function openClass(item?: SportClass) {
 function saveClass() {
     const options = { preserveScroll: true, onSuccess: () => { classDialog.value = false; } };
     if (editingClass.value) classForm.put('/admin/classes/' + editingClass.value, options);
-    else classForm.post('/admin/sports/' + props.sportId + '/admin/classes', options);
+    else classForm.post('/admin/sports/' + props.sportId + '/classes', options);
 }
 function removeClass(item: SportClass) {
     if (confirm('Hapus master kelas ' + item.name + '?')) {
