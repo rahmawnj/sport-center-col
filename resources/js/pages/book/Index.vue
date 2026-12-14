@@ -351,7 +351,7 @@ function formatIDR(value: number) {
                                 <div>
                                     <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#587600]">Mulai booking</p>
                                     <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Pilih olahraga</h2>
-                                    <p class="mt-2 text-sm text-slate-500">Pilih aktivitas yang ingin kamu lakukan. Jadwal dan unit tersedia akan ditampilkan berikutnya.</p>
+                                    <p class="mt-2 text-sm text-slate-500"></p>
                                 </div>
                                 <span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ props.sports.length }} olahraga</span>
                             </div>
