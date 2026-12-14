@@ -22,18 +22,22 @@ const contact = {
     <Head title="Kontak — Sport Center" />
     <PublicLayout>
         <div class="min-h-screen bg-slate-50 text-[#001428]">
+            <header class="relative overflow-hidden [background-image:linear-gradient(rgba(0,4,11,0.82),rgba(0,4,11,0.82)),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2000&q=90')] bg-cover bg-center px-4 py-8 text-white sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+                <div class="mx-auto w-full max-w-7xl">
+                    <h1 class="mb-3 text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">Hubungi kami</h1>
+                    <CheckoutBreadcrumbs href="/" parent="Beranda" current="Kontak" />
+                </div>
+            </header>
+
             <main class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
                 <div class="grid items-stretch gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
                     <section class="flex flex-col">
                         <div class="mb-7">
-                            <p class="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-[#587600]">SportCenter</p>
-                            <h1 class="text-3xl font-extrabold tracking-tight text-[#001428] sm:text-4xl">Hubungi kami</h1>
+                            <p class="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-[#587600]">Kami siap membantu</p>
+                            <h2 class="text-2xl font-extrabold tracking-tight text-[#001428] sm:text-3xl">Terhubung dengan SportCenter</h2>
                             <p class="mt-3 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
                                 Ada pertanyaan atau butuh bantuan? Hubungi tim SportCenter melalui kanal berikut. Kami siap membantu kebutuhan olahraga Anda.
                             </p>
-                            <div class="mt-4">
-                                <CheckoutBreadcrumbs href="/" parent="Beranda" current="Kontak" />
-                            </div>
                         </div>
 
                         <div class="flex flex-1 flex-col gap-3">
