@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import {
     Activity,
     BadgeCheck,
@@ -30,17 +31,23 @@ import {
 import { dashboard } from '@/routes';
 import type { NavGroup, NavItem } from '@/types';
 
-const overviewItems: NavItem[] = [
+const page = usePage();
+const isSuperadmin = computed(() => {
+    const auth = page.props.auth as { user?: { role?: { name?: string } } } | undefined;
+    return auth?.user?.role?.name === 'Superadmin';
+});
+
+const overviewItems = computed<NavItem[]>(() => [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-    { title: 'Monitoring', href: '/admin/monitoring', icon: Activity },
-];
+    ...(isSuperadmin.value ? [{ title: 'Monitoring', href: '/admin/monitoring', icon: Activity }] : []),
+]);
 
 const operationalItems: NavItem[] = [
     { title: 'Kasir', href: '/admin/transactions/create', icon: ShoppingCart },
     { title: 'Transaksi', href: '/admin/transactions', icon: ReceiptText },
 ];
 
-const managementItems: (NavItem | NavGroup)[] = [
+const managementItems = computed<(NavItem | NavGroup)[]>(() => isSuperadmin.value ? [
     { title: 'Olahraga', href: '/admin/sports', icon: Building2 },
     { title: 'Accounts', href: '/admin/accounts', icon: ContactRound },
     {
@@ -54,9 +61,9 @@ const managementItems: (NavItem | NavGroup)[] = [
     },
     { title: 'Membership', href: '/admin/memberships', icon: BadgeCheck },
     { title: 'Membership Trainer', href: '/admin/membership-trainers', icon: Dumbbell },
-];
+] : []);
 
-const reportItems: (NavItem | NavGroup)[] = [
+const reportItems = computed<(NavItem | NavGroup)[]>(() => isSuperadmin.value ? [
     {
         title: 'Laporan',
         icon: FileChartColumn,
@@ -68,7 +75,7 @@ const reportItems: (NavItem | NavGroup)[] = [
             { title: 'Pembelian Walk-in', href: '/admin/reports/walkin', icon: MapPin },
         ],
     },
-];
+] : []);
 </script>
 
 <template>
