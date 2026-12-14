@@ -91,7 +91,7 @@ Route::post('api-docs/midtrans/simulate', [PublicWalkInController::class, 'simul
     ->name('api-docs.midtrans.simulate');
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', function (Request $request) {
+    Route::get('admin', function (Request $request) {
         if ($request->user()->role?->name === 'Member') {
             return redirect()->route('member.dashboard');
         }
@@ -105,9 +105,9 @@ Route::middleware(['auth'])->group(function () {
         return app(DashboardController::class)->index($request);
     })->name('dashboard');
 
-    Route::post('impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
+    Route::post('admin/impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
 
-    Route::get('monitoring', [DashboardController::class, 'monitoring'])
+    Route::get('admin/monitoring', [DashboardController::class, 'monitoring'])
         ->middleware(EnsureUserRole::class.':Superadmin')
         ->name('monitoring');
 
@@ -145,7 +145,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('profile', [TrainerDashboardController::class, 'updateProfile'])->name('profile.update');
     });
 
-    Route::middleware([EnsureUserRole::class.':Superadmin,Admin'])->group(function () {
+    Route::prefix('admin')->middleware([EnsureUserRole::class.':Superadmin,Admin'])->group(function () {
 
         Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
         Route::get('transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
@@ -156,7 +156,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
     });
 
-    Route::middleware([EnsureUserRole::class.':Superadmin'])->group(function () {
+    Route::prefix('admin')->middleware([EnsureUserRole::class.':Superadmin'])->group(function () {
         Route::get('accounts', [AccountsController::class, 'index'])->name('accounts.index');
         Route::post('accounts/{user}/impersonate', [ImpersonationController::class, 'start'])->whereNumber('user')->name('accounts.impersonate');
         Route::redirect('classes', '/sports')->name('classes.index');
