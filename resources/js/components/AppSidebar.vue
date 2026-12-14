@@ -32,28 +32,28 @@ import type { NavGroup, NavItem } from '@/types';
 
 const overviewItems: NavItem[] = [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-    { title: 'Monitoring', href: '/monitoring', icon: Activity },
+    { title: 'Monitoring', href: '/admin/monitoring', icon: Activity },
 ];
 
 const operationalItems: NavItem[] = [
-    { title: 'Kasir', href: '/transactions/create', icon: ShoppingCart },
-    { title: 'Transaksi', href: '/transactions', icon: ReceiptText },
+    { title: 'Kasir', href: '/admin/admin/transactions/create', icon: ShoppingCart },
+    { title: 'Transaksi', href: '/admin/transactions', icon: ReceiptText },
 ];
 
 const managementItems: (NavItem | NavGroup)[] = [
-    { title: 'Olahraga', href: '/sports', icon: Building2 },
-    { title: 'Accounts', href: '/accounts', icon: ContactRound },
+    { title: 'Olahraga', href: '/admin/sports', icon: Building2 },
+    { title: 'Accounts', href: '/admin/accounts', icon: ContactRound },
     {
         title: 'Users',
         icon: UsersRound,
         items: [
-            { title: 'Admin', href: '/admins', icon: ShieldCheck },
-            { title: 'Member', href: '/members', icon: Users },
-            { title: 'Trainer', href: '/trainers', icon: Dumbbell },
+            { title: 'Admin', href: '/admin/admins', icon: ShieldCheck },
+            { title: 'Member', href: '/admin/members', icon: Users },
+            { title: 'Trainer', href: '/admin/trainers', icon: Dumbbell },
         ],
     },
-    { title: 'Membership', href: '/memberships', icon: BadgeCheck },
-    { title: 'Membership Trainer', href: '/membership-trainers', icon: Dumbbell },
+    { title: 'Membership', href: '/admin/admin/memberships', icon: BadgeCheck },
+    { title: 'Membership Trainer', href: '/admin/admin/membership-trainers', icon: Dumbbell },
 ];
 
 const reportItems: (NavItem | NavGroup)[] = [
@@ -61,11 +61,11 @@ const reportItems: (NavItem | NavGroup)[] = [
         title: 'Laporan',
         icon: FileChartColumn,
         items: [
-            { title: 'Pembelian Membership', href: '/reports/membership', icon: BadgeCheck },
-            { title: 'Pembelian Paket Trainer', href: '/reports/trainer', icon: Dumbbell },
-            { title: 'Pembelian Booking Lapangan', href: '/reports/booking', icon: MapPin },
-            { title: 'Pembelian Kelas', href: '/reports/class', icon: Users },
-            { title: 'Pembelian Walk-in', href: '/reports/walkin', icon: MapPin },
+            { title: 'Pembelian Membership', href: '/admin/reports/admin/membership', icon: BadgeCheck },
+            { title: 'Pembelian Paket Trainer', href: '/admin/reports/trainer', icon: Dumbbell },
+            { title: 'Pembelian Booking Lapangan', href: '/admin/reports/booking', icon: MapPin },
+            { title: 'Pembelian Kelas', href: '/admin/reports/class', icon: Users },
+            { title: 'Pembelian Walk-in', href: '/admin/reports/walkin', icon: MapPin },
         ],
     },
 ];
