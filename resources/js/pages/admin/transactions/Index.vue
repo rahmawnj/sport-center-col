@@ -69,7 +69,7 @@ const exportUrl = computed(() => {
         to: to.value || '',
     });
 
-    return '/transactions/export?' + params.toString();
+    return '/admin/transactions/export?' + params.toString();
 });
 const statusOptions = [
     { value: 'all', label: 'Semua status' },
@@ -226,7 +226,7 @@ function applyPreset(preset: 'today' | '7days' | '30days' | 'month') {
 
 function filter() {
     router.get(
-        '/transactions',
+        '/admin/transactions',
         {
             search: search.value || undefined,
             status: status.value === 'all' ? undefined : status.value,
@@ -287,7 +287,7 @@ function formatDateTime(value: string | null) {
                     </a>
                 </Button>
                 <Button as-child>
-                <Link href="/transactions/create">
+                <Link href="/admin/admin/transactions/create">
                     <Receipt class="mr-2 size-4" />
                     Buka Kasir
                 </Link>
@@ -469,7 +469,7 @@ function formatDateTime(value: string | null) {
                                             class="gap-2"
                                             as-child
                                         >
-                                            <Link :href="`/transactions/${row.id}/edit`">
+                                            <Link :href="`/admin/transactions/${row.id}/edit`">
                                                 <Pencil class="size-4" />
                                                 Ubah
                                             </Link>
@@ -481,7 +481,7 @@ function formatDateTime(value: string | null) {
                                             class="gap-2"
                                             as-child
                                         >
-                                            <Link :href="`/transactions/${row.id}`">
+                                            <Link :href="`/admin/transactions/${row.id}`">
                                                 <Eye class="size-4" />
                                                 Detail
                                             </Link>
