@@ -41,7 +41,7 @@ it('records a direct over-the-counter sale linked to the package', function () {
     $user = User::factory()->create();
     [, , $package] = makeSportWithPackage('entry');
 
-    $this->actingAs($user)->post('/transactions', [
+    $this->actingAs($user)->post('/admin/transactions', [
         'package_id' => $package->id,
         'pricing_rule_id' => null,
         'quantity' => 2,
@@ -58,7 +58,7 @@ it('records a direct over-the-counter sale linked to the package', function () {
     expect($transaction->customer_name)->toBe('Walk-in');
 
     $this->actingAs($user)
-        ->get("/transactions/{$transaction->id}")
+        ->get("/admin/transactions/{$transaction->id}")
         ->assertOk();
 });
 
@@ -67,7 +67,7 @@ it('creates a confirmed booking for an over-the-counter session sale', function 
     [, $court, $package] = makeSportWithPackage('session');
     $date = Carbon::parse('next monday')->toDateString();
 
-    $this->actingAs($user)->post('/transactions', [
+    $this->actingAs($user)->post('/admin/transactions', [
         'package_id' => $package->id,
         'pricing_rule_id' => null,
         'quantity' => 1,
@@ -102,7 +102,7 @@ it('rejects a session sale on an already booked court slot', function () {
     ]);
 
     $this->actingAs($user)
-        ->post('/transactions', [
+        ->post('/admin/transactions', [
             'package_id' => $package->id,
             'quantity' => 1,
             'payment_method' => 'cash',
@@ -127,7 +127,7 @@ it('rejects a same-day session sale for a time that already passed', function ()
         $this->markTestSkipped('No earlier time available today.');
     }
 
-    $this->actingAs($user)->post('/transactions', [
+    $this->actingAs($user)->post('/admin/transactions', [
         'package_id' => $package->id,
         'quantity' => 1,
         'payment_method' => 'cash',
@@ -145,7 +145,7 @@ it('generates an invoice number and qr code for a transaction', function () {
     $user = User::factory()->create();
     [, , $package] = makeSportWithPackage('entry');
 
-    $this->actingAs($user)->post('/transactions', [
+    $this->actingAs($user)->post('/admin/transactions', [
         'package_id' => $package->id,
         'quantity' => 1,
         'payment_method' => 'cash',
