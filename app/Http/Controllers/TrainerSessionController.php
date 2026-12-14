@@ -92,7 +92,7 @@ class TrainerSessionController extends Controller
         $schedule->load(['memberTrainerPackage.user:id,name', 'memberTrainerPackage.trainer:id,name', 'memberTrainerPackage.trainerPackage:id,name', 'memberTrainerPackage.sport:id,name']);
         abort_unless((int) $schedule->memberTrainerPackage?->trainer_id === (int) $trainer->id, 404);
 
-        return Inertia::render('trainer/TrainerScheduleShow', [
+        return Inertia::render('landing-page/dashboard-trainer/TrainerScheduleShow', [
             'schedule' => $this->scheduleDetailData($schedule, 'trainer'),
         ]);
     }
