@@ -159,7 +159,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('admin')->middleware([EnsureUserRole::class.':Superadmin'])->group(function () {
         Route::get('accounts', [AccountsController::class, 'index'])->name('accounts.index');
         Route::post('accounts/{user}/impersonate', [ImpersonationController::class, 'start'])->whereNumber('user')->name('accounts.impersonate');
-        Route::redirect('classes', '/sports')->name('classes.index');
+        Route::redirect('classes', '/admin/sports')->name('classes.index');
         Route::post('sports/{sport}/classes', [ClassManagementController::class, 'store'])->name('sports.classes.store');
         Route::put('classes/{sportClass}', [ClassManagementController::class, 'update'])->name('classes.update');
         Route::delete('classes/{sportClass}', [ClassManagementController::class, 'destroy'])->name('classes.destroy');
@@ -207,7 +207,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('members/{member}', [MemberController::class, 'update'])->name('members.update');
         Route::delete('members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
 
-        Route::redirect('membership-packages', '/sports')->name('membership-packages.index');
+        Route::redirect('membership-packages', '/admin/sports')->name('membership-packages.index');
         Route::post('membership-packages', [MembershipPackageController::class, 'store'])->name('membership-packages.store');
         Route::put('membership-packages/{package}', [MembershipPackageController::class, 'update'])->name('membership-packages.update');
         Route::delete('membership-packages/{package}', [MembershipPackageController::class, 'destroy'])->name('membership-packages.destroy');
@@ -225,7 +225,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('trainers/{trainer}', [TrainerController::class, 'update'])->name('trainers.update');
         Route::delete('trainers/{trainer}', [TrainerController::class, 'destroy'])->name('trainers.destroy');
 
-        Route::redirect('trainer-packages', '/sports')->name('trainer-packages.index');
+        Route::redirect('trainer-packages', '/admin/sports')->name('trainer-packages.index');
         Route::get('membership-trainers', [TrainerPackageController::class, 'membershipTrainers'])->name('membership-trainers.index');
         Route::get('membership-trainers/{memberTrainerPackage}', [TrainerPackageController::class, 'membershipTrainerShow'])->name('membership-trainers.show');
         Route::put('membership-trainers/{memberTrainerPackage}/trainer-share', [TrainerPackageController::class, 'updateTrainerShare'])->name('membership-trainers.trainer-share.update');
