@@ -158,14 +158,18 @@ class DeviceAccessController extends Controller
                 ? (int) $session->device_id === (int) $device->id
                 : (int) $session->sport_id === (int) $device->sport_id);
             $paymentIsPaid = $transaction?->payment_status === 'fully_paid';
-            $sessionCanStart = $session && in_array($session->status, ['pending', 'active'], true);
+            // QR Walk-in hanya boleh dipakai satu kali. Scan pertama mengubah sesi
+            // dari pending menjadi active; scan berikutnya harus ditolak.
+            $sessionCanStart = $session && $session->status === 'pending';
             $scheduledStartReached = ! $session?->start_time || $session->start_time->lte(now());
             $sessionNotExpired = ! $session?->end_time || $session->end_time->gte(now());
 
             if (! $transaction || ! $session || ! $paymentIsPaid || ! $sessionCanStart || ! $scheduledStartReached || ! $sessionNotExpired || ! $deviceMatches) {
                 return $this->deny(
                     $device, 'walkin', $identifier, $source,
-                    'QR Walk-in tidak valid, pembayaran belum lunas, sesi tidak aktif, di luar jadwal, atau bukan untuk perangkat ini.'
+                    $session?->status === 'active'
+                        ? 'QR Walk-in sudah digunakan. Akses hanya dapat diberikan satu kali.'
+                        : 'QR Walk-in tidak valid, pembayaran belum lunas, sesi tidak aktif, di luar jadwal, atau bukan untuk perangkat ini.'
                 );
             }
 
