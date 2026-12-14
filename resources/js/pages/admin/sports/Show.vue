@@ -33,7 +33,7 @@ type DeviceStatus = 'active' | 'maintenance' | 'inactive';
 type Device = {
     id: number;
     name: string;
-    type: string | null;
+    type: 'qrcode' | 'face';
     device_code: string | null;
     mqtt_topic: string | null;
     connection_type: 'api' | 'mqtt';
@@ -652,7 +652,7 @@ function removeUnit(unit: Unit) {
 const showDeviceForm = ref(false);
 const editingDevice = ref<Device | null>(null);
 const deviceFormKey = ref(0);
-const deviceForm = ref({ status: 'active', unit_id: 'none', connection_type: 'api' as 'api' | 'mqtt' });
+const deviceForm = ref({ status: 'active', unit_id: 'none', type: 'qrcode' as 'qrcode' | 'face', connection_type: 'api' as 'api' | 'mqtt' });
 const deviceUnitOptions = computed(() => [
     { value: 'none', label: 'Seluruh olahraga (semua tipe unit)' },
     ...props.sport.units.map((unit) => ({
@@ -664,6 +664,10 @@ const deviceStatusOptions = [
     { value: 'active', label: 'Aktif' },
     { value: 'maintenance', label: 'Perawatan' },
     { value: 'inactive', label: 'Tidak aktif' },
+];
+const deviceTypeOptions = [
+    { value: 'qrcode', label: 'QR Code' },
+    { value: 'face', label: 'Face Recognition' },
 ];
 const deviceConnectionOptions = [
     { value: 'api', label: 'API' },
@@ -701,7 +705,7 @@ const deviceFormMethod = computed(() => (editingDevice.value ? 'put' : 'post'));
 
 function openDeviceCreate() {
     editingDevice.value = null;
-    deviceForm.value = { status: 'active', unit_id: 'none', connection_type: 'api' };
+    deviceForm.value = { status: 'active', unit_id: 'none', type: props.sport.slug === 'gym' ? 'face' : 'qrcode', connection_type: 'api' };
     deviceFormKey.value++;
     showDeviceForm.value = true;
 }
@@ -711,6 +715,7 @@ function openDeviceEdit(device: Device) {
     deviceForm.value = {
         status: device.status,
         unit_id: device.unit_id ? String(device.unit_id) : 'none',
+        type: device.type,
         connection_type: device.connection_type ?? (device.mqtt_topic ? 'mqtt' : 'api'),
     };
     deviceFormKey.value++;
@@ -1357,10 +1362,13 @@ function promoRange(rule: PricingRule) {
                                     <div
                                         class="truncate font-mono text-xs text-muted-foreground"
                                     >
-                                        {{ device.device_code || device.type || '—' }}
+                                        {{ device.device_code || '—' }}
                                     </div>
                                     <div class="truncate text-xs text-muted-foreground">
                                         {{ device.unit_name || 'Semua tipe unit' }}
+                                    </div>
+                                    <div class="truncate text-xs font-medium text-foreground">
+                                        {{ device.type === 'face' ? 'Face Recognition' : 'QR Code' }}
                                     </div>
                                     <div class="truncate text-xs font-medium" :class="device.connection_type === 'mqtt' ? 'text-sky-600' : 'text-emerald-600'">
                                         {{ device.connection_type === 'mqtt' ? 'MQTT' : 'API' }}
@@ -1989,12 +1997,12 @@ function promoRange(rule: PricingRule) {
                     </div>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="grid gap-2">
-                            <Label for="device-type">Tipe</Label>
-                            <Input
+                            <Label for="device-type">Tipe akses</Label>
+                            <FormSelect
                                 id="device-type"
+                                v-model="deviceForm.type"
                                 name="type"
-                                :default-value="editingDevice?.type ?? ''"
-                                placeholder="e.g. RFID Reader"
+                                :options="deviceTypeOptions"
                             />
                             <p
                                 v-if="errors.type"
