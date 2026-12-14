@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { Instagram, MapPin, MessageCircle, Phone, ArrowUpRight, Clock3 } from '@lucide/vue';
+import { AtSign, MapPin, MessageCircle, Phone, ArrowUpRight, Clock3 } from '@lucide/vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 const contact = {
@@ -54,7 +54,7 @@ const contact = {
 
                     <a :href="contact.instagramUrl" target="_blank" rel="noopener noreferrer"
                         class="group rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] transition duration-200 hover:-translate-y-1 hover:shadow-lg">
-                        <span class="grid size-12 place-items-center rounded-2xl bg-[#fff0f5] text-[#c13584]"><Instagram class="size-6" /></span>
+                        <span class="grid size-12 place-items-center rounded-2xl bg-[#fff0f5] text-[#c13584]"><AtSign class="size-6" /></span>
                         <p class="mt-5 text-sm font-semibold text-slate-500">Instagram</p>
                         <p class="mt-1 text-lg font-bold text-[#001428]">{{ contact.instagram }}</p>
                         <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#587600]">Kunjungi Instagram <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
