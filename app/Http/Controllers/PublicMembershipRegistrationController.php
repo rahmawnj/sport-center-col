@@ -78,7 +78,7 @@ class PublicMembershipRegistrationController extends Controller
 
         abort_if($trainerPackage && ! $trainer, 404, 'Pilih trainer untuk paket yang dipilih.');
 
-        return Inertia::render('membership/Register', [
+        return Inertia::render('landing-page/membership/Register', [
             'selection' => [
                 'purchase_type' => $isTrainerOnly ? 'trainer' : 'membership',
                 'package' => $package ? [
