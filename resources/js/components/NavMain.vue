@@ -28,7 +28,7 @@ defineProps<{
 const { currentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 
 const isItemActive = (item: NavItem) => {
-    if (item.href === '/transactions' && currentUrl.value === '/transactions/create') {
+    if (item.href === '/admin/transactions' && currentUrl.value === '/admin/transactions/create') {
         return false;
     }
 
