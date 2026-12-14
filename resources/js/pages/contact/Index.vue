@@ -41,7 +41,7 @@ const contact = {
                         <span class="grid size-12 place-items-center rounded-2xl bg-[#e9f9ed] text-[#159447]"><MessageCircle class="size-6" /></span>
                         <p class="mt-5 text-sm font-semibold text-slate-500">WhatsApp</p>
                         <p class="mt-1 text-lg font-bold text-[#001428]">{{ contact.phone }}</p>
-                        <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#587600]">Chat sekarang <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+                        <span class="mt-4 inline-flex max-w-full items-center gap-2 whitespace-nowrap text-sm font-bold leading-none text-[#587600]">Chat sekarang <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                     </a>
 
                     <a :href="'tel:' + contact.phone"
@@ -49,7 +49,7 @@ const contact = {
                         <span class="grid size-12 place-items-center rounded-2xl bg-[#f1f6df] text-[#587600]"><Phone class="size-6" /></span>
                         <p class="mt-5 text-sm font-semibold text-slate-500">Telepon</p>
                         <p class="mt-1 text-lg font-bold text-[#001428]">{{ contact.phone }}</p>
-                        <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#587600]">Hubungi kami <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+                        <span class="mt-4 inline-flex max-w-full items-center gap-2 whitespace-nowrap text-sm font-bold leading-none text-[#587600]">Hubungi kami <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                     </a>
 
                     <a :href="contact.instagramUrl" target="_blank" rel="noopener noreferrer"
@@ -57,7 +57,7 @@ const contact = {
                         <span class="grid size-12 place-items-center rounded-2xl bg-[#fff0f5] text-[#c13584]"><AtSign class="size-6" /></span>
                         <p class="mt-5 text-sm font-semibold text-slate-500">Instagram</p>
                         <p class="mt-1 text-lg font-bold text-[#001428]">{{ contact.instagram }}</p>
-                        <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#587600]">Kunjungi Instagram <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+                        <span class="mt-4 inline-flex max-w-full items-center gap-2 whitespace-nowrap text-sm font-bold leading-none text-[#587600]">Kunjungi Instagram <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                     </a>
 
                     <a :href="contact.mapsUrl" target="_blank" rel="noopener noreferrer"
@@ -65,7 +65,7 @@ const contact = {
                         <span class="grid size-12 place-items-center rounded-2xl bg-[#eef4ff] text-[#3b6fc4]"><MapPin class="size-6" /></span>
                         <p class="mt-5 text-sm font-semibold text-slate-500">Alamat</p>
                         <p class="mt-1 text-lg font-bold text-[#001428]">{{ contact.address }}</p>
-                        <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#587600]">Buka Google Maps <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+                        <span class="mt-4 inline-flex max-w-full items-center gap-2 whitespace-nowrap text-sm font-bold leading-none text-[#587600]">Buka Google Maps <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                     </a>
                 </section>
 
@@ -77,7 +77,7 @@ const contact = {
                         <p class="mt-3 text-sm leading-7 text-slate-300">{{ contact.addressNote }}</p>
                         <p class="mt-5 border-t border-white/10 pt-5 text-sm font-semibold text-white">{{ contact.address }}</p>
                         <a :href="contact.mapsUrl" target="_blank" rel="noopener noreferrer"
-                            class="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#a4da01] px-5 py-3 text-sm font-extrabold text-[#001428] transition hover:bg-[#b8ec24]">
+                            class="mt-6 inline-flex min-h-11 w-fit max-w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-extrabold leading-none text-[#001428] transition hover:bg-[#b8ec24]">
                             Petunjuk arah <ArrowUpRight class="size-4" />
                         </a>
                     </div>
@@ -102,7 +102,7 @@ const contact = {
                     </div>
                     <a :href="'https://wa.me/' + contact.whatsapp + '?text=Halo%20Sport%20Center%2C%20saya%20ingin%20bertanya.'"
                         target="_blank" rel="noopener noreferrer"
-                        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#20bd5a]">
+                        class="inline-flex min-h-11 w-fit max-w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#25D366] px-6 py-3 text-sm font-extrabold leading-none text-white transition hover:bg-[#20bd5a]">
                         <MessageCircle class="size-4" /> Chat WhatsApp
                     </a>
                 </section>
