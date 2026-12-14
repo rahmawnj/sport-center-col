@@ -334,7 +334,6 @@ function durationLabel(value: number) {
                                 </select>
                                 <p class="mt-2 text-xs text-slate-500">Jam yang sudah lewat otomatis tidak ditampilkan. Pilihan tersedia setiap 15 menit.</p>
                             </div>
-                            <p v-else class="mt-2 text-xs text-slate-500">Waktu mulai mengikuti waktu server saat transaksi dibuat. Kolom jadwal mulai dan selesai disimpan kosong.</p>
                             <div v-if="selectedUnitId !== null && bookingSchedule.length" class="mt-4 rounded-2xl border border-slate-200 p-4">
                                 <h3 class="text-sm font-extrabold">Jadwal booking hari ini</h3>
                                 <div v-for="(booking, index) in bookingSchedule" :key="index" class="mt-2 flex items-center justify-between gap-3 text-sm">
