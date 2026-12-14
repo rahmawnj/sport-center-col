@@ -135,6 +135,7 @@ class PublicWalkInController extends Controller
                 'name' => $request->user()->name,
                 'email' => $request->user()->email,
             ] : null,
+            'canPurchase' => ! in_array($request->user()?->role?->name, ['Admin', 'Superadmin', 'Trainer'], true),
         ]);
     }
 
