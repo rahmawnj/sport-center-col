@@ -137,7 +137,7 @@ class MemberDashboardController extends Controller
             ->limit(5)
             ->get(['id', 'invoice_number', 'guest_name', 'user_id', 'total_amount', 'payment_method', 'payment_status', 'created_at']);
 
-        return Inertia::render('member/Dashboard', [
+        return Inertia::render('landing-page/dashboard-member/Dashboard', [
             'needsFaceRegistration' => $needsFaceRegistration,
             'stats' => [
                 'upcoming_bookings' => Booking::where('user_id', $user->id)
@@ -184,7 +184,7 @@ class MemberDashboardController extends Controller
             ->latest('end_date')
             ->first();
 
-        return Inertia::render('member/QrCode', [
+        return Inertia::render('landing-page/dashboard-member/QrCode', [
             'member' => [
                 'name' => $user->name,
                 'member_code' => $profile?->member_code,
@@ -293,7 +293,7 @@ class MemberDashboardController extends Controller
                 'duration_minutes' => (int) $session->duration_minutes,
             ])->values();
 
-        return Inertia::render('member/Activities', [
+        return Inertia::render('landing-page/dashboard-member/Activities', [
             'bookings' => $bookings,
             'classes' => $classes,
             'walkIns' => $walkIns,
@@ -342,7 +342,7 @@ class MemberDashboardController extends Controller
                 ->where('payment_status', 'unpaid')
                 ->exists();
 
-        return Inertia::render('member/Membership', [
+        return Inertia::render('landing-page/dashboard-member/Membership', [
             'memberships' => $memberships,
             'trainerPackages' => $trainerPackages,
             'hasUnpaidMembership' => $hasUnpaidMembership,
@@ -356,7 +356,7 @@ class MemberDashboardController extends Controller
 
         $membership->load(['package:id,name,type,duration_days,duration_minutes,sport_id', 'package.sport:id,name']);
 
-        return Inertia::render('member/MembershipShow', [
+        return Inertia::render('landing-page/dashboard-member/MembershipShow', [
             'membership' => [
                 'id' => $membership->id,
                 'package' => $membership->package?->name ?? 'Membership',
@@ -389,7 +389,7 @@ class MemberDashboardController extends Controller
                 'created_at' => $transaction->created_at?->toISOString(),
             ]);
 
-        return Inertia::render('member/Payments', ['payments' => $payments]);
+        return Inertia::render('landing-page/dashboard-member/Payments', ['payments' => $payments]);
     }
 
     public function paymentShow(Request $request, Transaction $transaction): Response
@@ -438,7 +438,7 @@ class MemberDashboardController extends Controller
         $classParticipant = $transaction->sessionParticipants->first();
         $classSchedule = $classParticipant?->schedule;
 
-        return Inertia::render('member/PaymentShow', [
+        return Inertia::render('landing-page/dashboard-member/PaymentShow', [
             'payment' => [
                 'id' => $transaction->id,
                 'purchased_items' => $purchasedItems->values(),
@@ -527,7 +527,7 @@ class MemberDashboardController extends Controller
     {
         $user = $request->user()->loadMissing('memberProfile');
 
-        return Inertia::render('member/Profile', [
+        return Inertia::render('landing-page/dashboard-member/Profile', [
             'profile' => [
                 'name' => $user->name,
                 'email' => $user->email,
