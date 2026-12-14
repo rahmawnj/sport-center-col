@@ -22,7 +22,7 @@ it('creates a no-duration entry package', function () {
     $user = User::factory()->create();
     $sport = makeSport();
 
-    $this->actingAs($user)->post("/sports/{$sport->id}/packages", [
+    $this->actingAs($user)->post("/admin/sports/{$sport->id}/packages", [
         'name' => 'Gym 1x Visit',
         'type' => 'entry',
         'pricing_rules' => [
@@ -39,7 +39,7 @@ it('requires a duration for session packages', function () {
     $user = User::factory()->create();
     $sport = makeSport();
 
-    $this->actingAs($user)->post("/sports/{$sport->id}/packages", [
+    $this->actingAs($user)->post("/admin/sports/{$sport->id}/packages", [
         'name' => 'Padel 1 Jam',
         'type' => 'session',
         'pricing_rules' => [
