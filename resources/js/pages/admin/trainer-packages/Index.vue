@@ -103,14 +103,14 @@ function closePackageForm() {
 function savePackage() {
     const options = { preserveScroll: true, onSuccess: closePackageForm };
     if (editing.value) {
-        packageForm.put('/trainer-packages/' + editing.value.id, options);
+        packageForm.put('/admin/trainer-packages/' + editing.value.id, options);
     } else {
-        packageForm.post('/trainer-packages', options);
+        packageForm.post('/admin/trainer-packages', options);
     }
 }
 function removePackage(item: TrainerPackage) {
     if (window.confirm('Hapus paket ' + item.name + '?')) {
-        router.delete('/trainer-packages/' + item.id, { preserveScroll: true });
+        router.delete('/admin/trainer-packages/' + item.id, { preserveScroll: true });
     }
 }
 
