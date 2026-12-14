@@ -480,7 +480,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             </div>
                             <div class="mt-auto pt-6">
                                 <Link :href="`/membership/${item.id}`" class="membership-buy-cta inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#a4da01] px-5 py-4 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
-                                    Beli Membership <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                                    Beli Membership
                                 </Link>
                             </div>
                         </div>
