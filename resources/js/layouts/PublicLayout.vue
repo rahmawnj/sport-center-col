@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import LandingFooter from '@/components/LandingFooter.vue';
 import LandingHeader from '@/components/LandingHeader.vue';
+import PublicPageLoader from '@/components/PublicPageLoader.vue';
 </script>
 
 <template>
     <div class="public-site min-h-screen bg-white text-[#001428]">
+        <PublicPageLoader />
         <LandingHeader />
 
         <slot />
