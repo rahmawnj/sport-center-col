@@ -326,9 +326,6 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             Temukan lapangan, pilih jadwal, dan mulai bermain. Semua kebutuhan olahragamu dalam satu tempat.
                         </p>
                         <div class="mt-8 flex flex-wrap gap-3">
-                            <a href="#olahraga" class="btn-lime inline-flex items-center gap-3 rounded-full px-7 py-4 font-medium">
-                                Booking Olahraga <i class="fa-solid fa-arrow-right"></i>
-                            </a>
                             <a href="#olahraga" class="public-action-button inline-flex items-center gap-2 rounded-[15px] border border-white/20 px-7 py-4 font-medium text-white transition hover:bg-white/10">
                                 Jelajahi olahraga <i class="fa-solid fa-arrow-down"></i>
                             </a>
@@ -398,7 +395,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                     <p class="text-xs font-medium text-slate-500">Mulai dari</p>
                                     <p class="mt-1 text-lg font-medium text-[#001428]">{{ lowestPrice(sport) !== null ? formatCurrency(lowestPrice(sport) ?? 0) : 'Cek tarif' }}<span v-if="lowestPrice(sport) !== null" class="text-xs font-medium text-slate-400"> {{ priceUnit(sport) }}</span></p>
                                 </div>
-                                <div class="flex flex-wrap items-center justify-end gap-2"><Link v-if="sport.can_walk_in" :href="`/walk-in?sport=${sport.id}`" class="sport-cta-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-[15px] border px-4 py-3 text-sm font-semibold">Walk-in <i class="fa-solid fa-arrow-right text-xs"></i></Link><Link v-if="sport.can_book" :href="`/book?sport=${encodeURIComponent(sport.slug)}`" class="sport-cta-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-[15px] border px-4 py-3 text-sm font-semibold">Booking <i class="fa-solid fa-arrow-right text-xs"></i></Link><span v-if="!sport.can_book && !sport.can_walk_in" class="rounded-full bg-slate-100 px-4 py-3 text-xs font-medium text-slate-500">Informasi olahraga</span></div>
+                                <div class="flex flex-wrap items-center justify-end gap-2"><Link v-if="sport.can_walk_in" :href="`/walk-in?sport=${sport.id}`" class="sport-cta-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-[15px] border px-4 py-3 text-sm font-semibold">Walk-in <i class="fa-solid fa-arrow-right text-xs"></i></Link><span v-if="!sport.can_walk_in" class="rounded-full bg-slate-100 px-4 py-3 text-xs font-medium text-slate-500">Informasi olahraga</span></div>
                             </div>
                         </div>
                     </article>
