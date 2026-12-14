@@ -366,7 +366,6 @@ function formatIDR(value: number) {
                                         <span class="min-w-0">
                                             <span class="block text-xs font-bold uppercase tracking-wider text-[#587600]">Olahraga</span>
                                             <span class="mt-1 block text-lg font-bold text-slate-900">{{ item.name }}</span>
-                                            <span class="mt-1 block text-sm text-slate-500">Lihat jadwal dan pilih unit</span>
                                         </span>
                                         <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]">
                                             <Check v-if="sport?.id === item.id" class="size-5" />
