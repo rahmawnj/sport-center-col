@@ -54,6 +54,7 @@ class PublicBookingController extends Controller
                 'name' => $request->user()->name,
                 'email' => $request->user()->email,
             ] : null,
+            'canPurchase' => ! in_array($request->user()?->role?->name, ['Admin', 'Superadmin', 'Trainer'], true),
             'initialSportId' => $initialSport['id'] ?? null,
             'success' => $request->session()->get('success'),
         ]);
