@@ -127,7 +127,7 @@ class MemberClassController extends Controller
             ->filter(fn ($sport) => $sport['classes']->isNotEmpty())
             ->values();
 
-        return Inertia::render('classes/PublicIndex', [
+        return Inertia::render('landing-page/classes/PublicIndex', [
             'sports' => $sports,
             'currentUser' => $request->user() ? [
                 'name' => $request->user()->name,
@@ -262,7 +262,7 @@ class MemberClassController extends Controller
         $schedule = $participant->schedule;
         $sportClass = $schedule?->sportClass;
 
-        return Inertia::render('classes/Receipt', [
+        return Inertia::render('landing-page/classes/Receipt', [
             'receiptUrl' => route('classes.receipt', ['transaction' => $transaction->id]),
             'receipt' => [
                 'code' => $transaction->invoice_number,
