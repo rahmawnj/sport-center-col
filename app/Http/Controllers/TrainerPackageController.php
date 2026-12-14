@@ -41,7 +41,7 @@ class TrainerPackageController extends Controller
 
         $sports = Sport::query()->where('status', 'active')->where('has_membership', true)->orderBy('name')->get(['id', 'name']);
 
-        return Inertia::render('trainer-packages/Index', [
+        return Inertia::render('admin/trainer-packages/Index', [
             'packages' => $packages,
             'sports' => $sports,
             'stats' => [
@@ -169,7 +169,7 @@ class TrainerPackageController extends Controller
             })
             ->count();
 
-        return Inertia::render('membership-trainers/Index', [
+        return Inertia::render('admin/membership-trainers/Index', [
             'rows' => $rows,
             'filters' => ['search' => $search],
             'stats' => [
@@ -228,7 +228,7 @@ class TrainerPackageController extends Controller
                 'status' => $schedule->status,
             ]);
 
-        return Inertia::render('membership-trainers/Show', [
+        return Inertia::render('admin/membership-trainers/Show', [
             'item' => [
                 'id' => $memberTrainerPackage->id,
                 'member_name' => $memberTrainerPackage->user?->name,
