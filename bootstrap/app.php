@@ -7,6 +7,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
@@ -34,6 +36,22 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (NotFoundHttpException $exception): void {
+            $request = request();
+
+            Log::warning('HTTP 404 Not Found', [
+                'url' => $request->fullUrl(),
+                'method' => $request->method(),
+                'route' => $request->route()?->getName(),
+                'user_id' => $request->user()?->getAuthIdentifier(),
+                'ip' => $request->ip(),
+                'referer' => $request->headers->get('referer'),
+                'user_agent' => $request->userAgent(),
+                'exception' => $exception::class,
+                'message' => $exception->getMessage(),
+            ]);
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
