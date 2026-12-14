@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { watch } from 'vue';
-import { ArrowLeft, Save, ShoppingBag, CreditCard } from '@lucide/vue';
+import { Save, ShoppingBag, CreditCard } from '@lucide/vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 
@@ -87,10 +87,6 @@ function submit() {
 <template>
     <Head :title="`Ubah Transaksi #${transaction.id}`" />
     <div class="space-y-6 p-4 md:p-6">
-        <Link href="/admin/transactions" class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft class="size-4" /> Kembali ke transaksi
-        </Link>
-
         <PageHeader
             eyebrow="Keuangan"
             :title="`Ubah Transaksi #${transaction.id}`"
