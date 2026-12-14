@@ -170,7 +170,7 @@ const stateLabel: Record<string, string> = {
 };
 
 function applyFilter() {
-    router.get(`/reports/${props.type}`, { from: from.value || undefined, to: to.value || undefined }, { preserveState: true, replace: true });
+    router.get(`/admin/reports/${props.type}`, { from: from.value || undefined, to: to.value || undefined }, { preserveState: true, replace: true });
 }
 function reset() {
     from.value = '';
@@ -178,7 +178,7 @@ function reset() {
     rangeStart.value = '';
     rangeEnd.value = '';
     rangeOpen.value = false;
-    router.get(`/reports/${props.type}`, {}, { preserveState: true, replace: true });
+    router.get(`/admin/reports/${props.type}`, {}, { preserveState: true, replace: true });
 }
 function formatIDR(value: number) {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
@@ -210,7 +210,7 @@ function stateClass(value?: string) {
             <Link
                 v-for="tab in props.types"
                 :key="tab.value"
-                :href="`/reports/${tab.value}`"
+                :href="`/admin/reports/${tab.value}`"
                 class="inline-flex shrink-0 items-center gap-2 border-r px-4 py-2 text-sm font-medium transition-colors last:border-r-0"
                 :class="props.type === tab.value ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'"
             >
@@ -348,7 +348,7 @@ function stateClass(value?: string) {
                             <td class="px-4 py-3">
                                 <div class="flex justify-end">
                                     <Button v-if="row.transaction_id" variant="ghost" size="icon" title="Detail transaksi" class="hover:bg-primary/10 hover:text-primary" as-child>
-                                        <Link :href="`/transactions/${row.transaction_id}`"><Eye class="size-4" /></Link>
+                                        <Link :href="`/admin/transactions/${row.transaction_id}`"><Eye class="size-4" /></Link>
                                     </Button>
                                     <span v-else class="text-muted-foreground">—</span>
                                 </div>
