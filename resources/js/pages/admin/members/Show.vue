@@ -85,7 +85,7 @@ function formatDate(value: string | null) {
             description="Informasi lengkap anggota dan riwayat membership Sport Center."
         >
             <Link
-                href="/members"
+                href="/admin/members"
                 class="inline-flex h-10 items-center gap-2 rounded-lg border bg-background px-4 text-sm font-medium transition-colors hover:bg-muted"
             >
                 <ArrowLeft class="size-4" />
@@ -205,7 +205,7 @@ function formatDate(value: string | null) {
                         <Link
                             v-for="item in member.memberships"
                             :key="item.id"
-                            :href="`/memberships/${item.id}`"
+                            :href="`/admin/admin/memberships/${item.id}`"
                             class="flex flex-col gap-3 p-5 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div class="flex items-start gap-3">
