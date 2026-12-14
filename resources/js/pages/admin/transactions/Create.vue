@@ -666,7 +666,7 @@ function submit() {
         console.group('[KASIR] Submit booking');
         console.log('Payload:', form.data());
         console.groupEnd();
-        form.post('/transactions', {
+        form.post('/admin/transactions', {
             onError: (errors) => {
                 console.error('[KASIR] Submit booking gagal:', errors);
                 console.error('[KASIR] Payload gagal:', form.data());
@@ -687,7 +687,7 @@ function submit() {
         form.unit_id = null;
         form.start_time = '';
         form.user_id = null;
-        form.post('/transactions');
+        form.post('/admin/transactions');
         return;
     }
     if (isTrainerPurchase.value) {
@@ -699,7 +699,7 @@ function submit() {
         form.customer_name = props.members.find((member) => String(member.id) === memberId.value)?.name ?? '';
         form.amount = selectedTrainerPackage.value?.price ?? 0;
         form.class_schedule_id = null;
-        form.post('/transactions', { onError: (errors) => console.error('[KASIR] Pembelian paket trainer gagal:', errors) });
+        form.post('/admin/transactions', { onError: (errors) => console.error('[KASIR] Pembelian paket trainer gagal:', errors) });
         return;
     }
     if (!selected.value) return;
@@ -729,7 +729,7 @@ function submit() {
     }
     form.membership_start_date = isMembership.value ? form.membership_start_date : '';
     form.amount = checkoutTotal.value;
-    form.post('/transactions');
+    form.post('/admin/transactions');
 }
 
 function packageMinPrice(item: SellPackage) {
@@ -759,7 +759,7 @@ function formatDate(value: Date) {
     <Head title="Kasir" />
     <div class="space-y-6 p-4 md:p-6">
         <Link
-            href="/transactions"
+            href="/admin/transactions"
             class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
             <ArrowLeft class="size-4" />
