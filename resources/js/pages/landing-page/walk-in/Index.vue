@@ -432,7 +432,6 @@ function durationLabel(value: number) {
                             <Loader2 v-if="form.processing" class="size-5 animate-spin" />
                             <template v-else><span>Bayar sekarang</span><ArrowRight class="size-4" /></template>
                         </button>
-                        <p v-if="isFormStep" class="mt-3 text-center text-xs leading-5 text-slate-500">Status transaksi belum dibayar sampai pembayaran diverifikasi.</p>
                     </aside>
                 </div>
             </main>
