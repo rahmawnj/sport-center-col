@@ -183,7 +183,7 @@ function curl(method: string, path: string, body?: string) {
         <div class="mx-auto flex min-h-screen max-w-[1600px] flex-col lg:flex-row">
             <aside class="w-full shrink-0 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 lg:sticky lg:top-0 lg:h-screen lg:w-56 lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
                 <div class="flex h-full flex-col">
-                    <a href="/dashboard" class="mb-7 inline-flex text-xs text-slate-500 transition hover:text-slate-900">← Dashboard</a>
+                    <a href="/admin" class="mb-7 inline-flex text-xs text-slate-500 transition hover:text-slate-900">← Dashboard</a>
                     <div class="mb-8">
                         <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Sport Center</span>
                         <h1 class="mt-1 text-xl font-bold tracking-tight text-slate-900">API Docs</h1>
