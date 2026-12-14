@@ -58,7 +58,7 @@ const title = computed(() =>
     editing.value ? 'Edit trainer' : 'Tambah trainer',
 );
 const action = computed(() =>
-    editing.value ? `/trainers/${editing.value.id}` : '/trainers',
+    editing.value ? `/admin/trainers/${editing.value.id}` : '/admin/trainers',
 );
 const method = computed(() => (editing.value ? 'put' : 'post'));
 
@@ -83,7 +83,7 @@ function close() {
 
 function filter() {
     router.get(
-        '/trainers',
+        '/admin/trainers',
         { search: search.value || undefined },
         { preserveState: true, replace: true },
     );
@@ -99,7 +99,7 @@ function remove(trainer: Trainer) {
         return;
     }
 
-    router.delete(`/trainers/${trainer.id}`, { preserveScroll: true });
+    router.delete(`/admin/trainers/${trainer.id}`, { preserveScroll: true });
 }
 
 function initials(value: string) {
@@ -160,7 +160,7 @@ function initials(value: string) {
                     </div>
                     <div class="min-w-0">
                         <Link
-                            :href="`/trainers/${row.id}`"
+                            :href="`/admin/trainers/${row.id}`"
                             class="truncate font-medium text-primary hover:underline"
                         >
                             {{ row.name }}
@@ -201,7 +201,7 @@ function initials(value: string) {
                         class="hover:bg-primary/10 hover:text-primary"
                         as-child
                     >
-                        <Link :href="`/trainers/${row.id}`">
+                        <Link :href="`/admin/trainers/${row.id}`">
                             <Eye class="size-4" />
                         </Link>
                     </Button>
