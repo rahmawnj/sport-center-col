@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link, router, useForm } from '@inertiajs/vue3';
 import {
-    ArrowLeft,
     Building2,
     Clock,
     Cpu,
@@ -776,14 +775,6 @@ function promoRange(rule: PricingRule) {
 <template>
     <Head :title="`Olahraga · ${props.sport.name}`" />
     <div class="space-y-6 p-4 md:p-6">
-        <Link
-            href="/admin/sports"
-            class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-            <ArrowLeft class="size-4" />
-            Kembali ke daftar olahraga
-        </Link>
-
         <PageHeader
             eyebrow="Detail olahraga"
             :title="props.sport.name"
