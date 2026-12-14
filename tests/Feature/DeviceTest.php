@@ -20,7 +20,7 @@ it('creates, updates and deletes a device for a sport', function () {
         'status' => 'active',
     ]);
 
-    $this->actingAs($user)->post("/sports/{$sport->id}/devices", [
+    $this->actingAs($user)->post("/admin/sports/{$sport->id}/devices", [
         'name' => 'Sensor Pintu',
         'type' => 'RFID Reader',
         'device_code' => 'SN-001',
@@ -32,7 +32,7 @@ it('creates, updates and deletes a device for a sport', function () {
     expect($device->name)->toBe('Sensor Pintu');
     expect($device->sport_id)->toBe($sport->id);
 
-    $this->actingAs($user)->put("/devices/{$device->id}", [
+    $this->actingAs($user)->put("/admin/devices/{$device->id}", [
         'name' => 'Sensor Pintu (update)',
         'status' => 'maintenance',
     ])->assertRedirect();
@@ -40,7 +40,7 @@ it('creates, updates and deletes a device for a sport', function () {
     expect($device->fresh()->name)->toBe('Sensor Pintu (update)');
     expect($device->fresh()->status)->toBe('maintenance');
 
-    $this->actingAs($user)->delete("/devices/{$device->id}")->assertRedirect();
+    $this->actingAs($user)->delete("/admin/devices/{$device->id}")->assertRedirect();
 
     expect(Device::count())->toBe(0);
 });
