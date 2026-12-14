@@ -31,14 +31,14 @@ const props = defineProps<Props>();
 const search = ref(props.filters.search ?? '');
 
 function filter() {
-    router.get('/admin/admin/accounts', { search: search.value || undefined }, {
+    router.get('/admin/accounts', { search: search.value || undefined }, {
         preserveState: true,
         replace: true,
     });
 }
 
 function impersonate(account: Account) {
-    router.post(`/admin/admin/accounts/${account.id}/impersonate`);
+    router.post(`/admin/accounts/${account.id}/impersonate`);
 }
 
 function initials(name: string) {
