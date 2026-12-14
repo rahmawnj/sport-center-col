@@ -28,7 +28,7 @@ class PublicMembershipController extends Controller
         ]);
     }
 
-    public function show(int $package): Response
+    public function show(Request $request, int $package): Response
     {
         $item = $this->availablePackages()
             ->whereKey($package)
@@ -59,6 +59,7 @@ class PublicMembershipController extends Controller
         return Inertia::render('landing-page/membership/Show', [
             'package' => $this->packageData($item),
             'trainerPackages' => $trainerPackages,
+            'canPurchase' => ! in_array($request->user()?->role?->name, ['Admin', 'Superadmin', 'Trainer'], true),
         ]);
     }
 
