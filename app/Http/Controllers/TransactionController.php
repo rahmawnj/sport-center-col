@@ -948,6 +948,29 @@ class TransactionController extends Controller
             ])->values();
     }
 
+    private function resolveDeviceConnectionType(?int $unitId, ?int $sportId, ?int $deviceId = null): string
+    {
+        $query = Device::query();
+
+        if ($deviceId) {
+            $query->whereKey($deviceId);
+        } elseif ($unitId) {
+            $query->where('unit_id', $unitId);
+        } elseif ($sportId) {
+            $query->where('sport_id', $sportId)->whereNull('unit_id');
+        } else {
+            return '—';
+        }
+
+        $types = $query->pluck('connection_type')
+            ->filter()
+            ->map(fn ($type) => strtoupper((string) $type))
+            ->unique()
+            ->values();
+
+        return $types->isNotEmpty() ? $types->implode(' / ') : '—';
+    }
+
     public function show(Transaction $transaction): Response
     {
         $transaction->load(['inputBy:id,name', 'handledBy:id,name', 'sessionParticipants.schedule.sportClass.sport', 'sessionParticipants.schedule.trainer']);
@@ -976,6 +999,7 @@ class TransactionController extends Controller
                     ['label' => 'Fasilitas / olahraga', 'value' => $booking->court?->sport?->name ?? 'Belum ditentukan'],
                     ['label' => 'Unit', 'value' => $booking->court?->name ?? 'Belum ditentukan'],
                     ['label' => 'ID Unit', 'value' => $booking->unit_id ? (string) $booking->unit_id : '—'],
+                    ['label' => 'Tipe Device', 'value' => $this->resolveDeviceConnectionType($booking->unit_id ? (int) $booking->unit_id : null, $booking->court?->sport_id ? (int) $booking->court->sport_id : null, $booking->device_id ? (int) $booking->device_id : null)],
                     ['label' => 'Tanggal bermain', 'value' => $booking->date?->translatedFormat('l, d F Y')],
                     ['label' => 'Jam bermain', 'value' => $booking->start_time && $booking->end_time
                         ? substr((string) $booking->start_time, 0, 5).' - '.substr((string) $booking->end_time, 0, 5)
@@ -1106,6 +1130,7 @@ class TransactionController extends Controller
                     ['label' => 'Fasilitas', 'value' => $session->sport?->name ?? '—'],
                     ['label' => 'Unit', 'value' => $session->court?->name ?? 'Tidak ditentukan'],
                     ['label' => 'ID Unit', 'value' => $session->unit_id ? (string) $session->unit_id : '—'],
+                    ['label' => 'Tipe Device', 'value' => $this->resolveDeviceConnectionType($session->unit_id ? (int) $session->unit_id : null, $session->sport_id ? (int) $session->sport_id : null, $session->device_id ? (int) $session->device_id : null)],
                     ['label' => 'Tanggal penggunaan', 'value' => $session->start_time?->translatedFormat('l, d F Y')],
                     ['label' => 'Waktu penggunaan', 'value' => $session->start_time && $session->end_time
                         ? $session->start_time->format('H:i').' - '.$session->end_time->format('H:i')
