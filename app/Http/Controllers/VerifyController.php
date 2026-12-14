@@ -17,7 +17,7 @@ class VerifyController extends Controller
             ? Transaction::query()->where('booking_code', $code)->first()
             : null;
 
-        return Inertia::render('verify/Show', [
+        return Inertia::render('landing-page/verify/Show', [
             'code' => $code,
             'found' => (bool) $transaction,
             'transaction' => $transaction ? [
