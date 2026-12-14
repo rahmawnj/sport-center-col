@@ -37,6 +37,7 @@ const initials = computed(() => {
                 <Link href="/book" class="public-nav-link">Booking</Link>
                 <Link href="/walk-in" class="public-nav-link">Walk-in</Link>
                 <Link href="/kelas" class="public-nav-link">Kelas</Link>
+                <Link href="/contact" class="public-nav-link">Kontak</Link>
             </nav>
 
             <div class="flex shrink-0 items-center gap-3">
@@ -102,6 +103,7 @@ const initials = computed(() => {
                     <Link href="/book" class="mobile-nav-link" @click="closeMenu">Booking</Link>
                     <Link href="/walk-in" class="mobile-nav-link" @click="closeMenu">Walk-in</Link>
                     <Link href="/kelas" class="mobile-nav-link" @click="closeMenu">Kelas</Link>
+                    <Link href="/contact" class="mobile-nav-link" @click="closeMenu">Kontak</Link>
                     <template v-if="authUser">
                         <div class="mt-3 flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
                             <img v-if="authUser.image_profile_url" :src="authUser.image_profile_url" :alt="'Foto profil ' + authUser.name" class="size-11 rounded-full object-cover" />
