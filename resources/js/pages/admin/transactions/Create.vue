@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import {
-    ArrowLeft,
     Check,
     Clock,
     Loader2,
@@ -758,14 +757,6 @@ function formatDate(value: Date) {
 <template>
     <Head title="Kasir" />
     <div class="space-y-6 p-4 md:p-6">
-        <Link
-            href="/admin/transactions"
-            class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-            <ArrowLeft class="size-4" />
-            Kembali ke transaksi
-        </Link>
-
         <PageHeader
             eyebrow="Transaksi OTS"
             title="Kasir"
