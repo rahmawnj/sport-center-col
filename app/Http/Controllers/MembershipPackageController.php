@@ -34,7 +34,7 @@ class MembershipPackageController extends Controller
             ])
             ->withQueryString();
 
-        return Inertia::render('membership-packages/Index', [
+        return Inertia::render('admin/membership-packages/Index', [
             'packages' => $packages,
             'sports' => Sport::query()
                 ->where('status', 'active')
