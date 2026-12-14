@@ -91,7 +91,7 @@ function getMinimumDuration(item: Sport | null): number {
 // Minimum duration is captured when a sport is selected. It must not change
 // while the customer is choosing a duration, otherwise the selection can jump.
 const minimumDuration = ref(getMinimumDuration(sport.value));
-const duration = ref(minimumDuration.value);
+const duration = ref(Math.max(60, minimumDuration.value));
 const durationOptions = computed(() => {
     const options: number[] = [];
     for (let minutes = minimumDuration.value; minutes <= 300; minutes += 30) options.push(minutes);
@@ -168,7 +168,7 @@ function navigateToStep(step: 'select' | 'form') {
 function selectSport(item: Sport) {
     sport.value = item;
     minimumDuration.value = Math.min(getMinimumDuration(item), 300);
-    duration.value = minimumDuration.value;
+    duration.value = Math.max(60, minimumDuration.value);
     quote.value = null;
     selectedUnitId.value = null;
     quoteError.value = '';
