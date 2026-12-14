@@ -36,9 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->report(function (NotFoundHttpException $exception): void {
-            $request = request();
-
+        $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
             Log::warning('HTTP 404 Not Found', [
                 'url' => $request->fullUrl(),
                 'method' => $request->method(),
