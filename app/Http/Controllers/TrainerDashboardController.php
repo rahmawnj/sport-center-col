@@ -94,7 +94,7 @@ class TrainerDashboardController extends Controller
         $earnings = $this->trainerEarnings($packages);
         $activePackages = $packages->filter(fn ($package) => $package->isActive());
 
-        return Inertia::render('trainer/Dashboard', [
+        return Inertia::render('landing-page/dashboard-trainer/Dashboard', [
             'trainer' => [
                 'name' => $trainer->name,
                 'specialty' => $trainer->specialty,
@@ -170,7 +170,7 @@ class TrainerDashboardController extends Controller
             ];
         });
 
-        return Inertia::render('trainer/Income', [
+        return Inertia::render('landing-page/dashboard-trainer/Income', [
             'items' => $items->values(),
             'summary' => [
                 'total_income' => round($items->sum('earned_amount'), 2),
@@ -230,7 +230,7 @@ class TrainerDashboardController extends Controller
                 'status' => $schedule->status,
             ]);
 
-        return Inertia::render('trainer/Schedules', [
+        return Inertia::render('landing-page/dashboard-trainer/Schedules', [
             'schedules' => $schedules,
             'filters' => ['status' => $status, 'from' => $from, 'to' => $to],
             'summary' => [
@@ -264,7 +264,7 @@ class TrainerDashboardController extends Controller
                 'status' => $this->packageStatus($package),
             ]);
 
-        return Inertia::render('trainer/Members', ['members' => $members]);
+        return Inertia::render('landing-page/dashboard-trainer/Members', ['members' => $members]);
     }
 
     public function memberShow(Request $request, MemberTrainerPackage $memberTrainerPackage): Response
@@ -290,7 +290,7 @@ class TrainerDashboardController extends Controller
             ? $maximumShare * $completed / $memberTrainerPackage->total_sessions
             : 0;
 
-        return Inertia::render('trainer/MemberShow', [
+        return Inertia::render('landing-page/dashboard-trainer/MemberShow', [
             'item' => [
                 'id' => $memberTrainerPackage->id,
                 'member' => $memberTrainerPackage->user?->name ?? 'Member',
@@ -325,7 +325,7 @@ class TrainerDashboardController extends Controller
     {
         $trainer = $this->trainerFor($request)->load(['user:id,name,email', 'sports:id,name']);
 
-        return Inertia::render('trainer/Profile', [
+        return Inertia::render('landing-page/dashboard-trainer/Profile', [
             'profile' => [
                 'name' => $trainer->name,
                 'email' => $trainer->user?->email,
