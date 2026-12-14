@@ -11,12 +11,12 @@ function formatRupiah(value:number){ return new Intl.NumberFormat('id-ID',{style
 const editingId = ref<number|null>(null);
 const editForm = useForm({ session_date:'', start_time:'09:00', end_time:'10:00' });
 const shareForm = useForm({ trainer_share_percentage: props.item.trainer_share_percentage });
-function submit(){ form.post('/membership-trainers/'+props.item.id+'/schedules',{onSuccess:()=>form.reset('session_date')}); }
+function submit(){ form.post('/admin/admin/membership-trainers/'+props.item.id+'/schedules',{onSuccess:()=>form.reset('session_date')}); }
 function beginEdit(schedule:Schedule){ editingId.value=schedule.id; editForm.clearErrors(); editForm.session_date=schedule.date; editForm.start_time=schedule.start_time; editForm.end_time=schedule.end_time; }
 function cancelEdit(){ editingId.value=null; editForm.reset(); editForm.clearErrors(); }
-function saveEdit(id:number){ editForm.put('/trainer-session-schedules/'+id,{onSuccess:cancelEdit}); }
-function saveTrainerShare(){ shareForm.put('/membership-trainers/'+props.item.id+'/trainer-share'); }
-function setResult(id:number,result:'completed'|'failed'){ const label=result==='completed'?'BERHASIL':'TIDAK BERHASIL'; if(window.confirm('Tandai sesi ini '+label+'? '+(result==='completed'?'Sisa sesi akan berkurang satu.':'Sisa sesi tidak akan berkurang.'))) router.post('/trainer-session-schedules/'+id+'/result',{result}); }
+function saveEdit(id:number){ editForm.put('/admin/trainer-session-schedules/'+id,{onSuccess:cancelEdit}); }
+function saveTrainerShare(){ shareForm.put('/admin/admin/membership-trainers/'+props.item.id+'/trainer-share'); }
+function setResult(id:number,result:'completed'|'failed'){ const label=result==='completed'?'BERHASIL':'TIDAK BERHASIL'; if(window.confirm('Tandai sesi ini '+label+'? '+(result==='completed'?'Sisa sesi akan berkurang satu.':'Sisa sesi tidak akan berkurang.'))) router.post('/admin/trainer-session-schedules/'+id+'/result',{result}); }
 function attendanceLabel(confirmedAt:string|null,attended:boolean){ return !confirmedAt ? 'Belum dikonfirmasi' : (attended ? 'Hadir' : 'Tidak hadir'); }
 function statusLabel(status:string){ return ({scheduled:'Menunggu hasil',completed:'Berhasil',failed:'Tidak berhasil'} as Record<string,string>)[status] || status; }
 function formatDate(value:string|null){ return value ? new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'long',year:'numeric'}).format(new Date(value)) : '—'; }
@@ -24,7 +24,7 @@ function formatDate(value:string|null){ return value ? new Intl.DateTimeFormat('
 <template>
 <Head :title="'Detail Paket Trainer · '+(item.member_name || 'Member')" />
 <div class="space-y-6 p-4 md:p-6">
-<div class="flex items-center gap-3"><Button variant="ghost" size="icon" as-child><Link href="/membership-trainers"><ArrowLeft class="size-4"/></Link></Button><div><p class="text-sm text-muted-foreground">Membership Trainer / Detail</p><h1 class="text-xl font-semibold">Detail Paket Trainer</h1></div></div>
+<div class="flex items-center gap-3"><Button variant="ghost" size="icon" as-child><Link href="/admin/admin/membership-trainers"><ArrowLeft class="size-4"/></Link></Button><div><p class="text-sm text-muted-foreground">Membership Trainer / Detail</p><h1 class="text-xl font-semibold">Detail Paket Trainer</h1></div></div>
 <section class="rounded-2xl border bg-card p-5 shadow-sm md:p-6">
 <div class="flex flex-col justify-between gap-4 md:flex-row md:items-start"><div><p class="text-sm text-muted-foreground">Member</p><h2 class="mt-1 text-2xl font-semibold">{{item.member_name || '—'}}</h2><p class="mt-1 text-sm text-muted-foreground">{{item.member_email || '—'}}</p></div><span class="w-fit rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700">{{item.status}}</span></div>
 <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"><div><p class="text-xs text-muted-foreground">Trainer</p><p class="mt-1 font-medium">{{item.trainer_name || '—'}}</p></div><div><p class="text-xs text-muted-foreground">Paket</p><p class="mt-1 font-medium">{{item.package_name || '—'}}</p></div><div><p class="text-xs text-muted-foreground">Olahraga</p><p class="mt-1 font-medium">{{item.sport_name || '—'}}</p></div><div><p class="text-xs text-muted-foreground">Periode</p><p class="mt-1 font-medium">{{formatDate(item.start_date)}} – {{formatDate(item.expires_at)}}</p></div></div>
