@@ -33,6 +33,7 @@ type MembershipPackage = {
 const props = defineProps<{
     package: MembershipPackage;
     trainerPackages: TrainerPackage[];
+    canPurchase: boolean;
 }>();
 
 const selectedTrainerPackageId = ref<number | null>(null);
@@ -127,6 +128,7 @@ const durationLabel = (days: number) => {
                                 v-for="trainerPackage in trainerPackages"
                                 :key="trainerPackage.id"
                                 type="button"
+                                :disabled="!canPurchase"
                                 class="rounded-2xl border-0 p-4 text-left shadow-sm transition-all duration-200 hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
                                 :class="selectedTrainerPackageId === trainerPackage.id ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'"
                                 @click="selectedTrainerPackageId = selectedTrainerPackageId === trainerPackage.id ? null : trainerPackage.id; selectedTrainerId = null"
@@ -155,6 +157,7 @@ const durationLabel = (days: number) => {
                                     v-for="trainer in selectedTrainerPackage.trainers"
                                     :key="trainer.id"
                                     type="button"
+                                    :disabled="!canPurchase"
                                     class="flex items-center gap-3 rounded-2xl border-0 p-3 text-left shadow-sm transition-all duration-200 hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
                                     :class="selectedTrainerId === trainer.id ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'"
                                     @click="selectedTrainerId = trainer.id"
@@ -201,15 +204,16 @@ const durationLabel = (days: number) => {
                         <span class="text-2xl font-black tracking-tight text-[#294b12]">{{ formatCurrency(totalPrice) }}</span>
                     </div>
                     <Link
-                        v-if="canContinue"
+                        v-if="canPurchase && canContinue"
                         :href="checkoutUrl"
                         class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-5 py-4 text-sm font-extrabold text-[#10251b] transition hover:-translate-y-0.5 hover:bg-[#b8ec24]"
                     >
                         Lanjutkan pendaftaran <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </Link>
                     <button v-else type="button" disabled class="mt-6 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-4 text-sm font-bold text-slate-400">
-                        Pilih trainer terlebih dahulu
+                        {{ !canPurchase ? 'Pembelian tidak tersedia untuk akun ini' : 'Pilih trainer terlebih dahulu' }}
                     </button>
+                    <p v-if="!canPurchase" class="mt-3 text-center text-xs leading-5 text-slate-500">Akun admin dan trainer hanya dapat melihat informasi membership, bukan melakukan pembelian.</p>
                 </aside>
             </section>
         </main>
