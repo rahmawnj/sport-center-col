@@ -306,7 +306,7 @@ class BookingLandingPageSeeder extends Seeder
             $devicePlan = [
                 'padel' => ['per_unit' => true, 'connection_type' => 'mqtt', 'type' => 'qrcode'],
                 'billiard' => ['per_unit' => true, 'connection_type' => 'mqtt', 'type' => 'qrcode'],
-                'gym' => ['per_unit' => false, 'connection_type' => 'api', 'type' => 'face'],
+                'gym' => ['per_unit' => false, 'connection_type' => 'api', 'type' => 'faceid'],
                 'ice-skating' => ['per_unit' => false, 'connection_type' => 'api', 'type' => 'qrcode'],
             ];
 
