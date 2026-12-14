@@ -53,7 +53,7 @@ class DeviceController extends Controller
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'type' => ['nullable', 'string', 'max:100'],
+            'type' => ['required', Rule::in(['qrcode', 'face'])],
             'unit_id' => [
                 'nullable',
                 'integer',
