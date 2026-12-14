@@ -191,7 +191,7 @@ class PublicHomeController extends Controller
                 'description' => 'Membership '.$package->sport?->name.' selama '.$package->duration_days.' hari.',
             ])->values();
 
-        return Inertia::render('Welcome', [
+        return Inertia::render('landing-page/Welcome', [
             'sports' => $sports,
             'classes' => $classes,
             'trainers' => $trainers,
