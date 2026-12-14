@@ -20,7 +20,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             BookingLandingPageSeeder::class,
-            DeviceSeeder::class,
             FacilityWalkInPricingSeeder::class,
             BookingTimeSlotSeeder::class,
             BookingPricingSeeder::class,
