@@ -57,24 +57,24 @@ Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
         return redirect()->route('login');
     })->name('membership.register.switch-account');
 
-    Route::get('walk-in', [PublicWalkInController::class, 'index'])->name('walk-in.index');
-    Route::get('walk-in/form', [PublicWalkInController::class, 'index'])->name('walk-in.form');
-    Route::post('walk-in', [PublicWalkInController::class, 'store'])->name('walk-in.store');
+    Route::get('walk-in', [PublicWalkInController::class, 'index'])->middleware(['auth', EnsureUserRole::class.':Member'])->name('walk-in.index');
+    Route::get('walk-in/form', [PublicWalkInController::class, 'index'])->middleware(['auth', EnsureUserRole::class.':Member'])->name('walk-in.form');
+    Route::post('walk-in', [PublicWalkInController::class, 'store'])->middleware(['auth', EnsureUserRole::class.':Member'])->name('walk-in.store');
 
 });
 Route::post('payments/midtrans/notification', [PublicWalkInController::class, 'midtransNotification'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
     ->name('payments.midtrans.notification');
-Route::get('walk-in/receipt/{transaction}', [PublicWalkInController::class, 'receipt'])->whereNumber('transaction')->name('walk-in.receipt');
+Route::get('walk-in/receipt/{transaction}', [PublicWalkInController::class, 'receipt'])->whereNumber('transaction')->middleware(['auth', EnsureUserRole::class.':Member'])->name('walk-in.receipt');
 
 Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
-    Route::get('book', [PublicBookingController::class, 'index'])->name('booking.index');
-    Route::post('book', [PublicBookingController::class, 'store'])->name('booking.store');
-    Route::get('booking/receipt/{booking}', [PublicBookingController::class, 'receipt'])->name('booking.receipt');
+    Route::get('book', [PublicBookingController::class, 'index'])->middleware(['auth', EnsureUserRole::class.':Member'])->name('booking.index');
+    Route::post('book', [PublicBookingController::class, 'store'])->middleware(['auth', EnsureUserRole::class.':Member'])->name('booking.store');
+    Route::get('booking/receipt/{booking}', [PublicBookingController::class, 'receipt'])->middleware(['auth', EnsureUserRole::class.':Member'])->name('booking.receipt');
 
-    Route::get('kelas', [MemberClassController::class, 'publicIndex'])->name('classes.public');
-    Route::post('kelas/{schedule}/register', [MemberClassController::class, 'storePublic'])->name('classes.public.register');
-    Route::get('kelas/receipt/{transaction}', [MemberClassController::class, 'receipt'])->whereNumber('transaction')->name('classes.receipt');
+    Route::get('kelas', [MemberClassController::class, 'publicIndex'])->middleware(['auth', EnsureUserRole::class.':Member'])->name('classes.public');
+    Route::post('kelas/{schedule}/register', [MemberClassController::class, 'storePublic'])->middleware(['auth', EnsureUserRole::class.':Member'])->name('classes.public.register');
+    Route::get('kelas/receipt/{transaction}', [MemberClassController::class, 'receipt'])->whereNumber('transaction')->middleware(['auth', EnsureUserRole::class.':Member'])->name('classes.receipt');
 
 
 });
