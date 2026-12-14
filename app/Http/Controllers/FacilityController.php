@@ -46,7 +46,7 @@ class FacilityController extends Controller
                 'created_at' => $sport->created_at?->toISOString(),
             ]);
 
-        return Inertia::render('facilities/Index', [
+        return Inertia::render('admin/sports/Index', [
             'sports' => $sports,
             'filters' => ['search' => $search, 'status' => $status],
             'stats' => [
@@ -73,7 +73,7 @@ class FacilityController extends Controller
                 ->orderBy('day')->orderBy('start_time')]),
         ]);
 
-        return Inertia::render('facilities/Show', [
+        return Inertia::render('admin/sports/Show', [
             'sport' => [
                 'id' => $sport->id,
                 'name' => $sport->name,
