@@ -205,7 +205,7 @@ function formatDate(value: string | null) {
                         <Link
                             v-for="item in member.memberships"
                             :key="item.id"
-                            :href="`/admin/admin/memberships/${item.id}`"
+                            :href="`/admin/memberships/${item.id}`"
                             class="flex flex-col gap-3 p-5 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
                         >
                             <div class="flex items-start gap-3">
