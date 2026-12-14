@@ -127,8 +127,8 @@ const durationLabel = (days: number) => {
                                 v-for="trainerPackage in trainerPackages"
                                 :key="trainerPackage.id"
                                 type="button"
-                                class="rounded-2xl border-2 p-4 text-left transition-all duration-200"
-                                :class="selectedTrainerPackageId === trainerPackage.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200 bg-white hover:border-[#a4da01] hover:bg-[#f7fbe9]'"
+                                class="rounded-2xl border-0 p-4 text-left shadow-sm transition-all duration-200 hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
+                                :class="selectedTrainerPackageId === trainerPackage.id ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'"
                                 @click="selectedTrainerPackageId = selectedTrainerPackageId === trainerPackage.id ? null : trainerPackage.id; selectedTrainerId = null"
                             >
                                 <div class="flex items-start justify-between gap-3">
@@ -155,8 +155,8 @@ const durationLabel = (days: number) => {
                                     v-for="trainer in selectedTrainerPackage.trainers"
                                     :key="trainer.id"
                                     type="button"
-                                    class="flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition-all duration-200"
-                                    :class="selectedTrainerId === trainer.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200 bg-white hover:border-[#a4da01] hover:bg-[#f7fbe9]'"
+                                    class="flex items-center gap-3 rounded-2xl border-0 p-3 text-left shadow-sm transition-all duration-200 hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
+                                    :class="selectedTrainerId === trainer.id ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'"
                                     @click="selectedTrainerId = trainer.id"
                                 >
                                     <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#edf4e2] text-[#587b12]">

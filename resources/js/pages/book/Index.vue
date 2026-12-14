@@ -357,19 +357,21 @@ function formatIDR(value: number) {
                             </div>
                             <div v-if="props.sports.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                 <button v-for="item in props.sports" :key="item.id" type="button"
-                                    class="group flex min-h-56 flex-col items-stretch gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
-                                    :class="sport?.id === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
+                                    class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[#f5f7f0] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
+                                    :class="sport?.id === item.id ? 'bg-[#e8f3c9]' : ''"
                                     @click="chooseSport(item)">
-                                    <img v-if="item.image" :src="item.image" :alt="item.name" class="h-36 w-full rounded-xl object-cover" />
-                                    <span v-else class="grid h-36 w-full place-items-center rounded-xl bg-[#f1f9d8] text-[#587600]"><Building2 class="size-7" /></span>
-                                    <span class="flex min-w-0 items-center justify-between gap-3">
-                                        <span class="block text-xs font-bold uppercase tracking-wider text-[#587600]">Olahraga</span>
-                                        <span class="mt-1 block text-lg font-bold text-slate-900">{{ item.name }}</span>
-                                        <span class="mt-1 block text-sm text-slate-500">Lihat jadwal dan pilih unit</span>
-                                    </span>
-                                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]">
-                                        <Check v-if="sport?.id === item.id" class="size-5" />
-                                        <ArrowRight v-else class="size-4" />
+                                    <img v-if="item.image" :src="item.image" :alt="item.name" class="h-40 w-full object-cover sm:h-44" />
+                                    <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[#e7f2c8] via-[#f1f7e4] to-[#dce9b9] p-5 text-[#587600] sm:h-44"><Building2 class="size-9" /></span>
+                                    <span class="flex min-h-28 flex-1 items-center justify-between gap-4 p-4" :class="sport?.id === item.id ? 'bg-[#e8f3c9]' : ''">
+                                        <span class="min-w-0">
+                                            <span class="block text-xs font-bold uppercase tracking-wider text-[#587600]">Olahraga</span>
+                                            <span class="mt-1 block text-lg font-bold text-slate-900">{{ item.name }}</span>
+                                            <span class="mt-1 block text-sm text-slate-500">Lihat jadwal dan pilih unit</span>
+                                        </span>
+                                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]">
+                                            <Check v-if="sport?.id === item.id" class="size-5" />
+                                            <ArrowRight v-else class="size-4" />
+                                        </span>
                                     </span>
                                 </button>
                             </div>
@@ -452,10 +454,10 @@ function formatIDR(value: number) {
                                         
                                         <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                                             <label v-for="item in slots" :key="item.start_time"
-                                                class="group flex cursor-pointer items-start gap-3 rounded-2xl border p-4 shadow-sm transition-all duration-200"
+                                                class="group flex cursor-pointer items-start gap-3 rounded-2xl border-0 p-4 shadow-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-[#a4da01]"
                                                 :class="isSlotAvailable(item)
-                                                    ? selectedSlots.includes(item.start_time) ? 'border-[#a4da01] bg-[#f7fbe9] ring-1 ring-inset ring-[#a4da01]' : 'border-slate-200 bg-white hover:border-[#a4da01] hover:bg-[#f7fbe9]'
-                                                    : 'cursor-not-allowed border-rose-100 bg-rose-50/70 opacity-80'">
+                                                    ? selectedSlots.includes(item.start_time) ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0] hover:bg-[#eff5e2]'
+                                                    : 'cursor-not-allowed bg-rose-50/70 opacity-80'">
                                                 <input type="checkbox" :checked="selectedSlots.includes(item.start_time)" :disabled="!isSlotAvailable(item)"
                                                     class="mt-1 size-4 accent-[#a4da01] disabled:cursor-not-allowed" @change="chooseSlot(item)" />
                                                 <span class="min-w-0 flex-1">
@@ -476,8 +478,8 @@ function formatIDR(value: number) {
                                     <div><h3 class="font-semibold">Pilih {{ unitLabel }}</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
                                     <div v-if="displayUnits.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                         <button v-for="item in displayUnits" :key="item.id" type="button" :disabled="!item.is_available"
-                                            class="group flex min-h-24 items-center justify-between gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
-                                            :class="unitId === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : item.is_available ? 'border-slate-200 bg-white' : 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-60'"
+                                            class="group flex min-h-24 items-center justify-between gap-3 rounded-2xl border-0 p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01] disabled:cursor-not-allowed"
+                                            :class="unitId === item.id ? 'bg-[#e8f3c9]' : item.is_available ? 'bg-[#f5f7f0]' : 'cursor-not-allowed bg-slate-100 opacity-60'"
                                             @click="chooseUnit(item.id)">
                                             <span class="flex min-w-0 flex-col">
                                                 <span class="text-xs font-bold tracking-wider text-[#587600] uppercase">{{ unitLabel }}</span>
@@ -556,7 +558,7 @@ function formatIDR(value: number) {
                                 <p class="mt-5 text-3xl font-bold text-[#c9f36a]">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</p>
                                 <p class="mt-2 text-sm leading-6 text-slate-300">Pembayaran dikonfirmasi dengan pengelola.</p>
                             </div>
-                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:bg-slate-50" :class="termsAccepted ? 'border-[#a4da01] bg-[#f7fbe9]' : ''">
+                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border-0 bg-[#f5f7f0] p-4 transition hover:bg-[#eff5e2]" :class="termsAccepted ? 'bg-[#e8f3c9]' : ''">
                                 <input v-model="termsAccepted" type="checkbox" class="mt-1 size-4 accent-[#a4da01]" />
                                 <span class="text-sm leading-6 text-slate-700">Saya telah memeriksa detail pesanan dan menyetujui syarat serta ketentuan booking olahraga.</span>
                             </label>

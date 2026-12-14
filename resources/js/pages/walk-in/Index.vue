@@ -291,13 +291,19 @@ function durationLabel(value: number) {
                             <h2 class="text-lg font-extrabold">1. Pilih sport</h2>
                             <div v-if="sports.length" class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                 <button v-for="item in sports" :key="item.id" type="button"
-                                    class="group flex min-h-56 flex-col items-stretch gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
-                                    :class="sport?.id === item.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
+                                    class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[#f5f7f0] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
+                                    :class="sport?.id === item.id ? 'bg-[#e8f3c9]' : ''"
                                     @click="selectSport(item)">
-                                    <img v-if="item.image" :src="item.image" :alt="item.name" class="h-36 w-full rounded-xl object-cover" />
-                                    <span v-else class="grid h-36 w-full place-items-center rounded-xl bg-[#f1f9d8] text-[#587600] text-xs font-bold">SPORT</span>
-                                    <span class="flex min-w-0 items-center justify-between gap-3 font-bold text-slate-900"><span>{{ item.name }}</span><span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="sport?.id === item.id" class="size-5" /><ArrowRight v-else class="size-4" /></span></span>
-                                    </button>
+                                    <img v-if="item.image" :src="item.image" :alt="item.name" class="h-40 w-full object-cover sm:h-44" />
+                                    <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[#e7f2c8] via-[#f1f7e4] to-[#dce9b9] p-5 text-sm font-bold tracking-widest text-[#587600] sm:h-44"><span class="rounded-full bg-white/70 px-3 py-1">SPORT</span></span>
+                                    <span class="flex min-h-20 flex-1 items-center justify-between gap-4 p-4" :class="sport?.id === item.id ? 'bg-[#e8f3c9]' : ''">
+                                        <span class="min-w-0 truncate font-bold text-slate-900">{{ item.name }}</span>
+                                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]">
+                                            <Check v-if="sport?.id === item.id" class="size-5" />
+                                            <ArrowRight v-else class="size-4" />
+                                        </span>
+                                    </span>
+                                </button>
                             </div>
                             <p v-else class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Belum ada fasilitas yang membuka layanan Walk-in.</p>
                         </div>
@@ -306,8 +312,8 @@ function durationLabel(value: number) {
                             <h2 class="text-lg font-extrabold">2. Pilih {{ unitLabel.toLowerCase() }}</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                 <button v-for="unit in sport.units" :key="unit.id" type="button"
-                                    class="group flex min-h-24 items-center justify-between gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
-                                    :class="selectedUnitId === unit.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
+                                    class="group flex min-h-24 items-center justify-between gap-3 rounded-2xl border-0 bg-[#f5f7f0] p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
+                                    :class="selectedUnitId === unit.id ? 'bg-[#e8f3c9]' : ''"
                                     @click="selectedUnitId = unit.id">
                                     <span class="flex min-w-0 flex-col">
                                         <span class="text-xs font-bold tracking-wider text-[#587600] uppercase">{{ unitLabel }}</span>
@@ -321,8 +327,8 @@ function durationLabel(value: number) {
                         <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
                             <h2 class="text-lg font-extrabold">Waktu mulai</h2>
                             <div class="mt-3 grid grid-cols-2 gap-2">
-                                <button type="button" class="rounded-xl border px-4 py-3 text-sm font-bold" :class="startMode === 'now' ? 'border-[#a4da01] bg-lime-50 text-[#001428]' : 'border-slate-200 text-slate-600'" @click="startMode = 'now'">Sekarang (Now)</button>
-                                <button type="button" class="rounded-xl border px-4 py-3 text-sm font-bold" :class="startMode === 'scheduled' ? 'border-[#a4da01] bg-lime-50 text-[#001428]' : 'border-slate-200 text-slate-600'" @click="startMode = 'scheduled'">Pilih waktu</button>
+                                <button type="button" class="rounded-xl border-0 px-4 py-3 text-sm font-bold transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="startMode === 'now' ? 'bg-[#e8f3c9] text-[#001428]' : 'bg-[#f5f7f0] text-slate-600'" @click="startMode = 'now'">Sekarang (Now)</button>
+                                <button type="button" class="rounded-xl border-0 px-4 py-3 text-sm font-bold transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="startMode === 'scheduled' ? 'bg-[#e8f3c9] text-[#001428]' : 'bg-[#f5f7f0] text-slate-600'" @click="startMode = 'scheduled'">Pilih waktu</button>
                             </div>
                             <div v-if="startMode === 'scheduled'" class="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                                 <label for="scheduled-start-time" class="block text-sm font-bold text-slate-800">Pilih jam mulai hari ini</label>
@@ -351,8 +357,8 @@ function durationLabel(value: number) {
                             </div>
                             <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
                                 <button v-for="minutes in durationOptions" :key="minutes" type="button"
-                                    class="rounded-xl border px-3 py-3 text-sm font-semibold transition"
-                                    :class="duration === minutes ? 'border-[#a4da01] bg-lime-50 text-[#001428] ring-1 ring-[#a4da01]' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'"
+                                    class="rounded-xl border-0 px-3 py-3 text-sm font-semibold transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
+                                    :class="duration === minutes ? 'bg-[#e8f3c9] text-[#001428]' : 'bg-[#f5f7f0] text-slate-600'"
                                     @click="duration = minutes">
                                     {{ durationLabel(minutes) }}
                                 </button>
@@ -392,10 +398,10 @@ function durationLabel(value: number) {
                         <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
                             <h2 class="text-lg font-extrabold">3. Metode pembayaran</h2>
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                                <button type="button" class="rounded-xl border p-4 text-left" :class="paymentMethod === 'qris' ? 'border-[#a4da01] bg-lime-50' : 'border-slate-200'" @click="paymentMethod = 'qris'">
+                                <button type="button" class="rounded-xl border-0 p-4 text-left shadow-sm transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="paymentMethod === 'qris' ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'" @click="paymentMethod = 'qris'">
                                     <span class="block font-bold">Generate QRIS</span><span class="mt-1 block text-xs text-slate-500">Buat QRIS otomatis dan bayar melalui aplikasi pembayaran.</span>
                                 </button>
-                                <button type="button" class="rounded-xl border p-4 text-left" :class="paymentMethod === 'cash' ? 'border-[#a4da01] bg-lime-50' : 'border-slate-200'" @click="paymentMethod = 'cash'">
+                                <button type="button" class="rounded-xl border-0 p-4 text-left shadow-sm transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="paymentMethod === 'cash' ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'" @click="paymentMethod = 'cash'">
                                     <span class="block font-bold">Bayar di tempat</span><span class="mt-1 block text-xs text-slate-500">Selesaikan pembayaran langsung di kasir.</span>
                                 </button>
                             </div>

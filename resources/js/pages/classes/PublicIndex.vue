@@ -265,20 +265,19 @@ onMounted(() => {
                         </div>
                         <div v-if="sports.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             <button v-for="sport in sports" :key="sport.id" type="button"
-                                class="group flex min-h-56 flex-col items-stretch gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a4da01] hover:bg-[#f7fbe9] hover:shadow-md"
-                                :class="selectedSport?.id === sport.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
+                                class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[#f5f7f0] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
+                                :class="selectedSport?.id === sport.id ? 'bg-[#e8f3c9]' : ''"
                                 @click="chooseSport(sport)">
-                                <img v-if="sport.image" :src="sport.image" :alt="sport.name" class="h-36 w-full rounded-xl object-cover" />
-                                <span v-else class="grid h-36 w-full place-items-center rounded-xl bg-[#f1f9d8] text-[#587600] text-xs font-bold">SPORT</span>
-                                <span class="flex min-w-0 items-center justify-between gap-3">
-                                    <span class="flex min-w-0 flex-col">
-                                        <span class="text-xs font-bold tracking-wider text-[#587600] uppercase">Olahraga</span>
-                                        <span class="mt-1 text-lg font-bold text-slate-900">{{ sport.name }}</span>
-                                        <span class="mt-1 text-sm text-slate-500">{{ sport.classes.length }} kelas tersedia</span>
+                                <img v-if="sport.image" :src="sport.image" :alt="sport.name" class="h-40 w-full object-cover sm:h-44" />
+                                <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[#e7f2c8] via-[#f1f7e4] to-[#dce9b9] p-5 text-sm font-bold tracking-widest text-[#587600] sm:h-44"><span class="rounded-full bg-white/70 px-3 py-1">SPORT</span></span>
+                                <span class="flex min-h-28 flex-1 items-center justify-between gap-4 p-4" :class="selectedSport?.id === sport.id ? 'bg-[#e8f3c9]' : ''">
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-bold tracking-wider text-[#587600] uppercase">Olahraga</span>
+                                        <span class="mt-1 block text-lg font-bold text-slate-900">{{ sport.name }}</span>
+                                        <span class="mt-1 block text-sm text-slate-500">{{ sport.classes.length }} kelas tersedia</span>
                                     </span>
-                                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedSport?.id === sport.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
+                                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedSport?.id === sport.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
                                 </span>
-                                
                             </button>
                         </div>
                         <div v-else class="rounded-xl bg-slate-50 px-5 py-12 text-center">
@@ -299,15 +298,23 @@ onMounted(() => {
                             <button type="button" class="text-sm font-semibold text-lime-800 hover:text-lime-950" @click="step = 1">Ganti olahraga</button>
                         </div>
                         <div v-if="selectedSport?.classes.length" class="grid gap-3 sm:grid-cols-2">
-                            <button v-for="sportClass in selectedSport.classes" :key="sportClass.id" type="button"
-                                class="rounded-2xl border p-5 text-left transition hover:border-lime-300 hover:bg-lime-50/40"
-                                :class="selectedClass?.id === sportClass.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200'"
+                            <button v-for="sportClass in selectedSport.classes" :key="sportClass.id" type="button" :aria-pressed="selectedClass?.id === sportClass.id"
+                                class="group flex h-full cursor-pointer flex-col rounded-2xl border-0 p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
+                                :class="selectedClass?.id === sportClass.id ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'"
                                 @click="chooseClass(sportClass)">
                                 <p class="text-xs font-bold tracking-wider text-[#587600] uppercase">{{ selectedSport.name }}</p>
                                 <h3 class="mt-2 text-xl font-bold">{{ sportClass.name }}</h3>
                                 <p v-if="sportClass.description" class="mt-2 line-clamp-2 text-sm leading-5 text-slate-500">{{ sportClass.description }}</p>
-                                <p class="mt-3 text-xs text-slate-500">{{ new Set(sportClass.schedules.map((schedule) => schedule.id)).size }} jadwal mingguan tersedia</p>
-                                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedClass?.id === sportClass.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
+                                <span class="mt-4 flex items-center justify-between gap-3">
+                                    <span>
+                                        <span class="block text-xs text-slate-500">{{ new Set(sportClass.schedules.map((schedule) => schedule.id)).size }} jadwal mingguan tersedia</span>
+                                        <span class="mt-2 inline-flex rounded-full bg-white/75 px-3 py-1 text-xs font-bold text-[#587600]">{{ selectedClass?.id === sportClass.id ? 'Kelas dipilih' : 'Pilih kelas' }}</span>
+                                    </span>
+                                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#e8f3c9] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]">
+                                        <Check v-if="selectedClass?.id === sportClass.id" class="size-5" />
+                                        <ArrowRight v-else class="size-4" />
+                                    </span>
+                                </span>
                             </button>
                         </div>
                         <div class="mt-6 flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
@@ -328,8 +335,8 @@ onMounted(() => {
                             <div v-for="group in schedulesByDay" :key="group.day">
                                 <h3 class="mb-3 text-sm font-bold text-slate-700">{{ dayLabel(group.day) }}</h3>
                                 <div class="space-y-3">
-                                    <div v-for="schedule in group.schedules" :key="schedule.id" class="rounded-2xl border p-4 transition"
-                                        :class="selectedSchedule?.id === schedule.id ? 'border-[#a4da01] bg-lime-50/40 ring-2 ring-[#a4da01]/30' : 'border-slate-200'">
+                                    <div v-for="schedule in group.schedules" :key="schedule.id" class="rounded-2xl p-4 shadow-sm transition"
+                                        :class="selectedSchedule?.id === schedule.id ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0] hover:bg-[#eff5e2]'">
                                         <button type="button" class="w-full text-left" @click="chooseSchedule(schedule)">
                                             <div class="flex flex-wrap items-center justify-between gap-3">
                                                 <span class="rounded-full bg-lime-50 px-2.5 py-1 text-[11px] font-bold text-lime-800">{{ schedule.start_time }}–{{ schedule.end_time }}</span>
@@ -345,8 +352,8 @@ onMounted(() => {
                                             <p class="mb-3 text-sm font-semibold text-slate-700">Pilih tanggal untuk jadwal ini</p>
                                             <div v-if="dates.length" class="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                                                 <button v-for="item in dates" :key="item.session_date" type="button" :disabled="item.available_count < 1"
-                                                    class="rounded-xl border bg-white p-3 text-left transition hover:border-lime-300 hover:bg-lime-50/40 disabled:cursor-not-allowed disabled:opacity-50"
-                                                    :class="selectedDate === item.session_date ? 'border-[#a4da01] bg-lime-50 ring-2 ring-[#a4da01]/30' : 'border-slate-200'"
+                                                    class="rounded-xl border-0 p-3 text-left shadow-sm transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01] disabled:cursor-not-allowed disabled:opacity-50"
+                                                    :class="selectedDate === item.session_date ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'"
                                                     @click="chooseDate(item.session_date)">
                                                     <span class="text-xs font-bold tracking-wider text-lime-800 uppercase">{{ dayLabel(item.day) }}</span>
                                                     <h3 class="mt-1 text-sm font-bold">{{ dateLabel(item.session_date) }}</h3>
@@ -433,12 +440,12 @@ onMounted(() => {
                                     <p class="mt-1 text-sm text-slate-500">Pilih cara pembayaran untuk pendaftaran ini.</p>
                                 </div>
                                 <div class="grid gap-3 sm:grid-cols-2">
-                                    <button type="button" :aria-pressed="form.payment_method === 'bank_transfer'" class="rounded-2xl border p-4 text-left transition" :class="form.payment_method === 'bank_transfer' ? 'border-[#a4da01] bg-lime-50 ring-2 ring-[#a4da01]/30' : 'border-slate-200 hover:border-slate-300'" @click="form.payment_method = 'bank_transfer'">
+                                    <button type="button" :aria-pressed="form.payment_method === 'bank_transfer'" class="rounded-2xl border-0 p-4 text-left shadow-sm transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="form.payment_method === 'bank_transfer' ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'" @click="form.payment_method = 'bank_transfer'">
                                         <span class="grid size-10 place-items-center rounded-xl bg-white shadow-sm">🏦</span>
                                         <span class="mt-3 block font-semibold">Transfer bank</span>
                                         <span class="mt-1 block text-sm text-slate-500">Lanjutkan pembayaran melalui transfer.</span>
                                     </button>
-                                    <button type="button" :aria-pressed="form.payment_method === 'cash'" class="rounded-2xl border p-4 text-left transition" :class="form.payment_method === 'cash' ? 'border-[#a4da01] bg-lime-50 ring-2 ring-[#a4da01]/30' : 'border-slate-200 hover:border-slate-300'" @click="form.payment_method = 'cash'">
+                                    <button type="button" :aria-pressed="form.payment_method === 'cash'" class="rounded-2xl border-0 p-4 text-left shadow-sm transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="form.payment_method === 'cash' ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'" @click="form.payment_method = 'cash'">
                                         <span class="grid size-10 place-items-center rounded-xl bg-white shadow-sm">💵</span>
                                         <span class="mt-3 block font-semibold">Tunai di tempat</span>
                                         <span class="mt-1 block text-sm text-slate-500">Bayar langsung di kasir Sport Center.</span>
