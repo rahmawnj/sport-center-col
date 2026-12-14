@@ -76,7 +76,7 @@ class TransactionController extends Controller
                 'created_at' => $transaction->created_at?->toISOString(),
             ]);
 
-        return Inertia::render('transactions/Index', [
+        return Inertia::render('admin/transactions/Index', [
             'transactions' => $transactions,
             'filters' => ['search' => $search, 'status' => $status, 'from' => $from, 'to' => $to],
             'stats' => [
@@ -477,7 +477,7 @@ class TransactionController extends Controller
                 'price' => (float) $schedule->price,
             ])->values();
 
-        return Inertia::render('transactions/Create', [
+        return Inertia::render('admin/transactions/Create', [
             'sports' => $sports,
             'members' => $members,
             'trainerPackages' => $trainerPackages,
@@ -594,7 +594,7 @@ class TransactionController extends Controller
             }
         }
 
-        return Inertia::render('transactions/Edit', [
+        return Inertia::render('admin/transactions/Edit', [
             'transaction' => [
                 'id' => $transaction->id,
                 'invoice_number' => $transaction->invoice_number,
@@ -1150,7 +1150,7 @@ class TransactionController extends Controller
             $qrCodeValue = $memberCode ?: null;
         }
 
-        return Inertia::render('transactions/Show', [
+        return Inertia::render('admin/transactions/Show', [
             'transaction' => [
                 'id' => $transaction->id,
                 'invoice_number' => $transaction->invoice_number,
