@@ -70,7 +70,7 @@ const title = computed(() =>
     editing.value ? 'Edit olahraga' : 'Tambah olahraga',
 );
 const action = computed(() =>
-    editing.value ? `/sports/${editing.value.id}` : '/sports',
+    editing.value ? `/admin/sports/${editing.value.id}` : '/admin/sports',
 );
 const method = 'post';
 const statusOptions = [
@@ -177,7 +177,7 @@ function closeForm() {
 
 function filter() {
     router.get(
-        '/sports',
+        '/admin/sports',
         {
             search: search.value || undefined,
             status: status.value === 'all' ? undefined : status.value,
@@ -197,7 +197,7 @@ function removeSport(sport: Sport) {
         return;
     }
 
-    router.delete(`/sports/${sport.id}`, { preserveScroll: true });
+    router.delete(`/admin/sports/${sport.id}`, { preserveScroll: true });
 }
 
 function formatDate(value: string | null) {
@@ -343,7 +343,7 @@ function formatDate(value: string | null) {
                                     >
                                         <DropdownMenuItem :as-child="true">
                                             <Link
-                                                :href="`/sports/${row.id}`"
+                                                :href="`/admin/sports/${row.id}`"
                                                 class="w-full cursor-pointer"
                                             >
                                                 <Eye class="size-4" />
