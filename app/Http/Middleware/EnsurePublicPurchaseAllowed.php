@@ -17,7 +17,7 @@ class EnsurePublicPurchaseAllowed
     {
         $role = $request->user()?->role?->name;
 
-        if ($role === 'Trainer') {
+        if (in_array($role, ['Admin', 'Superadmin', 'Trainer'], true) && ! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
             Log::warning('Public purchase blocked by EnsurePublicPurchaseAllowed middleware.', [
                 'user_id' => $request->user()?->id,
                 'user_email' => $request->user()?->email,
@@ -30,12 +30,12 @@ class EnsurePublicPurchaseAllowed
                 'unit_id' => $request->input('unit_id'),
                 'duration_minutes' => $request->input('duration_minutes'),
                 'scheduled_start_time' => $request->input('scheduled_start_time'),
-                'reason' => 'Trainer accounts are not allowed to use customer-facing purchase routes.',
+                'reason' => 'Staff accounts are not allowed to submit customer-facing purchases.',
             ]);
 
             return redirect()
                 ->route('home')
-                ->with('error', 'Akun trainer tidak dapat melakukan pembelian melalui halaman pelanggan.');
+                ->with('error', 'Akun admin dan trainer hanya dapat melihat halaman ini, bukan melakukan pembelian.');
         }
 
         return $next($request);
