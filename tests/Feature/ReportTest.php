@@ -24,12 +24,12 @@ it('shows all four purchase report pages and removes the old package report', fu
 
     foreach (['membership', 'trainer', 'booking', 'class', 'walkin'] as $type) {
         $this->actingAs($admin)
-            ->get("/reports/{$type}")
+            ->get("/admin/reports/{$type}")
             ->assertOk();
     }
 
     $this->actingAs($admin)
-        ->get('/reports/package')
+        ->get('/admin/reports/package')
         ->assertNotFound();
 });
 
@@ -79,7 +79,7 @@ it('shows member identity and membership purchase value in the membership report
     ]);
 
     $this->actingAs($admin)
-        ->get('/reports/membership')
+        ->get('/admin/reports/membership')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('reports/Index')
