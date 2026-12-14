@@ -70,7 +70,7 @@ const sidebarRouteGroups: Record<string, { group?: string; title: string; href: 
     '/admin/admins': { group: 'Users', title: 'Admin', href: '/admin/admins' },
     '/admin/members': { group: 'Users', title: 'Member', href: '/admin/members' },
     '/admin/trainers': { group: 'Users', title: 'Trainer', href: '/admin/trainers' },
-    '/admin/reports/admin/membership': { group: 'Laporan', title: 'Pembelian Membership', href: '/admin/reports/admin/membership' },
+    '/admin/reports/membership': { group: 'Laporan', title: 'Pembelian Membership', href: '/admin/reports/membership' },
     '/admin/reports/trainer': { group: 'Laporan', title: 'Pembelian Paket Trainer', href: '/admin/reports/trainer' },
     '/admin/reports/booking': { group: 'Laporan', title: 'Pembelian Booking Lapangan', href: '/admin/reports/booking' },
     '/admin/reports/class': { group: 'Laporan', title: 'Pembelian Kelas', href: '/admin/reports/class' },
@@ -81,17 +81,17 @@ const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
     const pathname = page.url.split('?')[0].split('#')[0].replace(/\/$/, '') || '/';
     const segments = pathname.split('/').filter(Boolean);
 
-    if (pathname === '/' || pathname === '/dashboard') {
-        return [{ title: 'Dashboard', href: '/dashboard' }];
+    if (pathname === '/' || pathname === '/dashboard' || pathname === '/admin') {
+        return [{ title: 'Dashboard', href: '/admin' }];
     }
 
     const items: BreadcrumbItem[] = [
-        { title: 'Dashboard', href: '/dashboard' },
+        { title: 'Dashboard', href: '/admin' },
     ];
 
     // Kasir is a separate sidebar item, not a child of Transaksi.
-    if (pathname === '/admin/admin/transactions/create') {
-        items.push({ title: 'Kasir', href: '/admin/admin/transactions/create' });
+    if (pathname === '/admin/transactions/create') {
+        items.push({ title: 'Kasir', href: '/admin/transactions/create' });
         return items;
     }
 
@@ -102,7 +102,7 @@ const activeBreadcrumbs = computed<BreadcrumbItem[]>(() => {
     if (sidebarRoute) {
         const [, config] = sidebarRoute;
         if (config.group) {
-            items.push({ title: config.group, href: config.group === 'Users' ? '/admin/members' : '/admin/reports/admin/membership' });
+            items.push({ title: config.group, href: config.group === 'Users' ? '/admin/members' : '/admin/reports/membership' });
         }
         items.push({ title: config.title, href: config.href });
 
