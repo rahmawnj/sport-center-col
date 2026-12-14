@@ -16,7 +16,7 @@ class PublicMembershipController extends Controller
             ->get()
             ->map(fn (Package $package) => $this->packageData($package));
 
-        return Inertia::render('membership/Index', [
+        return Inertia::render('landing-page/membership/Index', [
             'packages' => $packages,
             'trainerPackages' => $this->availableTrainerPackages(),
             'currentUser' => $request->user()
@@ -56,7 +56,7 @@ class PublicMembershipController extends Controller
                     ])->values() ?? collect(),
             ])->values();
 
-        return Inertia::render('membership/Show', [
+        return Inertia::render('landing-page/membership/Show', [
             'package' => $this->packageData($item),
             'trainerPackages' => $trainerPackages,
         ]);
