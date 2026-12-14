@@ -16,6 +16,8 @@ createInertiaApp({
                 return null;
             case name === 'Welcome' || name === 'PublicTrainerShow':
                 return null;
+            case name === 'contact/Index':
+                return null;
             case name === 'classes/PublicIndex' || name === 'classes/Receipt':
                 return null;
             case name.startsWith('membership/'):
