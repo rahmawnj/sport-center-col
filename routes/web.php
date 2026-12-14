@@ -81,7 +81,12 @@ Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
 
 Route::get('verify', [VerifyController::class, 'show'])->name('verify');
 
-Route::get('api-docs', fn () => Inertia::render('api-docs/Index'))->name('api-docs');
+Route::get('api-docs', fn () => Inertia::render('api-docs/Index', [
+    'devices' => \App\Models\Device::query()
+        ->select('id', 'name', 'device_code', 'connection_type', 'status')
+        ->orderBy('name')
+        ->get(),
+]))->name('api-docs');
 Route::post('api-docs/midtrans/simulate', [PublicWalkInController::class, 'simulateMidtransNotification'])
     ->name('api-docs.midtrans.simulate');
 
