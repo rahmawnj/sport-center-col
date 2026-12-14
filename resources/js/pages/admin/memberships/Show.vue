@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
-    ArrowLeft,
     BadgeCheck,
     CalendarDays,
     CreditCard,
@@ -106,14 +105,6 @@ function formatIDR(value: number) {
 <template>
     <Head :title="`Membership · ${meta.member.name ?? ''}`" />
     <div class="space-y-6 p-4 md:p-6">
-        <Link
-            href="/admin/memberships"
-            class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-            <ArrowLeft class="size-4" />
-            Kembali ke membership
-        </Link>
-
         <PageHeader
             eyebrow="Detail membership"
             :title="meta.member.name ?? '—'"
