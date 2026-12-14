@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowUpRight, CalendarDays, CreditCard, ReceiptText } from '@lucide/vue';
+import { CalendarDays, CreditCard, ReceiptText } from '@lucide/vue';
 import MemberDashboardLayout from '@/layouts/member/MemberDashboardLayout.vue';
 
 defineOptions({ layout: MemberDashboardLayout });
@@ -124,7 +124,6 @@ const methodLabel = (value: string | null) =>
                         class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#001428] px-4 py-3 text-sm font-bold text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
                     >
                         Lihat detail pembayaran
-                        <ArrowUpRight class="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </Link>
                 </div>
             </article>
@@ -143,7 +142,6 @@ const methodLabel = (value: string | null) =>
                 class="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#001428] px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
             >
                 Lihat paket membership
-                <ArrowUpRight class="size-4" />
             </Link>
         </div>
 
