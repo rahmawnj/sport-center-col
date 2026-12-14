@@ -303,10 +303,10 @@ class BookingLandingPageSeeder extends Seeder
 
             // Controllers: one per unit for per-venue sports, one per sport otherwise.
             $devicePlan = [
-                'padel' => ['per_venue' => true],
-                'billiard' => ['per_venue' => true],
-                'gym' => ['per_venue' => false],
-                'ice-skating' => ['per_venue' => false],
+                'padel' => ['per_venue' => true, 'connection_type' => 'mqtt'],
+                'billiard' => ['per_venue' => true, 'connection_type' => 'mqtt'],
+                'gym' => ['per_venue' => false, 'connection_type' => 'api'],
+                'ice-skating' => ['per_venue' => false, 'connection_type' => 'api'],
             ];
 
             foreach ($devicePlan as $slug => $plan) {
@@ -334,7 +334,10 @@ class BookingLandingPageSeeder extends Seeder
                                 'unit_id' => $venue->id,
                                 'name' => $venue->name.' Controller',
                                 'type' => 'controller',
-                                'mqtt_topic' => 'sportcenter/'.$code.'/command',
+                                'connection_type' => $plan['connection_type'],
+                                'mqtt_topic' => $plan['connection_type'] === 'mqtt'
+                                    ? 'sportcenter/'.$code.'/command'
+                                    : null,
                                 'status' => 'active',
                             ]
                         );
@@ -352,7 +355,10 @@ class BookingLandingPageSeeder extends Seeder
                         'unit_id' => null,
                         'name' => $sport->name.' Controller',
                         'type' => 'controller',
-                        'mqtt_topic' => 'sportcenter/'.$code.'/command',
+                        'connection_type' => $plan['connection_type'],
+                        'mqtt_topic' => $plan['connection_type'] === 'mqtt'
+                            ? 'sportcenter/'.$code.'/command'
+                            : null,
                         'status' => 'active',
                     ]
                 );
