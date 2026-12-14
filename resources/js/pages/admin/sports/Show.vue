@@ -1733,7 +1733,7 @@ function promoRange(rule: PricingRule) {
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         @click.self="closeBookingSlotForm"
     >
-        <div class="w-full max-w-md overflow-hidden rounded-2xl border bg-background shadow-2xl">
+        <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border bg-background shadow-2xl">
             <div class="flex items-start justify-between border-b p-5">
                 <div>
                     <p class="text-sm font-medium text-primary">Master jam booking</p>
@@ -1815,7 +1815,7 @@ function promoRange(rule: PricingRule) {
         @click.self="closeUnitForm"
     >
         <div
-            class="w-full max-w-md overflow-hidden rounded-2xl border bg-background shadow-2xl"
+            class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border bg-background shadow-2xl"
         >
             <div class="flex items-start justify-between border-b p-5">
                 <div>
@@ -1838,7 +1838,7 @@ function promoRange(rule: PricingRule) {
                 @success="closeUnitForm"
                 v-slot="{ errors, processing }"
             >
-                <div class="grid gap-4">
+                <div class="grid gap-4 sm:grid-cols-2">
                     <div class="grid gap-2">
                         <Label for="unit-name">Nama {{ unitTypeLabels.singular }}</Label>
                         <Input
@@ -1958,7 +1958,7 @@ function promoRange(rule: PricingRule) {
         @click.self="closeDeviceForm"
     >
         <div
-            class="w-full max-w-md overflow-hidden rounded-2xl border bg-background shadow-2xl"
+            class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border bg-background shadow-2xl"
         >
             <div class="flex items-start justify-between border-b p-5">
                 <div>
@@ -1981,7 +1981,7 @@ function promoRange(rule: PricingRule) {
                 @success="closeDeviceForm"
                 v-slot="{ errors, processing }"
             >
-                <div class="grid gap-4">
+                <div class="grid gap-4 sm:grid-cols-2">
                     <div class="grid gap-2">
                         <Label for="device-name">Nama perangkat</Label>
                         <Input
@@ -2027,7 +2027,7 @@ function promoRange(rule: PricingRule) {
                             </p>
                         </div>
                     </div>
-                    <div class="grid gap-2">
+                    <div class="grid gap-2 sm:col-span-2">
                         <Label for="device-unit">{{ unitTypeLabels.singular }}</Label>
                         <FormSelect
                             id="device-unit"
@@ -2076,7 +2076,7 @@ function promoRange(rule: PricingRule) {
                             API untuk integrasi melalui endpoint HTTP, atau MQTT untuk komunikasi melalui broker dan topic.
                         </p>
                     </div>
-                    <div v-if="deviceForm.connection_type === 'mqtt'" class="grid gap-2">
+                    <div v-if="deviceForm.connection_type === 'mqtt'" class="grid gap-2 sm:col-span-2">
                         <Label for="device-mqtt-topic">MQTT Topic</Label>
                         <Input
                             id="device-mqtt-topic"
