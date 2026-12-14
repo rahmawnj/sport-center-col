@@ -11,7 +11,7 @@ const dashboardUrl = computed(() => {
     if (role === 'Member') return '/member/dashboard';
     if (role === 'Trainer') return '/trainer/dashboard';
 
-    return '/dashboard';
+    return '/admin';
 });
 
 const isMenuOpen = ref(false);
