@@ -304,10 +304,10 @@ class BookingLandingPageSeeder extends Seeder
             // Controllers: one per unit for Padel/Billiard, one per sport for Gym/Ice Skating.
             // Only Gym and Ice Skating use API; other seeded controllers use MQTT.
             $devicePlan = [
-                'padel' => ['per_unit' => true, 'connection_type' => 'mqtt'],
-                'billiard' => ['per_unit' => true, 'connection_type' => 'mqtt'],
-                'gym' => ['per_unit' => false, 'connection_type' => 'api'],
-                'ice-skating' => ['per_unit' => false, 'connection_type' => 'api'],
+                'padel' => ['per_unit' => true, 'connection_type' => 'mqtt', 'type' => 'qrcode'],
+                'billiard' => ['per_unit' => true, 'connection_type' => 'mqtt', 'type' => 'qrcode'],
+                'gym' => ['per_unit' => false, 'connection_type' => 'api', 'type' => 'face'],
+                'ice-skating' => ['per_unit' => false, 'connection_type' => 'api', 'type' => 'qrcode'],
             ];
 
             foreach ($devicePlan as $slug => $plan) {
@@ -334,7 +334,7 @@ class BookingLandingPageSeeder extends Seeder
                                 'sport_id' => $sport->id,
                                 'unit_id' => $unit->id,
                                 'name' => $unit->name.' Controller',
-                                'type' => 'controller',
+                                'type' => $plan['type'],
                                 'connection_type' => $plan['connection_type'],
                                 'mqtt_topic' => $plan['connection_type'] === 'mqtt'
                                     ? 'sportcenter/'.$code.'/command'
@@ -355,7 +355,7 @@ class BookingLandingPageSeeder extends Seeder
                         'sport_id' => $sport->id,
                         'unit_id' => null,
                         'name' => $sport->name.' Controller',
-                        'type' => 'controller',
+                        'type' => $plan['type'],
                         'connection_type' => $plan['connection_type'],
                         'mqtt_topic' => $plan['connection_type'] === 'mqtt'
                             ? 'sportcenter/'.$code.'/command'
