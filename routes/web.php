@@ -36,7 +36,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [PublicHomeController::class, 'index'])->name('home');
-Route::get('contact', fn () => Inertia::render('contact/Index'))->name('contact');
+Route::get('contact', fn () => Inertia::render('landing-page/contact/Index'))->name('contact');
 
 // Read-only availability endpoints are shared by public booking pages and the cashier.
 // Purchase restrictions remain on the actual customer-facing checkout routes.
@@ -81,7 +81,7 @@ Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
 
 Route::get('verify', [VerifyController::class, 'show'])->name('verify');
 
-Route::get('api-docs', fn () => Inertia::render('api-docs/Index'))->name('api-docs');
+Route::get('api-docs', fn () => Inertia::render('landing-page/api-docs/Index'))->name('api-docs');
 Route::post('api-docs/midtrans/simulate', [PublicWalkInController::class, 'simulateMidtransNotification'])
     ->name('api-docs.midtrans.simulate');
 
