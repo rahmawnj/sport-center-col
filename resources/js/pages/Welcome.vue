@@ -434,14 +434,14 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                 </div>
                                 <span class="relative z-10 max-w-full truncate rounded-full bg-[#001428] px-3 py-2 text-xs font-medium text-white shadow-lg">{{ trainer.specialty || 'Pelatih olahraga' }}</span>
                             </div>
-                            <div class="p-5">
-                                <p class="text-[10px] font-medium uppercase tracking-[.18em] text-[#789900]">Personal trainer</p>
-                                <h3 class="mt-1 truncate text-xl font-medium tracking-tight text-[#001428]">{{ trainer.name }}</h3>
-                                <div v-if="trainer.sports?.length" class="mt-4 flex min-h-14 flex-wrap content-start gap-2">
-                                    <span v-for="sport in trainer.sports.slice(0, 3)" :key="sport" class="rounded-full bg-lime-50 px-3 py-1.5 text-xs font-medium text-lime-900">{{ sport }}</span>
-                                    <span v-if="trainer.sports.length > 3" class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">+{{ trainer.sports.length - 3 }}</span>
+                            <div class="p-4">
+                                <p class="text-[10px] font-medium uppercase tracking-[.16em] text-[#789900]">Personal trainer</p>
+                                <h3 class="mt-1 truncate text-lg font-medium tracking-tight text-[#001428]">{{ trainer.name }}</h3>
+                                <div v-if="trainer.sports?.length" class="mt-3 flex min-h-10 flex-wrap content-start gap-1.5">
+                                    <span v-for="sport in trainer.sports.slice(0, 3)" :key="sport" class="rounded-full bg-lime-50 px-2.5 py-1 text-[11px] font-medium text-lime-900">{{ sport }}</span>
+                                    <span v-if="trainer.sports.length > 3" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">+{{ trainer.sports.length - 3 }}</span>
                                 </div>
-                                <p v-else class="mt-4 min-h-14 text-sm text-slate-400">Spesialisasi olahraga segera diperbarui.</p>
+                                <p v-else class="mt-3 min-h-10 text-xs text-slate-400">Spesialisasi olahraga segera diperbarui.</p>
                                 </div>
                         </article>
                     </div>
@@ -591,7 +591,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .sport-icon { display: grid; width: 38px; height: 38px; flex-shrink: 0; place-items: center; border-radius: 50%; background: #f2f7df; color: #6e9000; }
 .trainer-carousel {
     display: flex;
-    gap: 24px;
+    gap: 20px;
     overflow-x: auto;
     padding: 12px 10px 24px;
     scroll-behavior: smooth;
@@ -600,7 +600,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     -ms-overflow-style: none;
 }
 .trainer-carousel::-webkit-scrollbar { display: none; }
-.trainer-carousel > .trainer-card { flex: 0 0 calc((100% - 48px) / 3); }
+.trainer-carousel > .trainer-card { flex: 0 0 calc((100% - 60px) / 4); }
 .trainer-carousel-control {
     display: grid;
     width: 44px;
@@ -615,9 +615,9 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .trainer-carousel-control:hover { transform: translateY(-2px); background: var(--lime); color: var(--navy); }
 .trainer-card { min-width: 0; height: 100%; transform: scale(1); transition: transform .25s ease, box-shadow .25s ease; }
 .trainer-card:hover { transform: scale(1.035); box-shadow: 0 18px 38px rgba(0,20,40,.14); }
-.trainer-card > div:last-child { display: flex; min-height: 220px; flex-direction: column; }
+.trainer-card > div:last-child { display: flex; min-height: 150px; flex-direction: column; }
 .trainer-card > div:last-child > div:nth-of-type(1) { margin-top: auto; }
-.trainer-avatar { width: 100%; height: 230px; overflow: hidden; border-radius: 0; color: var(--navy); isolation: isolate; }
+.trainer-avatar { width: 100%; height: 185px; overflow: hidden; border-radius: 0; color: var(--navy); isolation: isolate; }
 .trainer-avatar::before { position: absolute; inset: 0; background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(0,20,40,.04)); content: ''; }
 .trainer-avatar-icon { z-index: 0; backdrop-filter: blur(2px); }
 .trainer-avatar-0 { background: linear-gradient(135deg, #dceca5, #f4f7e8); }
@@ -662,13 +662,13 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     .trainer-card { flex-basis: calc(50% - 10px); }
 }
 @media (min-width: 641px) and (max-width: 1023px) {
-    .trainer-carousel > .trainer-card { flex-basis: calc((100% - 24px) / 2); }
+    .trainer-carousel > .trainer-card { flex-basis: calc((100% - 20px) / 2); }
 }
 @media (max-width: 640px) {
     .trainer-carousel { gap: 16px; }
-    .trainer-carousel > .trainer-card { flex-basis: 88%; }
+    .trainer-carousel > .trainer-card { flex-basis: 82%; }
     .trainer-carousel-control { width: 40px; height: 40px; }
-    .trainer-avatar { height: 210px; }
+    .trainer-avatar { height: 170px; }
     .hero-visual { min-height: 350px; }    .hero-image-main { height: 305px; width: 82%; }
     .hero-image-small { height: 140px; width: 43%; }
     .hero-floating-card { right: 0; bottom: 16px; min-width: 185px; padding: 13px 15px; }
