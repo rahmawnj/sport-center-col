@@ -136,8 +136,8 @@ const durationLabel = (days: number) => {
                                 v-for="trainerPackage in trainerPackages"
                                 :key="trainerPackage.id"
                                 type="button"
-                                class="border-l-4 p-4 text-left transition"
-                                :class="selectedTrainerPackageId === trainerPackage.id ? 'border-[#6f9e00] bg-[#f5fae9]' : 'border-transparent bg-slate-50 hover:bg-[#f5fae9]'"
+                                class="rounded-xl border-2 p-4 text-left transition-all duration-200"
+                                :class="selectedTrainerPackageId === trainerPackage.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200 bg-white hover:border-[#a4da01] hover:bg-[#f7fbe9]'"
                                 @click="selectedTrainerPackageId = selectedTrainerPackageId === trainerPackage.id ? null : trainerPackage.id; selectedTrainerId = null"
                             >
                                 <div class="flex items-start justify-between gap-3">
@@ -164,8 +164,8 @@ const durationLabel = (days: number) => {
                                     v-for="trainer in selectedTrainerPackage.trainers"
                                     :key="trainer.id"
                                     type="button"
-                                    class="flex items-center gap-3 border-l-4 p-3 text-left transition"
-                                    :class="selectedTrainerId === trainer.id ? 'border-[#6f9e00] bg-[#f5fae9]' : 'border-transparent hover:bg-slate-50'"
+                                    class="flex items-center gap-3 rounded-xl border-2 p-3 text-left transition-all duration-200"
+                                    :class="selectedTrainerId === trainer.id ? 'border-[#a4da01] bg-[#f1f9d8] ring-2 ring-inset ring-[#a4da01]' : 'border-slate-200 bg-white hover:border-[#a4da01] hover:bg-[#f7fbe9]'"
                                     @click="selectedTrainerId = trainer.id"
                                 >
                                     <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#edf4e2] text-[#587b12]">
