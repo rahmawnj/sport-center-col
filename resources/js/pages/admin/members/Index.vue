@@ -68,7 +68,7 @@ const formKey = ref(0);
 const form = ref({ gender: '' });
 const title = computed(() => (editing.value ? 'Edit member' : 'Tambah member'));
 const action = computed(() =>
-    editing.value ? `/members/${editing.value.id}` : '/members',
+    editing.value ? `/admin/members/${editing.value.id}` : '/admin/members',
 );
 const method = computed(() => (editing.value ? 'put' : 'post'));
 const genderOptions = [
@@ -123,7 +123,7 @@ function closeForm() {
 
 function filter() {
     router.get(
-        '/members',
+        '/admin/members',
         { search: search.value || undefined },
         { preserveState: true, replace: true },
     );
@@ -134,7 +134,7 @@ function removeMember(member: Member) {
         return;
     }
 
-    router.delete(`/members/${member.id}`, { preserveScroll: true });
+    router.delete(`/admin/members/${member.id}`, { preserveScroll: true });
 }
 
 function formatDate(value: string | null) {
@@ -232,7 +232,7 @@ function initials(value: string) {
                                     </div>
                                     <div class="min-w-0">
                                         <Link
-                                            :href="`/members/${row.id}`"
+                                            :href="`/admin/members/${row.id}`"
                                             class="truncate font-medium text-foreground transition-colors hover:text-primary hover:underline"
                                         >
                                             {{ row.name }}
@@ -295,7 +295,7 @@ function initials(value: string) {
                                         size="sm"
                                         class="h-8 gap-1.5"
                                     >
-                                        <Link :href="`/members/${row.id}`">
+                                        <Link :href="`/admin/members/${row.id}`">
                                             <Eye class="size-3.5" />
                                             Detail
                                         </Link>
