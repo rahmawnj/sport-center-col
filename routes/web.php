@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [PublicHomeController::class, 'index'])->name('home');
+Route::get('contact', fn () => Inertia::render('contact/Index'))->name('contact');
 
 // Read-only availability endpoints are shared by public booking pages and the cashier.
 // Purchase restrictions remain on the actual customer-facing checkout routes.
