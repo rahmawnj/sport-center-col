@@ -78,7 +78,7 @@ function isRangeEdge(value: string) {
     return value === rangeStart.value || value === rangeEnd.value;
 }
 function applyFilter() {
-    router.get('/dashboard', { from: from.value || undefined, to: to.value || undefined, group_by: groupBy.value }, {
+    router.get('/admin', { from: from.value || undefined, to: to.value || undefined, group_by: groupBy.value }, {
         preserveState: true, preserveScroll: true, replace: true,
     });
 }
@@ -123,7 +123,7 @@ function resetFilter() {
     rangeEnd.value = '';
     rangeOpen.value = false;
     groupBy.value = 'day';
-    router.get('/dashboard', { group_by: 'day' }, { preserveState: true, preserveScroll: true, replace: true });
+    router.get('/admin', { group_by: 'day' }, { preserveState: true, preserveScroll: true, replace: true });
 }
 
 const formatBucket = (value: string) => groupBy.value === 'month'
