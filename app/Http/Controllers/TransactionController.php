@@ -967,7 +967,7 @@ class TransactionController extends Controller
             ->map(fn ($type) => $column === 'type'
                 ? match ((string) $type) {
                     'qrcode' => 'QR CODE',
-                    'face' => 'FACE',
+                    'faceid' => 'FACE ID',
                     default => strtoupper((string) $type),
                 }
                 : strtoupper((string) $type))
