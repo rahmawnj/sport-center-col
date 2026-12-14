@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { Instagram, MapPin, MessageCircle, Phone, ArrowUpRight, Clock3 } from 'lucide-vue-next';
+import { Instagram, MapPin, MessageCircle, Phone, ArrowUpRight, Clock3 } from '@lucide/vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 const contact = {
