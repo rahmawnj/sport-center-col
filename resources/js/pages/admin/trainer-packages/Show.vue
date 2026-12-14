@@ -22,7 +22,7 @@ const form = useForm({
 const formatCurrency = (amount: number) => new Intl.NumberFormat('id-ID', {
     style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
 }).format(amount);
-const submit = () => form.post(`/trainer-packages/${props.package.id}/purchase`);
+const submit = () => form.post(`/admin/trainer-packages/${props.package.id}/purchase`);
 </script>
 
 <template>
