@@ -47,7 +47,7 @@ class PublicBookingController extends Controller
                 || (string) $sport['id'] === $requestedSport
         );
 
-        return Inertia::render('book/Index', [
+        return Inertia::render('landing-page/booking/Index', [
             'sports' => $sports,
             'currentUser' => $request->user() ? [
                 'id' => $request->user()->id,
@@ -184,7 +184,7 @@ class PublicBookingController extends Controller
         $booking->load(['court.sport', 'user', 'trainerAddon.trainer']);
         $receiptDetails = Cache::get('booking_receipt_'.$booking->id, []);
 
-        return Inertia::render('book/Receipt', [
+        return Inertia::render('landing-page/booking/Receipt', [
             'receiptUrl' => route('booking.receipt', ['booking' => $booking->id]),
             'receipt' => [
                 'code' => 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT),
