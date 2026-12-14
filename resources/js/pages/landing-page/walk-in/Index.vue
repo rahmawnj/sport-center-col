@@ -27,6 +27,7 @@ const props = defineProps<{
     initialSelectionLabel: string | null;
     initialSelectionWarning: string | null;
     currentUser: { name: string; email: string } | null;
+    canPurchase: boolean;
     serverNow: string;
     todayBookings: { start_time: string; end_time: string; status: string }[];
     step: 'select' | 'form';
@@ -256,7 +257,8 @@ function durationLabel(value: number) {
                 </div>
             </header>
 
-            <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <div v-if="!canPurchase" class="mx-auto mt-6 w-full max-w-7xl px-4 sm:px-6 lg:px-8"><div class="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-medium text-amber-900">Akun admin dan trainer hanya dapat melihat informasi Walk-in. Fitur pemilihan dan pembelian dinonaktifkan.</div></div>
+            <main :inert="!canPurchase" :class="!canPurchase ? 'opacity-60' : ''" class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <nav v-if="!props.success" aria-label="Langkah pembelian walk-in" class="mb-6 flex flex-wrap items-center gap-2">
                     <template v-for="(item, index) in [{ id: 1, label: 'Pilih olahraga & unit' }, { id: 2, label: 'Atur penggunaan' }, { id: 3, label: 'Data & pembayaran' }]" :key="item.id">
                         <div class="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
