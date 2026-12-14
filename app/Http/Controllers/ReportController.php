@@ -284,7 +284,7 @@ class ReportController extends Controller
     }
     private function render(string $type, $rows, array $summary, ?string $from, ?string $to): Response
     {
-        return Inertia::render('reports/Index', [
+        return Inertia::render('admin/reports/Index', [
             'type' => $type,
             'types' => collect(self::TYPES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
             'transactions' => $rows,
