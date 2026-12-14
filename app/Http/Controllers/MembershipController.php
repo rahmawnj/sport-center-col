@@ -32,7 +32,7 @@ class MembershipController extends Controller
             ->withQueryString()
             ->through(fn (UserMembership $membership) => $this->toRow($membership));
 
-        return Inertia::render('memberships/Index', [
+        return Inertia::render('admin/memberships/Index', [
             'memberships' => $memberships,
             'filters' => ['search' => $search, 'status' => 'active'],
             'stats' => [
@@ -58,7 +58,7 @@ class MembershipController extends Controller
         $scheduled = ! $pending && ! $cancelled && $membership->start_date && $membership->start_date->gt(Carbon::today());
         $expired = ! $pending && ! $cancelled && ! $scheduled && $membership->end_date->lt(Carbon::today());
 
-        return Inertia::render('memberships/Show', [
+        return Inertia::render('admin/memberships/Show', [
             'membership' => [
                 'id' => $membership->id,
                 'status' => $pending ? 'pending' : ($cancelled ? 'cancelled' : ($scheduled ? 'scheduled' : ($expired ? 'expired' : 'active'))),
