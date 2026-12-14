@@ -102,10 +102,10 @@ const confirmSubmit = () => {
                     </button>
                 </div>
             </div>
-            <section class="bg-[#001428] px-5 py-12 text-white sm:py-16">
+            <section class="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,rgba(164,218,1,0.12),transparent_45%)] bg-gradient-to-br from-[#000812] via-[#00101f] to-[#00243a] px-5 py-14 text-white sm:py-16 md:py-20">
                 <div class="mx-auto max-w-6xl">
                     <p class="text-xs font-black uppercase tracking-[.2em] text-[#b7e934]">Langkah terakhir</p>
-                    <h1 class="mt-2 text-3xl font-black sm:text-5xl">Lengkapi pendaftaranmu</h1>
+                    <h1 class="mt-2 text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">Lengkapi pendaftaranmu</h1>
                     <CheckoutBreadcrumbs
                         href="/membership#pilih-paket"
                         parent="Membership"
