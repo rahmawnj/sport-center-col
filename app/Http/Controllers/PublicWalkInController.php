@@ -607,27 +607,59 @@ class PublicWalkInController extends Controller
             throw ValidationException::withMessages(['start_time' => 'Tarif Walk-in belum tersedia untuk hari tersebut.']);
         }
 
-        // Harga dikunci memakai tarif yang aktif saat pembelian dibuat.
-        // Tarif ini berlaku untuk seluruh durasi yang dibeli.
+        // Validasi tarif pada menit mulai dan minimum durasi tetap mengikuti tarif awal.
         $startRule = $this->ruleForMinute($regularAndPromo, $start);
         if (! $startRule) {
             throw ValidationException::withMessages(['start_time' => 'Jam transaksi berada di luar jam tarif Walk-in.']);
         }
 
-        $minimum = 30;
+        $minimum = max(1, (int) ($startRule->min_duration_minutes ?? 30));
         if ($durationMinutes < $minimum) {
             throw ValidationException::withMessages(['duration_minutes' => 'Durasi minimum untuk tarif ini adalah '.$minimum.' menit.']);
         }
 
-        $subtotal = ((float) $startRule->price / 60) * $durationMinutes;
-        $label = ucfirst($startRule->pricing_type === 'promo' ? 'Promo' : 'Regular')
-            .' · '.substr((string) $startRule->start_time, 0, 5)
-            .'-'.substr((string) $startRule->end_time, 0, 5);
-        $breakdown = [[
-            'label' => $label,
-            'minutes' => $durationMinutes,
-            'amount' => $subtotal,
-        ]];
+        // Hitung setiap menit berdasarkan tarif yang aktif pada waktu tersebut.
+        // Dengan begitu, tarif otomatis berpindah promo/regular saat melewati batas jam.
+        $segments = [];
+        for ($offset = 0; $offset < $durationMinutes; $offset++) {
+            $minute = $start->copy()->addMinutes($offset);
+            $activeRule = $this->ruleForMinute($regularAndPromo, $minute);
+
+            if (! $activeRule) {
+                throw ValidationException::withMessages([
+                    'start_time' => 'Tarif Walk-in tidak tersedia pada '.$minute->format('d/m/Y H:i').'.',
+                ]);
+            }
+
+            $key = (string) $activeRule->id;
+            if (! isset($segments[$key])) {
+                $segments[$key] = [
+                    'rule' => $activeRule,
+                    'minutes' => 0,
+                    'amount' => 0.0,
+                ];
+            }
+
+            $segments[$key]['minutes']++;
+            $segments[$key]['amount'] += (float) $activeRule->price / 60;
+        }
+
+        $subtotal = 0.0;
+        $breakdown = [];
+        foreach ($segments as $segment) {
+            $rule = $segment['rule'];
+            $amount = round($segment['amount'], 2);
+            $subtotal += $amount;
+
+            $breakdown[] = [
+                'label' => ucfirst($rule->pricing_type === 'promo' ? 'Promo' : 'Regular')
+                    .' · '.substr((string) $rule->start_time, 0, 5)
+                    .'-'.substr((string) $rule->end_time, 0, 5),
+                'minutes' => $segment['minutes'],
+                'amount' => $amount,
+            ];
+        }
+        $subtotal = round($subtotal, 2);
 
         $discountRule = $rules->first(function ($rule) use ($durationMinutes) {
             if ($rule->pricing_type !== 'duration_promo') {
@@ -656,12 +688,12 @@ class PublicWalkInController extends Controller
                 'label' => $discountRule->discount_type === 'percentage'
                     ? 'Promo durasi ('.$discountRule->discount_value.'%)'
                     : 'Promo durasi',
-                'amount' => -$discount,
+                'amount' => -round($discount, 2),
             ];
         }
 
         return [
-            'subtotal' => round($subtotal, 2),
+            'subtotal' => $subtotal,
             'total' => round($final, 2),
             'breakdown' => $breakdown,
             'min_duration_minutes' => $minimum,
