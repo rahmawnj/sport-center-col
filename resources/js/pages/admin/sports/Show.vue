@@ -213,12 +213,48 @@ function deleteWalkInPricing(rule: WalkInPricingRule) {
 }
 
 function downloadWalkInQr(unit: Unit) {
-    const svg = document.querySelector<SVGSVGElement>(`#walk-in-qr-${unit.id} svg`);
-    if (!svg) return;
+    const qr = document.querySelector<SVGSVGElement>(`#walk-in-qr-${unit.id} svg`);
+    if (!qr) return;
 
-    const clonedSvg = svg.cloneNode(true) as SVGSVGElement;
-    clonedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    const svgData = new XMLSerializer().serializeToString(clonedSvg);
+    const namespace = 'http://www.w3.org/2000/svg';
+    const canvas = document.createElementNS(namespace, 'svg');
+    canvas.setAttribute('xmlns', namespace);
+    canvas.setAttribute('width', '440');
+    canvas.setAttribute('height', '180');
+    canvas.setAttribute('viewBox', '0 0 440 180');
+
+    const background = document.createElementNS(namespace, 'rect');
+    background.setAttribute('width', '440');
+    background.setAttribute('height', '180');
+    background.setAttribute('rx', '12');
+    background.setAttribute('fill', '#ffffff');
+    canvas.appendChild(background);
+
+    const qrImage = qr.cloneNode(true) as SVGSVGElement;
+    qrImage.setAttribute('x', '18');
+    qrImage.setAttribute('y', '22');
+    qrImage.setAttribute('width', '136');
+    qrImage.setAttribute('height', '136');
+    qrImage.setAttribute('xmlns', namespace);
+    canvas.appendChild(qrImage);
+
+    const addText = (value: string, y: number, size: number, weight: string) => {
+        const text = document.createElementNS(namespace, 'text');
+        text.setAttribute('x', '178');
+        text.setAttribute('y', String(y));
+        text.setAttribute('font-family', 'Arial, sans-serif');
+        text.setAttribute('font-size', String(size));
+        text.setAttribute('font-weight', weight);
+        text.setAttribute('fill', '#17211b');
+        text.textContent = value;
+        canvas.appendChild(text);
+    };
+
+    addText(props.sport.name, 66, 21, '700');
+    addText(unit.name, 98, 18, '400');
+    addText('Scan untuk menjalankan.', 132, 14, '400');
+
+    const svgData = new XMLSerializer().serializeToString(canvas);
     const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -227,7 +263,7 @@ function downloadWalkInQr(unit: Unit) {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(objectUrl);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }
 
 const showBookingSlotForm = ref(false);
@@ -942,11 +978,10 @@ function promoRange(rule: PricingRule) {
                         </div>
                         <div class="min-w-0 flex-1 space-y-2">
                             <div>
-                                <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">QR Code Walk-in</p>
-                                <h4 class="truncate font-semibold">{{ unit.name }}</h4>
-                                <p class="text-sm text-muted-foreground">{{ props.sport.name }}</p>
+                                <h4 class="truncate font-semibold">{{ props.sport.name }}</h4>
+                                <p class="truncate text-sm text-muted-foreground">{{ unit.name }}</p>
                             </div>
-                            <p class="text-xs leading-relaxed text-muted-foreground">Scan untuk menjalankan atau pesan.</p>
+                            <p class="text-xs leading-relaxed text-muted-foreground">Scan untuk menjalankan.</p>
                             <Button type="button" size="sm" variant="outline" @click="downloadWalkInQr(unit)">
                                 <Download class="mr-1.5 size-4" /> Download QR
                             </Button>
