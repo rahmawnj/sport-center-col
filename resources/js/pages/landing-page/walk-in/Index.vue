@@ -90,7 +90,7 @@ function getMinimumDuration(item: Sport | null): number {
     const day = dayNames[value.getDay()];
     const minuteOfDay = value.getHours() * 60 + value.getMinutes();
     const matchingRules = item.pricing_rules
-        .filter((rule) => rule.day_of_week === day)
+        .filter((rule) => rule.day_of_week === day && rule.pricing_type !== 'duration_promo')
         .filter((rule) => {
             const [startHour, startMinute] = rule.start_time.split(':').map(Number);
             const [endHour, endMinute] = rule.end_time.split(':').map(Number);
