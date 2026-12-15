@@ -1772,7 +1772,7 @@ class TransactionController extends Controller
                         'invoice_number' => $dispatch['invoice_number'],
                         'source' => 'cashier',
                     ]);
-                } catch (\\Throwable $exception) {
+                } catch (\Throwable $exception) {
                     report($exception);
                 }
             }
