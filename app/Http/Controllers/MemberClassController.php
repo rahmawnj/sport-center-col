@@ -243,13 +243,16 @@ class MemberClassController extends Controller
             return $transaction;
         });
 
-        return redirect()->route('classes.receipt', ['transaction' => $transaction->id]);
+        return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number]);
     }
 
 
-    public function receipt(Transaction $transaction): Response
+    public function receipt(string $invoice): Response
     {
-        abort_unless($transaction->transactionable_type === 'class', 404);
+        $transaction = Transaction::query()
+            ->where('invoice_number', $invoice)
+            ->where('transactionable_type', 'class')
+            ->firstOrFail();
 
         $transaction->load([
             'user:id,name,email',
