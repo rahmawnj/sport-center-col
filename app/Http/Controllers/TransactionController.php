@@ -60,6 +60,9 @@ class TransactionController extends Controller
                 'id' => $transaction->id,
                 'transactionable_type' => $transaction->transactionable_type,
                 'invoice_number' => $transaction->invoice_number,
+                'receipt_url' => $transaction->transactionable_type === 'booking' && $transaction->booking_source === 'website' && $transaction->invoice_number
+                    ? route('booking.receipt', ['invoice' => $transaction->invoice_number])
+                    : null,
                 'customer_name' => $transaction->customer_name,
                 'reference' => $this->reference($transaction),
                 'amount' => (float) $transaction->amount,
