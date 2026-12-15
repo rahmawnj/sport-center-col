@@ -123,7 +123,6 @@ function downloadReceipt() { window.print(); }
                                 </button>
                             </div>
                             <p v-if="copyFeedback" role="status" class="mt-3 rounded-lg px-3 py-2 text-sm transition-colors" :class="copied ? (copyClicks % 2 ? 'bg-emerald-50 text-emerald-700' : 'bg-green-100 text-green-800') : 'bg-rose-50 text-rose-700'">{{ copyFeedback }}</p>
-                            <p class="mt-2 text-xs text-slate-500">Pilih “Save as PDF” pada dialog cetak untuk menyimpan bukti transaksi sebagai PDF.</p>
                         </section>
                     </div>
                 </article>
