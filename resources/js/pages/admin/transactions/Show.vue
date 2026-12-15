@@ -40,6 +40,7 @@ type Props = {
             reason: string | null;
             device_id: number | null;
             device_name: string | null;
+            device_code: string | null;
             starts_at: string | null;
             ends_at: string | null;
         } | null;
@@ -238,7 +239,7 @@ function formatDateTime(value: string | null) {
                     <div v-if="meta.mqtt_retry.device_name" class="mt-4 rounded-lg bg-muted/50 p-3">
                         <p class="text-xs text-muted-foreground">Device tujuan</p>
                         <p class="mt-1 text-sm font-semibold">{{ meta.mqtt_retry.device_name }}</p>
-                        <p class="mt-0.5 font-mono text-xs text-muted-foreground">Device ID: #{{ meta.mqtt_retry.device_id }}</p>
+                        <p v-if="meta.mqtt_retry.device_code" class="mt-0.5 font-mono text-xs text-muted-foreground">Kode Device: {{ meta.mqtt_retry.device_code }}</p>
                     </div>
 
                     <button
