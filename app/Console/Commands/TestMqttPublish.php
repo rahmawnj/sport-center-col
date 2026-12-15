@@ -10,7 +10,6 @@ use Throwable;
 class TestMqttPublish extends Command
 {
     protected $signature = 'mqtt:test-publish
-        {deviceCode=PADEL-01 : Device code stored in the devices table}
         {--member=MBR001 : Dummy member code to include in the test payload}
         {--action=access : Action sent to the device}';
 
@@ -19,9 +18,9 @@ class TestMqttPublish extends Command
     public function handle(MqttDevicePublisher $publisher): int
     {
         $device = Device::query()
-            ->where('device_code', $this->argument('deviceCode'))
             ->where('connection_type', 'mqtt')
             ->where('status', 'active')
+            ->orderBy('id')
             ->first();
 
         if (! $device) {
@@ -41,6 +40,7 @@ class TestMqttPublish extends Command
             $this->info('MQTT message published successfully.');
             $this->line('Topic: '.config('services.mqtt.topic'));
             $this->line('Device ID: '.$device->id);
+            $this->line('Device code: '.$device->device_code);
 
             return self::SUCCESS;
         } catch (Throwable $exception) {
