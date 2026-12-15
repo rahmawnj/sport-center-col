@@ -357,7 +357,7 @@ const checkoutTotal = computed(() => form.is_free ? 0 : total.value);
 const isEntryPackage = computed(() => selected.value?.type === 'entry');
 const isClassRegistration = computed(() => activeService.value === 'session' && isClassSport.value && !isEntryPackage.value);
 const canSubmit = computed(() => {
-    if (isWalkIn.value) return !!walkInQuote.value && (!walkInQuote.value.requires_unit || !!unitId.value) && !loadingWalkInQuote.value;
+    if (isWalkIn.value) return !!walkInQuote.value && !!unitId.value && walkInQuote.value.units.some((unit) => unit.id === unitId.value && unit.is_available) && !loadingWalkInQuote.value;
     if (isBooking.value) return !!date.value && selectedSlots.value.length > 0 && !!unitId.value;
     if (isClassRegistration.value) return !!classScheduleId.value && !!classDate.value && classRemaining.value >= 1 && !!selectedClassSchedule.value && !isClassSchedulePast(selectedClassSchedule.value);
     if (isTrainerPurchase.value) return !!trainerPackageId.value && !!trainerId.value && !!memberId.value;
@@ -950,10 +950,10 @@ function formatDate(value: Date) {
                         </div>
                     </div>
                     <div v-if="loadingWalkInQuote" class="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Loader2 class="size-4 animate-spin" /> Menghitung tarif dan ketersediaan...
+                        <Loader2 class="size-4 animate-spin" /> Menghitung tarif untuk unit yang dipilih...
                     </div>
-                    <template v-else-if="walkInQuote">
-                        <div class="grid gap-2 sm:grid-cols-2">
+                    <template v-if="activeSport.units.length">
+                        <div v-if="walkInQuote" class="grid gap-2 sm:grid-cols-2">
                             <div class="rounded-xl bg-muted/40 p-3">
                                 <div class="text-xs text-muted-foreground">Jam mulai</div>
                                 <div class="font-semibold">{{ walkInQuote.start_time }}</div>
@@ -963,7 +963,7 @@ function formatDate(value: Date) {
                                 <div class="font-semibold">{{ walkInQuote.end_time }}</div>
                             </div>
                         </div>
-                        <div v-if="walkInQuote.requires_unit" class="space-y-2">
+                        <div class="space-y-2">
                             <Label>Pilih {{ unitLabel.singular }}</Label>
                             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                                 <div v-for="unit in walkInUnits" :key="unit.id" class="rounded-lg border p-3 text-sm transition-all"
@@ -1000,7 +1000,7 @@ function formatDate(value: Date) {
                                 </div>
                             </div>
                         </div>
-                        <div class="space-y-1 rounded-xl bg-muted/40 p-3 text-sm">
+                        <div v-if="walkInQuote" class="space-y-1 rounded-xl bg-muted/40 p-3 text-sm">
                             <div v-for="(line, index) in walkInQuote.breakdown" :key="index" class="flex justify-between gap-3">
                                 <span class="text-muted-foreground">{{ line.label }}</span>
                                 <span>{{ formatIDR(line.amount) }}</span>
@@ -1015,8 +1015,9 @@ function formatDate(value: Date) {
                             </div>
                         </div>
                     </template>
-                    <p v-else-if="walkInQuoteError" class="text-sm text-destructive">{{ walkInQuoteError }}</p>
-                    <p v-else class="text-sm text-muted-foreground">Pilih jam mulai dan durasi untuk menghitung tarif Walk-in.</p>
+                    <p v-if="walkInQuoteError" class="text-sm text-destructive">{{ walkInQuoteError }}</p>
+                    <p v-else-if="!unitId" class="text-sm text-muted-foreground">Pilih {{ unitLabel.singular }} untuk menghitung tarif dan mengecek ketersediaan.</p>
+                    <p v-else-if="!walkInQuote && !loadingWalkInQuote" class="text-sm text-muted-foreground">Tarif akan dihitung setelah unit dipilih.</p>
                 </section>
 
                 <div v-if="isClassRegistration" class="space-y-4 rounded-2xl border bg-card p-4">
