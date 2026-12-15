@@ -1278,6 +1278,7 @@ class TransactionController extends Controller
             app(MqttDevicePublisher::class)->publish($device, [
                 'action' => 'access',
                 'minutes' => (int) $state['minutes'],
+                'end_time' => $state['ends_at'],
                 'source' => 'manual-retry',
             ]);
         } catch (\Throwable $exception) {
