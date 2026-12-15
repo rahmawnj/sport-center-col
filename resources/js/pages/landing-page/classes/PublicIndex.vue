@@ -52,11 +52,13 @@ const steps = [
     { id: 7, label: 'Pembayaran' },
 ];
 
+const todayDate = toDateValue(new Date());
+
 const step = ref(1);
 const selectedSport = ref<Sport | null>(null);
 const selectedClass = ref<SportClass | null>(null);
 const selectedSchedule = ref<Session | null>(null);
-const selectedDate = ref<string | null>(null);
+const selectedDate = ref<string | null>(todayDate);
 const selected = ref<Session | null>(null);
 const form = useForm({
     session_date: '',
@@ -130,14 +132,14 @@ function chooseSport(sport: Sport) {
     selectedSport.value = sport;
     selectedClass.value = null;
     selectedSchedule.value = null;
-    selectedDate.value = null;
+    selectedDate.value = todayDate;
     selected.value = null;
     form.clearErrors();
 }
 function chooseClass(sportClass: SportClass) {
     selectedClass.value = sportClass;
     selectedSchedule.value = null;
-    selectedDate.value = null;
+    selectedDate.value = todayDate;
     selected.value = null;
     form.clearErrors();
 }
