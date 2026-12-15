@@ -477,7 +477,23 @@ class PublicWalkInController extends Controller
                 'transaction_id' => $transaction->id,
                 'sport_id' => $sport->id,
                 'unit_id' => $court?->id,
-                'device_id' => $court ? Device::forUnit($court->id)?->id : null,
+                'device_id' => $court
+                    ? (Device::query()
+                        ->where('sport_id', $sport->id)
+                        ->where(function ($query) use ($court) {
+                            $query->where('unit_id', $court->id)
+                                ->orWhereNull('unit_id');
+                        })
+                        ->where('connection_type', 'mqtt')
+                        ->where('status', 'active')
+                        ->orderByRaw('CASE WHEN unit_id IS NULL THEN 1 ELSE 0 END')
+                        ->value('id'))
+                    : Device::query()
+                        ->where('sport_id', $sport->id)
+                        ->whereNull('unit_id')
+                        ->where('connection_type', 'mqtt')
+                        ->where('status', 'active')
+                        ->value('id'),
                 'start_time' => $start,
                 'end_time' => $end,
                 'duration_minutes' => (int) $data['duration_minutes'],
@@ -489,10 +505,32 @@ class PublicWalkInController extends Controller
         });
 
         if ($isCashier) {
-            if (($data['payment_status'] ?? 'paid') === 'paid' && $session->device_id && $session->start_time?->lessThanOrEqualTo(now())) {
-                $device = Device::query()->find($session->device_id);
+            if (($data['payment_status'] ?? 'paid') === 'paid' && $session->start_time?->lessThanOrEqualTo(now())) {
+                $devices = Device::query()
+                    ->where('sport_id', $sport->id)
+                    ->where(function ($query) use ($court) {
+                        if ($court) {
+                            $query->where('unit_id', $court->id)
+                                ->orWhereNull('unit_id');
+                        } else {
+                            $query->whereNull('unit_id');
+                        }
+                    })
+                    ->where('connection_type', 'mqtt')
+                    ->where('status', 'active')
+                    ->get();
 
-                if ($device && $device->connection_type === 'mqtt' && $device->status === 'active') {
+                Log::info('Kasir Walk-in: perangkat MQTT untuk dispatch ditemukan.', [
+                    'session_id' => $session->id,
+                    'transaction_id' => $session->transaction_id,
+                    'sport_id' => $sport->id,
+                    'unit_id' => $court?->id,
+                    'device_ids' => $devices->pluck('id')->all(),
+                    'device_codes' => $devices->pluck('device_code')->all(),
+                ]);
+
+                $allPublished = $devices->isNotEmpty();
+                foreach ($devices as $device) {
                     try {
                         app(MqttDevicePublisher::class)->publish($device, [
                             'action' => 'access',
@@ -502,10 +540,32 @@ class PublicWalkInController extends Controller
                             'end_time' => $session->end_time?->toIso8601String(),
                             'source' => 'cashier',
                         ]);
-                        $session->forceFill(['device_dispatched_at' => now()])->save();
-                    } catch (\Throwable $exception) {
+
+                        Log::info('Kasir Walk-in: MQTT berhasil dipublish.', [
+                            'session_id' => $session->id,
+                            'device_id' => $device->id,
+                            'device_code' => $device->device_code,
+                        ]);
+                    } catch (\\Throwable $exception) {
+                        $allPublished = false;
+                        Log::error('Kasir Walk-in: MQTT gagal dipublish.', [
+                            'session_id' => $session->id,
+                            'device_id' => $device->id,
+                            'device_code' => $device->device_code,
+                            'message' => $exception->getMessage(),
+                        ]);
                         report($exception);
                     }
+                }
+
+                if ($allPublished) {
+                    $session->forceFill(['device_dispatched_at' => now()])->save();
+                } elseif ($devices->isEmpty()) {
+                    Log::warning('Kasir Walk-in: tidak ada perangkat MQTT aktif yang cocok dengan sport/unit.', [
+                        'session_id' => $session->id,
+                        'sport_id' => $sport->id,
+                        'unit_id' => $court?->id,
+                    ]);
                 }
             }
 
