@@ -336,9 +336,6 @@ class BookingLandingPageSeeder extends Seeder
                                 'name' => $unit->name.' Controller',
                                 'type' => $plan['type'],
                                 'connection_type' => $plan['connection_type'],
-                                'mqtt_topic' => $plan['connection_type'] === 'mqtt'
-                                    ? 'sportcenter/'.$code.'/command'
-                                    : null,
                                 'status' => 'active',
                             ]
                         );
@@ -357,9 +354,6 @@ class BookingLandingPageSeeder extends Seeder
                         'name' => $sport->name.' Controller',
                         'type' => $plan['type'],
                         'connection_type' => $plan['connection_type'],
-                        'mqtt_topic' => $plan['connection_type'] === 'mqtt'
-                            ? 'sportcenter/'.$code.'/command'
-                            : null,
                         'status' => 'active',
                     ]
                 );
