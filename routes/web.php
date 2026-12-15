@@ -70,7 +70,9 @@ Route::get('walk-in/receipt/{transaction}', [PublicWalkInController::class, 'rec
 Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
     Route::get('book', [PublicBookingController::class, 'index'])->name('booking.index');
     Route::post('book', [PublicBookingController::class, 'store'])->name('booking.store');
-    Route::get('booking/receipt/{booking}', [PublicBookingController::class, 'receipt'])->name('booking.receipt');
+    Route::get('booking/receipt/{invoice}', [PublicBookingController::class, 'receipt'])
+        ->where('invoice', 'BK-[0-9]{6}')
+        ->name('booking.receipt');
 
     Route::get('kelas', [MemberClassController::class, 'publicIndex'])->name('classes.public');
     Route::post('kelas/{schedule}/register', [MemberClassController::class, 'storePublic'])->name('classes.public.register');
