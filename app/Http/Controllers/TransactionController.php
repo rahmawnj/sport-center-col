@@ -1282,7 +1282,7 @@ class TransactionController extends Controller
                 'invoice_number' => $transaction->invoice_number,
                 'source' => 'manual-retry',
             ]);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
 
             return back()->with('error', 'Perintah MQTT gagal dikirim. Periksa koneksi broker dan konfigurasi MQTT.');
