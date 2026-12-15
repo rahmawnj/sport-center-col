@@ -207,7 +207,7 @@ async function checkPrice() {
     const controller = new AbortController();
     quoteAbortController = controller;
     let requestTimedOut = false;
-    const timeoutId = window.setTimeout(() => {
+    const timeoutId = setTimeout(() => {
         requestTimedOut = true;
         controller.abort();
     }, 15000);
@@ -254,7 +254,7 @@ async function checkPrice() {
             }
         }
     } finally {
-        window.clearTimeout(timeoutId);
+        clearTimeout(timeoutId);
         if (requestId === quoteRequest) {
             loading.value = false;
             quoteAbortController = null;
