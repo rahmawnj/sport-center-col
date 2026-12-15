@@ -720,8 +720,11 @@ class TransactionController extends Controller
                         throw ValidationException::withMessages(['item_unit_id' => 'Unit sudah terisi pada rentang waktu tersebut.']);
                     }
                     $booking->update([
-                        'unit_id' => $court->id, 'date' => $date->toDateString(),
-                        'start_time' => $this->toTime($start), 'end_time' => $this->toTime($end),
+                        'unit_id' => $court->id,
+                        'device_id' => Device::forUnit($court->id)?->id,
+                        'date' => $date->toDateString(),
+                        'start_time' => $this->toTime($start),
+                        'end_time' => $this->toTime($end),
                     ]);
                     $data['amount'] = array_sum($slotPrices) + (float) $court->price_adjustment + (float) ($booking->trainerAddon?->price ?? 0);
                 }
