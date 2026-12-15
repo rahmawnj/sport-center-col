@@ -93,7 +93,7 @@ function isSlotPast(slot: Slot) {
         return false;
     }
 
-    const [hours, minutes] = slot.start_time.split(':').map(Number);
+    const [hours, minutes] = slot.end_time.split(':').map(Number);
 
     return (
         hours * 60 + minutes <=
@@ -368,7 +368,7 @@ const isEntryPackage = computed(() => selected.value?.type === 'entry');
 const isClassRegistration = computed(() => activeService.value === 'session' && isClassSport.value && !isEntryPackage.value);
 const canSubmit = computed(() => {
     if (isWalkIn.value) return !!walkInQuote.value && !!unitId.value && walkInAvailability.value?.units.some((unit) => unit.id === unitId.value && unit.is_available) === true && walkInQuote.value.units.some((unit) => unit.id === unitId.value && unit.is_available) && !loadingWalkInQuote.value;
-    if (isBooking.value) return !!date.value && selectedSlots.value.length > 0 && !!unitId.value;
+    if (isBooking.value) return !!date.value && selectedSlots.value.length > 0 && selectedSlots.value.every((slot) => !isSlotPast(slot)) && !!unitId.value;
     if (isClassRegistration.value) return !!classScheduleId.value && !!classDate.value && classRemaining.value >= 1 && !!selectedClassSchedule.value && !isClassSchedulePast(selectedClassSchedule.value);
     if (isTrainerPurchase.value) return !!trainerPackageId.value && !!trainerId.value && !!memberId.value;
     if (!selected.value) return false;
@@ -608,6 +608,7 @@ function isSlotSelected(slot: Slot) {
 }
 
 function chooseSlot(slot: Slot) {
+    if (isSlotPast(slot) || !slot.units.some((unit) => unit.is_available !== false)) return;
     slotSelectionError.value = '';
     const selected = new Set(selectedSlots.value.map((item) => item.start_time));
     const clickedIndex = slots.value.findIndex((item) => item.start_time === slot.start_time);
