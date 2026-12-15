@@ -9,6 +9,7 @@ const r = computed(() => props.receipt);
 const copied = ref(false);
 const toastMessage = ref('');
 const toastVisible = ref(false);
+const toastError = ref(false);
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 const copyClicks = ref(0);
 const invoice = computed(() => r.value.code ?? r.value.invoice ?? '');
@@ -79,13 +80,48 @@ async function copyReceiptLink() {
 }
 function showToast(message: string, isError = false) {
     toastMessage.value = message;
+    toastError.value = isError;
     toastVisible.value = true;
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastVisible.value = false; }, 2800);
 }
-function downloadReceipt() {
-    showToast('Membuka opsi unduh bukti transaksi');
-    setTimeout(() => window.print(), 250);
+async function downloadReceipt() {
+    const card = document.querySelector('.receipt-card');
+    if (!card) { showToast('Bukti transaksi tidak ditemukan.', true); return; }
+    showToast('Menyiapkan gambar bukti transaksi...');
+    try {
+        await document.fonts.ready;
+        const clone = card.cloneNode(true);
+        clone.querySelector('[data-receipt-actions]')?.remove();
+        const copyStyles = (source, target) => {
+            const style = window.getComputedStyle(source);
+            target.setAttribute('style', Array.from(style).map((key) => key + ':' + style.getPropertyValue(key) + ';').join(''));
+            Array.from(source.children).forEach((child, index) => { if (target.children[index]) copyStyles(child, target.children[index]); });
+        };
+        copyStyles(card, clone);
+        const width = Math.ceil(card.scrollWidth);
+        const height = Math.ceil(card.scrollHeight);
+        clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+        clone.style.width = width + 'px';
+        clone.style.height = height + 'px';
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width * 2 + '" height="' + height * 2 + '" viewBox="0 0 ' + width + ' ' + height + '"><foreignObject width="100%" height="100%">' + new XMLSerializer().serializeToString(clone) + '</foreignObject></svg>';
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+        const image = new Image();
+        image.onload = () => {
+            const canvas = document.createElement('canvas'); canvas.width = width * 2; canvas.height = height * 2;
+            const context = canvas.getContext('2d');
+            if (!context) { URL.revokeObjectURL(url); showToast('Gagal membuat gambar.', true); return; }
+            context.scale(2, 2); context.drawImage(image, 0, 0, width, height); URL.revokeObjectURL(url);
+            canvas.toBlob((blob) => {
+                if (!blob) { showToast('Gagal membuat gambar.', true); return; }
+                const downloadUrl = URL.createObjectURL(blob); const link = document.createElement('a');
+                link.href = downloadUrl; link.download = 'bukti-transaksi-' + invoice.value + '.png'; link.click();
+                URL.revokeObjectURL(downloadUrl); showToast('Gambar bukti transaksi berhasil diunduh');
+            }, 'image/png');
+        };
+        image.onerror = () => { URL.revokeObjectURL(url); showToast('Gagal membuat gambar. Coba browser lain.', true); };
+        image.src = url;
+    } catch { showToast('Gagal membuat gambar bukti transaksi.', true); }
 }
 
 </script>
@@ -94,7 +130,7 @@ function downloadReceipt() {
     <Head :title="'Bukti transaksi ' + invoice" />
     <PublicLayout>
         <Transition name="toast">
-            <div v-if="toastVisible" role="status" class="receipt-toast fixed left-1/2 top-5 z-[100] -translate-x-1/2 rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-xl">
+            <div v-if="toastVisible" role="status" class="receipt-toast fixed left-1/2 top-5 z-[100] -translate-x-1/2 rounded-full px-5 py-3 text-sm font-semibold shadow-xl" :class="toastError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'">
                 {{ toastMessage }}
             </div>
         </Transition>
@@ -129,7 +165,7 @@ function downloadReceipt() {
                         <p v-if="!isClass && !isWalkIn && r.trainerAddonPrice" class="mt-3 text-sm text-slate-600">Tambahan trainer: {{ money(r.trainerAddonPrice) }}</p>
                         </section>
                         <section class="border-t border-dashed border-slate-200 pt-6"><h3 class="text-sm font-bold uppercase tracking-wide text-slate-500">Informasi pemesan</h3><dl class="mt-4 grid gap-4 sm:grid-cols-2"><div><dt class="text-sm text-slate-500">Nama</dt><dd class="mt-1 font-semibold">{{ customerName }}</dd></div><div><dt class="text-sm text-slate-500">Email</dt><dd class="mt-1 break-all font-semibold">{{ customerEmail }}</dd></div><div><dt class="text-sm text-slate-500">Nomor HP</dt><dd class="mt-1 font-semibold">{{ customerPhone }}</dd></div></dl></section>
-                        <section class="border-t border-slate-100 pt-6">
+                        <section data-receipt-actions class="border-t border-slate-100 pt-6">
                             <div class="flex flex-col gap-3 sm:flex-row">
                                 <button type="button" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#10251b] transition hover:bg-lime-400" @click="downloadReceipt">
                                     <Download class="size-4" /> Download bukti transaksi
