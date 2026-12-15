@@ -35,6 +35,7 @@ type Sport = {
     has_membership: boolean;
     has_walk_in: boolean;
     walk_in_pricing_rules: { id: number; day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; price: number; min_duration_minutes: number }[];
+    units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number }[];
     packages: SellPackage[];
 };
 type Member = { id: number; name: string };
@@ -121,6 +122,10 @@ const walkInStartTime = ref(getWalkInInitialTime());
 const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_unit: boolean } | null>(null);
 const loadingWalkInQuote = ref(false);
 const walkInQuoteError = ref('');
+const walkInUnits = computed(() => (activeSport.value?.units ?? []).map((unit) => {
+    const availability = walkInQuote.value?.units.find((item) => item.id === unit.id);
+    return { ...unit, ...availability, is_available: availability?.is_available ?? true, booked_times: availability?.booked_times ?? [] };
+}));
 const classDate = ref(today);
 const classScheduleId = ref<number | null>(null);
 const selectedClassId = ref<number | null>(null);
@@ -475,16 +480,15 @@ watch(memberId, (value) => {
     }
 });
 
-watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
+watch([sportId, walkInStartTime, walkInDuration, activeService, unitId], async () => {
     if (typeof window === 'undefined') return;
     walkInQuote.value = null;
     walkInQuoteError.value = '';
-    unitId.value = null;
-    if (!isWalkIn.value || !activeSport.value || !walkInStartTime.value) return;
+    if (!isWalkIn.value || !activeSport.value || !walkInStartTime.value || !unitId.value) return;
 
     loadingWalkInQuote.value = true;
     try {
-        const response = await fetch(`/walk-in/availability?sport_id=${sportId.value}&duration_minutes=${walkInDuration.value}&start_mode=scheduled&scheduled_start_time=${encodeURIComponent(walkInStartTime.value)}`, {
+        const response = await fetch(`/walk-in/availability?sport_id=${sportId.value}&unit_id=${unitId.value}&duration_minutes=${walkInDuration.value}&start_mode=scheduled&scheduled_start_time=${encodeURIComponent(walkInStartTime.value)}`, {
             headers: { Accept: 'application/json' },
         });
         const data = await response.json();
@@ -955,7 +959,7 @@ function formatDate(value: Date) {
                         <div v-if="walkInQuote.requires_unit" class="space-y-2">
                             <Label>Pilih {{ unitLabel.singular }}</Label>
                             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                <div v-for="unit in walkInQuote.units" :key="unit.id" class="rounded-lg border p-3 text-sm transition-all"
+                                <div v-for="unit in walkInUnits" :key="unit.id" class="rounded-lg border p-3 text-sm transition-all"
                                     :class="[
                                         unitId === unit.id ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border',
                                         unit.is_available ? 'cursor-pointer hover:border-primary hover:bg-primary/5' : 'cursor-not-allowed opacity-60',
