@@ -838,7 +838,7 @@ class PublicWalkInController extends Controller
         $candidate = Carbon::instance($requestedStart);
         $turnaround = max(0, (int) $sport->turnaround_minutes);
 
-        for ($attempt = 0; $attempt < 100; $attempt++) {
+        while (true) {
             $end = $candidate->copy()->addMinutes($durationMinutes);
             $nextConflictEnd = null;
 
@@ -898,10 +898,6 @@ class PublicWalkInController extends Controller
 
             $candidate = $nextConflictEnd->copy()->addMinutes($turnaround)->startOfMinute();
         }
-
-        throw ValidationException::withMessages([
-            'unit_id' => 'Jadwal unit terlalu padat. Silakan pilih unit lain atau coba beberapa saat lagi.',
-        ]);
     }
 
     private function courtHasConflict(Sport $sport, int $courtId, CarbonInterface $start, CarbonInterface $end, bool $lock = false): bool
