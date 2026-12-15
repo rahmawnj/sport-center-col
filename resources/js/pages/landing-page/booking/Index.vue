@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight, Building2, CalendarDays, Check, Loader2, MapPin } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,6 +35,14 @@ const props = defineProps<{
 }>();
 
 const now = new Date();
+const currentClock = ref(new Date());
+let clockInterval: ReturnType<typeof setInterval> | null = null;
+onMounted(() => {
+    clockInterval = setInterval(() => { currentClock.value = new Date(); }, 15000);
+});
+onUnmounted(() => {
+    if (clockInterval) clearInterval(clockInterval);
+});
 const toDateInputValue = (value: Date) => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
 const today = toDateInputValue(now);
 const maxBookingDate = toDateInputValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
@@ -110,7 +118,10 @@ const displayPrice = computed(() => slot.value
 const canNext = computed(() => {
     switch (step.value) {
         case 1: return !!sport.value;
-        case 2: return !!date.value && !!slot.value && selectedSlots.value.length > 0 && !!unitId.value;
+        case 2: return !!date.value && !!slot.value && selectedSlots.value.length > 0 && selectedSlots.value.every((time) => {
+            const selected = slots.value.find((item) => item.start_time === time);
+            return !!selected && !isSlotPast(selected);
+        }) && !!unitId.value;
         case 3:
             return !!form.guest_phone.trim() && (props.currentUser !== null || (
                 !!form.guest_name.trim()
@@ -140,8 +151,18 @@ function isDateDisabled(value: string) {
     return value < today || value > maxBookingDate;
 }
 
+function isSlotPast(item: Slot) {
+    if (date.value !== today) return false;
+
+    const [hours, minutes] = item.end_time.split(':').map(Number);
+    const endMinutes = hours * 60 + minutes;
+    const currentMinutes = currentClock.value.getHours() * 60 + currentClock.value.getMinutes();
+
+    return endMinutes <= currentMinutes;
+}
+
 function isSlotAvailable(item: Slot) {
-    return item.units.some((unit) => unit.is_available);
+    return !isSlotPast(item) && item.units.some((unit) => unit.is_available);
 }
 
 function loadAvailability() {
@@ -197,6 +218,8 @@ function toMinutes(time: string) {
 }
 
 function chooseSlot(item: Slot) {
+    if (isSlotPast(item) || !isSlotAvailable(item)) return;
+
     const selected = new Set(selectedSlots.value);
     const clickedIndex = slots.value.findIndex((entry) => entry.start_time === item.start_time);
 
@@ -222,7 +245,8 @@ function chooseSlot(item: Slot) {
         const last = indices.length ? Math.max(...indices, clickedIndex) : clickedIndex;
 
         for (let index = first; index <= last; index++) {
-            selected.add(slots.value[index].start_time);
+            const candidate = slots.value[index];
+            if (!isSlotPast(candidate)) selected.add(candidate.start_time);
         }
     }
 
@@ -458,16 +482,16 @@ function formatIDR(value: number) {
                                                 class="group flex cursor-pointer items-start gap-3 rounded-2xl border-0 p-4 shadow-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-[#a4da01]"
                                                 :class="isSlotAvailable(item)
                                                     ? selectedSlots.includes(item.start_time) ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0] hover:bg-[#eff5e2]'
-                                                    : 'cursor-not-allowed bg-rose-50/70 opacity-80'">
+                                                    : 'cursor-not-allowed bg-slate-100 opacity-60'">
                                                 <input type="checkbox" :checked="selectedSlots.includes(item.start_time)" :disabled="!isSlotAvailable(item)"
                                                     class="mt-1 size-4 accent-[#a4da01] disabled:cursor-not-allowed" @change="chooseSlot(item)" />
                                                 <span class="min-w-0 flex-1">
                                                     <span class="block font-semibold text-slate-800">{{ item.start_time }}–{{ item.end_time }}</span>
                                                     <span class="block text-sm font-medium text-slate-700">{{ formatIDR(item.price) }}</span>
                                                     <span class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold"
-                                                        :class="isSlotAvailable(item) ? 'bg-[#f1f9d8] text-[#587600]' : 'bg-rose-100 text-rose-700'">
-                                                        <span class="size-1.5 rounded-full" :class="isSlotAvailable(item) ? 'bg-[#a4da01]' : 'bg-rose-500'"></span>
-                                                        {{ isSlotAvailable(item) ? `${item.units.filter((unit) => unit.is_available).length} ${unitLabel} tersedia` : 'Penuh' }}
+                                                        :class="isSlotPast(item) ? 'bg-slate-200 text-slate-600' : isSlotAvailable(item) ? 'bg-[#f1f9d8] text-[#587600]' : 'bg-rose-100 text-rose-700'">
+                                                        <span class="size-1.5 rounded-full" :class="isSlotPast(item) ? 'bg-slate-400' : isSlotAvailable(item) ? 'bg-[#a4da01]' : 'bg-rose-500'"></span>
+                                                        {{ isSlotPast(item) ? 'Waktu terlewat' : isSlotAvailable(item) ? `${item.units.filter((unit) => unit.is_available).length} ${unitLabel} tersedia` : 'Penuh' }}
                                                     </span>
                                                 </span>
                                             </label>
