@@ -1276,10 +1276,8 @@ class TransactionController extends Controller
 
         try {
             app(MqttDevicePublisher::class)->publish($device, [
-                'event' => 'transaction.paid',
                 'action' => 'access',
-                'transaction_id' => (int) $transaction->id,
-                'invoice_number' => $transaction->invoice_number,
+                'minutes' => (int) $state['minutes'],
                 'source' => 'manual-retry',
             ]);
         } catch (\Throwable $exception) {
@@ -1306,6 +1304,7 @@ class TransactionController extends Controller
             'device_name' => null,
             'starts_at' => null,
             'ends_at' => null,
+            'minutes' => 0,
         ];
 
         if ($transaction->payment_status !== 'fully_paid') {
@@ -1396,6 +1395,7 @@ class TransactionController extends Controller
             'device_name' => $device->name,
             'starts_at' => $startsAt->toIso8601String(),
             'ends_at' => $endsAt->toIso8601String(),
+            'minutes' => (int) $startsAt->diffInMinutes($endsAt),
         ];
     }
 
