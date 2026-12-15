@@ -54,7 +54,6 @@ async function copyLink() {
                     <section>
                         <h2 class="font-extrabold">Detail penggunaan</h2>
                         <dl class="mt-3 grid grid-cols-2 gap-4 text-sm">
-                            <div><dt class="text-slate-500">Fasilitas</dt><dd class="mt-1 font-semibold">{{ receipt.sport }}</dd></div>
                             <div><dt class="text-slate-500">Lapangan</dt><dd class="mt-1 font-semibold">{{ receipt.court || 'Tidak ditentukan' }}</dd></div>
                             <div><dt class="text-slate-500">Tanggal</dt><dd class="mt-1 font-semibold">{{ receipt.date || 'Menunggu pembayaran' }}</dd></div>
                             <div><dt class="text-slate-500">Jam mulai</dt><dd class="mt-1 font-semibold">{{ receipt.start_time && receipt.end_time ? receipt.start_time + '–' + receipt.end_time : 'Menunggu pembayaran' }}</dd></div>
