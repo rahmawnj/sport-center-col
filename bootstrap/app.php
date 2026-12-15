@@ -37,6 +37,25 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (\\Throwable $exception): void {
+            $request = request();
+
+            if ($request->is('walk-in') || $request->is('admin/transactions')) {
+                Log::error('Kasir: exception saat memproses checkout.', [
+                    'url' => $request->fullUrl(),
+                    'method' => $request->method(),
+                    'route' => $request->route()?->getName(),
+                    'user_id' => $request->user()?->getAuthIdentifier(),
+                    'payload' => collect($request->except(['password', 'new_member_password', '_token']))->all(),
+                    'exception' => $exception::class,
+                    'message' => $exception->getMessage(),
+                    'file' => $exception->getFile(),
+                    'line' => $exception->getLine(),
+                    'trace' => collect($exception->getTrace())->take(8)->all(),
+                ]);
+            }
+        });
+
         $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
             Log::warning('HTTP 404 Not Found', [
                 'url' => $request->fullUrl(),
