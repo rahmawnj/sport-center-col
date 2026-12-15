@@ -120,12 +120,13 @@ function getWalkInInitialTime() {
 }
 const walkInStartTime = ref(getWalkInInitialTime());
 const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_unit: boolean } | null>(null);
+const walkInAvailability = ref<{ start_time: string; end_time: string; units: { id: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[] } | null>(null);
 const loadingWalkInQuote = ref(false);
 const walkInQuoteError = ref('');
 let walkInQuoteRequest = 0;
 const walkInUnits = computed(() => (activeSport.value?.units ?? []).map((unit) => {
-    const availability = walkInQuote.value?.units.find((item) => item.id === unit.id);
-    return { ...unit, ...availability, is_available: availability?.is_available ?? true, booked_times: availability?.booked_times ?? [] };
+    const availability = walkInAvailability.value?.units.find((item) => item.id === unit.id);
+    return { ...unit, ...availability, is_available: availability?.is_available ?? false, booked_times: availability?.booked_times ?? [] };
 }));
 const classDate = ref(today);
 const classScheduleId = ref<number | null>(null);
@@ -357,7 +358,7 @@ const checkoutTotal = computed(() => form.is_free ? 0 : total.value);
 const isEntryPackage = computed(() => selected.value?.type === 'entry');
 const isClassRegistration = computed(() => activeService.value === 'session' && isClassSport.value && !isEntryPackage.value);
 const canSubmit = computed(() => {
-    if (isWalkIn.value) return !!walkInQuote.value && !!unitId.value && walkInQuote.value.units.some((unit) => unit.id === unitId.value && unit.is_available) && !loadingWalkInQuote.value;
+    if (isWalkIn.value) return !!walkInQuote.value && !!unitId.value && walkInAvailability.value?.units.some((unit) => unit.id === unitId.value && unit.is_available) === true && walkInQuote.value.units.some((unit) => unit.id === unitId.value && unit.is_available) && !loadingWalkInQuote.value;
     if (isBooking.value) return !!date.value && selectedSlots.value.length > 0 && !!unitId.value;
     if (isClassRegistration.value) return !!classScheduleId.value && !!classDate.value && classRemaining.value >= 1 && !!selectedClassSchedule.value && !isClassSchedulePast(selectedClassSchedule.value);
     if (isTrainerPurchase.value) return !!trainerPackageId.value && !!trainerId.value && !!memberId.value;
@@ -481,42 +482,63 @@ watch(memberId, (value) => {
     }
 });
 
-watch([sportId, walkInStartTime, walkInDuration, activeService, unitId], async () => {
+watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
+    if (typeof window === 'undefined') return;
+    const requestId = ++walkInQuoteRequest;
+    walkInQuote.value = null;
+    walkInAvailability.value = null;
+    walkInQuoteError.value = '';
+    unitId.value = null;
+    loadingWalkInQuote.value = false;
+    if (!isWalkIn.value || !activeSport.value || !walkInStartTime.value) return;
+
+    try {
+        const response = await fetch(`/walk-in/availability?sport_id=${sportId.value}&duration_minutes=${walkInDuration.value}&start_mode=scheduled&scheduled_start_time=${encodeURIComponent(walkInStartTime.value)}&check_only=1`, {
+            headers: { Accept: 'application/json' },
+        });
+        const data = await response.json();
+        if (requestId !== walkInQuoteRequest) return;
+        if (!response.ok) throw new Error(data.message || `Gagal memuat ketersediaan (${response.status})`);
+        walkInAvailability.value = data;
+    } catch (error: unknown) {
+        if (requestId !== walkInQuoteRequest) return;
+        console.error('[KASIR] Gagal memuat ketersediaan unit Walk-in:', error);
+        walkInQuoteError.value = error instanceof Error ? error.message : 'Gagal memuat ketersediaan unit.';
+    }
+}, { immediate: true });
+
+watch(unitId, async (selectedUnitId) => {
     if (typeof window === 'undefined') return;
     const requestId = ++walkInQuoteRequest;
     walkInQuote.value = null;
     walkInQuoteError.value = '';
-    if (!isWalkIn.value || !activeSport.value || !walkInStartTime.value || !unitId.value) {
+    if (!isWalkIn.value || !activeSport.value || !walkInStartTime.value || !selectedUnitId) {
         loadingWalkInQuote.value = false;
         return;
     }
 
     loadingWalkInQuote.value = true;
     try {
-        const response = await fetch(`/walk-in/availability?sport_id=${sportId.value}&unit_id=${unitId.value}&duration_minutes=${walkInDuration.value}&start_mode=scheduled&scheduled_start_time=${encodeURIComponent(walkInStartTime.value)}`, {
+        const response = await fetch(`/walk-in/availability?sport_id=${sportId.value}&unit_id=${selectedUnitId}&duration_minutes=${walkInDuration.value}&start_mode=scheduled&scheduled_start_time=${encodeURIComponent(walkInStartTime.value)}`, {
             headers: { Accept: 'application/json' },
         });
         const data = await response.json();
         if (requestId !== walkInQuoteRequest) return;
-
         if (!response.ok) {
             const validationMessage = data.errors
                 ? Object.values(data.errors).flat().find((message) => typeof message === 'string')
                 : null;
             throw new Error(validationMessage || data.message || `Gagal menghitung Walk-in (${response.status})`);
         }
-
         walkInQuote.value = data;
     } catch (error: unknown) {
         if (requestId !== walkInQuoteRequest) return;
         console.error('[KASIR] Gagal memuat tarif Walk-in:', error);
-        walkInQuote.value = null;
         walkInQuoteError.value = error instanceof Error ? error.message : 'Gagal menghitung tarif Walk-in.';
     } finally {
         if (requestId === walkInQuoteRequest) loadingWalkInQuote.value = false;
     }
-}, { immediate: true });
-
+});
 watch([date, sportId, activeService], () => {
     // This watcher also runs during Inertia SSR. Relative fetch URLs only work
     // in the browser, so defer availability requests until client hydration.
