@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { CalendarRange, CheckCircle2, Clock, Download, Eye, Pencil, Receipt, Wallet } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { CalendarRange, Check, CheckCircle2, Clock, Download, Eye, Pencil, Receipt, Wallet } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SummaryCards from '@/components/SummaryCards.vue';
 import TableFilters from '@/components/TableFilters.vue';
@@ -44,6 +44,10 @@ const props = defineProps<Props>();
 
 const page = usePage();
 const flash = computed(() => (page.props.flash ?? {}) as { success?: string | null; error?: string | null });
+const showSuccessModal = ref(Boolean(flash.value.success));
+watch(() => flash.value.success, (message) => {
+    showSuccessModal.value = Boolean(message);
+});
 
 const search = ref(props.filters.search ?? '');
 const status = ref(props.filters.status ?? 'all');
@@ -274,6 +278,25 @@ function formatDateTime(value: string | null) {
 <template>
     <Head title="Transaksi" />
     <div class="space-y-6 p-4 md:p-6">
+        <div
+            v-if="showSuccessModal && flash.success"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="transaction-success-title"
+            @click.self="showSuccessModal = false"
+        >
+            <div class="w-full max-w-sm rounded-2xl bg-background p-6 text-center shadow-xl">
+                <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+                    <Check class="size-7" />
+                </div>
+                <h2 id="transaction-success-title" class="mt-4 text-lg font-semibold">Transaksi berhasil</h2>
+                <p class="mt-2 text-sm text-muted-foreground">{{ flash.success }}</p>
+                <Button class="mt-6 w-full" @click="showSuccessModal = false">
+                    Tutup
+                </Button>
+            </div>
+        </div>
         <PageHeader
             eyebrow="Keuangan"
             title="Transaksi"
