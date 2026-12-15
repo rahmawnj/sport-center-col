@@ -66,7 +66,7 @@ Route::post('payments/midtrans/notification', [PublicWalkInController::class, 'm
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
     ->name('payments.midtrans.notification');
 Route::get('receipt/{invoice}', function (Request $request, string $invoice) {
-    $transaction = \\App\\Models\\Transaction::query()
+    $transaction = \App\Models\Transaction::query()
         ->where('invoice_number', $invoice)
         ->firstOrFail();
 
