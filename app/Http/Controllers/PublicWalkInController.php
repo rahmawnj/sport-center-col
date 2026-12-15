@@ -210,6 +210,12 @@ class PublicWalkInController extends Controller
             $walkIns = FacilityUsageSession::query()
                 ->where('unit_id', $courtId)
                 ->whereIn('status', ['pending', 'active'])
+                ->where(function ($query) {
+                    $query->where('status', 'active')
+                        ->orWhereHas('transaction', fn ($transaction) => $transaction
+                            ->where('payment_status', 'fully_paid')
+                            ->orWhere('created_at', '>=', now()->subMinutes(15)));
+                })
                 ->where('start_time', '<', $end)
                 ->where('end_time', '>', $start->copy()->startOfDay())
                 ->get(['start_time', 'end_time'])
@@ -855,6 +861,12 @@ class PublicWalkInController extends Controller
             $sessions = FacilityUsageSession::query()
                 ->where('unit_id', $unitId)
                 ->whereIn('status', ['pending', 'active'])
+                ->where(function ($query) {
+                    $query->where('status', 'active')
+                        ->orWhereHas('transaction', fn ($transaction) => $transaction
+                            ->where('payment_status', 'fully_paid')
+                            ->orWhere('created_at', '>=', now()->subMinutes(15)));
+                })
                 ->whereNotNull('start_time')
                 ->whereNotNull('end_time')
                 ->where('start_time', '<', $end->copy()->addMinutes($turnaround))
@@ -912,6 +924,12 @@ class PublicWalkInController extends Controller
         return FacilityUsageSession::query()
             ->where('unit_id', $courtId)
             ->whereIn('status', ['pending', 'active'])
+                ->where(function ($query) {
+                    $query->where('status', 'active')
+                        ->orWhereHas('transaction', fn ($transaction) => $transaction
+                            ->where('payment_status', 'fully_paid')
+                            ->orWhere('created_at', '>=', now()->subMinutes(15)));
+                })
             ->where('start_time', '<', $end->copy()->addMinutes($turnaround))
             ->where('end_time', '>', $start->copy()->subMinutes($turnaround))
             ->when($lock, fn ($query) => $query->lockForUpdate())
