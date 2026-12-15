@@ -311,23 +311,6 @@ function formatDateTime(value: string | null) {
                     </a>
                 </section>
 
-                <section class="rounded-2xl border bg-card p-5 shadow-sm">
-                    <h3 class="font-semibold">Informasi pembayaran</h3>
-                    <div class="mt-4 space-y-4">
-                        <div class="flex items-start justify-between gap-4">
-                            <span class="text-sm text-muted-foreground">Metode</span>
-                            <span class="text-right text-sm font-medium">{{ meta.payment_method ? (methodLabel[meta.payment_method] ?? meta.payment_method) : '—' }}</span>
-                        </div>
-                        <div class="flex items-start justify-between gap-4">
-                            <span class="text-sm text-muted-foreground">Waktu transaksi</span>
-                            <span class="text-right text-sm font-medium">{{ formatDateTime(meta.created_at) }}</span>
-                        </div>
-                        <div class="flex items-start justify-between gap-4 border-t pt-4">
-                            <span class="text-sm text-muted-foreground">Total</span>
-                            <span class="text-right text-base font-bold tabular-nums">{{ formatIDR(meta.amount) }}</span>
-                        </div>
-                    </div>
-                </section>
             </aside>
         </div>
     </div>
