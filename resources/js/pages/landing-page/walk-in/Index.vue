@@ -3,7 +3,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import CheckoutBreadcrumbs from '@/components/CheckoutBreadcrumbs.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import { ArrowLeft, ArrowRight, Check, Loader2 } from '@lucide/vue';
+import { ArrowLeft, ArrowRight, Check, Loader2, X } from '@lucide/vue';
 
 type Unit = { id: number; name: string; price_adjustment: number };
 type PricingRule = { day_of_week: string; start_time: string | null; end_time: string | null; pricing_type: 'regular' | 'promo' | 'duration_promo'; price: number | null; min_duration_minutes: number; duration_threshold_minutes: number | null; max_duration_minutes: number | null; discount_type: 'percentage' | 'fixed' | null; discount_value: number | null };
@@ -30,6 +30,7 @@ const props = defineProps<{
     canPurchase: boolean;
     serverNow: string;
     todayBookings: { start_time: string; end_time: string; status: string }[];
+    activeUsageSessions: { unit_name: string; start_time: string; end_time: string }[];
     step: 'select' | 'form';
 }>();
 
@@ -137,6 +138,8 @@ const selectedUnit = computed(() => quote.value?.units.find((unit) => unit.id ==
 const selectedUnitInfo = computed(() => sport.value?.units.find((unit) => unit.id === selectedUnitId.value) ?? selectedUnit.value ?? null);
 const total = computed(() => quote.value ? Math.max(0, quote.value.total + (selectedUnitInfo.value?.price_adjustment ?? 0)) : 0);
 const bookingSchedule = computed(() => props.todayBookings ?? []);
+const showActiveSessionModal = ref(false);
+onMounted(() => { showActiveSessionModal.value = isFormStep.value && (props.activeUsageSessions?.length ?? 0) > 0; });
 const timeLabel = (value: string) => {
     const [hour, minute] = value.split(':').map(Number);
     return new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false })
@@ -270,7 +273,23 @@ function durationLabel(value: number) {
     <PublicLayout>
         <div class="min-h-screen bg-[#f6f8f3] text-slate-900">
             <header class="relative overflow-hidden [background-image:linear-gradient(rgba(0,4,11,0.82),rgba(0,4,11,0.82)),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2000&q=90')] bg-cover bg-center px-4 py-8 text-white sm:px-6 sm:py-10 lg:px-8 lg:py-12">
-                <div class="mx-auto w-full max-w-7xl">
+                <div v-if="showActiveSessionModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 px-4 py-6 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="active-session-title">
+            <div class="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+                <button type="button" aria-label="Tutup peringatan" class="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200" @click="showActiveSessionModal = false"><X class="size-4" /></button>
+                <div class="grid size-12 place-items-center rounded-2xl bg-amber-100 text-amber-700"><span class="text-xl font-black">!</span></div>
+                <h2 id="active-session-title" class="mt-4 text-xl font-black text-slate-900">Unit sedang digunakan</h2>
+                <p class="mt-1 text-sm leading-6 text-slate-600">Ada pengguna yang masih bermain di unit ini. Perhatikan waktu selesai sebelum melanjutkan pemesanan.</p>
+                <div class="mt-4 space-y-3">
+                    <div v-for="(session, index) in activeUsageSessions" :key="index" class="rounded-2xl bg-amber-50 p-4">
+                        <p class="font-extrabold text-slate-900">{{ session.unit_name }}</p>
+                        <p class="mt-1 text-sm text-slate-700">Sedang digunakan sampai pukul <strong>{{ session.end_time }} WIB</strong></p>
+                        <p class="mt-1 text-xs text-slate-500">Mulai {{ session.start_time }} WIB</p>
+                    </div>
+                </div>
+                <button type="button" class="mt-5 w-full rounded-xl bg-[#a4da01] px-4 py-3 text-sm font-extrabold text-[#001428] transition hover:bg-[#c9f36a]" @click="showActiveSessionModal = false">Saya mengerti</button>
+            </div>
+        </div>
+        <div class="mx-auto w-full max-w-7xl">
                     <h1 class="mb-3 text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">Pembelian walk-in</h1>
                     <CheckoutBreadcrumbs href="/" parent="Beranda" current="Walk-in" />
                 </div>
