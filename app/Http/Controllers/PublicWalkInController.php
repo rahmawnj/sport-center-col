@@ -371,6 +371,20 @@ class PublicWalkInController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        Log::info('Kasir Walk-in: checkout request diterima.', [
+            'url' => $request->fullUrl(),
+            'route' => $request->route()?->getName(),
+            'user_id' => $request->user()?->getAuthIdentifier(),
+            'role' => $request->user()?->role?->name,
+            'source' => $request->input('source'),
+            'sport_id' => $request->input('sport_id'),
+            'unit_id' => $request->input('unit_id'),
+            'duration_minutes' => $request->input('duration_minutes'),
+            'start_mode' => $request->input('start_mode'),
+            'scheduled_start_time' => $request->input('scheduled_start_time'),
+            'payment_method' => $request->input('payment_method'),
+            'payment_status' => $request->input('payment_status'),
+        ]);
         $user = $request->user();
         $data = $request->validate([
             'sport_id' => ['required', 'integer', 'exists:sports,id'],
