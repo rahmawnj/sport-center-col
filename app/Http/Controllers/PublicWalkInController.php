@@ -243,6 +243,33 @@ class PublicWalkInController extends Controller
             }
             unset($schedule);
 
+            if ($request->boolean('check_only')) {
+                $end = $requestedStart->copy()->addMinutes($durationMinutes);
+                $availabilityUnits = $units->map(function ($unit) use ($requestedStart, $end, $schedulesByUnit, $turnaround) {
+                    $schedule = $schedulesByUnit[(int) $unit->id] ?? [];
+                    $bookedTimes = collect($schedule)
+                        ->filter(fn (array $item) => $item['end']->gt($requestedStart))
+                        ->map(fn (array $item) => [
+                            'start_time' => $item['start']->format('H:i'),
+                            'end_time' => $item['end']->format('H:i'),
+                            'date' => $item['start']->toDateString(),
+                            'type' => $item['type'],
+                        ])->values();
+
+                    return [
+                        'id' => (int) $unit->id,
+                        'is_available' => ! $this->scheduleHasConflict($schedule, $requestedStart, $end, $turnaround),
+                        'booked_times' => $bookedTimes,
+                    ];
+                })->values();
+
+                return response()->json([
+                    'start_time' => $requestedStart->format('H:i'),
+                    'end_time' => $end->format('H:i'),
+                    'units' => $availabilityUnits,
+                ]);
+            }
+
             $start = $requestedStart;
             if (($data['start_mode'] ?? 'now') === 'now' && $selectedUnit) {
                 $start = $this->nextAvailableFromSchedule(
