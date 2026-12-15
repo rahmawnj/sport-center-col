@@ -2,8 +2,17 @@
 
 declare(strict_types=1);
 
-use PhpMqtt\Client\MqttClient;
-use PhpMqtt\Client\Repositories\MemoryRepository;
+use PhpMqtt\\Client\\MqttClient;
+use PhpMqtt\\Client\\Repositories\\MemoryRepository;
+
+// Empty values in .env are returned as empty strings by Laravel's env() helper.
+// The MQTT client interprets a blank username as an invalid authentication value,
+// so normalize blank credentials to null to disable authentication on public brokers.
+$mqttUsername = trim((string) env('MQTT_AUTH_USERNAME', ''));
+$mqttPassword = env('MQTT_AUTH_PASSWORD');
+$mqttPassword = is_string($mqttPassword) && trim($mqttPassword) !== ''
+    ? $mqttPassword
+    : null;
 
 return [
     'default_connection' => 'default',
@@ -32,8 +41,8 @@ return [
                     'alpn' => null,
                 ],
                 'auth' => [
-                    'username' => env('MQTT_AUTH_USERNAME'),
-                    'password' => env('MQTT_AUTH_PASSWORD'),
+                    'username' => $mqttUsername !== '' ? $mqttUsername : null,
+                    'password' => $mqttPassword,
                 ],
                 'last_will' => [
                     'topic' => null,
