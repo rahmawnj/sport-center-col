@@ -46,7 +46,6 @@ async function copyLink() {
                             <p class="mt-2 text-xs text-slate-500">Buka link ini di tab baru untuk melihat gambar QRIS sandbox dari Midtrans.</p>
                         </div>
                         <p v-if="receipt.qris_expiry_at" class="mt-3 text-xs text-slate-500">Berlaku sampai {{ new Date(receipt.qris_expiry_at).toLocaleString('id-ID') }}</p>
-                        <p class="mt-2 text-xs text-slate-500">Halaman ini dapat dimuat ulang setelah pembayaran. Sesi aktif otomatis setelah Midtrans mengonfirmasi pembayaran.</p>
                     </section>
                     <div class="flex items-center justify-between gap-4 rounded-2xl bg-lime-50 p-4">
                         <div><p class="text-xs text-slate-500">Total pembayaran</p><strong class="mt-1 block text-2xl font-black text-[#001428]">{{ money(receipt.total) }}</strong></div>
@@ -75,7 +74,6 @@ async function copyLink() {
                         <p class="mt-2">{{ receipt.customer_name }}</p>
                         <p class="mt-1 text-slate-500">{{ receipt.customer_email || '—' }} · {{ receipt.customer_phone || '—' }}</p>
                     </section>
-                    <p v-if="receipt.payment_status !== 'fully_paid'" class="rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">Pembelian tersimpan, tetapi belum dianggap lunas. Selesaikan pembayaran. Fasilitas baru aktif setelah pembayaran berhasil diverifikasi.</p>
                     <p v-else class="rounded-xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">Pembayaran berhasil. Sesi Walk-in sudah diaktifkan.</p>
                     <div class="flex flex-col gap-3 sm:flex-row">
                         <button type="button" class="flex-1 rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold" @click="copyLink">{{ copied ? 'Tautan disalin' : 'Salin tautan nota' }}</button>
