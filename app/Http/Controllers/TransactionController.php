@@ -357,6 +357,7 @@ class TransactionController extends Controller
         $sports = Sport::query()
             ->where('status', 'active')
             ->with([
+                'units',
                 'packages' => fn ($query) => $query
                     ->orderBy('name')
                     ->with([
