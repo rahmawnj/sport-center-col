@@ -1963,7 +1963,7 @@ class TransactionController extends Controller
             ]);
         }
 
-        if ($date->isToday() && $startMinutes < (now()->hour * 60 + now()->minute)) {
+        if ($date->isToday() && $endMinutes <= (now()->hour * 60 + now()->minute)) {
             throw ValidationException::withMessages([
                 'start_time' => 'Jam yang dipilih sudah lewat.',
             ]);
@@ -2093,7 +2093,7 @@ class TransactionController extends Controller
         $startMinutes = $this->toMinutes($selectedSlots->first()['start_time']);
         $endMinutes = $this->toMinutes($selectedSlots->last()['end_time']);
 
-        if ($date->isToday() && $startMinutes < (now()->hour * 60 + now()->minute)) {
+        if ($date->isToday() && $endMinutes <= (now()->hour * 60 + now()->minute)) {
             throw ValidationException::withMessages(['start_time' => 'Jam yang dipilih sudah lewat.']);
         }
 
