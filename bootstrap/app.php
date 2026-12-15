@@ -37,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->report(function (\\Throwable $exception): void {
+        $exceptions->report(function (\Throwable $exception): void {
             $request = request();
 
             if ($request->is('walk-in') || $request->is('admin/transactions')) {
