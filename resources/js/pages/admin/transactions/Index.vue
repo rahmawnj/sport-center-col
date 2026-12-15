@@ -490,7 +490,7 @@ function formatDateTime(value: string | null) {
                                             v-if="row.receipt_url"
                                             variant="outline"
                                             size="sm"
-                                            title="Buka nota booking"
+                                            title="Buka nota transaksi"
                                             class="gap-2"
                                             as-child
                                         >
