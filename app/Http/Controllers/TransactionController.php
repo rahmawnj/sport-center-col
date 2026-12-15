@@ -1298,15 +1298,16 @@ class TransactionController extends Controller
      */
     private function mqttRetryState(Transaction $transaction): array
     {
-        $unavailable = fn (string $reason): array => [
+        $unavailable = fn (string $reason, array $extra = []): array => array_merge([
             'available' => false,
             'reason' => $reason,
             'device_id' => null,
             'device_name' => null,
+            'device_code' => null,
             'starts_at' => null,
             'ends_at' => null,
             'minutes' => 0,
-        ];
+        ], $extra);
 
         if ($transaction->payment_status !== 'fully_paid') {
             return $unavailable('Tombol tersedia setelah pembayaran berstatus lunas.');
@@ -1315,6 +1316,7 @@ class TransactionController extends Controller
         $deviceId = null;
         $startsAt = null;
         $endsAt = null;
+        $sessionStatus = null;
 
         if ($transaction->transactionable_type === 'booking') {
             $bookingId = preg_match('/^BK-(\\d+)$/', (string) $transaction->invoice_number, $matches)
@@ -1346,10 +1348,7 @@ class TransactionController extends Controller
                 return $unavailable('Data sesi walk-in tidak ditemukan.');
             }
 
-            if (in_array($session->status, ['cancelled', 'finished', 'completed'], true)) {
-                return $unavailable('Sesi walk-in sudah berakhir atau dibatalkan.');
-            }
-
+            $sessionStatus = $session->status;
             $deviceId = $session->device_id ? (int) $session->device_id : null;
             $startsAt = $session->start_time;
             $endsAt = $session->end_time;
@@ -1366,42 +1365,47 @@ class TransactionController extends Controller
         }
 
         $now = now();
+        $remainingSeconds = max(0, $now->diffInSeconds($endsAt, false));
+        $remainingMinutes = (int) ceil($remainingSeconds / 60);
+        $timing = [
+            'device_id' => $deviceId,
+            'device_name' => Device::query()->whereKey($deviceId)->value('name'),
+            'device_code' => Device::query()->whereKey($deviceId)->value('device_code'),
+            'starts_at' => $startsAt->toIso8601String(),
+            'ends_at' => $endsAt->toIso8601String(),
+            'minutes' => $remainingMinutes,
+        ];
+
+        if ($sessionStatus && in_array($sessionStatus, ['cancelled', 'finished', 'completed'], true)) {
+            return $unavailable('Sesi walk-in sudah berakhir atau dibatalkan.', $timing);
+        }
 
         if ($now->lt($startsAt)) {
-            return $unavailable('Perintah baru bisa dikirim saat waktu penggunaan dimulai.');
+            return $unavailable('Perintah baru bisa dikirim saat waktu penggunaan dimulai.', $timing);
         }
 
         if ($now->greaterThanOrEqualTo($endsAt)) {
-            return $unavailable('Waktu penggunaan sudah berakhir. Perintah MQTT tidak dapat dikirim ulang.');
+            return $unavailable('Waktu penggunaan sudah berakhir. Perintah MQTT tidak dapat dikirim ulang.', $timing);
         }
 
         $device = Device::query()->find($deviceId);
 
         if (! $device) {
-            return $unavailable('Device transaksi tidak ditemukan.');
+            return $unavailable('Device transaksi tidak ditemukan.', $timing);
         }
 
         if ($device->connection_type !== 'mqtt') {
-            return $unavailable('Device transaksi menggunakan koneksi API, bukan MQTT.');
+            return $unavailable('Device transaksi menggunakan koneksi API, bukan MQTT.', $timing);
         }
 
         if ($device->status !== 'active') {
-            return $unavailable('Device MQTT sedang tidak aktif.');
+            return $unavailable('Device MQTT sedang tidak aktif.', $timing);
         }
 
-        $remainingSeconds = max(0, $now->diffInSeconds($endsAt, false));
-        $remainingMinutes = (int) ceil($remainingSeconds / 60);
-
-        return [
+        return array_merge([
             'available' => true,
             'reason' => null,
-            'device_id' => (int) $device->id,
-            'device_name' => $device->name,
-            'device_code' => $device->device_code,
-            'starts_at' => $startsAt->toIso8601String(),
-            'ends_at' => $endsAt->toIso8601String(),
-            'minutes' => $remainingMinutes,
-        ];
+        ], $timing);
     }
 
     public function store(Request $request): RedirectResponse
