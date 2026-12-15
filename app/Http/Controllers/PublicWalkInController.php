@@ -580,7 +580,7 @@ class PublicWalkInController extends Controller
                         'invoice_number' => $transaction->invoice_number,
                         'source' => 'payment-callback',
                     ]);
-                } catch (\\Throwable $exception) {
+                } catch (\Throwable $exception) {
                     report($exception);
                 }
             }
