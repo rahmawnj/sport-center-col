@@ -46,13 +46,17 @@ class PublicWalkInController extends Controller
                 ])->values(),
                 'has_pricing' => $sport->walkInPricingRules->contains(fn ($rule) => in_array($rule->pricing_type, ['regular', 'promo'], true)),
                 'pricing_rules' => $sport->walkInPricingRules
-                    ->whereIn('pricing_type', ['regular', 'promo'])
                     ->map(fn ($rule) => [
                         'day_of_week' => $rule->day_of_week,
-                        'start_time' => substr((string) $rule->start_time, 0, 5),
-                        'end_time' => substr((string) $rule->end_time, 0, 5),
+                        'start_time' => $rule->start_time ? substr((string) $rule->start_time, 0, 5) : null,
+                        'end_time' => $rule->end_time ? substr((string) $rule->end_time, 0, 5) : null,
                         'pricing_type' => $rule->pricing_type,
+                        'price' => $rule->price !== null ? (float) $rule->price : null,
                         'min_duration_minutes' => (int) ($rule->min_duration_minutes ?? 60),
+                        'duration_threshold_minutes' => $rule->duration_threshold_minutes,
+                        'max_duration_minutes' => $rule->max_duration_minutes,
+                        'discount_type' => $rule->discount_type,
+                        'discount_value' => $rule->discount_value !== null ? (float) $rule->discount_value : null,
                     ])->values(),
             ])->values();
 
