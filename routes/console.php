@@ -47,7 +47,6 @@ Artisan::command('walk-in:dispatch-queued', function () {
         try {
             $remainingSeconds = max(0, now()->diffInSeconds($session->end_time, false));
             app(MqttDevicePublisher::class)->publish($session->device, [
-                'event' => 'transaction.paid',
                 'action' => 'access',
                 'remaining_minutes' => (int) ceil($remainingSeconds / 60),
                 'end_time' => $session->end_time->toIso8601String(),
