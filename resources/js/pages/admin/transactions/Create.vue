@@ -982,7 +982,7 @@ function formatDate(value: Date) {
                                         <span v-if="unit.amenities?.length" class="mt-1 block text-xs text-muted-foreground">{{ unit.amenities.join(' · ') }}</span>
                                         <span v-else class="mt-1 block text-xs text-muted-foreground">Tanpa fasilitas tambahan</span>
                                         <span class="text-xs" :class="unit.is_available ? 'text-emerald-600' : 'text-destructive'">
-                                            {{ unit.is_available ? 'Tersedia pada jam yang dipilih' : 'Bentrok dengan jadwal penggunaan' }}
+                                            {{ !walkInQuote ? 'Pilih untuk cek ketersediaan' : unit.is_available ? 'Tersedia pada jam yang dipilih' : 'Bentrok dengan jadwal penggunaan' }}
                                         </span>
                                         <span v-if="unit.price_adjustment" class="mt-1 block text-xs text-muted-foreground">Penyesuaian {{ formatIDR(unit.price_adjustment) }}</span>
                                     </button>
@@ -995,7 +995,7 @@ function formatDate(value: Date) {
                                                 <span class="font-medium tabular-nums">{{ booking.start_time }}–{{ booking.end_time }}</span>
                                             </div>
                                         </div>
-                                        <p v-else class="mt-1 text-xs text-muted-foreground">Belum ada pesanan.</p>
+                                        <p v-else class="mt-1 text-xs text-muted-foreground">{{ walkInQuote ? 'Belum ada pesanan.' : 'Jadwal dimuat setelah unit dipilih.' }}</p>
                                     </div>
                                 </div>
                             </div>
