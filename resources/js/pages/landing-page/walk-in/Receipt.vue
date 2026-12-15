@@ -74,7 +74,6 @@ async function copyLink() {
                         <p class="mt-2">{{ receipt.customer_name }}</p>
                         <p class="mt-1 text-slate-500">{{ receipt.customer_email || '—' }} · {{ receipt.customer_phone || '—' }}</p>
                     </section>
-                    <p v-else class="rounded-xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">Pembayaran berhasil. Sesi Walk-in sudah diaktifkan.</p>
                     <div class="flex flex-col gap-3 sm:flex-row">
                         <button type="button" class="flex-1 rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold" @click="copyLink">{{ copied ? 'Tautan disalin' : 'Salin tautan nota' }}</button>
                         <a href="/" class="flex-1 rounded-xl bg-[#a4da01] px-5 py-3 text-center text-sm font-extrabold text-[#001428]">Kembali ke beranda</a>
