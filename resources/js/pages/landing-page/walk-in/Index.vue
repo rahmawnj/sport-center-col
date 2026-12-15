@@ -279,6 +279,7 @@ function durationLabel(value: number) {
                 <div class="mx-auto flex size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700"><span class="block text-xl font-black leading-none">!</span></div>
                 <h2 id="active-session-title" class="mt-4 text-xl font-black text-slate-900">Unit sedang digunakan</h2>
                 <p class="mt-1 text-sm leading-6 text-slate-600">Ada pengguna yang masih bermain di unit ini. Perhatikan waktu selesai sebelum melanjutkan pemesanan.</p>
+                <p class="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">Jika ingin memesan unit ini, waktu mulai akan otomatis disesuaikan ke waktu berikutnya setelah sesi yang sedang berjalan selesai.</p>
                 <div class="mt-4 space-y-3">
                     <div v-for="(session, index) in activeUsageSessions" :key="index" class="rounded-2xl bg-amber-50 p-4">
                         <p class="font-extrabold text-slate-900">{{ session.unit_name }}</p>
