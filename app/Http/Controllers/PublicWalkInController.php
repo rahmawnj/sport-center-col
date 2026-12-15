@@ -620,7 +620,7 @@ class PublicWalkInController extends Controller
                 if (! $qrUrl) {
                     report(new \RuntimeException('Midtrans QRIS response does not contain generate-qr-code action.'));
 
-                    return redirect()->route('walk-in.receipt', ['transaction' => $transaction->id])
+                    return redirect()->route('walk-in.receipt', ['invoice' => $transaction->invoice_number])
                         ->with('payment_error', 'Midtrans tidak mengembalikan tautan QRIS. Silakan hubungi pengelola.');
                 }
 
@@ -634,7 +634,7 @@ class PublicWalkInController extends Controller
             } catch (\Throwable $exception) {
                 report($exception);
 
-                return redirect()->route('walk-in.receipt', ['transaction' => $transaction->id])
+                return redirect()->route('walk-in.receipt', ['invoice' => $transaction->invoice_number])
                     ->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS. Silakan coba lagi melalui pengelola.');
             }
         }
@@ -908,7 +908,7 @@ class PublicWalkInController extends Controller
         $transaction->load('user:id,name,email');
 
         return Inertia::render('landing-page/walk-in/Receipt', [
-            'receiptUrl' => route('walk-in.receipt', ['transaction' => $transaction->id]),
+            'receiptUrl' => route('walk-in.receipt', ['invoice' => $transaction->invoice_number]),
             'receipt' => [
                 'invoice' => $transaction->invoice_number,
                 'customer_name' => $transaction->user?->name ?? $transaction->guest_name,
