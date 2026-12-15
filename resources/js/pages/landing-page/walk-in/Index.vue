@@ -119,6 +119,7 @@ const startMode = ref<'now' | 'scheduled'>('now');
 const scheduledStartTime = ref('');
 const termsAccepted = ref(false);
 let quoteRequest = 0;
+let quoteAbortController: AbortController | null = null;
 
 const form = useForm({
     sport_id: sport.value?.id ?? null,
@@ -198,6 +199,14 @@ async function checkPrice() {
         return;
     }
     const requestId = ++quoteRequest;
+    quoteAbortController?.abort();
+    const controller = new AbortController();
+    quoteAbortController = controller;
+    let requestTimedOut = false;
+    const timeoutId = window.setTimeout(() => {
+        requestTimedOut = true;
+        controller.abort();
+    }, 15000);
     const previousUnitId = selectedUnitId.value;
     loading.value = true;
     quoteError.value = '';
@@ -211,6 +220,7 @@ async function checkPrice() {
         if (selectedUnitId.value !== null) params.set('unit_id', String(selectedUnitId.value));
         const response = await fetch('/walk-in/availability?' + params.toString(), {
             headers: { Accept: 'application/json' },
+            signal: controller.signal,
         });
         const data = await response.json();
         if (requestId !== quoteRequest) return;
@@ -231,10 +241,20 @@ async function checkPrice() {
     } catch (error) {
         if (requestId === quoteRequest) {
             quote.value = null;
-            quoteError.value = error instanceof Error ? error.message : 'Gagal menghitung tarif Walk-in.';
+            const message = requestTimedOut
+                ? 'Kalkulasi melewati 15 detik. Periksa log Laravel dan coba lagi.'
+                : error instanceof Error ? error.message : 'Gagal menghitung tarif Walk-in.';
+            quoteError.value = message;
+            if (!controller.signal.aborted || requestTimedOut) {
+                console.error('[Walk-in] Gagal menghitung harga/ketersediaan:', error);
+            }
         }
     } finally {
-        if (requestId === quoteRequest) loading.value = false;
+        window.clearTimeout(timeoutId);
+        if (requestId === quoteRequest) {
+            loading.value = false;
+            quoteAbortController = null;
+        }
     }
 }
 
