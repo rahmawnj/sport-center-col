@@ -91,6 +91,7 @@ const form = useForm({
     guest_name: props.currentUser?.name ?? '',
     guest_email: props.currentUser?.email ?? '',
     guest_phone: '',
+    payment_method: 'qris',
     terms_accepted: false,
     selected_slots: [] as { start_time: string; end_time: string }[],
 });
@@ -581,7 +582,12 @@ function formatIDR(value: number) {
                             <div class="rounded-2xl bg-[#001428] p-6 text-white">
                                 <div class="flex items-center gap-3"><div class="flex size-12 items-center justify-center rounded-full bg-[#a4da01] text-[#001428]"><Check class="size-6" :stroke-width="3" /></div><div><p class="text-lg font-bold">Konfirmasi booking</p><p class="mt-1 text-sm text-slate-300">Total pesanan</p></div></div>
                                 <p class="mt-5 text-3xl font-bold text-[#c9f36a]">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</p>
-                                <p class="mt-2 text-sm leading-6 text-slate-300">Pembayaran dikonfirmasi dengan pengelola.</p>
+                                <p class="mt-2 text-sm leading-6 text-slate-300">Selesaikan pembayaran melalui QRIS Midtrans setelah booking dibuat. Jadwal baru dikonfirmasi setelah pembayaran berhasil.</p>
+                            </div>
+                            <div class="flex items-center gap-4 rounded-xl bg-[#f5f7f0] p-4">
+                                <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-lg font-black text-[#001428]">QR</div>
+                                <div><p class="font-bold text-slate-900">QRIS Midtrans</p><p class="mt-1 text-sm text-slate-500">Scan menggunakan mobile banking atau dompet digital.</p></div>
+                                <span class="ml-auto rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">Sandbox siap tes</span>
                             </div>
                             <label class="flex cursor-pointer items-start gap-3 rounded-xl border-0 bg-[#f5f7f0] p-4 transition hover:bg-[#eff5e2]" :class="termsAccepted ? 'bg-[#e8f3c9]' : ''">
                                 <input v-model="termsAccepted" type="checkbox" class="mt-1 size-4 accent-[#a4da01]" />
