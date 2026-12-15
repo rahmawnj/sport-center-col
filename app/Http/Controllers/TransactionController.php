@@ -25,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -1244,6 +1245,8 @@ class TransactionController extends Controller
                 'amount' => (float) $transaction->amount,
                 'payment_method' => $transaction->payment_method,
                 'payment_status' => $this->normalizeStatus($transaction->payment_status),
+                'qris_url' => $transaction->qris_url,
+                'qris_expiry_at' => $transaction->qris_expiry_at?->toISOString(),
                 'reference' => $this->reference($transaction),
                 'created_at' => $transaction->created_at?->toISOString(),
                 'booking_source' => $transaction->booking_source,
@@ -1258,6 +1261,77 @@ class TransactionController extends Controller
                 'mqtt_retry' => $mqttRetry,
             ],
         ]);
+    }
+
+    public function checkQrisStatus(Transaction $transaction): RedirectResponse
+    {
+        if ($transaction->payment_method !== 'qris' || ! $transaction->midtrans_transaction_id) {
+            return back()->with('error', 'Data pembayaran QRIS atau ID transaksi Midtrans tidak tersedia.');
+        }
+
+        if ($transaction->payment_status === 'fully_paid') {
+            return back()->with('success', 'Pembayaran QRIS sudah tercatat lunas.');
+        }
+
+        $production = $transaction->midtrans_environment === 'production';
+        $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
+        if (! is_string($serverKey) || trim($serverKey) === '') {
+            return back()->with('error', 'Midtrans server key belum dikonfigurasi.');
+        }
+
+        $baseUrl = $production ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
+
+        try {
+            $response = Http::acceptJson()
+                ->withBasicAuth($serverKey, '')
+                ->timeout(20)
+                ->get($baseUrl.'/v2/'.$transaction->midtrans_transaction_id.'/status');
+
+            if (! $response->successful()) {
+                report(new \RuntimeException('Midtrans status check failed: '.$response->body()));
+                return back()->with('error', 'Midtrans gagal memberikan status pembayaran. Coba lagi beberapa saat.');
+            }
+
+            $midtrans = $response->json();
+            $statusCode = (string) ($midtrans['status_code'] ?? '');
+            $grossAmount = (string) ($midtrans['gross_amount'] ?? '');
+            $orderId = (string) ($midtrans['order_id'] ?? '');
+
+            if ($orderId !== $transaction->invoice_number || $statusCode === '' || $grossAmount === ''
+                || ! isset($midtrans['transaction_status'])) {
+                return back()->with('error', 'Respons status dari Midtrans tidak cocok dengan invoice transaksi ini.');
+            }
+
+            $callbackData = [
+                'order_id' => $orderId,
+                'status_code' => $statusCode,
+                'gross_amount' => $grossAmount,
+                'signature_key' => hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey),
+                'transaction_id' => $midtrans['transaction_id'] ?? $transaction->midtrans_transaction_id,
+                'transaction_status' => $midtrans['transaction_status'],
+            ];
+
+            $callbackResponse = app(PublicWalkInController::class)
+                ->midtransNotification(new Request($callbackData));
+
+            if (! $callbackResponse->isSuccessful()) {
+                return back()->with('error', 'Status Midtrans ditemukan, tetapi pembaruan transaksi gagal diproses.');
+            }
+
+            $transaction->refresh();
+            if ($transaction->payment_status === 'fully_paid') {
+                return back()->with('success', 'Pembayaran QRIS terkonfirmasi. Status transaksi berhasil diperbarui menjadi lunas.');
+            }
+
+            if (in_array($transaction->midtrans_transaction_status, ['expire', 'cancel', 'deny'], true)) {
+                return back()->with('error', 'Pembayaran QRIS berstatus '.strtoupper($transaction->midtrans_transaction_status).' di Midtrans.');
+            }
+
+            return back()->with('success', 'Status Midtrans: '.strtoupper((string) $transaction->midtrans_transaction_status).'. Pembayaran masih menunggu.');
+        } catch (\Throwable $exception) {
+            report($exception);
+            return back()->with('error', 'Tidak dapat menghubungi Midtrans untuk memeriksa status pembayaran.');
+        }
     }
 
     public function retryMqtt(Transaction $transaction): RedirectResponse
