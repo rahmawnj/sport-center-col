@@ -128,10 +128,11 @@ function showToast(message: string, _isError = false) {
                                 type="button"
                                 aria-label="Salin tautan bukti transaksi"
                                 title="Salin tautan"
-                                class="inline-flex size-9 items-center justify-center rounded-full text-slate-400 transition hover:bg-lime-50 hover:text-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500"
+                                class="inline-flex items-center justify-center gap-2 rounded-lg bg-lime-100 px-3 py-2 text-xs font-semibold text-green-800 transition hover:bg-lime-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-500"
                                 @click="copyReceiptLink"
                             >
-                                <Copy class="size-4" />
+                                <Copy class="size-3.5" />
+                                <span>Copy</span>
                             </button>
                         </section>
                     </div>
