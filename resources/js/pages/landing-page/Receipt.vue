@@ -19,6 +19,7 @@ const paymentError = computed(() => r.value.paymentError ?? r.value.payment_erro
 const total = computed(() => Number(r.value.total ?? 0));
 const isClass = computed(() => 'className' in r.value);
 const isWalkIn = computed(() => 'duration_minutes' in r.value);
+const transactionType = computed(() => isClass.value ? 'Kelas' : isWalkIn.value ? 'Walk-in' : 'Booking');
 const details = computed(() => {
     if (isClass.value) return [
         ['Kegiatan', r.value.className],
@@ -65,7 +66,7 @@ async function shareLink() { if (typeof navigator.share === 'function') { try { 
                 <article class="overflow-hidden rounded-3xl bg-white shadow-[0_20px_70px_rgba(15,23,42,0.10)]">
                     <header class="border-b border-lime-100 px-6 py-6 sm:px-8">
                         <div class="flex flex-wrap items-start justify-between gap-4">
-                            <div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-lime-700">Nomor transaksi</p><h2 class="mt-2 text-2xl font-bold">{{ invoice }}</h2><p class="mt-2 text-sm text-slate-500">Status pembayaran: <span class="font-semibold text-lime-700">{{ label(paymentStatus) }}</span></p></div>
+                            <div><div class="mb-2 inline-flex rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">{{ transactionType }}</div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-lime-700">Nomor transaksi</p><h2 class="mt-2 text-2xl font-bold">{{ invoice }}</h2><p class="mt-2 text-sm text-slate-500">Status pembayaran: <span class="font-semibold text-lime-700">{{ label(paymentStatus) }}</span></p></div>
                             <div class="rounded-xl border border-lime-100 bg-lime-50 px-4 py-3"><p class="text-xs text-slate-500">Total pembayaran</p><p class="mt-1 text-xl font-bold text-lime-800">{{ money(total) }}</p></div>
                         </div>
                     </header>
