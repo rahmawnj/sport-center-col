@@ -595,7 +595,7 @@ class PublicWalkInController extends Controller
                     }
                 }
 
-                return $session?->device_id ? (int) $session->device_id : null;
+                return $session?->status === 'active' && $session->device_id ? (int) $session->device_id : null;
             }
 
             \App\Models\UserMembership::query()
