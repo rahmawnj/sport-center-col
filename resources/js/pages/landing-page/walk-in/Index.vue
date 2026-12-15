@@ -6,7 +6,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 import { ArrowLeft, ArrowRight, Check, Loader2 } from '@lucide/vue';
 
 type Unit = { id: number; name: string; price_adjustment: number };
-type PricingRule = { day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; min_duration_minutes: number };
+type PricingRule = { day_of_week: string; start_time: string | null; end_time: string | null; pricing_type: 'regular' | 'promo' | 'duration_promo'; price: number | null; min_duration_minutes: number; duration_threshold_minutes: number | null; max_duration_minutes: number | null; discount_type: 'percentage' | 'fixed' | null; discount_value: number | null };
 type Sport = { id: number; name: string; slug: string; unit_type?: string | null; image?: string | null; units: Unit[]; has_pricing: boolean; pricing_rules: PricingRule[] };
 type Quote = {
     server_now: string;
@@ -54,6 +54,16 @@ const clockLabel = computed(() => new Intl.DateTimeFormat('id-ID', {
 const liveDateLabel = computed(() => new Intl.DateTimeFormat('id-ID', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
 }).format(liveNow.value));
+const todayPricingRules = computed(() => {
+    const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const day = dayNames[liveNow.value.getDay()];
+    return (sport.value?.pricing_rules ?? []).filter((rule) => rule.day_of_week === day)
+        .sort((a, b) => {
+            const order = (type: PricingRule['pricing_type']) => type === 'promo' ? 0 : type === 'regular' ? 1 : 2;
+            return order(a.pricing_type) - order(b.pricing_type) || (a.start_time ?? '').localeCompare(b.start_time ?? '');
+        });
+});
+const todayLabel = computed(() => new Intl.DateTimeFormat('id-ID', { weekday: 'long' }).format(liveNow.value));
 const minuteKey = computed(() => {
     const value = liveNow.value;
     return dateValue(value) + '-' + value.getHours() + '-' + value.getMinutes();
@@ -236,6 +246,15 @@ function submit() {
     form.post('/walk-in', { preserveScroll: true });
 }
 
+function pricingRuleLabel(rule: PricingRule) {
+    if (rule.pricing_type === 'duration_promo') {
+        const discount = rule.discount_type === 'percentage'
+            ? String(rule.discount_value ?? 0) + '%'
+            : money(rule.discount_value ?? 0);
+        return 'Diskon durasi ' + (rule.duration_threshold_minutes ?? 0) + ' menit ke atas · ' + discount;
+    }
+    return (rule.pricing_type === 'promo' ? 'Promo' : 'Regular') + ' · ' + (rule.start_time ?? '--:--') + '–' + (rule.end_time ?? '--:--');
+}
 function money(value: number) {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
 }
@@ -273,6 +292,23 @@ function durationLabel(value: number) {
                         <ArrowRight v-if="index < 2" class="size-4 text-slate-400" />
                     </template>
                 </nav>
+
+                <div v-if="isFormStep && sport" class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="font-extrabold text-slate-900">Pricelist {{ todayLabel }}</h2>
+                        <span class="text-xs text-slate-500">{{ liveDate }}</span>
+                    </div>
+                    <div v-if="todayPricingRules.length" class="mt-3 divide-y divide-slate-100">
+                        <div v-for="(rule, index) in todayPricingRules" :key="index" class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-slate-800">{{ pricingRuleLabel(rule) }}</p>
+                                <p v-if="rule.pricing_type !== 'duration_promo'" class="text-xs text-slate-500">Per jam</p>
+                            </div>
+                            <strong v-if="rule.price !== null" class="shrink-0 text-sm text-slate-900">{{ money(rule.price) }}<span class="font-normal text-slate-500"> / jam</span></strong>
+                        </div>
+                    </div>
+                    <p v-else class="mt-3 text-sm text-slate-500">Belum ada tarif untuk hari ini.</p>
+                </div>
 
                 <div v-if="isFormStep" class="mb-5 rounded-2xl border border-lime-200 bg-lime-50 p-4">
                     <p class="text-xs font-bold uppercase tracking-wider text-lime-800">Pilihan olahraga dan {{ unitLabel.toLowerCase() }}</p>
