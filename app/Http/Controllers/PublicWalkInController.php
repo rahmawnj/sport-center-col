@@ -927,7 +927,7 @@ class PublicWalkInController extends Controller
         return false;
     }
 
-    private function nextAvailableWalkInStart(Sport $sport, int $unitId, CarbonInterface $requestedStart, int $durationMinutes): Carbon
+    private function nextAvailableWalkInStart(Sport $sport, int $unitId, CarbonInterface $requestedStart, int $durationMinutes): CarbonInterface
     {
         $candidate = Carbon::instance($requestedStart);
         $turnaround = max(0, (int) $sport->turnaround_minutes);
