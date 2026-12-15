@@ -15,7 +15,7 @@ type Quote = {
     total: number;
     min_duration_minutes: number;
     breakdown: { label: string; minutes?: number; amount: number }[];
-    units: (Unit & { is_available: boolean; next_start_time?: string })[];
+    units: (Unit & { is_available: boolean; next_start_time?: string; booked_times?: { start_time: string; end_time: string; date?: string; type?: string }[] })[];
     requires_unit: boolean;
     bookings?: { start_time: string; end_time: string; status: string }[];
 };
@@ -426,7 +426,23 @@ function durationLabel(value: number) {
                                 </div>
                                 <template v-if="quote">
                                     <div class="mt-3 flex justify-between gap-3 text-sm"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
-                                    <div class="mt-2 flex justify-between gap-3 text-sm"><span class="text-slate-500">Mulai penggunaan</span><span class="font-semibold">{{ quote.start_time }} WIB</span></div>
+                                    <div class="mt-2 flex justify-between gap-3 text-sm"><span class="text-slate-500">Estimasi waktu penggunaan</span><span class="text-right font-semibold">{{ quote.start_time }}–{{ quote.end_time }} WIB</span></div>
+                                    <div class="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+                                        <div class="flex items-center justify-between gap-3">
+                                            <p class="text-xs font-extrabold uppercase tracking-wide text-slate-600">Antrean unit</p>
+                                            <span class="text-xs text-slate-500">{{ selectedUnit?.booked_times?.length ?? 0 }} jadwal</span>
+                                        </div>
+                                        <div v-if="selectedUnit?.booked_times?.length" class="mt-2 max-h-36 space-y-2 overflow-y-auto">
+                                            <div v-for="(slot, index) in selectedUnit.booked_times" :key="index" class="flex items-center justify-between gap-3 text-xs">
+                                                <div class="min-w-0">
+                                                    <p class="font-semibold text-slate-800">{{ slot.type ?? 'Booking' }}</p>
+                                                    <p class="text-slate-500">{{ slot.date ?? liveDate }}</p>
+                                                </div>
+                                                <span class="shrink-0 font-bold text-slate-700">{{ slot.start_time }}–{{ slot.end_time }}</span>
+                                            </div>
+                                        </div>
+                                        <p v-else class="mt-2 text-xs text-slate-500">Belum ada booking atau antrean pada unit ini.</p>
+                                    </div>
                                     <div v-for="(item, index) in quote.breakdown" :key="index" class="mt-2 flex justify-between gap-3 text-sm"><span class="text-slate-600">{{ item.label }}</span><span class="shrink-0 font-semibold">{{ money(item.amount) }}</span></div>
                                     <div class="mt-3 flex justify-between border-t border-slate-200 pt-3"><span class="font-bold">Estimasi total</span><strong class="text-xl font-black text-[#001428]">{{ money(quote.total) }}</strong></div>
                                 </template>
