@@ -212,58 +212,68 @@ function deleteWalkInPricing(rule: WalkInPricingRule) {
     if (confirm('Hapus tarif Walk-in ini?')) router.delete('/admin/walk-in/pricing-rules/' + rule.id, { preserveScroll: true });
 }
 
-function downloadWalkInQr(unit: Unit) {
+async function downloadWalkInQr(unit: Unit) {
     const qr = document.querySelector<SVGSVGElement>(`#walk-in-qr-${unit.id} svg`);
     if (!qr) return;
 
-    const namespace = 'http://www.w3.org/2000/svg';
-    const canvas = document.createElementNS(namespace, 'svg');
-    canvas.setAttribute('xmlns', namespace);
-    canvas.setAttribute('width', '440');
-    canvas.setAttribute('height', '180');
-    canvas.setAttribute('viewBox', '0 0 440 180');
+    const qrClone = qr.cloneNode(true) as SVGSVGElement;
+    qrClone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    qrClone.setAttribute('width', '272');
+    qrClone.setAttribute('height', '272');
 
-    const background = document.createElementNS(namespace, 'rect');
-    background.setAttribute('width', '440');
-    background.setAttribute('height', '180');
-    background.setAttribute('rx', '12');
-    background.setAttribute('fill', '#ffffff');
-    canvas.appendChild(background);
+    const svgBlob = new Blob([new XMLSerializer().serializeToString(qrClone)], {
+        type: 'image/svg+xml;charset=utf-8',
+    });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    const qrImage = new Image();
 
-    const qrImage = qr.cloneNode(true) as SVGSVGElement;
-    qrImage.setAttribute('x', '18');
-    qrImage.setAttribute('y', '22');
-    qrImage.setAttribute('width', '136');
-    qrImage.setAttribute('height', '136');
-    qrImage.setAttribute('xmlns', namespace);
-    canvas.appendChild(qrImage);
+    try {
+        await new Promise<void>((resolve, reject) => {
+            qrImage.onload = () => resolve();
+            qrImage.onerror = () => reject(new Error('QR code gagal diproses.'));
+            qrImage.src = svgUrl;
+        });
 
-    const addText = (value: string, y: number, size: number, weight: string) => {
-        const text = document.createElementNS(namespace, 'text');
-        text.setAttribute('x', '178');
-        text.setAttribute('y', String(y));
-        text.setAttribute('font-family', 'Arial, sans-serif');
-        text.setAttribute('font-size', String(size));
-        text.setAttribute('font-weight', weight);
-        text.setAttribute('fill', '#17211b');
-        text.textContent = value;
-        canvas.appendChild(text);
-    };
+        const canvas = document.createElement('canvas');
+        canvas.width = 880;
+        canvas.height = 360;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Browser tidak mendukung pembuatan PNG.');
 
-    addText(props.sport.name, 66, 21, '700');
-    addText(unit.name, 98, 18, '400');
-    addText('Scan untuk menjalankan.', 132, 14, '400');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(qrImage, 36, 44, 272, 272);
 
-    const svgData = new XMLSerializer().serializeToString(canvas);
-    const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-    const objectUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = objectUrl;
-    link.download = `qr-walk-in-${props.sport.slug}-unit-${unit.id}.svg`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        context.fillStyle = '#17211b';
+        context.textBaseline = 'alphabetic';
+        context.font = '700 42px Arial, sans-serif';
+        context.fillText(props.sport.name, 356, 132, 480);
+        context.font = '400 36px Arial, sans-serif';
+        context.fillText(unit.name, 356, 190, 480);
+        context.font = '400 28px Arial, sans-serif';
+        context.fillText('Scan untuk menjalankan.', 356, 252, 480);
+
+        const pngBlob = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob((blob) => {
+                if (blob) resolve(blob);
+                else reject(new Error('PNG gagal dibuat.'));
+            }, 'image/png');
+        });
+
+        const pngUrl = URL.createObjectURL(pngBlob);
+        const link = document.createElement('a');
+        link.href = pngUrl;
+        link.download = `qr-walk-in-${props.sport.slug}-unit-${unit.id}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+    } catch (error) {
+        console.error('Gagal mengunduh QR Walk-in:', error);
+        window.alert('QR Code gagal diunduh. Silakan coba lagi.');
+    } finally {
+        URL.revokeObjectURL(svgUrl);
+    }
 }
 
 const showBookingSlotForm = ref(false);
