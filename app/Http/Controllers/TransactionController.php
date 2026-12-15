@@ -1271,7 +1271,11 @@ class TransactionController extends Controller
         }
 
         if ($transaction->payment_status === 'fully_paid') {
-            return back()->with('success', 'Pembayaran QRIS sudah tercatat lunas.');
+            $mqttSent = $this->publishWalkInMqttIfAvailable($transaction);
+
+            return back()->with('success', $mqttSent
+                ? 'Pembayaran sudah lunas. Perintah MQTT berhasil dikirim ke device.'
+                : 'Pembayaran QRIS sudah tercatat lunas. MQTT tidak dikirim karena sesi belum dimulai, sudah berakhir, atau device tidak tersedia.');
         }
 
         $production = $transaction->midtrans_environment === 'production';
@@ -1312,8 +1316,11 @@ class TransactionController extends Controller
                 'transaction_status' => $midtrans['transaction_status'],
             ];
 
+            $callbackRequest = new Request($callbackData);
+            $callbackRequest->attributes->set('skip_mqtt_publish', true);
+
             $callbackResponse = app(PublicWalkInController::class)
-                ->midtransNotification(new Request($callbackData));
+                ->midtransNotification($callbackRequest);
 
             if (! $callbackResponse->isSuccessful()) {
                 return back()->with('error', 'Status Midtrans ditemukan, tetapi pembaruan transaksi gagal diproses.');
@@ -1321,7 +1328,11 @@ class TransactionController extends Controller
 
             $transaction->refresh();
             if ($transaction->payment_status === 'fully_paid') {
-                return back()->with('success', 'Pembayaran QRIS terkonfirmasi. Status transaksi berhasil diperbarui menjadi lunas.');
+                $mqttSent = $this->publishWalkInMqttIfAvailable($transaction);
+
+                return back()->with('success', $mqttSent
+                    ? 'Pembayaran QRIS terkonfirmasi lunas dan perintah MQTT berhasil dikirim ke device.'
+                    : 'Pembayaran QRIS terkonfirmasi lunas. MQTT tidak dikirim karena sesi belum dimulai, sudah berakhir, atau device tidak tersedia.');
             }
 
             if (in_array($transaction->midtrans_transaction_status, ['expire', 'cancel', 'deny'], true)) {
@@ -1332,6 +1343,41 @@ class TransactionController extends Controller
         } catch (\Throwable $exception) {
             report($exception);
             return back()->with('error', 'Tidak dapat menghubungi Midtrans untuk memeriksa status pembayaran.');
+        }
+    }
+
+    private function publishWalkInMqttIfAvailable(Transaction $transaction): bool
+    {
+        if ($transaction->transactionable_type !== 'walk_in' || $transaction->payment_status !== 'fully_paid') {
+            return false;
+        }
+
+        $state = $this->mqttRetryState($transaction);
+        if (! $state['available'] || (int) $state['minutes'] <= 0) {
+            return false;
+        }
+
+        $device = Device::query()->find($state['device_id']);
+        if (! $device) {
+            return false;
+        }
+
+        try {
+            app(MqttDevicePublisher::class)->publish($device, [
+                'event' => 'transaction.paid',
+                'action' => 'access',
+                'remaining_minutes' => (int) $state['minutes'],
+                'end_time' => $state['ends_at'],
+                'transaction_id' => $transaction->id,
+                'invoice_number' => $transaction->invoice_number,
+                'source' => 'payment-status-check',
+            ]);
+
+            return true;
+        } catch (\\Throwable $exception) {
+            report($exception);
+
+            return false;
         }
     }
 
