@@ -114,8 +114,6 @@ const walkInDuration = ref(60);
 const walkInDurationOptions = [{"value":30,"label":"30 menit"},{"value":60,"label":"1 jam"},{"value":90,"label":"1 jam 30 menit"},{"value":120,"label":"2 jam"},{"value":150,"label":"2 jam 30 menit"},{"value":180,"label":"3 jam"},{"value":210,"label":"3 jam 30 menit"},{"value":240,"label":"4 jam"},{"value":270,"label":"4 jam 30 menit"},{"value":300,"label":"5 jam"}];
 function getWalkInInitialTime() {
     const initial = new Date();
-    initial.setMinutes(initial.getMinutes() + 1);
-
     return `${String(initial.getHours()).padStart(2, '0')}:${String(initial.getMinutes()).padStart(2, '0')}`;
 }
 const walkInStartTime = ref(getWalkInInitialTime());
@@ -125,7 +123,7 @@ const walkInStartTimeError = computed(() => {
     const selectedMinutes = hours * 60 + minutes;
     const currentMinutes = clock.value.getHours() * 60 + clock.value.getMinutes();
 
-    return selectedMinutes <= currentMinutes
+    return selectedMinutes < currentMinutes
         ? 'Jam mulai tidak boleh lebih awal dari waktu sekarang.'
         : '';
 });
