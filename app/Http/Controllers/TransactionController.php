@@ -958,6 +958,7 @@ class TransactionController extends Controller
                 try {
                     app(MqttDevicePublisher::class)->publish($device, [
                                 'action' => 'access',
+                        'type' => $transaction->transactionable_type === 'booking' ? 'booking' : 'walkin',
                         'transaction_id' => $mqttDispatch['transaction_id'],
                         'invoice_number' => $mqttDispatch['invoice_number'],
                         'source' => 'payment-verification',
@@ -1373,6 +1374,7 @@ class TransactionController extends Controller
         try {
             app(MqttDevicePublisher::class)->publish($device, [
                 'action' => 'access',
+                'type' => $transaction->transactionable_type === 'booking' ? 'booking' : 'walkin',
                 'remaining_minutes' => (int) $state['minutes'],
                 'end_time' => $state['ends_at'],
                 'transaction_id' => $transaction->id,
@@ -2052,6 +2054,7 @@ class TransactionController extends Controller
                 try {
                     app(MqttDevicePublisher::class)->publish($device, [
                         'action' => 'access',
+                        'type' => 'booking',
                         'transaction_id' => $dispatch['transaction_id'],
                         'invoice_number' => $dispatch['invoice_number'],
                         'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($dispatch['end_at'], false)) / 60),
