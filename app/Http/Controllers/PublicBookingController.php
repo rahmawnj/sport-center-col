@@ -253,7 +253,7 @@ class PublicBookingController extends Controller
         $booking->load(['court.sport', 'user', 'trainerAddon.trainer']);
         $receiptDetails = Cache::get('booking_receipt_'.$booking->id, []);
 
-        return Inertia::render('landing-page/booking/Receipt', [
+        return Inertia::render('landing-page/Receipt', [
             'receiptUrl' => route('receipt', ['invoice' => $invoice]),
             'receipt' => [
                 'code' => $invoice,
