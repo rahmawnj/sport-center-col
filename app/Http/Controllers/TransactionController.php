@@ -19,6 +19,7 @@ use App\Models\TrainerPackage;
 use App\Models\Trainer;
 use App\Models\User;
 use App\Models\UserMembership;
+use App\Services\MqttDevicePublisher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -627,8 +628,9 @@ class TransactionController extends Controller
             'item_session_date' => ['nullable', 'date', 'after_or_equal:today'],
         ]);
 
-        DB::transaction(function () use ($transaction, $data) {
+        $mqttDispatch = DB::transaction(function () use ($transaction, $data): ?array {
             $locked = Transaction::query()->lockForUpdate()->findOrFail($transaction->id);
+            $wasFullyPaid = $locked->payment_status === 'fully_paid';
 
             // Update the purchased item and recalculate its authoritative price.
             if ($locked->transactionable_type === 'membership' && ! empty($data['item_package_id'])) {
@@ -909,7 +911,47 @@ class TransactionController extends Controller
                     ->whereKey($participants->pluck('id'))
                     ->update(['status' => $participantStatus]);
             }
+            if (! $wasFullyPaid && $locked->payment_status === 'fully_paid') {
+                $deviceId = null;
+
+                if ($locked->transactionable_type === 'booking'
+                    && preg_match('/^BK-(\\d+)$/', (string) $locked->invoice_number, $matches)) {
+                    $deviceId = Booking::query()->whereKey((int) $matches[1])->value('device_id');
+                } elseif ($locked->transactionable_type === 'walk_in') {
+                    $deviceId = FacilityUsageSession::query()
+                        ->where('transaction_id', $locked->id)
+                        ->value('device_id');
+                }
+
+                if ($deviceId) {
+                    return [
+                        'device_id' => (int) $deviceId,
+                        'transaction_id' => (int) $locked->id,
+                        'invoice_number' => $locked->invoice_number,
+                    ];
+                }
+            }
+
+            return null;
         });
+
+        if ($mqttDispatch) {
+            $device = Device::query()->find($mqttDispatch['device_id']);
+
+            if ($device) {
+                try {
+                    app(MqttDevicePublisher::class)->publish($device, [
+                        'event' => 'transaction.paid',
+                        'action' => 'access',
+                        'transaction_id' => $mqttDispatch['transaction_id'],
+                        'invoice_number' => $mqttDispatch['invoice_number'],
+                        'source' => 'payment-verification',
+                    ]);
+                } catch (\\Throwable $exception) {
+                    report($exception);
+                }
+            }
+        }
 
         return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil diperbarui.');
     }
