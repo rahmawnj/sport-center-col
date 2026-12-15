@@ -30,6 +30,7 @@ class PublicBookingController extends Controller
         $sports = Sport::query()
             ->where('status', 'active')
             ->where('has_booking', true)
+            ->where('is_bookable_online', true)
             ->with(['units' => fn ($query) => $query->where('status', 'available')->orderBy('name')])
             ->orderBy('name')
             ->get()
@@ -74,7 +75,7 @@ class PublicBookingController extends Controller
             ? Package::with('sport')->findOrFail($data['package_id'])
             : null;
         $sport = Sport::with('units')->findOrFail($data['sport_id'] ?? $package?->sport_id);
-        abort_unless($sport->status === 'active' && $sport->has_booking, 422, 'Booking untuk olahraga ini sedang dinonaktifkan.');
+        abort_unless($sport->status === 'active' && $sport->has_booking && $sport->is_bookable_online, 422, 'Olahraga ini tidak tersedia untuk booking online.');
         $slotDuration = $package
             ? max(1, (int) $package->duration_minutes)
             : max(1, (int) ($data['duration_hours'] ?? 1)) * 60;
