@@ -43,6 +43,7 @@ type Props = {
             device_code: string | null;
             starts_at: string | null;
             ends_at: string | null;
+            minutes: number;
         } | null;
     };
 };
@@ -240,6 +241,14 @@ function formatDateTime(value: string | null) {
                         <p class="text-xs text-muted-foreground">Device tujuan</p>
                         <p class="mt-1 text-sm font-semibold">{{ meta.mqtt_retry.device_name }}</p>
                         <p v-if="meta.mqtt_retry.device_code" class="mt-0.5 font-mono text-xs text-muted-foreground">Kode Device: {{ meta.mqtt_retry.device_code }}</p>
+                    </div>
+
+                    <div v-if="meta.mqtt_retry.ends_at" class="mt-3 rounded-lg bg-muted/50 p-3">
+                        <p class="text-xs text-muted-foreground">Sisa waktu penggunaan</p>
+                        <p class="mt-1 text-sm font-semibold tabular-nums">
+                            {{ meta.mqtt_retry.minutes > 0 ? `${meta.mqtt_retry.minutes} menit` : '0 menit (waktu penggunaan berakhir)' }}
+                        </p>
+                        <p class="mt-1 text-xs text-muted-foreground">Berakhir: {{ formatDateTime(meta.mqtt_retry.ends_at) }}</p>
                     </div>
 
                     <button
