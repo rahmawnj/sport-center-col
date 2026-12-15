@@ -425,10 +425,10 @@ onMounted(() => {
                             </div>
 
                             <form v-else-if="step === 6" class="space-y-6" @submit.prevent="submit">
-                                <div><h2 class="font-semibold">Pembayaran QRIS</h2><p class="mt-1 text-sm text-slate-500">Setelah konfirmasi, sistem langsung membuat QRIS melalui Midtrans Sandbox.</p></div>
-                                <div class="flex items-center gap-4 rounded-2xl bg-[#f5f7f0] p-5"><div class="grid size-14 shrink-0 place-items-center rounded-xl bg-white text-2xl shadow-sm">▦</div><div><p class="font-bold text-slate-900">QRIS otomatis</p><p class="mt-1 text-sm leading-5 text-slate-500">Pindai kode QR menggunakan aplikasi pembayaran. Status pendaftaran berubah setelah callback pembayaran diterima.</p></div></div>
-                                <div class="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm leading-6 text-amber-900">Pastikan Server Key Midtrans Sandbox dan URL callback dapat diakses oleh Midtrans.</div>
-                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm leading-6 text-slate-700"><input v-model="paymentConfirmed" type="checkbox" class="mt-1 size-4 shrink-0 rounded border-slate-300 accent-lime-600" /><span>Saya sudah memeriksa data peserta, jadwal kelas, dan total pembayaran. Saya menyetujui pendaftaran ini.</span></label>
+                                <div><h2 class="font-semibold">Pembayaran</h2><p class="mt-1 text-sm text-slate-500">Bayar pendaftaran kelas dengan QRIS.</p></div>
+                                <div class="flex items-center gap-4 rounded-2xl bg-[#f5f7f0] p-5"><div class="grid size-12 shrink-0 place-items-center rounded-xl bg-white text-xl font-bold text-slate-800 shadow-sm">QR</div><div><p class="font-bold text-slate-900">QRIS</p><p class="mt-1 text-sm leading-5 text-slate-500">Kode QR akan ditampilkan setelah kamu menekan tombol Bayar sekarang.</p></div></div>
+                                
+                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm leading-6 text-slate-700"><input v-model="paymentConfirmed" type="checkbox" class="mt-1 size-4 shrink-0 rounded border-slate-300 accent-lime-600" /><span>Saya menyetujui pendaftaran kelas ini.</span></label>
                                 <p v-if="form.errors.payment_method" role="alert" class="text-sm text-red-600">{{ form.errors.payment_method }}</p>
                             </form>
 
