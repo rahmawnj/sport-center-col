@@ -377,7 +377,7 @@ class TransactionController extends Controller
                 'icon' => $sport->icon,
                 'unit_type' => $sport->unit_type,
                 'has_booking' => (bool) $sport->has_booking,
-                'turnaround_minutes' => max(0, (int) $sport->turnaround_minutes),
+                'turnaround_minutes' => max(1, (int) $sport->turnaround_minutes),
                 'has_session' => (bool) $sport->has_session,
                 'has_membership' => (bool) $sport->has_membership,
                 'has_walk_in' => (bool) $sport->has_walk_in,
@@ -698,7 +698,7 @@ class TransactionController extends Controller
                     $start = $this->toMinutes($data['item_start_time'] ?? substr((string) $booking->start_time, 0, 5));
                     $end = $this->toMinutes($data['item_end_time'] ?? substr((string) $booking->end_time, 0, 5));
                     $sport = $booking->court->sport;
-                    $turnaround = max(0, (int) $sport->turnaround_minutes);
+                    $turnaround = max(1, (int) $sport->turnaround_minutes);
                     $step = 60 + $turnaround;
                     if ($end <= $start || (($end - $start + $turnaround) % $step) !== 0) {
                         throw ValidationException::withMessages(['item_end_time' => 'Rentang booking harus terdiri dari slot 1 jam sesuai jeda fasilitas.']);
@@ -2087,7 +2087,7 @@ class TransactionController extends Controller
             ->values();
 
         $date = Carbon::parse($data['date']);
-        $turnaround = max(0, (int) $sport->turnaround_minutes);
+        $turnaround = max(1, (int) $sport->turnaround_minutes);
         $slotDuration = 60;
         $step = $slotDuration + $turnaround;
         $startMinutes = $this->toMinutes($selectedSlots->first()['start_time']);
