@@ -495,13 +495,14 @@ class PublicWalkInController extends Controller
                 if ($device) {
                     try {
                         app(MqttDevicePublisher::class)->publish($device, [
-                                        'action' => 'access',
+                            'action' => 'access',
                             'transaction_id' => $session->transaction_id,
                             'invoice_number' => Transaction::query()->whereKey($session->transaction_id)->value('invoice_number'),
                             'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($session->end_time, false)) / 60),
                             'end_time' => $session->end_time?->toIso8601String(),
                             'source' => 'cashier',
                         ]);
+                        $session->forceFill(['mqtt_dispatched_at' => now()])->save();
                     } catch (\Throwable $exception) {
                         report($exception);
                     }
