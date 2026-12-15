@@ -60,9 +60,14 @@ class TransactionController extends Controller
                 'id' => $transaction->id,
                 'transactionable_type' => $transaction->transactionable_type,
                 'invoice_number' => $transaction->invoice_number,
-                'receipt_url' => $transaction->invoice_number
-                    ? route('transactions.receipt', ['transaction' => $transaction->id])
-                    : null,
+                'receipt_url' => match ($transaction->transactionable_type) {
+                    'booking' => $transaction->invoice_number
+                        ? route('booking.receipt', ['invoice' => $transaction->invoice_number])
+                        : null,
+                    'walk_in' => route('walk-in.receipt', ['transaction' => $transaction->id]),
+                    'class' => route('classes.receipt', ['transaction' => $transaction->id]),
+                    default => null,
+                },
                 'customer_name' => $transaction->customer_name,
                 'reference' => $this->reference($transaction),
                 'amount' => (float) $transaction->amount,
@@ -1036,42 +1041,6 @@ class TransactionController extends Controller
             ->values();
 
         return $types->isNotEmpty() ? $types->implode(' / ') : '—';
-    }
-
-    public function receipt(Transaction $transaction): Response
-    {
-        $transaction->load(['sessionParticipants.schedule.sportClass.sport', 'sessionParticipants.schedule.trainer']);
-
-        return Inertia::render('admin/transactions/Receipt', [
-            'receipt' => [
-                'invoice' => $transaction->invoice_number,
-                'date' => $transaction->created_at?->toISOString(),
-                'customer' => $transaction->customer_name ?: 'Umum',
-                'email' => $transaction->guest_email,
-                'phone' => $transaction->guest_phone,
-                'type' => $this->transactionTypeLabel($transaction->transactionable_type),
-                'item' => $this->transactionItemSummary($transaction),
-                'source' => $transaction->booking_source === 'cashier' ? 'Kasir' : 'Website',
-                'paymentMethod' => match ($transaction->payment_method) {
-                    'cash' => 'Tunai',
-                    'bank_transfer' => 'Transfer bank',
-                    'qris' => 'QRIS',
-                    default => $transaction->payment_method ? ucfirst(str_replace('_', ' ', $transaction->payment_method)) : '—',
-                },
-                'paymentStatus' => match ($transaction->payment_status) {
-                    'fully_paid' => 'Lunas',
-                    'dp_paid' => 'Dibayar sebagian',
-                    'unpaid' => 'Belum dibayar',
-                    'failed' => 'Gagal',
-                    'refunded' => 'Dikembalikan',
-                    default => ucfirst((string) $transaction->payment_status),
-                },
-                'amount' => (float) $transaction->total_amount,
-                'paidAmount' => (float) ($transaction->paid_amount ?? 0),
-                'isFree' => (bool) $transaction->is_free,
-                'freeReason' => $transaction->free_reason,
-            ],
-        ]);
     }
 
     public function show(Transaction $transaction): Response
