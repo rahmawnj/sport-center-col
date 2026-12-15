@@ -278,6 +278,7 @@ class DashboardController extends Controller
                 return [
                     'id' => $unit->id,
                     'name' => $unit->name,
+                    'capacity' => $unit->capacity,
                     'sport' => $unit->sport?->name,
                     'sport_icon' => $unit->sport?->icon,
                     'sport_unit_type' => $unit->sport?->unit_type,
