@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Activity, CalendarDays, CheckCircle2, Clock3, Receipt, RefreshCw } from '@lucide/vue';
+import { Activity, CalendarDays, CheckCircle2, Clock3, RefreshCw } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 type Court = {
