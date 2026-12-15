@@ -838,66 +838,66 @@ class PublicWalkInController extends Controller
         $candidate = Carbon::instance($requestedStart);
         $turnaround = max(0, (int) $sport->turnaround_minutes);
 
-        while (true) {
-            $end = $candidate->copy()->addMinutes($durationMinutes);
-            $nextConflictEnd = null;
-
-            $bookings = Booking::query()
-                ->where('unit_id', $unitId)
-                ->whereBetween('date', [$candidate->toDateString(), $end->toDateString()])
-                ->whereNotIn('status', ['cancelled'])
-                ->get(['date', 'start_time', 'end_time']);
-
-            foreach ($bookings as $booking) {
+        // Fetch the unit's schedule once. The previous implementation repeated
+        // both database queries for every conflicting queue item, making a
+        // long queue increasingly expensive to calculate.
+        $searchEnd = $candidate->copy()->addDays(30);
+        $bookings = Booking::query()
+            ->where('unit_id', $unitId)
+            ->whereBetween('date', [$candidate->toDateString(), $searchEnd->toDateString()])
+            ->whereNotIn('status', ['cancelled'])
+            ->orderBy('date')
+            ->orderBy('start_time')
+            ->get(['date', 'start_time', 'end_time'])
+            ->map(function (Booking $booking) {
                 $date = Carbon::parse($booking->date)->toDateString();
-                $bookingStart = Carbon::parse($date.' '.(string) $booking->start_time);
-                $bookingEnd = Carbon::parse($date.' '.(string) $booking->end_time);
-                if ($bookingEnd->lessThanOrEqualTo($bookingStart)) {
-                    $bookingEnd->addDay();
+                $start = Carbon::parse($date.' '.(string) $booking->start_time);
+                $end = Carbon::parse($date.' '.(string) $booking->end_time);
+                if ($end->lessThanOrEqualTo($start)) {
+                    $end->addDay();
                 }
-                if ($candidate->lt($bookingEnd->copy()->addMinutes($turnaround))
-                    && $end->copy()->addMinutes($turnaround)->gt($bookingStart)) {
-                    $nextConflictEnd = $nextConflictEnd
-                        ? $nextConflictEnd->max($bookingEnd)
-                        : $bookingEnd->copy();
-                }
+
+                return ['start' => $start, 'end' => $end];
+            });
+
+        $sessions = FacilityUsageSession::query()
+            ->where('unit_id', $unitId)
+            ->whereIn('status', ['pending', 'active'])
+            ->where(function ($query) {
+                $query->where('status', 'active')
+                    ->orWhereHas('transaction', fn ($transaction) => $transaction
+                        ->where(function ($payment) {
+                            $payment->where('payment_status', 'fully_paid')
+                                ->orWhere(function ($unpaid) {
+                                    $unpaid->where('payment_status', 'unpaid')
+                                        ->where('created_at', '>=', now()->subMinutes(15));
+                                });
+                        }));
+            })
+            ->whereNotNull('start_time')
+            ->whereNotNull('end_time')
+            ->where('start_time', '<', $searchEnd->copy()->addMinutes($durationMinutes + $turnaround))
+            ->where('end_time', '>', $candidate->copy()->subMinutes($turnaround))
+            ->orderBy('start_time')
+            ->get(['start_time', 'end_time'])
+            ->map(fn (FacilityUsageSession $session) => [
+                'start' => $session->start_time,
+                'end' => $session->end_time,
+            ]);
+
+        $conflicts = $bookings->concat($sessions)
+            ->sortBy(fn (array $item) => $item['start']->timestamp)
+            ->values();
+
+        foreach ($conflicts as $conflict) {
+            $end = $candidate->copy()->addMinutes($durationMinutes);
+            if ($candidate->lt($conflict['end']->copy()->addMinutes($turnaround))
+                && $end->copy()->addMinutes($turnaround)->gt($conflict['start'])) {
+                $candidate = $conflict['end']->copy()->addMinutes($turnaround)->startOfMinute();
             }
-
-            $sessions = FacilityUsageSession::query()
-                ->where('unit_id', $unitId)
-                ->whereIn('status', ['pending', 'active'])
-                ->where(function ($query) {
-                    $query->where('status', 'active')
-                        ->orWhereHas('transaction', fn ($transaction) => $transaction
-                            ->where(function ($payment) {
-                                $payment->where('payment_status', 'fully_paid')
-                                    ->orWhere(function ($unpaid) {
-                                        $unpaid->where('payment_status', 'unpaid')
-                                            ->where('created_at', '>=', now()->subMinutes(15));
-                                    });
-                            }));
-                })
-                ->whereNotNull('start_time')
-                ->whereNotNull('end_time')
-                ->where('start_time', '<', $end->copy()->addMinutes($turnaround))
-                ->where('end_time', '>', $candidate->copy()->subMinutes($turnaround))
-                ->get(['start_time', 'end_time']);
-
-            foreach ($sessions as $session) {
-                if ($candidate->lt($session->end_time->copy()->addMinutes($turnaround))
-                    && $end->copy()->addMinutes($turnaround)->gt($session->start_time)) {
-                    $nextConflictEnd = $nextConflictEnd
-                        ? $nextConflictEnd->max($session->end_time)
-                        : $session->end_time->copy();
-                }
-            }
-
-            if (! $nextConflictEnd) {
-                return $candidate;
-            }
-
-            $candidate = $nextConflictEnd->copy()->addMinutes($turnaround)->startOfMinute();
         }
+
+        return $candidate;
     }
 
     private function courtHasConflict(Sport $sport, int $courtId, CarbonInterface $start, CarbonInterface $end, bool $lock = false): bool
