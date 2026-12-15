@@ -870,7 +870,7 @@ class PublicWalkInController extends Controller
                                 'invoice_number' => $transaction->invoice_number,
                                 'source' => 'payment-callback',
                             ]);
-                        } catch (\\Throwable $exception) {
+                        } catch (\Throwable $exception) {
                             $allPublished = false;
                             Log::error('Midtrans booking MQTT publish failed.', [
                                 'transaction_id' => $transaction->id,
