@@ -13,6 +13,19 @@ import PublicPageLoader from '@/components/PublicPageLoader.vue';
 
         <LandingFooter />
 
+        <a
+            href="https://wa.me/6289637761500?text=Halo%20Sport%20Center%2C%20saya%20ingin%20bertanya."
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Hubungi Sport Center melalui WhatsApp"
+            class="fixed bottom-5 right-5 z-[60] inline-flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-green-900/25 transition-transform duration-200 hover:scale-110 hover:bg-[#20bd5a] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/30 sm:bottom-7 sm:right-7 sm:size-16"
+        >
+            <svg viewBox="0 0 32 32" class="size-9 fill-current sm:size-10" aria-hidden="true">
+                <path d="M16 2.5C8.55 2.5 2.5 8.55 2.5 16c0 2.38.62 4.72 1.8 6.75L2.4 29.6l7.02-1.84A13.43 13.43 0 0 0 16 29.5c7.45 0 13.5-6.05 13.5-13.5S23.45 2.5 16 2.5Zm0 24.55c-2.08 0-4.12-.56-5.9-1.63l-.42-.25-4.17 1.1 1.11-4.07-.27-.42A11.1 11.1 0 1 1 16 27.05Z"/>
+                <path d="M22.15 18.7c-.34-.17-2.02-1-2.33-1.1-.31-.12-.54-.17-.77.17-.23.34-.88 1.1-1.08 1.33-.2.23-.4.26-.74.09-.34-.17-1.44-.53-2.74-1.69-1.01-.9-1.7-2.02-1.9-2.36-.2-.34-.02-.52.15-.69.15-.15.34-.4.51-.6.17-.2.23-.34.34-.57.11-.23.06-.43-.03-.6-.08-.17-.77-1.85-1.05-2.53-.28-.66-.56-.57-.77-.58h-.66c-.23 0-.6.09-.91.43-.31.34-1.19 1.16-1.19 2.82s1.22 3.27 1.39 3.5c.17.23 2.4 3.67 5.81 5.14.81.35 1.44.56 1.93.72.81.26 1.55.22 2.13.13.65-.1 2.02-.83 2.3-1.63.29-.8.29-1.48.2-1.62-.08-.14-.31-.23-.65-.4Z"/>
+            </svg>
+        </a>
+
     </div>
 </template>
 
