@@ -75,6 +75,7 @@ Artisan::command('walk-in:dispatch-queued', function () {
             $remainingSeconds = max(0, now()->diffInSeconds($session->end_time, false));
             $publisher->publish($device, [
                 'action' => 'access',
+                'type' => 'walkin',
                 'remaining_minutes' => (int) ceil($remainingSeconds / 60),
                 'end_time' => $session->end_time->toIso8601String(),
                 'transaction_id' => $session->transaction_id,
@@ -136,6 +137,7 @@ Artisan::command('walk-in:dispatch-queued', function () {
         try {
             $publisher->publish($device, [
                 'action' => 'access',
+                'type' => 'booking',
                 'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($endAt, false)) / 60),
                 'end_time' => $endAt->toIso8601String(),
                 'transaction_id' => $transaction->id,
