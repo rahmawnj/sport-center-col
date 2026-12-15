@@ -244,7 +244,7 @@ class MemberClassController extends Controller
         $production = (bool) config('services.midtrans.is_production');
         $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
         if (! is_string($serverKey) || trim($serverKey) === '') {
-            return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'QRIS belum dapat dibuat karena Server Key Midtrans belum dikonfigurasi.');
+            return redirect()->route('receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'QRIS belum dapat dibuat karena Server Key Midtrans belum dikonfigurasi.');
         }
         $baseUrl = $production ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
         $payload = [
@@ -261,13 +261,13 @@ class MemberClassController extends Controller
             $response = Http::acceptJson()->withBasicAuth($serverKey, '')->timeout(25)->post($baseUrl.'/v2/charge', $payload);
             if (! $response->successful()) {
                 report(new \RuntimeException('Midtrans class QRIS charge failed: '.$response->body()));
-                return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'Midtrans gagal membuat QRIS. Periksa konfigurasi dan log server.');
+                return redirect()->route('receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'Midtrans gagal membuat QRIS. Periksa konfigurasi dan log server.');
             }
             $midtrans = $response->json();
             $qrUrl = collect($midtrans['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
             if (! $qrUrl) {
                 report(new \RuntimeException('Midtrans class response does not contain generate-qr-code action.'));
-                return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'Midtrans tidak mengembalikan tautan gambar QRIS.');
+                return redirect()->route('receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'Midtrans tidak mengembalikan tautan gambar QRIS.');
             }
             $transaction->forceFill([
                 'qris_url' => $qrUrl,
@@ -278,9 +278,9 @@ class MemberClassController extends Controller
             ])->save();
         } catch (\Throwable $exception) {
             report($exception);
-            return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS. Silakan coba lagi.');
+            return redirect()->route('receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS. Silakan coba lagi.');
         }
-        return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number]);
+        return redirect()->route('receipt', ['invoice' => $transaction->invoice_number]);
     }
 
 
@@ -304,7 +304,7 @@ class MemberClassController extends Controller
         $sportClass = $schedule?->sportClass;
 
         return Inertia::render('landing-page/classes/Receipt', [
-            'receiptUrl' => route('classes.receipt', ['invoice' => $transaction->invoice_number]),
+            'receiptUrl' => route('receipt', ['invoice' => $transaction->invoice_number]),
             'receipt' => [
                 'code' => $transaction->invoice_number,
                 'customerName' => $participant->user?->name ?? $participant->guest_name ?? $transaction->user?->name ?? $transaction->guest_name,
