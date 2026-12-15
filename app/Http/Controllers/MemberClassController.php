@@ -77,8 +77,7 @@ class MemberClassController extends Controller
                         return collect(range(0, 6))
                             ->map(fn (int $offset) => today()->copy()->addDays($offset))
                             ->filter(function ($date) use ($schedule) {
-                                return strtolower($date->englishDayOfWeek) === strtolower($schedule->day)
-                                    && ($date->isAfter(today()) || $schedule->start_time > now()->format('H:i:s'));
+                                return strtolower($date->englishDayOfWeek) === strtolower($schedule->day);
                             })
                             ->map(function ($date) use ($schedule, $sportClass) {
                                 $registered = SessionParticipant::query()
@@ -99,6 +98,7 @@ class MemberClassController extends Controller
                                     'capacity' => $capacity,
                                     'registered_count' => $registered,
                                     'available_count' => max(0, $capacity - $registered),
+                                    'is_past' => $date->isSameDay(today()) && substr((string) $schedule->end_time, 0, 8) <= now()->format('H:i:s'),
                                     'price' => (float) $schedule->price,
                                 ];
                             });
