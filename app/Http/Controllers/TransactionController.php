@@ -1285,7 +1285,7 @@ class TransactionController extends Controller
             $response = Http::acceptJson()
                 ->withBasicAuth($serverKey, '')
                 ->timeout(20)
-                ->get($baseUrl.'/v2/'.$transaction->midtrans_transaction_id.'/status');
+                ->get($baseUrl.'/v2/'.$transaction->invoice_number.'/status');
 
             if (! $response->successful()) {
                 report(new \RuntimeException('Midtrans status check failed: '.$response->body()));
