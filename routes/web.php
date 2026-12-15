@@ -154,6 +154,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('transactions/{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
         Route::put('transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
         Route::post('transactions/{transaction}/mqtt/retry', [TransactionController::class, 'retryMqtt'])->name('transactions.mqtt.retry');
+        Route::post('transactions/{transaction}/qris/check', [TransactionController::class, 'checkQrisStatus'])->name('transactions.qris.check');
         Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
     });
 
