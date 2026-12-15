@@ -58,7 +58,7 @@ function label(value: string) {
 async function copyLink() {
     try {
         await navigator.clipboard.writeText(props.receiptUrl);
-        feedback.value = 'Tautan bukti pendaftaran berhasil disalin.';
+        feedback.value = 'Tautan bukti transaksi berhasil disalin.';
     } catch {
         feedback.value = 'Salin URL dari bilah alamat browser untuk membagikan bukti pendaftaran.';
     }
@@ -68,8 +68,8 @@ async function shareLink() {
     if (typeof navigator.share === 'function') {
         try {
             await navigator.share({
-                title: `Bukti pendaftaran kelas ${props.receipt.code}`,
-                text: `Pendaftaran ${props.receipt.className}`,
+                title: `Bukti transaksi ${props.receipt.code}`,
+                text: `Transaksi ${props.receipt.className}`,
                 url: props.receiptUrl,
             });
             feedback.value = 'Bukti pendaftaran siap dibagikan.';
@@ -116,14 +116,14 @@ async function shareLink() {
 
                     <div class="space-y-7 p-6 sm:p-8">
                         <section>
-                            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500">Detail kelas</h3>
+                            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500">Detail sesi</h3>
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                 <div class="rounded-xl bg-slate-50 p-4">
-                                    <p class="text-sm text-slate-500">Olahraga / fasilitas</p>
+                                    <p class="text-sm text-slate-500">Kegiatan</p>
                                     <p class="mt-1 font-semibold">{{ receipt.sport }}</p>
                                 </div>
                                 <div class="rounded-xl bg-slate-50 p-4">
-                                    <p class="text-sm text-slate-500">Nama kelas</p>
+                                    <p class="text-sm text-slate-500">Nama kegiatan</p>
                                     <p class="mt-1 font-semibold">{{ receipt.className }}</p>
                                     <p v-if="receipt.description" class="mt-1 text-sm leading-5 text-slate-500">{{ receipt.description }}</p>
                                 </div>
@@ -173,7 +173,7 @@ async function shareLink() {
                         <section class="border-t border-slate-100 pt-6">
                             <p class="text-sm font-semibold text-slate-800">Tautan bukti pendaftaran</p>
                             <div class="mt-2 flex flex-col gap-2 sm:flex-row">
-                                <input readonly :value="receiptUrl" aria-label="URL bukti pendaftaran kelas" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-600" />
+                                <input readonly :value="receiptUrl" aria-label="URL bukti transaksi" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-600" />
                                 <button type="button" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-5 py-3 text-sm font-bold text-[#001428] transition hover:bg-lime-400" @click="copyLink">
                                     <Copy class="size-4" /> Salin tautan
                                 </button>
@@ -182,14 +182,14 @@ async function shareLink() {
                                 </button>
                             </div>
                             <p v-if="feedback" role="status" class="mt-3 text-sm font-medium text-lime-800">{{ feedback }}</p>
-                            <p class="mt-2 text-xs leading-5 text-slate-500">Siapa pun yang memiliki tautan ini dapat melihat bukti pendaftaran dan informasi peserta. Bagikan hanya kepada orang yang kamu percaya.</p>
+                            <p class="mt-2 text-xs leading-5 text-slate-500">Siapa pun yang memiliki tautan ini dapat melihat bukti transaksi dan informasi peserta. Bagikan hanya kepada orang yang kamu percaya.</p>
                         </section>
                     </div>
                 </article>
 
                 <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
                     <a href="/" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"><ArrowLeft class="mr-2 size-4" /> Kembali ke beranda</a>
-                    <a href="/kelas" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] hover:bg-lime-400">Daftar kelas lain</a>
+                    <a href="/kelas" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] hover:bg-lime-400">Kembali ke daftar</a>
                 </div>
             </div>
         </main>
