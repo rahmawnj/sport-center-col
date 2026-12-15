@@ -65,18 +65,25 @@ Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
 Route::post('payments/midtrans/notification', [PublicWalkInController::class, 'midtransNotification'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
     ->name('payments.midtrans.notification');
-Route::get('walk-in/receipt/{invoice}', [PublicWalkInController::class, 'receipt'])->name('walk-in.receipt');
+Route::get('receipt/{invoice}', function (Request $request, string $invoice) {
+    $transaction = \\App\\Models\\Transaction::query()
+        ->where('invoice_number', $invoice)
+        ->firstOrFail();
+
+    return match ($transaction->transactionable_type) {
+        'walk_in' => app(PublicWalkInController::class)->receipt($invoice),
+        'booking' => app(PublicBookingController::class)->receipt($request, $invoice),
+        'class' => app(MemberClassController::class)->receipt($invoice),
+        default => abort(404),
+    };
+})->name('receipt');
 
 Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
     Route::get('book', [PublicBookingController::class, 'index'])->name('booking.index');
     Route::post('book', [PublicBookingController::class, 'store'])->name('booking.store');
-    Route::get('booking/receipt/{invoice}', [PublicBookingController::class, 'receipt'])
-        ->where('invoice', 'BK-[0-9]{6}')
-        ->name('booking.receipt');
 
     Route::get('kelas', [MemberClassController::class, 'publicIndex'])->name('classes.public');
     Route::post('kelas/{schedule}/register', [MemberClassController::class, 'storePublic'])->name('classes.public.register');
-    Route::get('kelas/receipt/{invoice}', [MemberClassController::class, 'receipt'])->name('classes.receipt');
 
 
 });
