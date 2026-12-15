@@ -1369,6 +1369,16 @@ function formatDate(value: Date) {
                     <div class="font-medium">{{ selectedClassSchedule?.class_name || 'Pendaftaran kelas' }}</div>
                     <div class="text-xs text-muted-foreground">{{ classDate || '—' }} · 1 peserta · {{ classRemaining }} slot tersisa</div>
                     <div class="grid gap-2">
+                        <Label for="cashier-customer-email-extra" class="text-xs">Email (opsional)</Label>
+                        <Input id="cashier-customer-email-extra" v-model="form.guest_email" type="email" placeholder="nama@email.com" />
+                        <p v-if="form.errors.guest_email" class="text-xs text-destructive">{{ form.errors.guest_email }}</p>
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="cashier-customer-phone-extra" class="text-xs">Nomor telepon (opsional)</Label>
+                        <Input id="cashier-customer-phone-extra" v-model="form.guest_phone" type="tel" placeholder="08xxxxxxxxxx" />
+                        <p v-if="form.errors.guest_phone" class="text-xs text-destructive">{{ form.errors.guest_phone }}</p>
+                    </div>
+                    <div class="grid gap-2">
                         <Label for="class-participant-name" class="text-xs">Nama peserta</Label>
                         <Input id="class-participant-name" v-model="form.customer_name" placeholder="Nama peserta / Umum" />
                     </div>
@@ -1404,6 +1414,16 @@ function formatDate(value: Date) {
                     <div class="font-semibold">{{ selectedTrainerPackage?.name ?? 'Paket Trainer' }}</div>
                     <div class="grid gap-2"><Label class="text-xs">Member</Label><FormSelect v-model="memberId" placeholder="Pilih member" :options="memberOptions" /><p v-if="form.errors.user_id" class="text-xs text-destructive">{{ form.errors.user_id }}</p></div>
                     <div class="grid gap-2"><Label class="text-xs">Pelatih</Label><FormSelect v-model="trainerId" placeholder="Pilih pelatih" :options="visibleTrainers.map((trainer) => ({ value: String(trainer.id), label: trainer.name }))" /><p v-if="form.errors.trainer_id" class="text-xs text-destructive">{{ form.errors.trainer_id }}</p></div>
+                    <div class="grid gap-2">
+                        <Label for="cashier-customer-email-extra" class="text-xs">Email (opsional)</Label>
+                        <Input id="cashier-customer-email-extra" v-model="form.guest_email" type="email" placeholder="nama@email.com" />
+                        <p v-if="form.errors.guest_email" class="text-xs text-destructive">{{ form.errors.guest_email }}</p>
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="cashier-customer-phone-extra" class="text-xs">Nomor telepon (opsional)</Label>
+                        <Input id="cashier-customer-phone-extra" v-model="form.guest_phone" type="tel" placeholder="08xxxxxxxxxx" />
+                        <p v-if="form.errors.guest_phone" class="text-xs text-destructive">{{ form.errors.guest_phone }}</p>
+                    </div>
                     <div class="grid gap-2"><Label class="text-xs">Metode pembayaran</Label><FormSelect v-model="form.payment_method" :options="methodOptions" /></div>
                     <div class="grid gap-2"><Label class="text-xs">Status pembayaran</Label><FormSelect v-model="form.payment_status" :options="statusOptions" /></div>
                     <div class="flex justify-between border-t pt-2 font-semibold"><span>Total</span><span>{{ formatIDR(selectedTrainerPackage?.price ?? 0) }}</span></div>
