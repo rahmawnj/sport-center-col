@@ -195,7 +195,6 @@ class FacilityController extends Controller
                     'name' => $device->name,
                     'type' => $device->type,
                     'device_code' => $device->device_code,
-                    'mqtt_topic' => $device->mqtt_topic,
                     'connection_type' => $device->connection_type ?? 'api',
                     'unit_id' => $device->unit_id,
                     'unit_name' => $device->unit?->name,
