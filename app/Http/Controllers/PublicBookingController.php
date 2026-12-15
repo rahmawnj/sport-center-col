@@ -183,7 +183,7 @@ class PublicBookingController extends Controller
         $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
 
         if (! is_string($serverKey) || trim($serverKey) === '') {
-            return redirect()->route('booking.receipt', ['invoice' => $bookingCode])
+            return redirect()->route('receipt', ['invoice' => $bookingCode])
                 ->with('payment_error', 'QRIS belum dapat dibuat karena Server Key Midtrans belum dikonfigurasi.');
         }
 
@@ -210,7 +210,7 @@ class PublicBookingController extends Controller
 
             if (! $response->successful()) {
                 report(new \RuntimeException('Midtrans booking QRIS charge failed: '.$response->body()));
-                return redirect()->route('booking.receipt', ['invoice' => $bookingCode])
+                return redirect()->route('receipt', ['invoice' => $bookingCode])
                     ->with('payment_error', 'Midtrans gagal membuat QRIS. Periksa konfigurasi dan log server.');
             }
 
@@ -218,7 +218,7 @@ class PublicBookingController extends Controller
             $qrUrl = collect($midtrans['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
             if (! $qrUrl) {
                 report(new \RuntimeException('Midtrans booking response does not contain generate-qr-code action.'));
-                return redirect()->route('booking.receipt', ['invoice' => $bookingCode])
+                return redirect()->route('receipt', ['invoice' => $bookingCode])
                     ->with('payment_error', 'Midtrans tidak mengembalikan tautan gambar QRIS.');
             }
 
@@ -231,13 +231,13 @@ class PublicBookingController extends Controller
             ])->save();
         } catch (\Throwable $exception) {
             report($exception);
-            return redirect()->route('booking.receipt', ['invoice' => $bookingCode])
+            return redirect()->route('receipt', ['invoice' => $bookingCode])
                 ->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS. Silakan coba lagi.');
         }
 
         Cache::put('booking_receipt_'.$booking->id, ['total' => $total], now()->addDays(30));
 
-        return redirect()->route('booking.receipt', ['invoice' => $bookingCode]);
+        return redirect()->route('receipt', ['invoice' => $bookingCode]);
     }
 
     public function receipt(Request $request, string $invoice): Response
@@ -254,7 +254,7 @@ class PublicBookingController extends Controller
         $receiptDetails = Cache::get('booking_receipt_'.$booking->id, []);
 
         return Inertia::render('landing-page/booking/Receipt', [
-            'receiptUrl' => route('booking.receipt', ['invoice' => $invoice]),
+            'receiptUrl' => route('receipt', ['invoice' => $invoice]),
             'receipt' => [
                 'code' => $invoice,
                 'customerName' => $booking->user?->name ?? $booking->guest_name,
