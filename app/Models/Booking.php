@@ -19,12 +19,14 @@ class Booking extends Model
         'start_time',
         'end_time',
         'status',
+        'mqtt_dispatched_at',
     ];
 
     protected function casts(): array
     {
         return [
             'date' => 'date',
+            'mqtt_dispatched_at' => 'datetime',
         ];
     }
 
