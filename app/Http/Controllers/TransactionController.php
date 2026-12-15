@@ -1374,7 +1374,7 @@ class TransactionController extends Controller
             ]);
 
             return true;
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
 
             return false;
