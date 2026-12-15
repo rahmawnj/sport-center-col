@@ -98,41 +98,51 @@ function showToast(message: string, _isError = false) {
                 <article class="receipt-card relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.08)]">
                     <div class="h-2 bg-[#a4da01]"></div>
                     <header class="border-b border-dashed border-slate-300 bg-white px-6 py-7 text-slate-900 sm:px-9">
-                        <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="flex items-start justify-between gap-4">
                             <div>
                                 <p class="text-xs font-black uppercase tracking-[0.22em] text-emerald-700">Bukti Transaksi</p>
                                 <h1 class="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">DreamSports</h1>
                                 <p class="mt-1 text-xs font-medium uppercase tracking-wider text-slate-500">{{ transactionType }}</p>
-                                <p class="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">Nomor invoice</p>
-                                <p class="mt-1 break-all font-mono text-sm font-bold tracking-wide text-slate-800">{{ invoice }}</p>
-                                <p class="mt-3 text-xs text-slate-500">Status pembayaran: <span class="font-bold text-slate-800">{{ label(paymentStatus) }}</span></p>
+                                <div class="mt-5 space-y-1 text-xs text-slate-500">
+                                    <p><span class="font-semibold text-slate-600">No. Invoice:</span> <span class="break-all font-mono font-bold text-slate-800">{{ invoice }}</span></p>
+                                    <p><span class="font-semibold text-slate-600">Status:</span> <span class="font-bold text-slate-800">{{ label(paymentStatus) }}</span></p>
+                                </div>
                             </div>
-                            <div class="flex flex-col items-end gap-3">
-                                <div v-if="paymentStatus === 'fully_paid'" class="paid-stamp rotate-[-9deg] rounded-lg border-[3px] border-double border-emerald-700 px-4 py-2 text-center text-emerald-800 shadow-sm">
-                                    <p class="text-[10px] font-black uppercase tracking-[0.24em]">Pembayaran</p>
-                                    <p class="text-2xl font-black leading-none tracking-[0.12em]">LUNAS</p>
-                                    <p class="mt-1 text-[9px] font-bold uppercase tracking-[0.2em]">Terverifikasi</p>
-                                </div>
-                                <div class="min-w-[150px] rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-right">
-                                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total pembayaran</p>
-                                    <p class="mt-1 text-xl font-black tracking-tight text-slate-900">{{ money(total) }}</p>
-                                </div>
+                            <div v-if="paymentStatus === 'fully_paid'" class="paid-stamp mt-1 shrink-0 rotate-[-9deg] rounded-lg border-[3px] border-double border-emerald-700 px-4 py-2 text-center text-emerald-800 shadow-sm">
+                                <p class="text-[10px] font-black uppercase tracking-[0.24em]">Pembayaran</p>
+                                <p class="text-2xl font-black leading-none tracking-[0.12em]">LUNAS</p>
+                                <p class="mt-1 text-[9px] font-bold uppercase tracking-[0.2em]">Terverifikasi</p>
                             </div>
                         </div>
                     </header>
                     <div class="space-y-7 px-6 py-7 sm:px-9">
                         <p v-if="paymentError" role="alert" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ paymentError }}</p>
-                        <section v-if="qrisUrl && paymentStatus !== 'fully_paid'" class="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-center sm:p-6">
-                            <h3 class="font-bold">Pembayaran QRIS</h3><p class="mt-1 text-sm text-slate-500">Pindai kode QR berikut untuk menyelesaikan pembayaran.</p>
-                            <img :src="qrisUrl" alt="Kode QRIS pembayaran" class="mx-auto mt-4 aspect-square w-56 rounded-xl border border-slate-200 bg-white object-contain p-2" />
-                            <p v-if="expiry" class="mt-3 text-xs text-slate-500">Berlaku sampai {{ new Date(expiry).toLocaleString('id-ID') }}</p>
-                        </section>
                         <section><h3 class="border-b border-slate-200 pb-3 text-xs font-black uppercase tracking-[0.16em] text-slate-500">Rincian transaksi</h3><div class="mt-2 divide-y divide-dashed divide-slate-200">
                             <div v-for="item in details" :key="item[0]" class="flex items-start justify-between gap-4 py-3 text-sm"><span class="text-slate-500">{{ item[0] }}</span><span class="text-right font-semibold text-slate-800">{{ item[1] }}</span></div>
-                            <div v-if="paymentMethod" class="flex items-start justify-between gap-4 py-3 text-sm"><span class="text-slate-500">Metode pembayaran</span><span class="text-right font-semibold text-slate-800">{{ label(paymentMethod) }}</span></div>
                         </div>
                         <div v-if="breakdown.length" class="mt-4 border-t border-dashed border-slate-200 pt-3"><h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Rincian biaya</h4><div v-for="(item, index) in breakdown" :key="index" class="mt-3 flex justify-between gap-4 text-sm"><span class="text-slate-600">{{ item.label }}<small v-if="item.minutes" class="block text-slate-400">{{ item.minutes }} menit</small></span><strong class="text-slate-800">{{ money(item.amount) }}</strong></div></div>
                         <p v-if="!isClass && !isWalkIn && r.trainerAddonPrice" class="mt-3 text-sm text-slate-600">Tambahan trainer: {{ money(r.trainerAddonPrice) }}</p>
+                        </section>
+
+                        <section class="border-y-2 border-double border-slate-300 py-5">
+                            <div class="flex items-center justify-between gap-4 text-sm">
+                                <span class="font-semibold text-slate-600">Total pembayaran</span>
+                                <strong class="text-2xl font-black tracking-tight text-slate-900">{{ money(total) }}</strong>
+                            </div>
+                            <div class="mt-4 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-dashed border-slate-200 pt-3 text-xs">
+                                <span class="text-slate-500">Metode pembayaran</span>
+                                <strong class="text-slate-800">{{ paymentMethod ? label(paymentMethod) : '—' }}</strong>
+                            </div>
+                            <div class="mt-2 flex flex-wrap justify-between gap-x-6 gap-y-2 text-xs">
+                                <span class="text-slate-500">Status pembayaran</span>
+                                <strong :class="paymentStatus === 'fully_paid' ? 'text-emerald-700' : 'text-amber-700'">{{ label(paymentStatus) }}</strong>
+                            </div>
+                        </section>
+                        <section v-if="qrisUrl && paymentStatus !== 'fully_paid'" class="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-center sm:p-6">
+                            <h3 class="font-bold">Pembayaran QRIS</h3>
+                            <p class="mt-1 text-sm text-slate-500">Pindai kode QR berikut untuk menyelesaikan pembayaran.</p>
+                            <img :src="qrisUrl" alt="Kode QRIS pembayaran" class="mx-auto mt-4 aspect-square w-56 rounded-xl border border-slate-200 bg-white object-contain p-2" />
+                            <p v-if="expiry" class="mt-3 text-xs text-slate-500">Berlaku sampai {{ new Date(expiry).toLocaleString('id-ID') }}</p>
                         </section>
                         <section class="border-t border-dashed border-slate-300 pt-6"><h3 class="text-xs font-black uppercase tracking-[0.16em] text-slate-500">Informasi pemesan</h3><dl class="mt-4 grid gap-4 sm:grid-cols-2"><div><dt class="text-sm text-slate-500">Nama</dt><dd class="mt-1 font-semibold">{{ customerName }}</dd></div><div><dt class="text-sm text-slate-500">Email</dt><dd class="mt-1 break-all font-semibold">{{ customerEmail }}</dd></div><div><dt class="text-sm text-slate-500">Nomor HP</dt><dd class="mt-1 font-semibold">{{ customerPhone }}</dd></div></dl></section>
                         <section data-receipt-actions class="flex justify-end border-t border-dashed border-slate-300 pt-4">
