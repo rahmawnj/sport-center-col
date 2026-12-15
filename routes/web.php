@@ -78,6 +78,11 @@ Route::get('receipt/{invoice}', function (Request $request, string $invoice) {
     };
 })->name('receipt');
 
+// Backward-compatible receipt URLs: every transaction opens the same canonical URL.
+Route::get('kelas/receipt/{invoice}', fn (string $invoice) => redirect()->route('receipt', ['invoice' => $invoice]));
+Route::get('walk-in/receipt/{invoice}', fn (string $invoice) => redirect()->route('receipt', ['invoice' => $invoice]));
+Route::get('book/receipt/{invoice}', fn (string $invoice) => redirect()->route('receipt', ['invoice' => $invoice]));
+
 Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
     Route::get('book', [PublicBookingController::class, 'index'])->name('booking.index');
     Route::post('book', [PublicBookingController::class, 'store'])->name('booking.store');
