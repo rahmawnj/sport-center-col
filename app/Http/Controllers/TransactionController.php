@@ -62,10 +62,10 @@ class TransactionController extends Controller
                 'invoice_number' => $transaction->invoice_number,
                 'receipt_url' => match ($transaction->transactionable_type) {
                     'booking' => $transaction->invoice_number
-                        ? route('booking.receipt', ['invoice' => $transaction->invoice_number])
+                        ? route('receipt', ['invoice' => $transaction->invoice_number])
                         : null,
-                    'walk_in' => route('walk-in.receipt', ['invoice' => $transaction->invoice_number]),
-                    'class' => route('classes.receipt', ['invoice' => $transaction->invoice_number]),
+                    'walk_in' => route('receipt', ['invoice' => $transaction->invoice_number]),
+                    'class' => route('receipt', ['invoice' => $transaction->invoice_number]),
                     default => null,
                 },
                 'customer_name' => $transaction->customer_name,
