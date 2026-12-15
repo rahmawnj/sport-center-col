@@ -23,7 +23,7 @@ class BookingLandingPageSeeder extends Seeder
             $sportData = [
                 // has_membership / has_booking / has_session follow each sport's real service model.
                 ['name' => 'Padel', 'slug' => 'padel', 'unit_type' => 'court', 'icon' => '🎾', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
-                ['name' => 'Billiard', 'slug' => 'billiard', 'unit_type' => 'table', 'icon' => '🎱', 'online' => false, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
+                ['name' => 'Billiard', 'slug' => 'billiard', 'unit_type' => 'table', 'icon' => '🎱', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
                 ['name' => 'Gym', 'slug' => 'gym', 'unit_type' => 'area', 'icon' => '🏋️', 'online' => false, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
                 ['name' => 'Ice Skating', 'slug' => 'ice-skating', 'unit_type' => 'rink', 'icon' => '⛸️', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
                 ['name' => 'Yoga', 'slug' => 'yoga', 'unit_type' => 'room', 'icon' => '🧘', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
