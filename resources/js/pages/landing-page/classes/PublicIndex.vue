@@ -69,7 +69,7 @@ const selectedDate = ref<string | null>(todayDate);
 const selected = ref<Session | null>(null);
 const form = useForm({
     session_date: '',
-    payment_method: 'bank_transfer' as 'bank_transfer' | 'cash',
+    payment_method: 'qris' as 'qris',
     guest_name: props.currentUser?.name ?? '',
     guest_email: props.currentUser?.email ?? '',
     guest_phone: '',
@@ -455,23 +455,9 @@ onMounted(() => {
                             </div>
 
                             <form v-else class="space-y-6" @submit.prevent="submit">
-                                <div>
-                                    <h2 class="font-semibold">Metode pembayaran</h2>
-                                    <p class="mt-1 text-sm text-slate-500">Pilih cara pembayaran untuk pendaftaran ini.</p>
-                                </div>
-                                <div class="grid gap-3 sm:grid-cols-2">
-                                    <button type="button" :aria-pressed="form.payment_method === 'bank_transfer'" class="rounded-2xl border-0 p-4 text-left shadow-sm transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="form.payment_method === 'bank_transfer' ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'" @click="form.payment_method = 'bank_transfer'">
-                                        <span class="grid size-10 place-items-center rounded-xl bg-white shadow-sm">🏦</span>
-                                        <span class="mt-3 block font-semibold">Transfer bank</span>
-                                        <span class="mt-1 block text-sm text-slate-500">Lanjutkan pembayaran melalui transfer.</span>
-                                    </button>
-                                    <button type="button" :aria-pressed="form.payment_method === 'cash'" class="rounded-2xl border-0 p-4 text-left shadow-sm transition hover:bg-[#eff5e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]" :class="form.payment_method === 'cash' ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'" @click="form.payment_method = 'cash'">
-                                        <span class="grid size-10 place-items-center rounded-xl bg-white shadow-sm">💵</span>
-                                        <span class="mt-3 block font-semibold">Tunai di tempat</span>
-                                        <span class="mt-1 block text-sm text-slate-500">Bayar langsung di kasir Sport Center.</span>
-                                    </button>
-                                </div>
-                                <div class="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm leading-6 text-amber-900">Pendaftaran akan dicatat setelah dikirim. Simpan bukti transaksi dan tunggu konfirmasi dari pengelola.</div>
+                                <div><h2 class="font-semibold">Pembayaran QRIS</h2><p class="mt-1 text-sm text-slate-500">Setelah konfirmasi, sistem langsung membuat QRIS melalui Midtrans Sandbox.</p></div>
+                                <div class="flex items-center gap-4 rounded-2xl bg-[#f5f7f0] p-5"><div class="grid size-14 shrink-0 place-items-center rounded-xl bg-white text-2xl shadow-sm">▦</div><div><p class="font-bold text-slate-900">QRIS otomatis</p><p class="mt-1 text-sm leading-5 text-slate-500">Pindai kode QR menggunakan aplikasi pembayaran. Status pendaftaran berubah setelah callback pembayaran diterima.</p></div></div>
+                                <div class="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm leading-6 text-amber-900">Pastikan Server Key Midtrans Sandbox dan URL callback dapat diakses oleh Midtrans.</div>
                                 <p v-if="form.errors.payment_method" role="alert" class="text-sm text-red-600">{{ form.errors.payment_method }}</p>
                             </form>
 
