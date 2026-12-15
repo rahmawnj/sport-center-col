@@ -188,7 +188,9 @@ class PublicWalkInController extends Controller
         $courts = $units->map(function ($court) use ($requestedStart, $start, $end, $sport, $durationMinutes, $selectedUnitId, $data) {
             $courtId = (int) $court->id;
             $unitStart = (($data['start_mode'] ?? 'now') === 'now')
-                ? $this->nextAvailableWalkInStart($sport, $courtId, $requestedStart, $durationMinutes)
+                ? ($selectedUnitId === $courtId
+                    ? $start
+                    : $this->nextAvailableWalkInStart($sport, $courtId, $requestedStart, $durationMinutes))
                 : $requestedStart;
             $unitEnd = $unitStart->copy()->addMinutes($durationMinutes);
             $available = ($data['start_mode'] ?? 'now') === 'now'
