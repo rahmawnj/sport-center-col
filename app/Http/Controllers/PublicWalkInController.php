@@ -477,23 +477,21 @@ class PublicWalkInController extends Controller
                 'transaction_id' => $transaction->id,
                 'sport_id' => $sport->id,
                 'unit_id' => $court?->id,
-                'device_id' => $court
-                    ? (Device::query()
-                        ->where('sport_id', $sport->id)
-                        ->where(function ($query) use ($court) {
+                'device_id' => Device::query()
+                    ->where(function ($query) use ($court, $sport) {
+                        if ($court) {
                             $query->where('unit_id', $court->id)
-                                ->orWhereNull('unit_id');
-                        })
-                        ->where('connection_type', 'mqtt')
-                        ->where('status', 'active')
-                        ->orderByRaw('CASE WHEN unit_id IS NULL THEN 1 ELSE 0 END')
-                        ->value('id'))
-                    : Device::query()
-                        ->where('sport_id', $sport->id)
-                        ->whereNull('unit_id')
-                        ->where('connection_type', 'mqtt')
-                        ->where('status', 'active')
-                        ->value('id'),
+                                ->orWhere(function ($sportDevice) use ($sport) {
+                                    $sportDevice->where('sport_id', $sport->id)->whereNull('unit_id');
+                                });
+                        } else {
+                            $query->where('sport_id', $sport->id)->whereNull('unit_id');
+                        }
+                    })
+                    ->where('connection_type', 'mqtt')
+                    ->where('status', 'active')
+                    ->orderByRaw('CASE WHEN unit_id IS NULL THEN 1 ELSE 0 END')
+                    ->value('id'),
                 'start_time' => $start,
                 'end_time' => $end,
                 'duration_minutes' => (int) $data['duration_minutes'],
@@ -507,13 +505,14 @@ class PublicWalkInController extends Controller
         if ($isCashier) {
             if (($data['payment_status'] ?? 'paid') === 'paid' && $session->start_time?->lessThanOrEqualTo(now())) {
                 $devices = Device::query()
-                    ->where('sport_id', $sport->id)
-                    ->where(function ($query) use ($court) {
+                    ->where(function ($query) use ($court, $sport) {
                         if ($court) {
                             $query->where('unit_id', $court->id)
-                                ->orWhereNull('unit_id');
+                                ->orWhere(function ($sportDevice) use ($sport) {
+                                    $sportDevice->where('sport_id', $sport->id)->whereNull('unit_id');
+                                });
                         } else {
-                            $query->whereNull('unit_id');
+                            $query->where('sport_id', $sport->id)->whereNull('unit_id');
                         }
                     })
                     ->where('connection_type', 'mqtt')
