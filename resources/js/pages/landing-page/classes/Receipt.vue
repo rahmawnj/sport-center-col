@@ -119,10 +119,6 @@ async function shareLink() {
                             <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500">Detail sesi</h3>
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                 <div class="rounded-xl bg-slate-50 p-4">
-                                    <p class="text-sm text-slate-500">Kegiatan</p>
-                                    <p class="mt-1 font-semibold">{{ receipt.sport }}</p>
-                                </div>
-                                <div class="rounded-xl bg-slate-50 p-4">
                                     <p class="text-sm text-slate-500">Nama kegiatan</p>
                                     <p class="mt-1 font-semibold">{{ receipt.className }}</p>
                                     <p v-if="receipt.description" class="mt-1 text-sm leading-5 text-slate-500">{{ receipt.description }}</p>
