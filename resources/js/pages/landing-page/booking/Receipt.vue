@@ -18,6 +18,11 @@ type ReceiptData = {
     endTime: string;
     status: string;
     total: number;
+    paymentMethod: string;
+    paymentStatus: string;
+    qrisUrl: string | null;
+    qrisExpiryAt: string | null;
+    paymentError: string | null;
 };
 
 const props = defineProps<{ receipt: ReceiptData; receiptUrl: string }>();
@@ -93,6 +98,19 @@ async function shareLink() {
                     </header>
 
                     <div class="space-y-7 p-6 sm:p-8">
+                        <div v-if="receipt.paymentError" class="rounded-xl bg-rose-50 p-4 text-sm font-medium text-rose-800">{{ receipt.paymentError }}</div>
+                        <section v-if="receipt.qrisUrl && receipt.paymentStatus !== 'fully_paid'" class="rounded-2xl border border-lime-200 bg-lime-50 p-5 text-center">
+                            <h3 class="font-bold text-slate-900">Scan QRIS untuk membayar booking</h3>
+                            <p class="mt-1 text-sm text-slate-600">Pembayaran akan dikonfirmasi otomatis melalui callback Midtrans.</p>
+                            <img :src="receipt.qrisUrl" alt="Gambar QRIS pembayaran booking" class="mx-auto mt-4 w-64 max-w-full rounded-xl bg-white p-2" />
+                            <div class="mx-auto mt-4 max-w-full rounded-xl border border-lime-200 bg-white p-3 text-left">
+                                <p class="text-xs font-bold text-slate-500">Link gambar QRIS Midtrans</p>
+                                <a :href="receipt.qrisUrl" target="_blank" rel="noopener noreferrer" class="mt-1 block break-all text-sm font-semibold text-blue-700 underline">{{ receipt.qrisUrl }}</a>
+                                <p class="mt-2 text-xs text-slate-500">Link ini bisa dibuka langsung untuk testing gambar QRIS sandbox.</p>
+                            </div>
+                            <p v-if="receipt.qrisExpiryAt" class="mt-3 text-xs text-slate-500">Berlaku sampai {{ new Date(receipt.qrisExpiryAt).toLocaleString('id-ID') }}</p>
+                        </section>
+                        <section v-if="receipt.paymentStatus === 'fully_paid'" class="rounded-2xl bg-lime-50 p-4 text-sm font-semibold text-lime-800">Pembayaran berhasil diterima. Booking telah dikonfirmasi.</section>
                         <section>
                             <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500">Detail olahraga</h3>
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
