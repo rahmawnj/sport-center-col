@@ -7,6 +7,7 @@ use App\Models\Device;
 use App\Models\Sport;
 use App\Models\FacilityUsageSession;
 use App\Models\Transaction;
+use App\Models\SessionParticipant;
 use App\Services\MqttDevicePublisher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -712,7 +713,7 @@ class PublicWalkInController extends Controller
         ]);
 
         $transaction = Transaction::query()->where('invoice_number', $data['order_id'])->first();
-        if (! $transaction || ! in_array($transaction->transactionable_type, ['walk_in', 'booking', 'membership', 'trainer_package'], true)) {
+        if (! $transaction || ! in_array($transaction->transactionable_type, ['walk_in', 'booking', 'class', 'membership', 'trainer_package'], true)) {
             return response()->json(['message' => 'Transaction not found.'], 404);
         }
 
@@ -754,7 +755,16 @@ class PublicWalkInController extends Controller
                     'cancelled_at' => now(),
                 ])->save();
 
-                if ($locked->transactionable_type === 'booking' && preg_match('/^BK-(\d+)$/', (string) $locked->invoice_number, $matches)) {
+                if ($locked->transactionable_type === 'class') {
+                    SessionParticipant::query()->where('transaction_id', $locked->id)->where('status', 'pending')->update(['status' => 'cancelled']);
+                }
+
+                if ($locked->transactionable_type === 'class') {
+                SessionParticipant::query()->where('transaction_id', $locked->id)->where('status', 'pending')->update(['status' => 'confirmed']);
+                return null;
+            }
+
+            if ($locked->transactionable_type === 'booking' && preg_match('/^BK-(\d+)$/', (string) $locked->invoice_number, $matches)) {
                     Booking::query()->whereKey((int) $matches[1])->where('status', 'pending')->update(['status' => 'cancelled']);
                 }
 
