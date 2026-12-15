@@ -679,7 +679,19 @@ function chooseUnit(id: number) {
     unitId.value = id;
 }
 
+const showPaymentConfirm = ref(false);
+
 function submit() {
+    if (!canSubmit.value || form.processing) return;
+    showPaymentConfirm.value = true;
+}
+
+function confirmPayment() {
+    showPaymentConfirm.value = false;
+    processSubmit();
+}
+
+function processSubmit() {
     if (isWalkIn.value) {
         form.package_id = null;
         form.sport_id = sportId.value;
@@ -821,6 +833,43 @@ function formatDate(value: Date) {
                         <span class="font-medium capitalize">{{ item.field }}:</span> {{ item.message }}
                     </li>
                 </ul>
+            </div>
+        </div>
+
+        <div
+            v-if="showPaymentConfirm"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-confirm-title"
+            @click.self="showPaymentConfirm = false"
+        >
+            <div class="w-full max-w-md rounded-2xl bg-background p-6 shadow-xl">
+                <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <ShoppingCart class="size-6" />
+                </div>
+                <h2 id="payment-confirm-title" class="mt-4 text-center text-lg font-semibold">Konfirmasi pembayaran</h2>
+                <p class="mt-2 text-center text-sm text-muted-foreground">Pastikan detail transaksi sudah benar sebelum melanjutkan.</p>
+                <div class="mt-5 space-y-2 rounded-xl bg-muted/50 p-4 text-sm">
+                    <div class="flex justify-between gap-3">
+                        <span class="text-muted-foreground">Layanan</span>
+                        <span class="text-right font-medium">{{ activeService === 'walk_in' ? 'Walk-in' : activeService === 'booking' ? 'Booking' : activeService === 'session' ? 'Kelas / Sesi' : 'Membership' }}</span>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                        <span class="text-muted-foreground">Olahraga</span>
+                        <span class="text-right font-medium">{{ activeSport?.name ?? '—' }}</span>
+                    </div>
+                    <div class="flex justify-between gap-3 border-t pt-2">
+                        <span class="font-medium">Total pembayaran</span>
+                        <span class="font-semibold text-primary">{{ formatIDR(checkoutTotal) }}</span>
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-2">
+                    <Button type="button" variant="outline" class="flex-1" @click="showPaymentConfirm = false">Kembali</Button>
+                    <Button type="button" class="flex-1" :disabled="form.processing" @click="confirmPayment">
+                        {{ form.processing ? 'Memproses...' : 'Ya, bayar' }}
+                    </Button>
+                </div>
             </div>
         </div>
 
