@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { CreditCard, ReceiptText } from '@lucide/vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { CreditCard, ReceiptText, RefreshCw, Send } from '@lucide/vue';
 import QrcodeVue from 'qrcode.vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
 
 type PaymentStatus = 'pending' | 'paid' | 'partial' | 'failed' | 'refunded';
@@ -35,6 +35,14 @@ type Props = {
             sport_name: string | null;
             status: string;
         }>;
+        mqtt_retry: {
+            available: boolean;
+            reason: string | null;
+            device_id: number | null;
+            device_name: string | null;
+            starts_at: string | null;
+            ends_at: string | null;
+        } | null;
     };
 };
 
@@ -76,6 +84,17 @@ const methodLabel: Record<string, string> = {
 
 const meta = computed(() => props.transaction);
 const status = computed(() => statusMeta[meta.value.payment_status] ?? statusMeta.pending);
+const sendingMqtt = ref(false);
+
+function retryMqtt() {
+    if (!meta.value.mqtt_retry?.available || sendingMqtt.value) return;
+
+    router.post(`/admin/transactions/${meta.value.id}/mqtt/retry`, {}, {
+        preserveScroll: true,
+        onStart: () => { sendingMqtt.value = true; },
+        onFinish: () => { sendingMqtt.value = false; },
+    });
+}
 
 function formatIDR(value: number) {
     return new Intl.NumberFormat('id-ID', {
@@ -205,6 +224,38 @@ function formatDateTime(value: string | null) {
             </section>
 
             <aside class="space-y-6">
+                <section v-if="meta.mqtt_retry" class="rounded-2xl border bg-card p-5 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <Send class="size-4" />
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Kontrol Perangkat</h3>
+                            <p class="text-xs text-muted-foreground">Pengiriman ulang perintah akses MQTT</p>
+                        </div>
+                    </div>
+
+                    <div v-if="meta.mqtt_retry.device_name" class="mt-4 rounded-lg bg-muted/50 p-3">
+                        <p class="text-xs text-muted-foreground">Device tujuan</p>
+                        <p class="mt-1 text-sm font-semibold">{{ meta.mqtt_retry.device_name }}</p>
+                        <p class="mt-0.5 font-mono text-xs text-muted-foreground">Device ID: #{{ meta.mqtt_retry.device_id }}</p>
+                    </div>
+
+                    <button
+                        v-if="meta.mqtt_retry.available"
+                        type="button"
+                        :disabled="sendingMqtt"
+                        class="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                        @click="retryMqtt"
+                    >
+                        <RefreshCw class="size-4" :class="{ 'animate-spin': sendingMqtt }" />
+                        {{ sendingMqtt ? 'Mengirim...' : 'Kirim Ulang MQTT' }}
+                    </button>
+                    <p v-else class="mt-4 rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">
+                        {{ meta.mqtt_retry.reason }}
+                    </p>
+                </section>
+
                 <section v-if="['booking', 'walk_in', 'membership', 'trainer_package', 'class'].includes(meta.transactionable_type ?? '')" class="rounded-2xl border bg-card p-5 shadow-sm">
                     <div class="flex items-center justify-between gap-3">
                         <h3 class="font-semibold">Device yang terkait</h3>
