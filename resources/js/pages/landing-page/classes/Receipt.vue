@@ -22,6 +22,9 @@ type ReceiptData = {
     paymentMethod: string;
     paymentStatus: string;
     total: number;
+    qrisUrl: string | null;
+    qrisExpiryAt: string | null;
+    paymentError: string | null;
 };
 
 const props = defineProps<{ receipt: ReceiptData; receiptUrl: string }>();
@@ -46,6 +49,7 @@ function label(value: string) {
         fully_paid: 'Lunas',
         cash: 'Tunai di tempat',
         bank_transfer: 'Transfer bank',
+        qris: 'QRIS',
     };
 
     return labels[value] ?? value.replaceAll('_', ' ');
@@ -146,6 +150,14 @@ async function shareLink() {
                                 <div><dt class="text-sm text-slate-500">Email</dt><dd class="mt-1 break-all font-semibold">{{ receipt.customerEmail || '—' }}</dd></div>
                                 <div><dt class="text-sm text-slate-500">Nomor HP</dt><dd class="mt-1 font-semibold">{{ receipt.customerPhone || '—' }}</dd></div>
                             </dl>
+                        </section>
+
+                        <section v-if="receipt.qrisUrl || receipt.paymentError" class="rounded-2xl border border-lime-200 bg-white p-5 text-center sm:p-6">
+                            <h3 class="font-bold text-slate-900">Bayar dengan QRIS</h3><p class="mt-1 text-sm text-slate-500">Pindai kode QR berikut untuk menyelesaikan pembayaran.</p>
+                            <p v-if="receipt.paymentError" role="alert" class="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ receipt.paymentError }}</p>
+                            <img v-if="receipt.qrisUrl" :src="receipt.qrisUrl" alt="QRIS pembayaran Midtrans" class="mx-auto mt-4 aspect-square w-56 rounded-xl border border-slate-200 bg-white object-contain p-2" />
+                            <a v-if="receipt.qrisUrl" :href="receipt.qrisUrl" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block break-all text-sm font-semibold text-lime-800 underline">Buka URL gambar QRIS untuk testing</a>
+                            <p v-if="receipt.qrisExpiryAt" class="mt-3 text-xs text-slate-500">Berlaku sampai {{ new Date(receipt.qrisExpiryAt).toLocaleString('id-ID') }}</p>
                         </section>
 
                         <section class="rounded-2xl border border-lime-200 bg-lime-50 p-4 sm:p-5">
