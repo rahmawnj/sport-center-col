@@ -1576,6 +1576,8 @@ class TransactionController extends Controller
             'pricing_rule_id' => ['nullable', 'integer', 'exists:package_pricing_rules,id'],
             'quantity' => ['required', 'integer', 'min:1', 'max:500'],
             'customer_name' => ['nullable', 'string', 'max:255'],
+            'guest_email' => ['nullable', 'email', 'max:255'],
+            'guest_phone' => ['nullable', 'string', 'max:50'],
             'payment_method' => ['required', Rule::in(['cash', 'bank_transfer', 'qris'])],
             'payment_status' => ['required', Rule::in(['paid', 'pending'])],
             'amount' => ['required', 'numeric', 'min:0'],
@@ -1674,6 +1676,8 @@ class TransactionController extends Controller
 
                 $transaction = Transaction::create([
                     'booking_source' => 'cashier',
+                'guest_email' => ($data['guest_email'] ?? '') ?: null,
+                'guest_phone' => ($data['guest_phone'] ?? '') ?: null,
                     'input_by' => auth()->id(),
                     'input_by_automatic' => false,
                     'handled_by_automatic' => true,
@@ -1744,6 +1748,8 @@ class TransactionController extends Controller
             $amount = $isFree ? 0 : (float) $rule->price;
             Transaction::create([
                 'booking_source' => 'cashier',
+                'guest_email' => ($data['guest_email'] ?? '') ?: null,
+                'guest_phone' => ($data['guest_phone'] ?? '') ?: null,
                 'input_by' => auth()->id(),
                 'input_by_automatic' => false,
                 'handled_by' => $isFree ? auth()->id() : null,
@@ -1791,6 +1797,8 @@ class TransactionController extends Controller
             $paid = $isFree || ($data['payment_status'] ?? 'paid') === 'paid';
             $transaction = Transaction::create([
                 'booking_source' => 'cashier',
+                'guest_email' => ($data['guest_email'] ?? '') ?: null,
+                'guest_phone' => ($data['guest_phone'] ?? '') ?: null,
                 'input_by' => auth()->id(),
                 'input_by_automatic' => false,
                 'handled_by' => $isFree ? auth()->id() : null,
@@ -1856,6 +1864,8 @@ class TransactionController extends Controller
 
             $transaction = Transaction::create([
                 'booking_source' => 'cashier',
+                'guest_email' => ($data['guest_email'] ?? '') ?: null,
+                'guest_phone' => ($data['guest_phone'] ?? '') ?: null,
                 'input_by' => auth()->id(),
                 'input_by_automatic' => false,
                 'handled_by_automatic' => true,
@@ -2034,6 +2044,8 @@ class TransactionController extends Controller
             $transaction = Transaction::create([
                 'transactionable_type' => 'booking',
                 'booking_source' => 'cashier',
+                'guest_email' => ($data['guest_email'] ?? '') ?: null,
+                'guest_phone' => ($data['guest_phone'] ?? '') ?: null,
                 'input_by' => auth()->id(),
                 'input_by_automatic' => false,
                 'handled_by_automatic' => true,
@@ -2218,6 +2230,8 @@ class TransactionController extends Controller
             $transaction = Transaction::create([
                 'transactionable_type' => 'booking',
                 'booking_source' => 'cashier',
+                'guest_email' => ($data['guest_email'] ?? '') ?: null,
+                'guest_phone' => ($data['guest_phone'] ?? '') ?: null,
                 'input_by' => auth()->id(),
                 'input_by_automatic' => false,
                 'handled_by' => $isFree ? auth()->id() : null,
