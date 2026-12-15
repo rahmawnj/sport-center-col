@@ -7,6 +7,7 @@ use App\Models\Device;
 use App\Models\Sport;
 use App\Models\FacilityUsageSession;
 use App\Models\Transaction;
+use App\Services\MqttDevicePublisher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -320,6 +321,24 @@ class PublicWalkInController extends Controller
         });
 
         if ($isCashier) {
+            if (($data['payment_status'] ?? 'paid') === 'paid' && $session->device_id) {
+                $device = Device::query()->find($session->device_id);
+
+                if ($device) {
+                    try {
+                        app(MqttDevicePublisher::class)->publish($device, [
+                            'event' => 'transaction.paid',
+                            'action' => 'access',
+                            'transaction_id' => $session->transaction_id,
+                            'invoice_number' => Transaction::query()->whereKey($session->transaction_id)->value('invoice_number'),
+                            'source' => 'cashier',
+                        ]);
+                    } catch (\\Throwable $exception) {
+                        report($exception);
+                    }
+                }
+            }
+
             return redirect()->route('transactions.index')->with('success', 'Transaksi Walk-in berhasil disimpan.');
         }
 
@@ -478,7 +497,7 @@ class PublicWalkInController extends Controller
             return response()->json(['message' => 'Invalid signature.'], 403);
         }
 
-        DB::transaction(function () use ($transaction, $data) {
+        $mqttDeviceId = DB::transaction(function () use ($transaction, $data): ?int {
             $locked = Transaction::query()->lockForUpdate()->findOrFail($transaction->id);
             $locked->forceFill([
                 'midtrans_transaction_id' => $data['transaction_id'] ?? $locked->midtrans_transaction_id,
@@ -486,7 +505,7 @@ class PublicWalkInController extends Controller
             ])->save();
 
             if ($locked->payment_review_status === 'accepted') {
-                return;
+                return null;
             }
 
             if (in_array($data['transaction_status'], ['settlement', 'capture'], true)) {
@@ -503,9 +522,9 @@ class PublicWalkInController extends Controller
                     'cancelled_at' => now(),
                 ])->save();
 
-                return;
+                return null;
             } else {
-                return;
+                return null;
             }
 
             if ($locked->transactionable_type === 'walk_in') {
@@ -525,19 +544,39 @@ class PublicWalkInController extends Controller
                     $session->forceFill($updates)->save();
                 }
 
-                return;
+                return $session?->device_id ? (int) $session->device_id : null;
             }
 
-            \App\Models\UserMembership::query()
+            \\App\\Models\\UserMembership::query()
                 ->where('transaction_id', $locked->id)
                 ->where('status', 'pending')
                 ->update(['status' => 'active']);
 
-            \App\Models\MemberTrainerPackage::query()
+            \\App\\Models\\MemberTrainerPackage::query()
                 ->where('transaction_id', $locked->id)
                 ->where('status', 'pending')
                 ->update(['status' => 'active']);
+
+            return null;
         });
+
+        if ($mqttDeviceId) {
+            $device = Device::query()->find($mqttDeviceId);
+
+            if ($device) {
+                try {
+                    app(MqttDevicePublisher::class)->publish($device, [
+                        'event' => 'transaction.paid',
+                        'action' => 'access',
+                        'transaction_id' => $transaction->id,
+                        'invoice_number' => $transaction->invoice_number,
+                        'source' => 'midtrans',
+                    ]);
+                } catch (\\Throwable $exception) {
+                    report($exception);
+                }
+            }
+        }
 
         return response()->json(['message' => 'Notification processed.']);
     }
