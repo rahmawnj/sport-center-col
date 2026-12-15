@@ -111,14 +111,13 @@ Artisan::command('walk-in:dispatch-queued', function () {
         }
 
         $booking = Booking::query()
-            ->with('device')
             ->whereKey((int) $matches[1])
             ->where('status', 'confirmed')
             ->whereNull('device_dispatched_at')
             ->whereDate('date', $now->toDateString())
             ->first();
 
-        if (! $booking || ! $booking->device) {
+        if (! $booking) {
             continue;
         }
 
@@ -129,35 +128,52 @@ Artisan::command('walk-in:dispatch-queued', function () {
             continue;
         }
 
-        $device = $booking->device;
-        if ($device->connection_type !== 'mqtt' || $device->status !== 'active') {
+        $sportId = Unit::query()->whereKey($booking->unit_id)->value('sport_id');
+        $devices = Device::query()
+            ->where('connection_type', 'mqtt')
+            ->where('status', 'active')
+            ->where(function ($query) use ($booking, $sportId) {
+                $query->where('unit_id', $booking->unit_id)
+                    ->orWhere(function ($sportWide) use ($sportId) {
+                        $sportWide->whereNull('unit_id')->where('sport_id', $sportId);
+                    });
+            })
+            ->get();
+
+        if ($devices->isEmpty()) {
             continue;
         }
 
-        try {
-            $publisher->publish($device, [
-                'action' => 'access',
-                'type' => 'booking',
-                'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($endAt, false)) / 60),
-                'end_time' => $endAt->toIso8601String(),
-                'transaction_id' => $transaction->id,
-                'invoice_number' => $transaction->invoice_number,
-                'source' => 'queued-booking-start',
-            ]);
+        $allPublished = true;
+        foreach ($devices as $device) {
+            try {
+                $publisher->publish($device, [
+                    'action' => 'access',
+                    'type' => 'booking',
+                    'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($endAt, false)) / 60),
+                    'end_time' => $endAt->toIso8601String(),
+                    'transaction_id' => $transaction->id,
+                    'invoice_number' => $transaction->invoice_number,
+                    'source' => 'queued-booking-start',
+                ]);
+            } catch (Throwable $exception) {
+                $allPublished = false;
+                Log::error('Scheduled booking MQTT dispatch failed.', [
+                    'booking_id' => $booking->id,
+                    'transaction_id' => $transaction->id,
+                    'device_id' => $device->id,
+                    'message' => $exception->getMessage(),
+                ]);
+                report($exception);
+            }
+        }
 
+        if ($allPublished) {
             Booking::query()
                 ->whereKey($booking->id)
                 ->whereNull('device_dispatched_at')
                 ->update(['device_dispatched_at' => now()]);
             $bookingCount++;
-        } catch (Throwable $exception) {
-            Log::error('Scheduled cashier booking MQTT dispatch failed.', [
-                'booking_id' => $booking->id,
-                'transaction_id' => $transaction->id,
-                'device_id' => $device->id,
-                'message' => $exception->getMessage(),
-            ]);
-            report($exception);
         }
     }
 
