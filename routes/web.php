@@ -65,7 +65,7 @@ Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
 Route::post('payments/midtrans/notification', [PublicWalkInController::class, 'midtransNotification'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
     ->name('payments.midtrans.notification');
-Route::get('walk-in/receipt/{transaction}', [PublicWalkInController::class, 'receipt'])->whereNumber('transaction')->name('walk-in.receipt');
+Route::get('walk-in/receipt/{invoice}', [PublicWalkInController::class, 'receipt'])->name('walk-in.receipt');
 
 Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
     Route::get('book', [PublicBookingController::class, 'index'])->name('booking.index');
@@ -76,7 +76,7 @@ Route::middleware(EnsurePublicPurchaseAllowed::class)->group(function () {
 
     Route::get('kelas', [MemberClassController::class, 'publicIndex'])->name('classes.public');
     Route::post('kelas/{schedule}/register', [MemberClassController::class, 'storePublic'])->name('classes.public.register');
-    Route::get('kelas/receipt/{transaction}', [MemberClassController::class, 'receipt'])->whereNumber('transaction')->name('classes.receipt');
+    Route::get('kelas/receipt/{invoice}', [MemberClassController::class, 'receipt'])->name('classes.receipt');
 
 
 });
