@@ -116,6 +116,22 @@ class PublicWalkInController extends Controller
         return Inertia::render('landing-page/walk-in/Index', [
             'sports' => $sports,
             'serverNow' => now()->toIso8601String(),
+            'activeUsageSessions' => $initialCourt ? FacilityUsageSession::query()
+                ->with(['transaction:id,payment_status', 'unit:id,name'])
+                ->where('unit_id', $initialCourt['id'])
+                ->whereNotNull('start_time')
+                ->whereNotNull('end_time')
+                ->where('start_time', '<=', now())
+                ->where('end_time', '>', now())
+                ->whereIn('status', ['pending', 'active'])
+                ->whereHas('transaction', fn ($query) => $query->where('payment_status', 'fully_paid'))
+                ->orderBy('end_time')
+                ->get()
+                ->map(fn (FacilityUsageSession $session) => [
+                    'unit_name' => $session->unit?->name ?? $initialCourt['name'],
+                    'start_time' => $session->start_time->format('H:i'),
+                    'end_time' => $session->end_time->format('H:i'),
+                ])->values() : [],
             'todayBookings' => $initialCourt ? Booking::query()
                 ->where('unit_id', $initialCourt['id'])
                 ->whereDate('date', now()->toDateString())
