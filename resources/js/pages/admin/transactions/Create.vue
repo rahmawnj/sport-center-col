@@ -176,6 +176,8 @@ const form = useForm({
     quantity: 1,
     pricing_rule_id: null as number | null,
     customer_name: '',
+    guest_email: '',
+    guest_phone: '',
     payment_method: 'cash',
     payment_status: 'paid',
     is_free: false,
@@ -701,7 +703,8 @@ function processSubmit() {
         form.start_mode = 'scheduled';
         form.scheduled_start_time = walkInStartTime.value;
         form.guest_name = form.customer_name.trim();
-        form.guest_phone = '';
+        form.guest_email = form.guest_email.trim();
+        form.guest_phone = form.guest_phone.trim();
         form.payment_status = form.payment_status === 'paid' ? 'paid' : 'pending';
         form.terms_accepted = true;
         form.post('/walk-in', { onError: (errors) => console.error('[KASIR] Walk-in gagal disimpan:', errors) });
@@ -1417,6 +1420,16 @@ function formatDate(value: Date) {
                         <Input id="cashier-walkin-customer" v-model="form.customer_name" placeholder="Umum / Walk-in" />
                     </div>
                     <div class="grid gap-2">
+                        <Label for="cashier-customer-email" class="text-xs">Email (opsional)</Label>
+                        <Input id="cashier-customer-email" v-model="form.guest_email" type="email" placeholder="nama@email.com" />
+                        <p v-if="form.errors.guest_email" class="text-xs text-destructive">{{ form.errors.guest_email }}</p>
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="cashier-customer-phone" class="text-xs">Nomor telepon (opsional)</Label>
+                        <Input id="cashier-customer-phone" v-model="form.guest_phone" type="tel" placeholder="08xxxxxxxxxx" />
+                        <p v-if="form.errors.guest_phone" class="text-xs text-destructive">{{ form.errors.guest_phone }}</p>
+                    </div>
+                    <div class="grid gap-2">
                         <Label class="text-xs">Metode pembayaran</Label>
                         <FormSelect v-model="form.payment_method" :options="methodOptions" />
                     </div>
@@ -1445,6 +1458,16 @@ function formatDate(value: Date) {
                     <div class="grid gap-2">
                         <Label for="pos-customer-booking" class="text-xs">Nama pelanggan (opsional)</Label>
                         <Input id="pos-customer-booking" v-model="form.customer_name" placeholder="Umum / walk-in" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="cashier-customer-email" class="text-xs">Email (opsional)</Label>
+                        <Input id="cashier-customer-email" v-model="form.guest_email" type="email" placeholder="nama@email.com" />
+                        <p v-if="form.errors.guest_email" class="text-xs text-destructive">{{ form.errors.guest_email }}</p>
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="cashier-customer-phone" class="text-xs">Nomor telepon (opsional)</Label>
+                        <Input id="cashier-customer-phone" v-model="form.guest_phone" type="tel" placeholder="08xxxxxxxxxx" />
+                        <p v-if="form.errors.guest_phone" class="text-xs text-destructive">{{ form.errors.guest_phone }}</p>
                     </div>
                     <div class="grid gap-2">
                         <Label class="text-xs">Jenis transaksi</Label>
@@ -1624,6 +1647,16 @@ function formatDate(value: Date) {
                             v-model="form.customer_name"
                             placeholder="Umum / walk-in"
                         />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="cashier-customer-email" class="text-xs">Email (opsional)</Label>
+                        <Input id="cashier-customer-email" v-model="form.guest_email" type="email" placeholder="nama@email.com" />
+                        <p v-if="form.errors.guest_email" class="text-xs text-destructive">{{ form.errors.guest_email }}</p>
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="cashier-customer-phone" class="text-xs">Nomor telepon (opsional)</Label>
+                        <Input id="cashier-customer-phone" v-model="form.guest_phone" type="tel" placeholder="08xxxxxxxxxx" />
+                        <p v-if="form.errors.guest_phone" class="text-xs text-destructive">{{ form.errors.guest_phone }}</p>
                     </div>
 
                     <template v-if="isEntryPackage">
