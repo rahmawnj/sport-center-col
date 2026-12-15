@@ -112,12 +112,8 @@ async function shareLink() {
                         </section>
                         <section v-if="receipt.paymentStatus === 'fully_paid'" class="rounded-2xl bg-lime-50 p-4 text-sm font-semibold text-lime-800">Pembayaran berhasil diterima. Booking telah dikonfirmasi.</section>
                         <section>
-                            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500">Detail olahraga</h3>
+                            <h3 class="text-sm font-bold uppercase tracking-wide text-slate-500">Detail transaksi</h3>
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                                <div class="rounded-xl bg-slate-50 p-4">
-                                    <p class="text-sm text-slate-500">Olahraga</p>
-                                    <p class="mt-1 font-semibold">{{ receipt.sport }}</p>
-                                </div>
                                 <div v-if="receipt.trainer" class="rounded-xl bg-lime-50 p-4 sm:col-span-2">
                                     <p class="text-sm text-slate-500">Trainer add-on</p>
                                     <p class="mt-1 font-semibold">{{ receipt.trainer }}</p>
