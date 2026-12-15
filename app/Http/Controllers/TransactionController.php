@@ -1389,6 +1389,9 @@ class TransactionController extends Controller
             return $unavailable('Device MQTT sedang tidak aktif.');
         }
 
+        $remainingSeconds = max(0, $now->diffInSeconds($endsAt, false));
+        $remainingMinutes = (int) ceil($remainingSeconds / 60);
+
         return [
             'available' => true,
             'reason' => null,
@@ -1396,7 +1399,7 @@ class TransactionController extends Controller
             'device_name' => $device->name,
             'starts_at' => $startsAt->toIso8601String(),
             'ends_at' => $endsAt->toIso8601String(),
-            'minutes' => (int) $startsAt->diffInMinutes($endsAt),
+            'minutes' => $remainingMinutes,
         ];
     }
 
