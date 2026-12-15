@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Http\\Middleware;
+namespace App\Http\Middleware;
 
 use Closure;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Log;
-use Illuminate\\Support\\Str;
-use Symfony\\Component\\HttpFoundation\\Response;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 class LogWebRequestLifecycle
@@ -27,8 +27,7 @@ class LogWebRequestLifecycle
             $response = $next($request);
             $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
-            // Jangan memenuhi log dengan request normal. Catat hanya request lambat
-            // agar endpoint yang perlu dioptimalkan tetap terlihat.
+            // Catat hanya request lambat agar log tetap fokus pada masalah performa.
             if ($durationMs >= 1000) {
                 Log::warning('HTTP slow request', $context + [
                     'status' => $response->getStatusCode(),
