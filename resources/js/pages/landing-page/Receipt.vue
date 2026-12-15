@@ -103,9 +103,16 @@ function showToast(message: string, _isError = false) {
                                 <h1 class="mt-2 break-all text-2xl font-extrabold tracking-tight sm:text-3xl">{{ invoice }}</h1>
                                 <p class="mt-3 text-sm text-[#365b12]">Status pembayaran: <span class="font-bold text-[#18330a]">{{ label(paymentStatus) }}</span></p>
                             </div>
-                            <div class="rounded-xl bg-white/75 px-4 py-3">
-                                <p class="text-xs text-slate-600">Total pembayaran</p>
-                                <p class="mt-1 text-xl font-extrabold text-[#24420a]">{{ money(total) }}</p>
+                            <div class="flex flex-col items-end gap-3">
+                                <div v-if="paymentStatus === 'fully_paid'" class="paid-stamp rotate-[-9deg] rounded-lg border-[3px] border-double border-emerald-700 px-4 py-2 text-center text-emerald-800 shadow-sm">
+                                    <p class="text-[10px] font-black uppercase tracking-[0.24em]">Pembayaran</p>
+                                    <p class="text-2xl font-black leading-none tracking-[0.12em]">LUNAS</p>
+                                    <p class="mt-1 text-[9px] font-bold uppercase tracking-[0.2em]">Terverifikasi</p>
+                                </div>
+                                <div class="rounded-xl bg-white/75 px-4 py-3">
+                                    <p class="text-xs text-slate-600">Total pembayaran</p>
+                                    <p class="mt-1 text-xl font-extrabold text-[#24420a]">{{ money(total) }}</p>
+                                </div>
                             </div>
                         </div>
                     </header>
