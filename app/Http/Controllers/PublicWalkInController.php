@@ -173,13 +173,27 @@ class PublicWalkInController extends Controller
         $sport = Sport::query()->with('units')->findOrFail($data['sport_id']);
         abort_unless($sport->status === 'active' && $sport->has_walk_in, 422, 'Walk-in untuk fasilitas ini tidak tersedia.');
 
-        $start = $this->resolveWalkInStart($data['start_mode'] ?? 'now', $data['scheduled_start_time'] ?? null);
+        $requestedStart = $this->resolveWalkInStart($data['start_mode'] ?? 'now', $data['scheduled_start_time'] ?? null);
+        $durationMinutes = (int) $data['duration_minutes'];
+        $selectedUnitId = isset($data['unit_id']) ? (int) $data['unit_id'] : null;
+        $units = $sport->units->where('status', 'available');
+        $selectedUnit = $selectedUnitId ? $units->firstWhere('id', $selectedUnitId) : null;
+        $start = $requestedStart;
+        if (($data['start_mode'] ?? 'now') === 'now' && $selectedUnit) {
+            $start = $this->nextAvailableWalkInStart($sport, (int) $selectedUnit->id, $requestedStart, $durationMinutes);
+        }
 
-        $pricing = $this->calculatePrice($sport, $start, (int) $data['duration_minutes']);
-        $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
-        $courts = $sport->units->where('status', 'available')->map(function ($court) use ($start, $end, $sport) {
+        $pricing = $this->calculatePrice($sport, $start, $durationMinutes);
+        $end = $start->copy()->addMinutes($durationMinutes);
+        $courts = $units->map(function ($court) use ($requestedStart, $start, $end, $sport, $durationMinutes, $selectedUnitId, $data) {
             $courtId = (int) $court->id;
-            $available = ! $this->courtHasConflict($sport, $courtId, $start, $end);
+            $unitStart = (($data['start_mode'] ?? 'now') === 'now')
+                ? $this->nextAvailableWalkInStart($sport, $courtId, $requestedStart, $durationMinutes)
+                : $requestedStart;
+            $unitEnd = $unitStart->copy()->addMinutes($durationMinutes);
+            $available = ($data['start_mode'] ?? 'now') === 'now'
+                ? true
+                : ! $this->courtHasConflict($sport, $courtId, $unitStart, $unitEnd);
 
             $bookings = Booking::query()
                 ->where('unit_id', $courtId)
@@ -218,6 +232,7 @@ class PublicWalkInController extends Controller
                 'amenities' => $court->amenities ?? [],
                 'price_adjustment' => (float) $court->price_adjustment,
                 'is_available' => $available,
+                'next_start_time' => $unitStart->format('H:i'),
                 'booked_times' => $bookedTimes,
             ];
         })->values();
@@ -226,6 +241,7 @@ class PublicWalkInController extends Controller
             'server_now' => now()->toIso8601String(),
             'start_time' => $start->format('H:i'),
             'end_time' => $end->format('H:i'),
+            'selected_unit_id' => $selectedUnitId,
             'duration_minutes' => (int) $data['duration_minutes'],
             'subtotal' => $pricing['subtotal'],
             'total' => $pricing['total'],
@@ -270,8 +286,8 @@ class PublicWalkInController extends Controller
 
         // Mode Now memakai waktu server. Jadwal pilihan pengguna hanya berlaku untuk hari ini.
         $startMode = $data['start_mode'] ?? 'now';
-        $start = $this->resolveWalkInStart($startMode, $data['scheduled_start_time'] ?? null);
-
+        $requestedStart = $this->resolveWalkInStart($startMode, $data['scheduled_start_time'] ?? null);
+        $start = $requestedStart;
         $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
         $hasCourts = $sport->units()->where('status', 'available')->exists();
         $court = null;
@@ -281,9 +297,15 @@ class PublicWalkInController extends Controller
                 throw ValidationException::withMessages(['unit_id' => 'Pilih tipe unit yang tersedia.']);
             }
 
-            $court = $sport->units()->whereKey($data['unit_id'])->where('status', 'available')->first();
+            $court = $sport->units()->whereKey($data['unit_id'])->where('status', 'available')->lockForUpdate()->first();
             if (! $court) {
                 throw ValidationException::withMessages(['unit_id' => 'Unit tidak tersedia untuk fasilitas ini.']);
+            }
+            if ($startMode === 'now') {
+                $start = $this->nextAvailableWalkInStart($sport, (int) $court->id, $requestedStart, (int) $data['duration_minutes']);
+                $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
+            } elseif ($this->courtHasConflict($sport, (int) $court->id, $start, $end)) {
+                throw ValidationException::withMessages(['unit_id' => 'Unit sudah terisi pada waktu tersebut. Pilih waktu lain.']);
             }
         } elseif (! empty($data['unit_id'])) {
             throw ValidationException::withMessages(['unit_id' => 'Fasilitas ini tidak menggunakan pilihan unit.']);
@@ -295,8 +317,14 @@ class PublicWalkInController extends Controller
         $isCashier = ($data['source'] ?? null) === 'cashier'
             && in_array($user?->role?->name, ['Superadmin', 'Admin'], true);
         $session = DB::transaction(function () use ($request, $user, $data, $sport, $court, $start, $end, $pricing, $courtAdjustment, $total, $isCashier, $startMode) {
-            if ($court && $this->courtHasConflict($sport, (int) $court->id, $start, $end, true)) {
-                throw ValidationException::withMessages(['unit_id' => 'Unit baru saja digunakan atau dibooking. Silakan pilih jadwal atau unit lain.']);
+            if ($court) {
+                $lockedUnit = $sport->units()->whereKey($court->id)->lockForUpdate()->firstOrFail();
+                if ($startMode === 'now') {
+                    $start = $this->nextAvailableWalkInStart($sport, (int) $lockedUnit->id, now()->startOfMinute(), (int) $data['duration_minutes']);
+                    $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
+                } elseif ($this->courtHasConflict($sport, (int) $court->id, $start, $end, true)) {
+                    throw ValidationException::withMessages(['unit_id' => 'Unit baru saja dibooking pada waktu tersebut. Silakan pilih waktu lain.']);
+                }
             }
 
             $transaction = Transaction::query()->create([
@@ -551,13 +579,15 @@ class PublicWalkInController extends Controller
 
                 if ($session && $session->status === 'pending') {
                     $startedAt = now();
-                    $updates = ['status' => 'active'];
                     if (! $session->start_time) {
-                        $updates['start_time'] = $startedAt;
-                        $updates['end_time'] = $startedAt->copy()->addMinutes((int) $session->duration_minutes);
-                        $updates['started_at'] = $startedAt;
+                        $session->forceFill([
+                            'start_time' => $startedAt,
+                            'end_time' => $startedAt->copy()->addMinutes((int) $session->duration_minutes),
+                        ])->save();
                     }
-                    $session->forceFill($updates)->save();
+                    if ($session->start_time->lessThanOrEqualTo($startedAt)) {
+                        $session->forceFill(['status' => 'active', 'started_at' => $session->started_at ?? $startedAt])->save();
+                    }
                 }
 
                 return $session?->device_id ? (int) $session->device_id : null;
@@ -784,6 +814,66 @@ class PublicWalkInController extends Controller
             })
             ->sortBy(fn ($rule) => $rule->pricing_type === 'promo' ? 0 : 1)
             ->first();
+    }
+
+    private function nextAvailableWalkInStart(Sport $sport, int $unitId, CarbonInterface $requestedStart, int $durationMinutes): Carbon
+    {
+        $candidate = Carbon::instance($requestedStart);
+        $turnaround = max(0, (int) $sport->turnaround_minutes);
+
+        for ($attempt = 0; $attempt < 100; $attempt++) {
+            $end = $candidate->copy()->addMinutes($durationMinutes);
+            $nextConflictEnd = null;
+
+            $bookings = Booking::query()
+                ->where('unit_id', $unitId)
+                ->whereBetween('date', [$candidate->toDateString(), $end->toDateString()])
+                ->whereNotIn('status', ['cancelled'])
+                ->get(['date', 'start_time', 'end_time']);
+
+            foreach ($bookings as $booking) {
+                $date = Carbon::parse($booking->date)->toDateString();
+                $bookingStart = Carbon::parse($date.' '.(string) $booking->start_time);
+                $bookingEnd = Carbon::parse($date.' '.(string) $booking->end_time);
+                if ($bookingEnd->lessThanOrEqualTo($bookingStart)) {
+                    $bookingEnd->addDay();
+                }
+                if ($candidate->lt($bookingEnd->copy()->addMinutes($turnaround))
+                    && $end->copy()->addMinutes($turnaround)->gt($bookingStart)) {
+                    $nextConflictEnd = $nextConflictEnd
+                        ? $nextConflictEnd->max($bookingEnd)
+                        : $bookingEnd->copy();
+                }
+            }
+
+            $sessions = FacilityUsageSession::query()
+                ->where('unit_id', $unitId)
+                ->whereIn('status', ['pending', 'active'])
+                ->whereNotNull('start_time')
+                ->whereNotNull('end_time')
+                ->where('start_time', '<', $end->copy()->addMinutes($turnaround))
+                ->where('end_time', '>', $candidate->copy()->subMinutes($turnaround))
+                ->get(['start_time', 'end_time']);
+
+            foreach ($sessions as $session) {
+                if ($candidate->lt($session->end_time->copy()->addMinutes($turnaround))
+                    && $end->copy()->addMinutes($turnaround)->gt($session->start_time)) {
+                    $nextConflictEnd = $nextConflictEnd
+                        ? $nextConflictEnd->max($session->end_time)
+                        : $session->end_time->copy();
+                }
+            }
+
+            if (! $nextConflictEnd) {
+                return $candidate;
+            }
+
+            $candidate = $nextConflictEnd->copy()->addMinutes($turnaround)->startOfMinute();
+        }
+
+        throw ValidationException::withMessages([
+            'unit_id' => 'Jadwal unit terlalu padat. Silakan pilih unit lain atau coba beberapa saat lagi.',
+        ]);
     }
 
     private function courtHasConflict(Sport $sport, int $courtId, CarbonInterface $start, CarbonInterface $end, bool $lock = false): bool
