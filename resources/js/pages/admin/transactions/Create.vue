@@ -124,6 +124,7 @@ const walkInAvailability = ref<{ start_time: string; end_time: string; units: { 
 const loadingWalkInQuote = ref(false);
 const walkInQuoteError = ref('');
 let walkInQuoteRequest = 0;
+let walkInAvailabilityRequest = 0;
 const walkInUnits = computed(() => (activeSport.value?.units ?? []).map((unit) => {
     const availability = walkInAvailability.value?.units.find((item) => item.id === unit.id);
     return { ...unit, ...availability, is_available: availability?.is_available ?? false, booked_times: availability?.booked_times ?? [] };
@@ -484,7 +485,7 @@ watch(memberId, (value) => {
 
 watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
     if (typeof window === 'undefined') return;
-    const requestId = ++walkInQuoteRequest;
+    const requestId = ++walkInAvailabilityRequest;
     walkInQuote.value = null;
     walkInAvailability.value = null;
     walkInQuoteError.value = '';
@@ -497,7 +498,7 @@ watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
             headers: { Accept: 'application/json' },
         });
         const data = await response.json();
-        if (requestId !== walkInQuoteRequest) return;
+        if (requestId !== walkInAvailabilityRequest) return;
         if (!response.ok) throw new Error(data.message || `Gagal memuat ketersediaan (${response.status})`);
         walkInAvailability.value = data;
     } catch (error: unknown) {
