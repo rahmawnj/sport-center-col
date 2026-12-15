@@ -365,7 +365,15 @@ const total = computed(() => activeService.value === 'session' && isClassSport.v
     ? unitPrice.value * participantNames.value.length
     : unitPrice.value,
 );
-const checkoutTotal = computed(() => form.is_free ? 0 : total.value);
+const checkoutTotal = computed(() => {
+    if (form.is_free) return 0;
+    if (isWalkIn.value) {
+        const unitAdjustment = walkInQuote.value?.units.find((unit) => unit.id === unitId.value)?.price_adjustment ?? 0;
+        return (walkInQuote.value?.total ?? 0) + unitAdjustment;
+    }
+    if (isTrainerPurchase.value) return selectedTrainerPackage.value?.price ?? 0;
+    return total.value;
+});
 const isEntryPackage = computed(() => selected.value?.type === 'entry');
 const isClassRegistration = computed(() => activeService.value === 'session' && isClassSport.value && !isEntryPackage.value);
 const canSubmit = computed(() => {
