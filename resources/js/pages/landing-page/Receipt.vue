@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import { ArrowLeft, Check, Clock, Copy, Share2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import PublicLayout from '@/layouts/PublicLayout.vue';
 
 const props = defineProps<{ receipt: Record<string, any>; receiptUrl: string }>();
 const feedback = ref('');
@@ -52,6 +53,7 @@ async function shareLink() { if (typeof navigator.share === 'function') { try { 
 
 <template>
     <Head :title="'Bukti transaksi ' + invoice" />
+    <PublicLayout>
         <main class="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:py-12">
             <div class="mx-auto max-w-3xl">
                 <div class="mb-6 text-center">
@@ -88,4 +90,5 @@ async function shareLink() { if (typeof navigator.share === 'function') { try { 
                 <div class="mt-6 flex justify-center"><a href="/" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"><ArrowLeft class="size-4" /> Kembali ke beranda</a></div>
             </div>
         </main>
+    </PublicLayout>
 </template>
