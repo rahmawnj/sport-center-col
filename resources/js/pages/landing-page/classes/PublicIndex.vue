@@ -49,8 +49,7 @@ const steps = [
     { id: 2, label: 'Pilih kelas' },
     { id: 3, label: 'Pilih jadwal & tanggal' },
     { id: 5, label: 'Data peserta' },
-    { id: 6, label: 'Konfirmasi' },
-    { id: 7, label: 'Pembayaran' },
+    { id: 6, label: 'Pembayaran' },
 ];
 
 const toDateValue = (date: Date) => {
@@ -62,6 +61,7 @@ const toDateValue = (date: Date) => {
 const todayDate = toDateValue(new Date());
 
 const step = ref(1);
+const paymentConfirmed = ref(false);
 const selectedSport = ref<Sport | null>(null);
 const selectedClass = ref<SportClass | null>(null);
 const selectedSchedule = ref<Session | null>(null);
@@ -103,7 +103,7 @@ const canContinue = computed(() => {
     if (step.value === 3) return !!selectedSchedule.value;
     if (step.value === 4) return !!selected.value && selected.value.available_count > 0;
     if (step.value === 5) return contactIsValid.value;
-    if (step.value === 6) return true;
+    if (step.value === 6) return paymentConfirmed.value;
     return true;
 });
 
@@ -168,7 +168,7 @@ function goBack() {
 }
 function goNext() {
     if (!canContinue.value) return;
-    step.value = Math.min(7, step.value + 1);
+    step.value = Math.min(6, step.value + 1);
 }
 function submit() {
     if (!selected.value || selected.value.available_count < 1) return;
@@ -187,7 +187,7 @@ function submit() {
         onError: (errors) => {
             const fields = Object.keys(errors);
             if (fields.includes('schedule')) step.value = 3;
-            else if (fields.includes('payment_method')) step.value = 7;
+            else if (fields.includes('payment_method')) step.value = 6;
             else if (fields.some((field) => ['guest_name', 'guest_email', 'guest_phone'].includes(field))) step.value = 5;
         },
     });
@@ -424,49 +424,21 @@ onMounted(() => {
                                 </div>
                             </div>
 
-                            <div v-else-if="step === 6" class="space-y-5">
-                                <div>
-                                    <h2 class="font-semibold">Konfirmasi pendaftaran</h2>
-                                    <p class="mt-1 text-sm text-slate-500">Pastikan semua detail kelas dan data peserta sudah benar sebelum memilih pembayaran.</p>
-                                </div>
-                                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Detail kelas</p>
-                                    <div class="mt-3 space-y-3 text-sm">
-                                        <div class="flex justify-between gap-4"><span class="text-slate-500">Olahraga</span><strong class="text-right">{{ selectedSport?.name }}</strong></div>
-                                        <div class="flex justify-between gap-4"><span class="text-slate-500">Kelas</span><strong class="text-right">{{ selectedClass?.name }}</strong></div>
-                                        <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal</span><strong class="text-right">{{ selected ? dateLabel(selected.session_date) : '—' }}</strong></div>
-                                        <div class="flex justify-between gap-4"><span class="text-slate-500">Waktu</span><strong class="text-right">{{ selected?.start_time }}–{{ selected?.end_time }}</strong></div>
-                                        <div class="flex justify-between gap-4"><span class="text-slate-500">Instruktur</span><strong class="text-right">{{ selected?.trainer || 'Akan diumumkan' }}</strong></div>
-                                    </div>
-                                </div>
-                                <div class="rounded-2xl border border-slate-200 p-4">
-                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Data peserta</p>
-                                    <div class="mt-3 space-y-3 text-sm">
-                                        <div class="flex justify-between gap-4"><span class="text-slate-500">Nama</span><strong class="text-right">{{ form.guest_name || '—' }}</strong></div>
-                                        <div class="flex justify-between gap-4"><span class="text-slate-500">Email</span><strong class="break-all text-right">{{ form.guest_email || '—' }}</strong></div>
-                                        <div class="flex justify-between gap-4"><span class="text-slate-500">Nomor HP</span><strong class="text-right">{{ form.guest_phone || '—' }}</strong></div>
-                                    </div>
-                                </div>
-                                <div class="rounded-2xl border border-lime-200 bg-lime-50 p-4">
-                                    <p class="text-sm font-semibold text-lime-900">Total pendaftaran</p>
-                                    <p class="mt-1 text-2xl font-bold text-lime-900">{{ selected ? money(selected.price) : '—' }}</p>
-                                    <p class="mt-1 text-xs text-lime-800">Harga untuk satu peserta. Metode pembayaran dipilih pada langkah berikutnya.</p>
-                                </div>
-                            </div>
-
-                            <form v-else class="space-y-6" @submit.prevent="submit">
+                            <form v-else-if="step === 6" class="space-y-6" @submit.prevent="submit">
                                 <div><h2 class="font-semibold">Pembayaran QRIS</h2><p class="mt-1 text-sm text-slate-500">Setelah konfirmasi, sistem langsung membuat QRIS melalui Midtrans Sandbox.</p></div>
                                 <div class="flex items-center gap-4 rounded-2xl bg-[#f5f7f0] p-5"><div class="grid size-14 shrink-0 place-items-center rounded-xl bg-white text-2xl shadow-sm">▦</div><div><p class="font-bold text-slate-900">QRIS otomatis</p><p class="mt-1 text-sm leading-5 text-slate-500">Pindai kode QR menggunakan aplikasi pembayaran. Status pendaftaran berubah setelah callback pembayaran diterima.</p></div></div>
                                 <div class="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm leading-6 text-amber-900">Pastikan Server Key Midtrans Sandbox dan URL callback dapat diakses oleh Midtrans.</div>
+                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm leading-6 text-slate-700"><input v-model="paymentConfirmed" type="checkbox" class="mt-1 size-4 shrink-0 rounded border-slate-300 accent-lime-600" /><span>Saya sudah memeriksa data peserta, jadwal kelas, dan total pembayaran. Saya menyetujui pendaftaran ini.</span></label>
                                 <p v-if="form.errors.payment_method" role="alert" class="text-sm text-red-600">{{ form.errors.payment_method }}</p>
                             </form>
 
                             <div class="mt-6 flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
                                 <button type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="goBack"><ArrowLeft class="mx-auto size-5" /></button>
-                                <button v-if="step === 5 || step === 6" type="button" :disabled="step === 5 && !canContinue" aria-label="Lanjut" title="Lanjut" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext"><ArrowRight class="mx-auto size-5" /></button>
-                                <button v-else type="button" :disabled="form.processing" :aria-label="form.processing ? 'Memproses pendaftaran' : 'Konfirmasi pendaftaran'" :title="form.processing ? 'Memproses pendaftaran' : 'Konfirmasi pendaftaran'" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400" @click="submit">
-                                    <Loader2 v-if="form.processing" class="mx-auto size-5 animate-spin" />
-                                    <Check v-else class="mx-auto size-5" />
+                                <button v-if="step === 5" type="button" :disabled="!canContinue" aria-label="Lanjut ke pembayaran" title="Lanjut ke pembayaran" class="rounded-xl bg-[#a4da01] px-5 py-3 text-sm font-bold text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext">Lanjut ke pembayaran <ArrowRight class="ml-2 inline size-4" /></button>
+                                <button v-else type="button" :disabled="form.processing || !paymentConfirmed" aria-label="Bayar sekarang" title="Bayar sekarang" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" @click="submit">
+                                    <Loader2 v-if="form.processing" class="size-5 animate-spin" />
+                                    <span>{{ form.processing ? 'Memproses pembayaran' : 'Bayar sekarang' }}</span>
+                                    <ArrowRight v-if="!form.processing" class="size-4" />
                                 </button>
                             </div>
                         </section>
