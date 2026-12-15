@@ -491,7 +491,7 @@ watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
     walkInQuoteError.value = '';
     unitId.value = null;
     loadingWalkInQuote.value = false;
-    if (!isWalkIn.value || !activeSport.value || !walkInStartTime.value) return;
+    if (!isWalkIn.value || !activeSport.value || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(walkInStartTime.value)) return;
 
     try {
         const response = await fetch(`/walk-in/availability?sport_id=${sportId.value}&duration_minutes=${walkInDuration.value}&start_mode=scheduled&scheduled_start_time=${encodeURIComponent(walkInStartTime.value)}&check_only=1`, {
@@ -513,7 +513,7 @@ watch(unitId, async (selectedUnitId) => {
     const requestId = ++walkInQuoteRequest;
     walkInQuote.value = null;
     walkInQuoteError.value = '';
-    if (!isWalkIn.value || !activeSport.value || !walkInStartTime.value || !selectedUnitId) {
+    if (!isWalkIn.value || !activeSport.value || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(walkInStartTime.value) || !selectedUnitId) {
         loadingWalkInQuote.value = false;
         return;
     }
@@ -961,7 +961,8 @@ function formatDate(value: Date) {
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div class="grid gap-2">
                             <Label for="cashier-walkin-start">Jam mulai</Label>
-                            <Input id="cashier-walkin-start" v-model="walkInStartTime" type="time" required />
+                            <Input id="cashier-walkin-start" v-model="walkInStartTime" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="HH:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" required />
+                            <p class="text-xs text-muted-foreground">Format 24 jam, contoh 14:30.</p>
                             <p v-if="form.errors.scheduled_start_time" class="text-xs text-destructive">{{ form.errors.scheduled_start_time }}</p>
                         </div>
                         <div class="grid gap-2">
