@@ -326,7 +326,13 @@ onMounted(() => {
                     <section v-else-if="step === 3" class="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
                         <div class="mb-5">
                             <h2 class="font-semibold">Pilih jadwal & tanggal</h2>
-                            <p class="mt-1 text-xs text-slate-500">{{ selectedSport?.name }} · {{ selectedClass?.name }}</p>
+                            <div v-if="selectedClass" class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f0f6df] px-4 py-3">
+                                <div class="min-w-0">
+                                    <p class="text-[11px] font-bold tracking-wider text-[#587600] uppercase">{{ selectedSport?.name }}</p>
+                                    <p class="mt-1 truncate text-base font-bold text-slate-900">{{ selectedClass.name }}</p>
+                                </div>
+                                <span class="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#587600]">{{ selectedClass.duration_minutes }} menit</span>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-4 gap-2 sm:grid-cols-7">
@@ -345,26 +351,37 @@ onMounted(() => {
                                 <h3 class="text-sm font-bold text-slate-800">{{ selectedDate ? dateLabel(selectedDate) : 'Pilih tanggal' }}</h3>
                                 <span class="text-xs text-slate-500">{{ schedulesForSelectedDate.length }} jadwal tersedia</span>
                             </div>
-                            <div v-if="schedulesForSelectedDate.length" class="space-y-3">
+                            <div v-if="schedulesForSelectedDate.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                 <button v-for="schedule in schedulesForSelectedDate" :key="schedule.id" type="button"
                                     :disabled="schedule.available_count < 1 || schedule.is_past"
-                                    class="w-full rounded-2xl p-4 text-left shadow-sm transition hover:bg-[#eff5e2] disabled:cursor-not-allowed disabled:opacity-60"
-                                    :class="selectedSchedule?.id === schedule.id ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'"
+                                    class="group flex min-h-52 flex-col rounded-2xl p-4 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 disabled:hover:shadow-sm"
+                                    :class="selectedSchedule?.id === schedule.id ? 'bg-[#e8f3c9] ring-2 ring-[#a4da01]' : 'bg-[#f5f7f0] hover:bg-[#eff5e2]'"
                                     @click="chooseSchedule(schedule)">
-                                    <div class="flex flex-wrap items-center justify-between gap-3">
-                                        <span class="rounded-full bg-lime-50 px-2.5 py-1 text-[11px] font-bold text-lime-800">{{ schedule.start_time }}–{{ schedule.end_time }}</span>
-                                        <span class="text-xs font-semibold text-slate-500">{{ schedule.trainer || 'Trainer akan diumumkan' }}</span>
+                                    <div class="flex w-full items-start justify-between gap-2">
+                                        <span class="text-[11px] font-bold tracking-wider text-[#587600] uppercase">Jadwal kelas</span>
+                                        <span v-if="schedule.is_past" class="rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-bold text-slate-600">Selesai</span>
+                                        <span v-else-if="schedule.available_count < 1" class="rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-bold text-rose-700">Penuh</span>
+                                        <span v-else-if="selectedSchedule?.id === schedule.id" class="rounded-full bg-[#a4da01] px-2.5 py-1 text-[10px] font-bold text-[#001428]">Dipilih</span>
+                                        <span v-else class="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-[#587600]">Tersedia</span>
                                     </div>
-                                    <div class="mt-3 flex items-center justify-between gap-3">
-                                        <h4 class="font-bold">{{ selectedClass?.name }}</h4>
-                                        <span class="font-bold">{{ money(schedule.price) }}</span>
+                                    <p class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">{{ schedule.start_time }} <span class="text-base font-semibold text-slate-400">- {{ schedule.end_time }}</span></p>
+                                    <p class="mt-1 text-sm font-semibold text-slate-700">{{ selectedClass?.name }}</p>
+                                    <div class="mt-3 flex items-center gap-2 text-xs text-slate-500">
+                                        <span class="grid size-6 shrink-0 place-items-center rounded-full bg-white"><MapPin class="size-3.5" /></span>
+                                        <span class="truncate">{{ schedule.trainer || 'Trainer akan diumumkan' }}</span>
                                     </div>
-                                    <div class="mt-2 flex items-center justify-between gap-3">
-                                        <p class="text-xs font-semibold" :class="schedule.available_count < 1 ? 'text-rose-600' : 'text-slate-600'">{{ schedule.registered_count }}/{{ schedule.capacity }} peserta terisi</p>
-                                        <span class="text-[11px] font-medium text-slate-500">{{ schedule.is_past ? 'Waktu kelas sudah lewat' : schedule.available_count > 0 ? schedule.available_count + ' slot tersisa' : 'Kuota penuh' }}</span>
-                                    </div>
-                                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
-                                        <div class="h-full rounded-full bg-[#a4da01] transition-all" :class="schedule.available_count < 1 ? 'bg-rose-500' : ''" :style="{ width: Math.min(100, schedule.capacity > 0 ? (schedule.registered_count / schedule.capacity) * 100 : 0) + '%' }"></div>
+                                    <div class="mt-auto w-full pt-4">
+                                        <div class="flex items-end justify-between gap-2">
+                                            <span class="text-[11px] font-medium text-slate-500">{{ schedule.is_past ? 'Waktu kelas sudah lewat' : schedule.available_count > 0 ? schedule.available_count + ' slot tersisa' : 'Kuota penuh' }}</span>
+                                            <span class="text-sm font-extrabold text-slate-900">{{ money(schedule.price) }}</span>
+                                        </div>
+                                        <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+                                            <span>{{ schedule.registered_count }}/{{ schedule.capacity }} peserta</span>
+                                            <span>{{ schedule.capacity > 0 ? Math.round((schedule.registered_count / schedule.capacity) * 100) : 0 }}%</span>
+                                        </div>
+                                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                                            <div class="h-full rounded-full bg-[#a4da01] transition-all" :class="schedule.available_count < 1 ? 'bg-rose-500' : ''" :style="{ width: Math.min(100, schedule.capacity > 0 ? (schedule.registered_count / schedule.capacity) * 100 : 0) + '%' }"></div>
+                                        </div>
                                     </div>
                                 </button>
                             </div>
