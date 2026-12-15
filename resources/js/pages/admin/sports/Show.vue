@@ -976,11 +976,7 @@ function promoRange(rule: PricingRule) {
                 <h2 class="text-lg font-semibold">Pengaturan Walk-in</h2>
                 <p class="text-sm text-muted-foreground">Setiap tarif disimpan terpisah. Promo diprioritaskan saat jamnya bertumpuk dengan Regular.</p>
             </div>
-            <section class="space-y-3">
-                <div>
-                    <h3 class="font-semibold">QR Code Walk-in</h3>
-                    <p class="text-sm text-muted-foreground">Setiap QR langsung membuka formulir Walk-in untuk unit yang dipilih.</p>
-                </div>
+            <section>
                 <div v-if="props.sport.units.length" class="grid gap-3 md:grid-cols-2">
                     <article v-for="unit in props.sport.units" :key="unit.id" class="flex items-center gap-4 rounded-xl border bg-card p-4">
                         <div :id="`walk-in-qr-${unit.id}`" class="shrink-0 rounded-lg bg-white p-2">
