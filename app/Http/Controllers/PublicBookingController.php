@@ -183,7 +183,7 @@ class PublicBookingController extends Controller
         $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
 
         if (! is_string($serverKey) || trim($serverKey) === '') {
-            return redirect()->route('booking.receipt', ['booking' => $booking->id])
+            return redirect()->route('booking.receipt', ['invoice' => $bookingCode])
                 ->with('payment_error', 'QRIS belum dapat dibuat karena Server Key Midtrans belum dikonfigurasi.');
         }
 
@@ -210,7 +210,7 @@ class PublicBookingController extends Controller
 
             if (! $response->successful()) {
                 report(new \RuntimeException('Midtrans booking QRIS charge failed: '.$response->body()));
-                return redirect()->route('booking.receipt', ['booking' => $booking->id])
+                return redirect()->route('booking.receipt', ['invoice' => $bookingCode])
                     ->with('payment_error', 'Midtrans gagal membuat QRIS. Periksa konfigurasi dan log server.');
             }
 
@@ -218,7 +218,7 @@ class PublicBookingController extends Controller
             $qrUrl = collect($midtrans['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
             if (! $qrUrl) {
                 report(new \RuntimeException('Midtrans booking response does not contain generate-qr-code action.'));
-                return redirect()->route('booking.receipt', ['booking' => $booking->id])
+                return redirect()->route('booking.receipt', ['invoice' => $bookingCode])
                     ->with('payment_error', 'Midtrans tidak mengembalikan tautan gambar QRIS.');
             }
 
@@ -231,26 +231,32 @@ class PublicBookingController extends Controller
             ])->save();
         } catch (\Throwable $exception) {
             report($exception);
-            return redirect()->route('booking.receipt', ['booking' => $booking->id])
+            return redirect()->route('booking.receipt', ['invoice' => $bookingCode])
                 ->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS. Silakan coba lagi.');
         }
 
         Cache::put('booking_receipt_'.$booking->id, ['total' => $total], now()->addDays(30));
 
-        return redirect()->route('booking.receipt', ['booking' => $booking->id]);
+        return redirect()->route('booking.receipt', ['invoice' => $bookingCode]);
     }
 
-    public function receipt(Request $request, Booking $booking): Response
+    public function receipt(Request $request, string $invoice): Response
     {
+        $transaction = Transaction::query()
+            ->where('invoice_number', $invoice)
+            ->where('transactionable_type', 'booking')
+            ->firstOrFail();
+
+        abort_unless(preg_match('/^BK-(\\d{6})$/', $invoice, $matches) === 1, 404);
+
+        $booking = Booking::query()->findOrFail((int) $matches[1]);
         $booking->load(['court.sport', 'user', 'trainerAddon.trainer']);
         $receiptDetails = Cache::get('booking_receipt_'.$booking->id, []);
-        $bookingCode = 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT);
-        $transaction = Transaction::query()->where('invoice_number', $bookingCode)->first();
 
         return Inertia::render('landing-page/booking/Receipt', [
-            'receiptUrl' => route('booking.receipt', ['booking' => $booking->id]),
+            'receiptUrl' => route('booking.receipt', ['invoice' => $invoice]),
             'receipt' => [
-                'code' => 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT),
+                'code' => $invoice,
                 'customerName' => $booking->user?->name ?? $booking->guest_name,
                 'customerEmail' => $booking->guest_email,
                 'customerPhone' => $booking->guest_phone,
@@ -262,11 +268,11 @@ class PublicBookingController extends Controller
                 'startTime' => substr((string) $booking->start_time, 0, 5),
                 'endTime' => substr((string) $booking->end_time, 0, 5),
                 'status' => (string) $booking->status,
-                'total' => (int) ($transaction?->total_amount ?? $receiptDetails['total'] ?? 0),
-                'paymentMethod' => (string) ($transaction?->payment_method ?? 'qris'),
-                'paymentStatus' => (string) ($transaction?->payment_status ?? 'unpaid'),
-                'qrisUrl' => $transaction?->qris_url,
-                'qrisExpiryAt' => $transaction?->qris_expiry_at?->toIso8601String(),
+                'total' => (int) ($transaction->total_amount ?? $receiptDetails['total'] ?? 0),
+                'paymentMethod' => (string) ($transaction->payment_method ?? 'qris'),
+                'paymentStatus' => (string) ($transaction->payment_status ?? 'unpaid'),
+                'qrisUrl' => $transaction->qris_url,
+                'qrisExpiryAt' => $transaction->qris_expiry_at?->toIso8601String(),
                 'paymentError' => session('payment_error'),
             ],
         ]);
