@@ -45,7 +45,7 @@ class DashboardController extends Controller
         $categories = [
             'booking' => 'Booking Lapangan',
             'membership' => 'Membership',
-            'trainer_package' => 'Paket Trainer',
+            'walk_in' => 'Walk-in',
             'class' => 'Kelas',
         ];
 
