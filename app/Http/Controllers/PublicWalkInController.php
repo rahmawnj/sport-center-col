@@ -182,12 +182,13 @@ class PublicWalkInController extends Controller
         try {
             $unitIds = $units->pluck('id')->map(fn ($id) => (int) $id)->all();
             $turnaround = 0;
-            $searchEnd = $requestedStart->copy()->addDays(30);
+            $scheduleFrom = now();
+            $searchEnd = $scheduleFrom->copy()->addDays(30);
 
             // Ambil seluruh antrean dalam dua query, bukan mengulang query untuk setiap unit.
             $bookingRows = Booking::query()
                 ->whereIn('unit_id', $unitIds)
-                ->whereBetween('date', [$requestedStart->toDateString(), $searchEnd->toDateString()])
+                ->whereBetween('date', [$scheduleFrom->toDateString(), $searchEnd->toDateString()])
                 ->whereNotIn('status', ['cancelled'])
                 ->orderBy('date')
                 ->orderBy('start_time')
@@ -210,7 +211,7 @@ class PublicWalkInController extends Controller
                 ->whereNotNull('start_time')
                 ->whereNotNull('end_time')
                 ->where('start_time', '<', $searchEnd->copy()->addMinutes(300 + $turnaround))
-                ->where('end_time', '>', $requestedStart->copy()->subMinutes($turnaround))
+                ->where('end_time', '>', $scheduleFrom)
                 ->orderBy('start_time')
                 ->get(['unit_id', 'start_time', 'end_time']);
 
@@ -248,7 +249,7 @@ class PublicWalkInController extends Controller
                 $availabilityUnits = $units->map(function ($unit) use ($requestedStart, $end, $schedulesByUnit, $turnaround) {
                     $schedule = $schedulesByUnit[(int) $unit->id] ?? [];
                     $bookedTimes = collect($schedule)
-                        ->filter(fn (array $item) => $item['end']->gt($requestedStart))
+                        ->filter(fn (array $item) => $item['end']->gt(now()))
                         ->map(fn (array $item) => [
                             'start_time' => $item['start']->format('H:i'),
                             'end_time' => $item['end']->format('H:i'),
