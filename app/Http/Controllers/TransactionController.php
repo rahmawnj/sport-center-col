@@ -1230,9 +1230,14 @@ class TransactionController extends Controller
             $qrCodeValue = $memberCode ?: null;
         }
 
+        $mqttRetry = in_array($transaction->transactionable_type, ['booking', 'walk_in'], true)
+            ? $this->mqttRetryState($transaction)
+            : null;
+
         return Inertia::render('admin/transactions/Show', [
             'transaction' => [
                 'id' => $transaction->id,
+                'transactionable_type' => $transaction->transactionable_type,
                 'invoice_number' => $transaction->invoice_number,
                 'qr_code' => $qrCodeValue,
                 'customer_name' => $transaction->customer_name,
@@ -1250,8 +1255,148 @@ class TransactionController extends Controller
                 'item_name' => $itemName,
                 'details' => $details,
                 'access_devices' => $accessDevices,
+                'mqtt_retry' => $mqttRetry,
             ],
         ]);
+    }
+
+    public function retryMqtt(Transaction $transaction): RedirectResponse
+    {
+        $state = $this->mqttRetryState($transaction);
+
+        if (! $state['available']) {
+            return back()->with('error', $state['reason']);
+        }
+
+        $device = Device::query()->find($state['device_id']);
+
+        if (! $device) {
+            return back()->with('error', 'Device tidak ditemukan. Perintah MQTT tidak dikirim.');
+        }
+
+        try {
+            app(MqttDevicePublisher::class)->publish($device, [
+                'event' => 'transaction.paid',
+                'action' => 'access',
+                'transaction_id' => (int) $transaction->id,
+                'invoice_number' => $transaction->invoice_number,
+                'source' => 'manual-retry',
+            ]);
+        } catch (\\Throwable $exception) {
+            report($exception);
+
+            return back()->with('error', 'Perintah MQTT gagal dikirim. Periksa koneksi broker dan konfigurasi MQTT.');
+        }
+
+        return back()->with('success', 'Perintah MQTT berhasil dikirim ke broker.');
+    }
+
+    /**
+     * Determine whether a paid booking or walk-in session is currently within
+     * its access window and has an active MQTT device assigned.
+     *
+     * @return array{available: bool, reason: ?string, device_id: ?int, device_name: ?string, starts_at: ?string, ends_at: ?string}
+     */
+    private function mqttRetryState(Transaction $transaction): array
+    {
+        $unavailable = fn (string $reason): array => [
+            'available' => false,
+            'reason' => $reason,
+            'device_id' => null,
+            'device_name' => null,
+            'starts_at' => null,
+            'ends_at' => null,
+        ];
+
+        if ($transaction->payment_status !== 'fully_paid') {
+            return $unavailable('Tombol tersedia setelah pembayaran berstatus lunas.');
+        }
+
+        $deviceId = null;
+        $startsAt = null;
+        $endsAt = null;
+
+        if ($transaction->transactionable_type === 'booking') {
+            $bookingId = preg_match('/^BK-(\\d+)$/', (string) $transaction->invoice_number, $matches)
+                ? (int) $matches[1]
+                : null;
+            $booking = $bookingId ? Booking::query()->find($bookingId) : null;
+
+            if (! $booking) {
+                return $unavailable('Data booking tidak ditemukan.');
+            }
+
+            if ($booking->status === 'cancelled') {
+                return $unavailable('Booking sudah dibatalkan.');
+            }
+
+            $deviceId = $booking->device_id ? (int) $booking->device_id : null;
+            $date = $booking->date?->toDateString();
+
+            if ($date && $booking->start_time && $booking->end_time) {
+                $startsAt = Carbon::parse($date.' '.substr((string) $booking->start_time, 0, 8));
+                $endsAt = Carbon::parse($date.' '.substr((string) $booking->end_time, 0, 8));
+            }
+        } elseif ($transaction->transactionable_type === 'walk_in') {
+            $session = FacilityUsageSession::query()
+                ->where('transaction_id', $transaction->id)
+                ->first();
+
+            if (! $session) {
+                return $unavailable('Data sesi walk-in tidak ditemukan.');
+            }
+
+            if (in_array($session->status, ['cancelled', 'finished', 'completed'], true)) {
+                return $unavailable('Sesi walk-in sudah berakhir atau dibatalkan.');
+            }
+
+            $deviceId = $session->device_id ? (int) $session->device_id : null;
+            $startsAt = $session->start_time;
+            $endsAt = $session->end_time;
+        } else {
+            return $unavailable('Pengiriman ulang hanya tersedia untuk transaksi booking dan walk-in.');
+        }
+
+        if (! $deviceId) {
+            return $unavailable('Transaksi ini belum memiliki device yang ditentukan.');
+        }
+
+        if (! $startsAt || ! $endsAt) {
+            return $unavailable('Jadwal penggunaan belum lengkap.');
+        }
+
+        $now = now();
+
+        if ($now->lt($startsAt)) {
+            return $unavailable('Perintah baru bisa dikirim saat waktu penggunaan dimulai.');
+        }
+
+        if ($now->gt($endsAt)) {
+            return $unavailable('Waktu penggunaan sudah berakhir. Perintah MQTT tidak dapat dikirim ulang.');
+        }
+
+        $device = Device::query()->find($deviceId);
+
+        if (! $device) {
+            return $unavailable('Device transaksi tidak ditemukan.');
+        }
+
+        if ($device->connection_type !== 'mqtt') {
+            return $unavailable('Device transaksi menggunakan koneksi API, bukan MQTT.');
+        }
+
+        if ($device->status !== 'active') {
+            return $unavailable('Device MQTT sedang tidak aktif.');
+        }
+
+        return [
+            'available' => true,
+            'reason' => null,
+            'device_id' => (int) $device->id,
+            'device_name' => $device->name,
+            'starts_at' => $startsAt->toIso8601String(),
+            'ends_at' => $endsAt->toIso8601String(),
+        ];
     }
 
     public function store(Request $request): RedirectResponse
