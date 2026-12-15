@@ -9,10 +9,6 @@ type Court = {
     upcoming: { type: string; customer: string; start_time: string; end_time: string; status: string }[];
 };
 type Booking = { id: number; court: string | null; customer: string; start_time: string; end_time: string; status: string };
-type TransactionItem = {
-    id: number; invoice_number: string | null; customer: string; amount: number;
-    payment_status: string; created_at: string | null;
-};
 type ClassItem = {
     id: number; class_name: string; sport: string | null; trainer: string | null;
     customer: string; participant_count: number; capacity: number; start_time: string; end_time: string; status: string;
@@ -25,7 +21,6 @@ const props = defineProps<{
     courtMonitor: Court[];
     bookings: Booking[];
     todaysClasses: ClassItem[];
-    recentTransactions: TransactionItem[];
     todayMembershipScans: { id: number; user_id: number; member_name: string; image_profile_url: string | null; sport: string; sport_icon: string | null; device: string; scanned_at: string | null }[];
     todayTrainerSchedules: TrainerToday[];
 }>();
@@ -120,7 +115,7 @@ function refresh() {
     if (refreshing.value) return;
     refreshing.value = true;
     router.reload({
-        only: ['generatedAt', 'courtMonitor', 'bookings', 'todaysClasses', 'recentTransactions', 'todayMembershipScans', 'todayTrainerSchedules'],
+        only: ['generatedAt', 'courtMonitor', 'bookings', 'todaysClasses', 'todayMembershipScans', 'todayTrainerSchedules'],
         onFinish: () => { refreshing.value = false; },
     });
 }
@@ -158,7 +153,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             </div>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-5">
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-2xl border bg-card p-4">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Tipe unit sedang digunakan</span><Activity class="size-4 text-emerald-600" /></div>
                 <p class="mt-3 text-3xl font-semibold tabular-nums">{{ usedCourts }}<span class="text-base font-normal text-muted-foreground"> / {{ courtMonitor.length }}</span></p>
@@ -178,11 +173,6 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Member scan hari ini</span><Activity class="size-4 text-emerald-600" /></div>
                 <p class="mt-3 text-3xl font-semibold tabular-nums">{{ new Set(todayMembershipScans.map(item => item.user_id)).size }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Member unik dengan akses membership berhasil</p>
-            </div>
-            <div class="rounded-2xl border bg-card p-4">
-                <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Transaksi terbaru</span><Receipt class="size-4" /></div>
-                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ recentTransactions.length }}</p>
-                <p class="mt-1 text-xs text-muted-foreground">8 aktivitas transaksi terakhir hari ini</p>
             </div>
         </div>
 
@@ -399,28 +389,6 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
         </div>
 
         
-        <section class="rounded-2xl border bg-card p-5 shadow-sm">
-            <div class="mb-4 flex items-center justify-between gap-3">
-                <div><h2 class="font-semibold">Aktivitas transaksi terbaru</h2><p class="text-xs text-muted-foreground">8 transaksi terakhir yang tercatat hari ini.</p></div>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary"><Receipt class="size-3.5" /> {{ recentTransactions.length }} transaksi</span>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="border-b text-left text-muted-foreground"><tr><th class="pb-3 pr-3 font-medium">Waktu</th><th class="pb-3 pr-3 font-medium">Invoice</th><th class="pb-3 pr-3 font-medium">Pelanggan</th><th class="pb-3 pr-3 text-right font-medium">Total</th><th class="pb-3 font-medium">Pembayaran</th></tr></thead>
-                    <tbody class="divide-y">
-                        <tr v-for="transaction in recentTransactions" :key="transaction.id">
-                            <td class="whitespace-nowrap py-3 pr-3 font-mono text-xs">{{ transaction.created_at || '—' }}</td>
-                            <td class="whitespace-nowrap py-3 pr-3 text-xs font-medium">{{ transaction.invoice_number || ('#' + transaction.id) }}</td>
-                            <td class="py-3 pr-3">{{ transaction.customer }}</td>
-                            <td class="whitespace-nowrap py-3 pr-3 text-right font-semibold tabular-nums">{{ new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(transaction.amount) }}</td>
-                            <td class="py-3"><span class="rounded-full px-2 py-1 text-xs" :class="statusClass(transaction.payment_status)">{{ paymentLabel(transaction.payment_status) }}</span></td>
-                        </tr>
-                        <tr v-if="!recentTransactions.length"><td colspan="5" class="py-8 text-center text-muted-foreground">Belum ada transaksi hari ini.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
         <p class="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground"><CheckCircle2 class="size-3.5 text-emerald-600" /> Data diperbarui otomatis setiap 10 detik. Pembaruan terakhir {{ generatedAt }}.</p>
     </div>
 </template>
