@@ -214,7 +214,7 @@ class PublicBookingController extends Controller
     {
         $date = Carbon::parse($data['date']);
         $selectedSlots = collect($data['selected_slots'] ?? [])->sortBy('start_time')->values();
-        $turnaround = max(0, (int) $sport->turnaround_minutes);
+        $turnaround = max(1, (int) $sport->turnaround_minutes);
         $windows = BookingTimeSlot::query()
             ->where('sport_id', $sport->id)
             ->where('day', strtolower($date->englishDayOfWeek))
@@ -263,7 +263,7 @@ class PublicBookingController extends Controller
         $startMinutes = $this->toMinutes($selectedSlots->first()['start_time'] ?? $data['start_time']);
         $endMinutes = $this->toMinutes($selectedSlots->last()['end_time'] ?? $data['start_time']);
         $durationMinutes = $endMinutes - $startMinutes;
-        $turnaround = max(0, (int) $sport->turnaround_minutes);
+        $turnaround = max(1, (int) $sport->turnaround_minutes);
 
         $courtIsBookable = $sport->units()
             ->whereKey($data['unit_id'])
@@ -325,7 +325,7 @@ class PublicBookingController extends Controller
      */
     private function buildSlots(Sport $sport, Carbon $date, int $duration = 60): array
     {
-        $turnaround = max(0, (int) $sport->turnaround_minutes);
+        $turnaround = max(1, (int) $sport->turnaround_minutes);
         $day = strtolower($date->englishDayOfWeek);
 
         $courts = $sport->units()
