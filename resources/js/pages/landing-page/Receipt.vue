@@ -8,6 +8,7 @@ const props = defineProps<{ receipt: Record<string, any>; receiptUrl: string }>(
 const r = computed(() => props.receipt);
 const copied = ref(false);
 const copyFeedback = ref('');
+const copyClicks = ref(0);
 const invoice = computed(() => r.value.code ?? r.value.invoice ?? '');
 const customerName = computed(() => r.value.customerName ?? r.value.customer_name ?? '—');
 const customerEmail = computed(() => r.value.customerEmail ?? r.value.customer_email ?? '—');
@@ -49,13 +50,29 @@ function label(value: string) {
     return labels[value] ?? String(value || '—').replaceAll('_', ' ');
 }
 async function copyReceiptLink() {
+    const link = props.receiptUrl || window.location.href;
+    copyClicks.value += 1;
+
     try {
-        await navigator.clipboard.writeText(props.receiptUrl);
+        if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(link);
+        } else {
+            const input = document.createElement('textarea');
+            input.value = link;
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+            document.body.appendChild(input);
+            input.select();
+            const success = document.execCommand('copy');
+            input.remove();
+            if (!success) throw new Error('Clipboard copy failed');
+        }
+
         copied.value = true;
-        copyFeedback.value = 'Tautan berhasil disalin';
+        copyFeedback.value = 'Tautan berhasil disalin: ' + link;
     } catch {
         copied.value = false;
-        copyFeedback.value = 'Gagal menyalin tautan';
+        copyFeedback.value = 'Tautan gagal disalin. Salin alamat berikut secara manual: ' + link;
     }
 }
 function downloadReceipt() { window.print(); }
@@ -101,11 +118,11 @@ function downloadReceipt() { window.print(); }
                                 <button type="button" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#10251b] transition hover:bg-lime-400" @click="downloadReceipt">
                                     <Download class="size-4" /> Download bukti transaksi
                                 </button>
-                                <button type="button" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold transition-colors duration-200" :class="copied ? 'bg-emerald-600 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'" @click="copyReceiptLink">
-                                    <Copy class="size-4" /> {{ copied ? 'Tautan tersalin' : 'Salin tautan' }}
+                                <button type="button" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold transition-colors duration-200" :class="copied ? (copyClicks % 2 ? 'bg-emerald-600 text-white' : 'bg-green-800 text-white') : (copyClicks % 2 ? 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100' : 'bg-rose-100 text-rose-800')" @click="copyReceiptLink">
+                                    <Copy class="size-4" /> Salin tautan
                                 </button>
                             </div>
-                            <p v-if="copyFeedback" role="status" class="mt-3 rounded-lg px-3 py-2 text-sm transition-colors" :class="copied ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'">{{ copyFeedback }}</p>
+                            <p v-if="copyFeedback" role="status" class="mt-3 rounded-lg px-3 py-2 text-sm transition-colors" :class="copied ? (copyClicks % 2 ? 'bg-emerald-50 text-emerald-700' : 'bg-green-100 text-green-800') : 'bg-rose-50 text-rose-700'">{{ copyFeedback }}</p>
                             <p class="mt-2 text-xs text-slate-500">Pilih “Save as PDF” pada dialog cetak untuk menyimpan bukti transaksi sebagai PDF.</p>
                         </section>
                     </div>
