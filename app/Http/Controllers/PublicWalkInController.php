@@ -579,7 +579,7 @@ class PublicWalkInController extends Controller
             $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
 
             if (! is_string($serverKey) || trim($serverKey) === '') {
-                return redirect()->route('walk-in.receipt', ['invoice' => $transaction->invoice_number])
+                return redirect()->route('receipt', ['invoice' => $transaction->invoice_number])
                     ->with('payment_error', 'QRIS belum dapat dibuat. Server Key Midtrans untuk lingkungan '.($production ? 'Production' : 'Sandbox').' belum dikonfigurasi.');
             }
 
@@ -610,7 +610,7 @@ class PublicWalkInController extends Controller
                 if (! $response->successful()) {
                     report(new \RuntimeException('Midtrans QRIS charge failed: '.$response->body()));
 
-                    return redirect()->route('walk-in.receipt', ['invoice' => $transaction->invoice_number])
+                    return redirect()->route('receipt', ['invoice' => $transaction->invoice_number])
                         ->with('payment_error', 'Midtrans gagal membuat QRIS. Periksa konfigurasi dan log server, lalu hubungi pengelola.');
                 }
 
@@ -621,7 +621,7 @@ class PublicWalkInController extends Controller
                 if (! $qrUrl) {
                     report(new \RuntimeException('Midtrans QRIS response does not contain generate-qr-code action.'));
 
-                    return redirect()->route('walk-in.receipt', ['invoice' => $transaction->invoice_number])
+                    return redirect()->route('receipt', ['invoice' => $transaction->invoice_number])
                         ->with('payment_error', 'Midtrans tidak mengembalikan tautan QRIS. Silakan hubungi pengelola.');
                 }
 
@@ -635,12 +635,12 @@ class PublicWalkInController extends Controller
             } catch (\Throwable $exception) {
                 report($exception);
 
-                return redirect()->route('walk-in.receipt', ['invoice' => $transaction->invoice_number])
+                return redirect()->route('receipt', ['invoice' => $transaction->invoice_number])
                     ->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS. Silakan coba lagi melalui pengelola.');
             }
         }
 
-        return redirect()->route('walk-in.receipt', ['invoice' => Transaction::query()->whereKey($session->transaction_id)->value('invoice_number')]);
+        return redirect()->route('receipt', ['invoice' => Transaction::query()->whereKey($session->transaction_id)->value('invoice_number')]);
     }
 
     public function simulateMidtransNotification(Request $request): JsonResponse
@@ -918,7 +918,7 @@ class PublicWalkInController extends Controller
         $transaction->load('user:id,name,email');
 
         return Inertia::render('landing-page/walk-in/Receipt', [
-            'receiptUrl' => route('walk-in.receipt', ['invoice' => $transaction->invoice_number]),
+            'receiptUrl' => route('receipt', ['invoice' => $transaction->invoice_number]),
             'receipt' => [
                 'invoice' => $transaction->invoice_number,
                 'customer_name' => $transaction->user?->name ?? $transaction->guest_name,
