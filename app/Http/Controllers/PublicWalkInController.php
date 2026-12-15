@@ -743,7 +743,7 @@ class PublicWalkInController extends Controller
                     'payment_status' => 'fully_paid',
                     'payment_review_status' => 'accepted',
                     'paid_amount' => $locked->total_amount,
-                    'booking_status' => $locked->transactionable_type === 'booking' ? 'confirmed' : $locked->booking_status,
+                    'booking_status' => $locked->transactionable_type === 'booking' ? 'approved' : $locked->booking_status,
                     'cancelled_at' => null,
                 ])->save();
             } elseif (in_array($data['transaction_status'], ['cancel', 'expire', 'deny'], true)) {
