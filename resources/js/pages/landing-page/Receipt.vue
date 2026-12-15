@@ -7,7 +7,9 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 const props = defineProps<{ receipt: Record<string, any>; receiptUrl: string }>();
 const r = computed(() => props.receipt);
 const copied = ref(false);
-const copyFeedback = ref('');
+const toastMessage = ref('');
+const toastVisible = ref(false);
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
 const copyClicks = ref(0);
 const invoice = computed(() => r.value.code ?? r.value.invoice ?? '');
 const customerName = computed(() => r.value.customerName ?? r.value.customer_name ?? '—');
@@ -69,19 +71,33 @@ async function copyReceiptLink() {
         }
 
         copied.value = true;
-        copyFeedback.value = 'Tautan berhasil disalin: ' + link;
+        showToast('Tautan berhasil disalin');
     } catch {
         copied.value = false;
-        copyFeedback.value = 'Tautan gagal disalin. Salin alamat berikut secara manual: ' + link;
+        showToast('Tautan gagal disalin. Silakan salin alamat secara manual.', true);
     }
 }
-function downloadReceipt() { window.print(); }
+function showToast(message: string, isError = false) {
+    toastMessage.value = message;
+    toastVisible.value = true;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastVisible.value = false; }, 2800);
+}
+function downloadReceipt() {
+    showToast('Membuka opsi unduh bukti transaksi');
+    setTimeout(() => window.print(), 250);
+}
 
 </script>
 
 <template>
     <Head :title="'Bukti transaksi ' + invoice" />
     <PublicLayout>
+        <Transition name="toast">
+            <div v-if="toastVisible" role="status" class="receipt-toast fixed left-1/2 top-5 z-[100] -translate-x-1/2 rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-xl">
+                {{ toastMessage }}
+            </div>
+        </Transition>
         <main class="receipt-page min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:py-12">
             <div class="mx-auto max-w-3xl">
                 <article class="receipt-card overflow-hidden rounded-3xl bg-white shadow-[0_20px_70px_rgba(15,23,42,0.10)]">
@@ -122,7 +138,6 @@ function downloadReceipt() { window.print(); }
                                     <Copy class="size-4" /> Salin tautan
                                 </button>
                             </div>
-                            <p v-if="copyFeedback" role="status" class="mt-3 rounded-lg px-3 py-2 text-sm transition-colors" :class="copied ? (copyClicks % 2 ? 'bg-emerald-50 text-emerald-700' : 'bg-green-100 text-green-800') : 'bg-rose-50 text-rose-700'">{{ copyFeedback }}</p>
                         </section>
                     </div>
                 </article>
@@ -137,6 +152,8 @@ function downloadReceipt() { window.print(); }
     body { background: white !important; }
     .receipt-page { min-height: 0 !important; padding: 0 !important; background: white !important; }
     .receipt-card { box-shadow: none !important; border: 1px solid #e5e7eb; }
-    .receipt-page a, .receipt-page button { display: none !important; }
+    .receipt-page a, .receipt-page button, .receipt-toast { display: none !important; }
 }
+.toast-enter-active, .toast-leave-active { transition: opacity .2s ease, transform .2s ease; }
+.toast-enter-from, .toast-leave-to { opacity: 0; transform: translate(-50%, -8px); }
 </style>
