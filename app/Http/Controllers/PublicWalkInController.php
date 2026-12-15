@@ -747,6 +747,15 @@ class PublicWalkInController extends Controller
                     'booking_status' => $locked->transactionable_type === 'booking' ? 'approved' : $locked->booking_status,
                     'cancelled_at' => null,
                 ])->save();
+
+                if ($locked->transactionable_type === 'class') {
+                    SessionParticipant::query()
+                        ->where('transaction_id', $locked->id)
+                        ->where('status', 'pending')
+                        ->update(['status' => 'confirmed']);
+
+                    return null;
+                }
             } elseif (in_array($data['transaction_status'], ['cancel', 'expire', 'deny'], true)) {
                 $locked->forceFill([
                     'payment_status' => 'failed',
@@ -756,15 +765,15 @@ class PublicWalkInController extends Controller
                 ])->save();
 
                 if ($locked->transactionable_type === 'class') {
-                    SessionParticipant::query()->where('transaction_id', $locked->id)->where('status', 'pending')->update(['status' => 'cancelled']);
+                    SessionParticipant::query()
+                        ->where('transaction_id', $locked->id)
+                        ->where('status', 'pending')
+                        ->update(['status' => 'cancelled']);
+
+                    return null;
                 }
 
-                if ($locked->transactionable_type === 'class') {
-                SessionParticipant::query()->where('transaction_id', $locked->id)->where('status', 'pending')->update(['status' => 'confirmed']);
-                return null;
-            }
-
-            if ($locked->transactionable_type === 'booking' && preg_match('/^BK-(\d+)$/', (string) $locked->invoice_number, $matches)) {
+                if ($locked->transactionable_type === 'booking' && preg_match('/^BK-(\\d+)$/', (string) $locked->invoice_number, $matches)) {
                     Booking::query()->whereKey((int) $matches[1])->where('status', 'pending')->update(['status' => 'cancelled']);
                 }
 
