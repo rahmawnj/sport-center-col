@@ -13,7 +13,6 @@ class Device extends Model
         'name',
         'type',
         'device_code',
-        'mqtt_topic',
         'connection_type',
         'status',
     ];
