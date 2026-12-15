@@ -4,6 +4,7 @@ import {
     Building2,
     Clock,
     Cpu,
+    Download,
     EllipsisVertical,
     LayoutGrid,
     Package as PackageIcon,
@@ -13,6 +14,7 @@ import {
     X,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import QrcodeVue from 'qrcode.vue';
 import FormSelect from '@/components/FormSelect.vue';
 import FacilityClasses from '@/components/FacilityClasses.vue';
 import PageHeader from '@/components/PageHeader.vue';
@@ -51,6 +53,7 @@ type Unit = {
     amenities: string[];
     price_adjustment: number;
     status: UnitStatus;
+    walk_in_url: string;
 };
 type PricingRule = {
     id: number;
@@ -207,6 +210,24 @@ function cancelEditWalkInPricing() {
 }
 function deleteWalkInPricing(rule: WalkInPricingRule) {
     if (confirm('Hapus tarif Walk-in ini?')) router.delete('/admin/walk-in/pricing-rules/' + rule.id, { preserveScroll: true });
+}
+
+function downloadWalkInQr(unit: Unit) {
+    const svg = document.querySelector<SVGSVGElement>(`#walk-in-qr-${unit.id} svg`);
+    if (!svg) return;
+
+    const clonedSvg = svg.cloneNode(true) as SVGSVGElement;
+    clonedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const svgData = new XMLSerializer().serializeToString(clonedSvg);
+    const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = `qr-walk-in-${props.sport.slug}-unit-${unit.id}.svg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(objectUrl);
 }
 
 const showBookingSlotForm = ref(false);
@@ -909,6 +930,31 @@ function promoRange(rule: PricingRule) {
                 <h2 class="text-lg font-semibold">Pengaturan Walk-in</h2>
                 <p class="text-sm text-muted-foreground">Setiap tarif disimpan terpisah. Promo diprioritaskan saat jamnya bertumpuk dengan Regular.</p>
             </div>
+            <section class="space-y-3">
+                <div>
+                    <h3 class="font-semibold">QR Code Walk-in</h3>
+                    <p class="text-sm text-muted-foreground">Setiap QR langsung membuka formulir Walk-in untuk unit yang dipilih.</p>
+                </div>
+                <div v-if="props.sport.units.length" class="grid gap-3 md:grid-cols-2">
+                    <article v-for="unit in props.sport.units" :key="unit.id" class="flex items-center gap-4 rounded-xl border bg-card p-4">
+                        <div :id="`walk-in-qr-${unit.id}`" class="shrink-0 rounded-lg bg-white p-2">
+                            <QrcodeVue :value="unit.walk_in_url" :size="136" level="H" />
+                        </div>
+                        <div class="min-w-0 flex-1 space-y-2">
+                            <div>
+                                <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">QR Code Walk-in</p>
+                                <h4 class="truncate font-semibold">{{ unit.name }}</h4>
+                                <p class="text-sm text-muted-foreground">{{ props.sport.name }}</p>
+                            </div>
+                            <p class="text-xs leading-relaxed text-muted-foreground">Scan untuk langsung membuka form Walk-in unit ini.</p>
+                            <Button type="button" size="sm" variant="outline" @click="downloadWalkInQr(unit)">
+                                <Download class="mr-1.5 size-4" /> Download QR
+                            </Button>
+                        </div>
+                    </article>
+                </div>
+                <p v-else class="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">Tambahkan unit terlebih dahulu untuk membuat QR Code Walk-in.</p>
+            </section>
             <div class="overflow-hidden rounded-2xl border bg-card">
                 <div v-for="(day, index) in walkInPricingByDay" :key="day.value" class="space-y-3 p-4" :class="index !== walkInPricingByDay.length - 1 ? 'border-b' : ''">
                     <div class="flex items-center justify-between gap-3">
