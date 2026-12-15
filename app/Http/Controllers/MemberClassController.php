@@ -303,7 +303,7 @@ class MemberClassController extends Controller
         $schedule = $participant->schedule;
         $sportClass = $schedule?->sportClass;
 
-        return Inertia::render('landing-page/classes/Receipt', [
+        return Inertia::render('landing-page/Receipt', [
             'receiptUrl' => route('receipt', ['invoice' => $transaction->invoice_number]),
             'receipt' => [
                 'code' => $transaction->invoice_number,
