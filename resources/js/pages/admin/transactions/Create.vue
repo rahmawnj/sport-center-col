@@ -209,7 +209,6 @@ const form = useForm({
 const methodOptions = [
     { value: 'cash', label: 'Tunai' },
     { value: 'bank_transfer', label: 'Transfer Bank' },
-    { value: 'qris', label: 'QRIS' },
 ];
 const statusOptions = [
     { value: 'paid', label: 'Lunas' },
