@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -152,7 +153,7 @@ class MemberClassController extends Controller
 
         $data = $request->validate(array_merge([
             'session_date' => ['required', 'date', 'after_or_equal:today'],
-            'payment_method' => ['required', 'in:cash,bank_transfer'],
+            'payment_method' => ['nullable', 'in:qris'],
         ], $contactRules));
 
         $transaction = DB::transaction(function () use ($request, $schedule, $data) {
@@ -221,7 +222,7 @@ class MemberClassController extends Controller
                 'handled_by' => null,
                 'handled_by_automatic' => true,
                 'total_amount' => $price,
-                'payment_method' => $data['payment_method'],
+                'payment_method' => 'qris',
                 'payment_status' => 'unpaid',
             ]);
 
@@ -240,6 +241,45 @@ class MemberClassController extends Controller
             return $transaction;
         });
 
+        $production = (bool) config('services.midtrans.is_production');
+        $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
+        if (! is_string($serverKey) || trim($serverKey) === '') {
+            return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'QRIS belum dapat dibuat karena Server Key Midtrans belum dikonfigurasi.');
+        }
+        $baseUrl = $production ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
+        $payload = [
+            'payment_type' => 'qris',
+            'transaction_details' => ['order_id' => $transaction->invoice_number, 'gross_amount' => (int) round((float) $transaction->total_amount)],
+            'qris' => ['acquirer' => 'gopay'],
+            'customer_details' => array_filter([
+                'first_name' => $transaction->guest_name,
+                'email' => $request->user()?->email ?? $data['guest_email'] ?? null,
+                'phone' => $data['guest_phone'] ?? null,
+            ]),
+        ];
+        try {
+            $response = Http::acceptJson()->withBasicAuth($serverKey, '')->timeout(25)->post($baseUrl.'/v2/charge', $payload);
+            if (! $response->successful()) {
+                report(new \\RuntimeException('Midtrans class QRIS charge failed: '.$response->body()));
+                return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'Midtrans gagal membuat QRIS. Periksa konfigurasi dan log server.');
+            }
+            $midtrans = $response->json();
+            $qrUrl = collect($midtrans['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
+            if (! $qrUrl) {
+                report(new \\RuntimeException('Midtrans class response does not contain generate-qr-code action.'));
+                return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'Midtrans tidak mengembalikan tautan gambar QRIS.');
+            }
+            $transaction->forceFill([
+                'qris_url' => $qrUrl,
+                'qris_expiry_at' => isset($midtrans['expiry_time']) ? Carbon::parse($midtrans['expiry_time']) : null,
+                'midtrans_transaction_id' => $midtrans['transaction_id'] ?? null,
+                'midtrans_transaction_status' => $midtrans['transaction_status'] ?? 'pending',
+                'midtrans_environment' => $production ? 'production' : 'sandbox',
+            ])->save();
+        } catch (\\Throwable $exception) {
+            report($exception);
+            return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number])->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS. Silakan coba lagi.');
+        }
         return redirect()->route('classes.receipt', ['invoice' => $transaction->invoice_number]);
     }
 
@@ -282,6 +322,9 @@ class MemberClassController extends Controller
                 'participantStatus' => (string) $participant->status,
                 'paymentMethod' => (string) $transaction->payment_method,
                 'paymentStatus' => (string) $transaction->payment_status,
+                'qrisUrl' => $transaction->qris_url,
+                'qrisExpiryAt' => $transaction->qris_expiry_at?->toIso8601String(),
+                'paymentError' => session('payment_error'),
                 'total' => (int) ($transaction->total_amount ?? $participant->price ?? 0),
             ],
         ]);
