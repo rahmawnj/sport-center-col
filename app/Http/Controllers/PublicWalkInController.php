@@ -213,8 +213,13 @@ class PublicWalkInController extends Controller
                 ->where(function ($query) {
                     $query->where('status', 'active')
                         ->orWhereHas('transaction', fn ($transaction) => $transaction
-                            ->where('payment_status', 'fully_paid')
-                            ->orWhere('created_at', '>=', now()->subMinutes(15)));
+                            ->where(function ($payment) {
+                                $payment->where('payment_status', 'fully_paid')
+                                    ->orWhere(function ($unpaid) {
+                                        $unpaid->where('payment_status', 'unpaid')
+                                            ->where('created_at', '>=', now()->subMinutes(15));
+                                    });
+                            }));
                 })
                 ->where('start_time', '<', $end)
                 ->where('end_time', '>', $start->copy()->startOfDay())
@@ -864,8 +869,13 @@ class PublicWalkInController extends Controller
                 ->where(function ($query) {
                     $query->where('status', 'active')
                         ->orWhereHas('transaction', fn ($transaction) => $transaction
-                            ->where('payment_status', 'fully_paid')
-                            ->orWhere('created_at', '>=', now()->subMinutes(15)));
+                            ->where(function ($payment) {
+                                $payment->where('payment_status', 'fully_paid')
+                                    ->orWhere(function ($unpaid) {
+                                        $unpaid->where('payment_status', 'unpaid')
+                                            ->where('created_at', '>=', now()->subMinutes(15));
+                                    });
+                            }));
                 })
                 ->whereNotNull('start_time')
                 ->whereNotNull('end_time')
@@ -927,8 +937,13 @@ class PublicWalkInController extends Controller
                 ->where(function ($query) {
                     $query->where('status', 'active')
                         ->orWhereHas('transaction', fn ($transaction) => $transaction
-                            ->where('payment_status', 'fully_paid')
-                            ->orWhere('created_at', '>=', now()->subMinutes(15)));
+                            ->where(function ($payment) {
+                                $payment->where('payment_status', 'fully_paid')
+                                    ->orWhere(function ($unpaid) {
+                                        $unpaid->where('payment_status', 'unpaid')
+                                            ->where('created_at', '>=', now()->subMinutes(15));
+                                    });
+                            }));
                 })
             ->where('start_time', '<', $end->copy()->addMinutes($turnaround))
             ->where('end_time', '>', $start->copy()->subMinutes($turnaround))
