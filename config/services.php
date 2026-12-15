@@ -28,6 +28,10 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'mqtt' => [
+        'topic' => env('MQTT_TOPIC', 'sportcenter/command'),
+    ],
+
     'midtrans' => [
         'server_keys' => [
             '1' => env('MIDTRANS_SERVER_KEY_P', env('MIDTRANS_SERVER_KEY_1')),
