@@ -38,7 +38,6 @@ type Device = {
     name: string;
     type: 'qrcode' | 'faceid';
     device_code: string | null;
-    mqtt_topic: string | null;
     connection_type: 'api' | 'mqtt';
     unit_id: number | null;
     unit_name: string | null;
@@ -808,7 +807,7 @@ function openDeviceEdit(device: Device) {
         status: device.status,
         unit_id: device.unit_id ? String(device.unit_id) : 'none',
         type: device.type,
-        connection_type: device.connection_type ?? (device.mqtt_topic ? 'mqtt' : 'api'),
+        connection_type: device.connection_type ?? 'api',
     };
     deviceFormKey.value++;
     showDeviceForm.value = true;
@@ -1515,12 +1514,6 @@ function promoRange(rule: PricingRule) {
                                     <div class="truncate text-xs font-medium" :class="device.connection_type === 'mqtt' ? 'text-sky-600' : 'text-emerald-600'">
                                         {{ device.connection_type === 'mqtt' ? 'MQTT' : 'API' }}
                                     </div>
-                                    <div
-                                        v-if="device.connection_type === 'mqtt' && device.mqtt_topic"
-                                        class="truncate font-mono text-xs text-sky-600"
-                                    >
-                                        {{ device.mqtt_topic }}
-                                    </div>
                                 </div>
                             </div>
                             <div class="flex shrink-0 items-center gap-2">
@@ -2215,22 +2208,7 @@ function promoRange(rule: PricingRule) {
                             {{ errors.connection_type }}
                         </p>
                         <p class="text-xs text-muted-foreground">
-                            API untuk integrasi melalui endpoint HTTP, atau MQTT untuk komunikasi melalui broker dan topic.
-                        </p>
-                    </div>
-                    <div v-if="deviceForm.connection_type === 'mqtt'" class="grid gap-2 sm:col-span-2">
-                        <Label for="device-mqtt-topic">MQTT Topic</Label>
-                        <Input
-                            id="device-mqtt-topic"
-                            name="mqtt_topic"
-                            :default-value="editingDevice?.mqtt_topic ?? ''"
-                            placeholder="sportcenter/PADEL-01/command"
-                        />
-                        <p v-if="errors.mqtt_topic" class="text-xs text-destructive">
-                            {{ errors.mqtt_topic }}
-                        </p>
-                        <p class="text-xs text-muted-foreground">
-                            Topic yang digunakan controller untuk mengirim perintah ke perangkat.
+                            API untuk integrasi melalui endpoint HTTP, atau MQTT untuk komunikasi melalui satu topic bersama.
                         </p>
                     </div>
                 </div>
