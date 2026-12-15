@@ -380,6 +380,14 @@ class TransactionController extends Controller
                 'has_session' => (bool) $sport->has_session,
                 'has_membership' => (bool) $sport->has_membership,
                 'has_walk_in' => (bool) $sport->has_walk_in,
+                'units' => $sport->units->where('status', 'available')->map(fn ($unit) => [
+                    'id' => (int) $unit->id,
+                    'name' => $unit->name,
+                    'image' => $unit->image ? asset('storage/'.$unit->image) : null,
+                    'amenities' => $unit->amenities ?? [],
+                    'capacity' => $unit->capacity !== null ? (int) $unit->capacity : null,
+                    'price_adjustment' => (float) $unit->price_adjustment,
+                ])->values(),
                 'walk_in_pricing_rules' => $sport->walkInPricingRules->map(fn ($rule) => [
                     'id' => $rule->id,
                     'day_of_week' => $rule->day_of_week,
