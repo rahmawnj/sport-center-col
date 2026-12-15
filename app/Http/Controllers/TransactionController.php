@@ -948,8 +948,7 @@ class TransactionController extends Controller
             if ($device) {
                 try {
                     app(MqttDevicePublisher::class)->publish($device, [
-                        'event' => 'transaction.paid',
-                        'action' => 'access',
+                                'action' => 'access',
                         'transaction_id' => $mqttDispatch['transaction_id'],
                         'invoice_number' => $mqttDispatch['invoice_number'],
                         'source' => 'payment-verification',
@@ -1364,7 +1363,6 @@ class TransactionController extends Controller
 
         try {
             app(MqttDevicePublisher::class)->publish($device, [
-                'event' => 'transaction.paid',
                 'action' => 'access',
                 'remaining_minutes' => (int) $state['minutes'],
                 'end_time' => $state['ends_at'],
@@ -1400,6 +1398,8 @@ class TransactionController extends Controller
                 'action' => 'access',
                 'remaining_minutes' => (int) $state['minutes'],
                 'end_time' => $state['ends_at'],
+                'transaction_id' => $transaction->id,
+                'invoice_number' => $transaction->invoice_number,
                 'source' => 'manual-retry',
             ]);
         } catch (\Throwable $exception) {
@@ -2037,8 +2037,7 @@ class TransactionController extends Controller
             if ($device) {
                 try {
                     app(MqttDevicePublisher::class)->publish($device, [
-                        'event' => 'transaction.paid',
-                        'action' => 'access',
+                                'action' => 'access',
                         'transaction_id' => $dispatch['transaction_id'],
                         'invoice_number' => $dispatch['invoice_number'],
                         'source' => 'cashier',
@@ -2217,8 +2216,7 @@ class TransactionController extends Controller
             if ($device) {
                 try {
                     app(MqttDevicePublisher::class)->publish($device, [
-                        'event' => 'transaction.paid',
-                        'action' => 'access',
+                                'action' => 'access',
                         'transaction_id' => $dispatch['transaction_id'],
                         'invoice_number' => $dispatch['invoice_number'],
                         'source' => 'cashier',
