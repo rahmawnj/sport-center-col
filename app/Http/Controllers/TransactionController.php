@@ -1248,8 +1248,6 @@ class TransactionController extends Controller
                 'amount' => (float) $transaction->amount,
                 'payment_method' => $transaction->payment_method,
                 'payment_status' => $this->normalizeStatus($transaction->payment_status),
-                'qris_url' => $transaction->qris_url,
-                'qris_expiry_at' => $transaction->qris_expiry_at?->toISOString(),
                 'reference' => $this->reference($transaction),
                 'created_at' => $transaction->created_at?->toISOString(),
                 'booking_source' => $transaction->booking_source,
