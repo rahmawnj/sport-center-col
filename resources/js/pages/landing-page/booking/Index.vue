@@ -587,7 +587,7 @@ function formatIDR(value: number) {
                             <div class="flex items-center gap-4 rounded-xl bg-[#f5f7f0] p-4">
                                 <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-lg font-black text-[#001428]">QR</div>
                                 <div><p class="font-bold text-slate-900">QRIS Midtrans</p><p class="mt-1 text-sm text-slate-500">Scan menggunakan mobile banking atau dompet digital.</p></div>
-                                <span class="ml-auto rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">Sandbox siap tes</span>
+                                <span class="ml-auto rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">QRIS aktif</span>
                             </div>
                             <label class="flex cursor-pointer items-start gap-3 rounded-xl border-0 bg-[#f5f7f0] p-4 transition hover:bg-[#eff5e2]" :class="termsAccepted ? 'bg-[#e8f3c9]' : ''">
                                 <input v-model="termsAccepted" type="checkbox" class="mt-1 size-4 accent-[#a4da01]" />
