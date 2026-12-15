@@ -23,7 +23,7 @@ class LogWebRequestLifecycle
             'inertia' => $request->header('X-Inertia') === 'true',
         ];
 
-        Log::info('HTTP request started', $context);
+        Log::warning('HTTP request started', $context);
 
         try {
             $response = $next($request);
