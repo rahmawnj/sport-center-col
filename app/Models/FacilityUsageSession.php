@@ -21,6 +21,7 @@ class FacilityUsageSession extends Model
         'started_at',
         'finished_at',
         'status',
+        'mqtt_dispatched_at',
     ];
 
     protected function casts(): array
@@ -30,6 +31,7 @@ class FacilityUsageSession extends Model
             'end_time' => 'datetime',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
+            'mqtt_dispatched_at' => 'datetime',
             'subtotal' => 'decimal:2',
             'pricing_breakdown' => 'array',
             'duration_minutes' => 'integer',
