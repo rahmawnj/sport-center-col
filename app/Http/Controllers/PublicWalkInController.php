@@ -578,7 +578,7 @@ class PublicWalkInController extends Controller
             $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
 
             if (! is_string($serverKey) || trim($serverKey) === '') {
-                return redirect()->route('walk-in.receipt', ['transaction' => $transaction->id])
+                return redirect()->route('walk-in.receipt', ['invoice' => $transaction->invoice_number])
                     ->with('payment_error', 'QRIS belum dapat dibuat. Server Key Midtrans untuk lingkungan '.($production ? 'Production' : 'Sandbox').' belum dikonfigurasi.');
             }
 
@@ -609,7 +609,7 @@ class PublicWalkInController extends Controller
                 if (! $response->successful()) {
                     report(new \RuntimeException('Midtrans QRIS charge failed: '.$response->body()));
 
-                    return redirect()->route('walk-in.receipt', ['transaction' => $transaction->id])
+                    return redirect()->route('walk-in.receipt', ['invoice' => $transaction->invoice_number])
                         ->with('payment_error', 'Midtrans gagal membuat QRIS. Periksa konfigurasi dan log server, lalu hubungi pengelola.');
                 }
 
@@ -639,7 +639,7 @@ class PublicWalkInController extends Controller
             }
         }
 
-        return redirect()->route('walk-in.receipt', ['transaction' => $session->transaction_id]);
+        return redirect()->route('walk-in.receipt', ['invoice' => Transaction::query()->whereKey($session->transaction_id)->value('invoice_number')]);
     }
 
     public function simulateMidtransNotification(Request $request): JsonResponse
@@ -898,9 +898,12 @@ class PublicWalkInController extends Controller
         return response()->json(['message' => 'Notification processed.']);
     }
 
-    public function receipt(Transaction $transaction): Response
+    public function receipt(string $invoice): Response
     {
-        abort_unless($transaction->transactionable_type === 'walk_in', 404);
+        $transaction = Transaction::query()
+            ->where('invoice_number', $invoice)
+            ->where('transactionable_type', 'walk_in')
+            ->firstOrFail();
         $session = FacilityUsageSession::query()->with(['sport:id,name', 'court:id,name'])->where('transaction_id', $transaction->id)->firstOrFail();
         $transaction->load('user:id,name,email');
 
