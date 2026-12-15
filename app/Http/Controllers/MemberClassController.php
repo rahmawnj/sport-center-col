@@ -74,37 +74,34 @@ class MemberClassController extends Controller
             ->map(function ($sport) {
                 $classes = $sport->classes->map(function ($sportClass) {
                     $sessions = $sportClass->schedules->flatMap(function (ClassSchedule $schedule) use ($sportClass) {
-                        $dayNumber = Carbon::parse('next '.$schedule->day)->dayOfWeekIso;
-                        $offset = ($dayNumber - today()->dayOfWeekIso + 7) % 7;
-                        $firstDate = today()->copy()->addDays($offset);
+                        return collect(range(0, 6))
+                            ->map(fn (int $offset) => today()->copy()->addDays($offset))
+                            ->filter(function (Carbon $date) use ($schedule) {
+                                return strtolower($date->englishDayOfWeek) === strtolower($schedule->day)
+                                    && ($date->isAfter(today()) || $schedule->start_time > now()->format('H:i:s'));
+                            })
+                            ->map(function (Carbon $date) use ($schedule, $sportClass) {
+                                $registered = SessionParticipant::query()
+                                    ->where('class_schedule_id', $schedule->id)
+                                    ->whereDate('session_date', $date->toDateString())
+                                    ->whereIn('status', ['pending', 'confirmed'])
+                                    ->count();
+                                $capacity = (int) ($schedule->capacity ?? $sportClass->default_capacity ?? 1);
 
-                        if ($offset === 0 && $schedule->start_time <= now()->format('H:i:s')) {
-                            $firstDate->addWeek();
-                        }
-
-                        return collect(range(0, 5))->map(function (int $week) use ($schedule, $sportClass, $firstDate) {
-                            $date = $firstDate->copy()->addWeeks($week);
-                            $registered = SessionParticipant::query()
-                                ->where('class_schedule_id', $schedule->id)
-                                ->whereDate('session_date', $date->toDateString())
-                                ->whereIn('status', ['pending', 'confirmed'])
-                                ->count();
-                            $capacity = (int) ($schedule->capacity ?? $sportClass->default_capacity ?? 1);
-
-                            return [
-                                'id' => $schedule->id,
-                                'session_date' => $date->toDateString(),
-                                'day' => $schedule->day,
-                                'start_time' => substr((string) $schedule->start_time, 0, 5),
-                                'end_time' => substr((string) $schedule->end_time, 0, 5),
-                                'trainer' => $schedule->trainer?->name,
-                                'trainer_specialty' => $schedule->trainer?->specialty,
-                                'capacity' => $capacity,
-                                'registered_count' => $registered,
-                                'available_count' => max(0, $capacity - $registered),
-                                'price' => (float) $schedule->price,
-                            ];
-                        });
+                                return [
+                                    'id' => $schedule->id,
+                                    'session_date' => $date->toDateString(),
+                                    'day' => strtolower($date->englishDayOfWeek),
+                                    'start_time' => substr((string) $schedule->start_time, 0, 5),
+                                    'end_time' => substr((string) $schedule->end_time, 0, 5),
+                                    'trainer' => $schedule->trainer?->name,
+                                    'trainer_specialty' => $schedule->trainer?->specialty,
+                                    'capacity' => $capacity,
+                                    'registered_count' => $registered,
+                                    'available_count' => max(0, $capacity - $registered),
+                                    'price' => (float) $schedule->price,
+                                ];
+                            });
                     })->sortBy(fn ($session) => $session['session_date'].' '.$session['start_time'])->values();
 
                     return [
