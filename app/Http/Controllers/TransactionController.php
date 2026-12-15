@@ -1078,6 +1078,7 @@ class TransactionController extends Controller
                     ['label' => 'Add-on trainer', 'value' => $booking->trainerAddon?->trainer?->name ?? 'Tidak ada'],
                     ['label' => 'Jumlah scan QR', 'value' => (string) ((int) ($booking->scan_count ?? 0)).' kali'],
                     ['label' => 'Status booking', 'value' => ucfirst((string) $booking->status)],
+                    ['label' => 'Waktu perintah akses dikirim', 'value' => $booking->device_dispatched_at?->format('d/m/Y H:i:s') ?? 'Belum dikirim'],
                 ];
             } else {
                 $membership = UserMembership::query()
@@ -1206,6 +1207,7 @@ class TransactionController extends Controller
                         : '—'],
                     ['label' => 'Durasi', 'value' => (string) $session->duration_minutes.' menit'],
                     ['label' => 'Status sesi', 'value' => ucfirst((string) $session->status)],
+                    ['label' => 'Waktu perintah akses dikirim', 'value' => $session->device_dispatched_at?->format('d/m/Y H:i:s') ?? 'Belum dikirim'],
                 ];
             }
         } elseif ($transaction->transactionable_type === 'entry') {
