@@ -15,6 +15,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -178,39 +179,22 @@ class PublicWalkInController extends Controller
         $selectedUnitId = isset($data['unit_id']) ? (int) $data['unit_id'] : null;
         $units = $sport->units->where('status', 'available');
         $selectedUnit = $selectedUnitId ? $units->firstWhere('id', $selectedUnitId) : null;
-        $start = $requestedStart;
-        if (($data['start_mode'] ?? 'now') === 'now' && $selectedUnit) {
-            $start = $this->nextAvailableWalkInStart($sport, (int) $selectedUnit->id, $requestedStart, $durationMinutes);
-        }
+        try {
+            $unitIds = $units->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $turnaround = max(0, (int) $sport->turnaround_minutes);
+            $searchEnd = $requestedStart->copy()->addDays(30);
 
-        $pricing = $this->calculatePrice($sport, $start, $durationMinutes);
-        $end = $start->copy()->addMinutes($durationMinutes);
-        $courts = $units->map(function ($court) use ($requestedStart, $start, $end, $sport, $durationMinutes, $selectedUnitId, $data) {
-            $courtId = (int) $court->id;
-            $unitStart = (($data['start_mode'] ?? 'now') === 'now')
-                ? ($selectedUnitId === $courtId
-                    ? $start
-                    : $this->nextAvailableWalkInStart($sport, $courtId, $requestedStart, $durationMinutes))
-                : $requestedStart;
-            $unitEnd = $unitStart->copy()->addMinutes($durationMinutes);
-            $available = ($data['start_mode'] ?? 'now') === 'now'
-                ? true
-                : ! $this->courtHasConflict($sport, $courtId, $unitStart, $unitEnd);
-
-            $bookings = Booking::query()
-                ->where('unit_id', $courtId)
-                ->whereBetween('date', [$unitStart->toDateString(), $unitEnd->toDateString()])
+            // Ambil seluruh antrean dalam dua query, bukan mengulang query untuk setiap unit.
+            $bookingRows = Booking::query()
+                ->whereIn('unit_id', $unitIds)
+                ->whereBetween('date', [$requestedStart->toDateString(), $searchEnd->toDateString()])
                 ->whereNotIn('status', ['cancelled'])
-                ->get(['date', 'start_time', 'end_time'])
-                ->map(fn (Booking $booking) => [
-                    'start_time' => substr((string) $booking->start_time, 0, 5),
-                    'end_time' => substr((string) $booking->end_time, 0, 5),
-                    'date' => Carbon::parse($booking->date)->toDateString(),
-                    'type' => 'Booking',
-                ]);
+                ->orderBy('date')
+                ->orderBy('start_time')
+                ->get(['unit_id', 'date', 'start_time', 'end_time']);
 
-            $walkIns = FacilityUsageSession::query()
-                ->where('unit_id', $courtId)
+            $sessionRows = FacilityUsageSession::query()
+                ->whereIn('unit_id', $unitIds)
                 ->whereIn('status', ['pending', 'active'])
                 ->where(function ($query) {
                     $query->where('status', 'active')
@@ -223,32 +207,115 @@ class PublicWalkInController extends Controller
                                     });
                             }));
                 })
-                ->where('start_time', '<', $unitEnd)
-                ->where('end_time', '>', $unitStart->copy()->startOfDay())
-                ->get(['start_time', 'end_time'])
-                ->map(fn (FacilityUsageSession $session) => [
-                    'start_time' => Carbon::parse($session->start_time)->format('H:i'),
-                    'end_time' => Carbon::parse($session->end_time)->format('H:i'),
-                    'date' => Carbon::parse($session->start_time)->toDateString(),
+                ->whereNotNull('start_time')
+                ->whereNotNull('end_time')
+                ->where('start_time', '<', $searchEnd->copy()->addMinutes(300 + $turnaround))
+                ->where('end_time', '>', $requestedStart->copy()->subMinutes($turnaround))
+                ->orderBy('start_time')
+                ->get(['unit_id', 'start_time', 'end_time']);
+
+            $schedulesByUnit = collect($unitIds)->mapWithKeys(fn ($id) => [$id => []])->all();
+
+            foreach ($bookingRows as $booking) {
+                $date = Carbon::parse($booking->date)->toDateString();
+                $bookingStart = Carbon::parse($date.' '.(string) $booking->start_time);
+                $bookingEnd = Carbon::parse($date.' '.(string) $booking->end_time);
+                if ($bookingEnd->lessThanOrEqualTo($bookingStart)) {
+                    $bookingEnd->addDay();
+                }
+                $schedulesByUnit[(int) $booking->unit_id][] = [
+                    'start' => $bookingStart,
+                    'end' => $bookingEnd,
+                    'type' => 'Booking',
+                ];
+            }
+
+            foreach ($sessionRows as $session) {
+                $schedulesByUnit[(int) $session->unit_id][] = [
+                    'start' => Carbon::parse($session->start_time),
+                    'end' => Carbon::parse($session->end_time),
                     'type' => 'Walk-in',
-                ]);
+                ];
+            }
 
-            $bookedTimes = $bookings->concat($walkIns)
-                ->sortBy(fn (array $item) => $item['date'].' '.$item['start_time'])
-                ->values();
+            foreach ($schedulesByUnit as &$schedule) {
+                usort($schedule, fn (array $left, array $right) => $left['start']->getTimestamp() <=> $right['start']->getTimestamp());
+            }
+            unset($schedule);
 
-            return [
-                'id' => $court->id,
-                'name' => $court->name,
-                'capacity' => $court->capacity !== null ? (int) $court->capacity : null,
-                'image' => $court->image ? asset('storage/'.$court->image) : null,
-                'amenities' => $court->amenities ?? [],
-                'price_adjustment' => (float) $court->price_adjustment,
-                'is_available' => $available,
-                'next_start_time' => $unitStart->format('H:i'),
-                'booked_times' => $bookedTimes,
-            ];
-        })->values();
+            $start = $requestedStart;
+            if (($data['start_mode'] ?? 'now') === 'now' && $selectedUnit) {
+                $start = $this->nextAvailableFromSchedule(
+                    $schedulesByUnit[(int) $selectedUnit->id] ?? [],
+                    $requestedStart,
+                    $durationMinutes,
+                    $turnaround,
+                );
+            }
+
+            $pricing = $this->calculatePrice($sport, $start, $durationMinutes);
+            $end = $start->copy()->addMinutes($durationMinutes);
+
+            $courts = $units->map(function ($court) use ($requestedStart, $start, $sport, $durationMinutes, $selectedUnitId, $data, $schedulesByUnit, $turnaround) {
+                $courtId = (int) $court->id;
+                $schedule = $schedulesByUnit[$courtId] ?? [];
+                $unitStart = (($data['start_mode'] ?? 'now') === 'now')
+                    ? ($selectedUnitId === $courtId
+                        ? $start
+                        : $this->nextAvailableFromSchedule($schedule, $requestedStart, $durationMinutes, $turnaround))
+                    : $requestedStart;
+                $unitEnd = $unitStart->copy()->addMinutes($durationMinutes);
+                $available = ($data['start_mode'] ?? 'now') === 'now'
+                    ? true
+                    : ! $this->scheduleHasConflict($schedule, $unitStart, $unitEnd, $turnaround);
+
+                $bookedTimes = collect($schedule)
+                    ->filter(fn (array $item) => $item['end']->gt($requestedStart))
+                    ->map(fn (array $item) => [
+                        'start_time' => $item['start']->format('H:i'),
+                        'end_time' => $item['end']->format('H:i'),
+                        'date' => $item['start']->toDateString(),
+                        'type' => $item['type'],
+                    ])->values();
+
+                return [
+                    'id' => $court->id,
+                    'name' => $court->name,
+                    'capacity' => $court->capacity !== null ? (int) $court->capacity : null,
+                    'image' => $court->image ? asset('storage/'.$court->image) : null,
+                    'amenities' => $court->amenities ?? [],
+                    'price_adjustment' => (float) $court->price_adjustment,
+                    'is_available' => $available,
+                    'next_start_time' => $unitStart->format('H:i'),
+                    'booked_times' => $bookedTimes,
+                ];
+            })->values();
+
+            $todayBookings = ! empty($data['unit_id'])
+                ? $bookingRows->where('unit_id', (int) $data['unit_id'])
+                    ->filter(fn (Booking $booking) => Carbon::parse($booking->date)->isSameDay(now()))
+                    ->map(fn (Booking $booking) => [
+                        'start_time' => substr((string) $booking->start_time, 0, 5),
+                        'end_time' => substr((string) $booking->end_time, 0, 5),
+                        'status' => $booking->status,
+                    ])->values()
+                : collect();
+
+        } catch (ValidationException $exception) {
+            throw $exception;
+        } catch (\\Throwable $exception) {
+            Log::error('Walk-in availability calculation failed', [
+                'sport_id' => $data['sport_id'] ?? null,
+                'unit_id' => $data['unit_id'] ?? null,
+                'duration_minutes' => $data['duration_minutes'] ?? null,
+                'start_mode' => $data['start_mode'] ?? 'now',
+                'exception' => $exception,
+            ]);
+
+            return response()->json([
+                'message' => 'Kalkulasi harga gagal. Silakan coba lagi. Detail kesalahan sudah dicatat di log aplikasi.',
+            ], 500);
+        }
 
         return response()->json([
             'server_now' => now()->toIso8601String(),
@@ -262,17 +329,7 @@ class PublicWalkInController extends Controller
             'min_duration_minutes' => $pricing['min_duration_minutes'],
             'units' => $courts,
             'requires_unit' => $courts->isNotEmpty(),
-            'bookings' => ! empty($data['unit_id']) ? Booking::query()
-                ->where('unit_id', $data['unit_id'])
-                ->whereDate('date', now()->toDateString())
-                ->whereNotIn('status', ['cancelled'])
-                ->orderBy('start_time')
-                ->get(['id', 'start_time', 'end_time', 'status'])
-                ->map(fn (Booking $booking) => [
-                    'start_time' => substr((string) $booking->start_time, 0, 5),
-                    'end_time' => substr((string) $booking->end_time, 0, 5),
-                    'status' => $booking->status,
-                ])->values() : [],
+            'bookings' => $todayBookings,
         ]);
     }
 
@@ -833,6 +890,33 @@ class PublicWalkInController extends Controller
             })
             ->sortBy(fn ($rule) => $rule->pricing_type === 'promo' ? 0 : 1)
             ->first();
+    }
+
+    private function nextAvailableFromSchedule(array $schedule, CarbonInterface $requestedStart, int $durationMinutes, int $turnaround): Carbon
+    {
+        $candidate = Carbon::instance($requestedStart);
+
+        foreach ($schedule as $item) {
+            $candidateEnd = $candidate->copy()->addMinutes($durationMinutes);
+            if ($candidate->lt($item['end']->copy()->addMinutes($turnaround))
+                && $candidateEnd->copy()->addMinutes($turnaround)->gt($item['start'])) {
+                $candidate = $item['end']->copy()->addMinutes($turnaround)->startOfMinute();
+            }
+        }
+
+        return $candidate;
+    }
+
+    private function scheduleHasConflict(array $schedule, CarbonInterface $start, CarbonInterface $end, int $turnaround): bool
+    {
+        foreach ($schedule as $item) {
+            if ($start->lt($item['end']->copy()->addMinutes($turnaround))
+                && $end->copy()->addMinutes($turnaround)->gt($item['start'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function nextAvailableWalkInStart(Sport $sport, int $unitId, CarbonInterface $requestedStart, int $durationMinutes): Carbon
