@@ -26,7 +26,6 @@ class MqttDevicePublisher
         }
 
         $message = array_merge($payload, [
-            'device_id' => (int) $device->id,
             'device_code' => $device->device_code,
             'sent_at' => now()->toIso8601String(),
         ]);
