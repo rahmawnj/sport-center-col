@@ -1397,6 +1397,7 @@ class TransactionController extends Controller
             'reason' => null,
             'device_id' => (int) $device->id,
             'device_name' => $device->name,
+            'device_code' => $device->device_code,
             'starts_at' => $startsAt->toIso8601String(),
             'ends_at' => $endsAt->toIso8601String(),
             'minutes' => $remainingMinutes,
