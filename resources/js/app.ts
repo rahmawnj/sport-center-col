@@ -14,7 +14,7 @@ createInertiaApp({
         switch (true) {
             case name === 'api-docs/Index':
                 return null;
-            case name === 'landing-page/Welcome' || name === 'landing-page/PublicTrainerShow':
+            case name === 'landing-page/Welcome' || name === 'landing-page/PublicTrainerShow' || name === 'landing-page/Receipt':
                 return null;
             case name === 'landing-page/contact/Index':
                 return null;
