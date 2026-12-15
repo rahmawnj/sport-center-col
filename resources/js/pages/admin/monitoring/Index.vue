@@ -4,7 +4,7 @@ import { Activity, CalendarDays, CheckCircle2, Clock3, RefreshCw } from '@lucide
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 type Court = {
-    id: number; name: string; sport: string | null; sport_icon: string | null; sport_unit_type: string | null; sport_id: number | null; status: string;
+    id: number; name: string; capacity: number | null; sport: string | null; sport_icon: string | null; sport_unit_type: string | null; sport_id: number | null; status: string;
     in_use: boolean; current: { type: string; state: string; customer: string; start_time: string; end_time: string } | null;
     upcoming: { type: string; customer: string; start_time: string; end_time: string; status: string }[];
 };
@@ -244,6 +244,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                                 <div class="relative flex items-start justify-between gap-2">
                                     <div class="min-w-0">
                                         <p class="font-semibold leading-snug">{{ unit.name }}</p>
+                                        <p class="mt-1 text-xs font-medium text-muted-foreground">Kapasitas maksimal: {{ unit.capacity !== null ? `${unit.capacity} orang` : 'Belum ditentukan' }}</p>
                                         <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                                         </div>
                                     </div>
