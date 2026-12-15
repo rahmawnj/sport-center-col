@@ -2058,8 +2058,8 @@ class TransactionController extends Controller
                         'end_time' => $dispatch['end_at']->toIso8601String(),
                         'source' => 'cashier-booking',
                     ]);
-                    Booking::query()->whereKey($dispatch['booking_id'])->whereNull('mqtt_dispatched_at')
-                        ->update(['mqtt_dispatched_at' => now()]);
+                    Booking::query()->whereKey($dispatch['booking_id'])->whereNull('device_dispatched_at')
+                        ->update(['device_dispatched_at' => now()]);
                 } catch (\Throwable $exception) {
                     report($exception);
                 }
@@ -2246,8 +2246,8 @@ class TransactionController extends Controller
                         'end_time' => $dispatch['end_at']->toIso8601String(),
                         'source' => 'cashier-booking',
                     ]);
-                    Booking::query()->whereKey($dispatch['booking_id'])->whereNull('mqtt_dispatched_at')
-                        ->update(['mqtt_dispatched_at' => now()]);
+                    Booking::query()->whereKey($dispatch['booking_id'])->whereNull('device_dispatched_at')
+                        ->update(['device_dispatched_at' => now()]);
                 } catch (\Throwable $exception) {
                     report($exception);
                 }
