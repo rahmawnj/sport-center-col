@@ -17,8 +17,6 @@ type Props = {
         amount: number;
         payment_method: string | null;
         payment_status: PaymentStatus;
-        qris_url: string | null;
-        qris_expiry_at: string | null;
         reference: string;
         created_at: string | null;
         booking_source_label: string;
@@ -89,17 +87,6 @@ const methodLabel: Record<string, string> = {
 const meta = computed(() => props.transaction);
 const status = computed(() => statusMeta[meta.value.payment_status] ?? statusMeta.pending);
 const sendingMqtt = ref(false);
-const checkingQris = ref(false);
-const showQrisModal = ref(false);
-
-function checkQrisStatus() {
-    if (checkingQris.value || meta.value.payment_status !== 'pending') return;
-    router.post(`/admin/transactions/${meta.value.id}/qris/check`, {}, {
-        preserveScroll: true,
-        onStart: () => { checkingQris.value = true; },
-        onFinish: () => { checkingQris.value = false; },
-    });
-}
 
 function retryMqtt() {
     if (!meta.value.mqtt_retry?.available || sendingMqtt.value) return;
@@ -210,37 +197,6 @@ function formatDateTime(value: string | null) {
                 </div>
             </div>
         </section>
-
-        <section v-if="meta.payment_method === 'qris' && meta.payment_status === 'pending'" class="rounded-2xl border bg-card p-5 shadow-sm">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h3 class="font-semibold">Pembayaran QRIS</h3>
-                    <p class="mt-1 text-sm text-muted-foreground">Pembayaran masih menunggu konfirmasi dari Midtrans.</p>
-                    <p v-if="meta.qris_expiry_at" class="mt-1 text-xs text-muted-foreground">Berlaku sampai {{ formatDateTime(meta.qris_expiry_at) }}</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button v-if="meta.qris_url" type="button" class="inline-flex h-10 items-center justify-center rounded-lg border px-4 text-sm font-semibold transition-colors hover:bg-muted" @click="showQrisModal = true">Tampilkan QRIS</button>
-                    <button type="button" :disabled="checkingQris" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60" @click="checkQrisStatus">
-                        <RefreshCw class="size-4" :class="{ 'animate-spin': checkingQris }" />
-                        {{ checkingQris ? 'Memeriksa...' : 'Cek Status QRIS' }}
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <div v-if="showQrisModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" @click.self="showQrisModal = false">
-            <section role="dialog" aria-modal="true" aria-labelledby="qris-modal-title" class="w-full max-w-md rounded-2xl bg-card p-5 shadow-2xl">
-                <div class="flex items-center justify-between gap-4">
-                    <h3 id="qris-modal-title" class="font-semibold">QRIS Pembayaran</h3>
-                    <button type="button" class="rounded-lg px-3 py-1 text-sm text-muted-foreground hover:bg-muted" @click="showQrisModal = false">Tutup</button>
-                </div>
-                <p class="mt-2 text-sm text-muted-foreground">Pindai kode QR berikut menggunakan aplikasi pembayaran.</p>
-                <div class="mt-5 flex justify-center rounded-xl bg-white p-4">
-                    <img :src="meta.qris_url || ''" alt="Kode QRIS pembayaran" class="max-h-[min(65vh,420px)] max-w-full object-contain" />
-                </div>
-                <p class="mt-4 text-center text-xs text-muted-foreground">Invoice: {{ meta.invoice_number }}</p>
-            </section>
-        </div>
 
         <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
             <section class="min-w-0 overflow-hidden rounded-2xl border bg-card shadow-sm">
