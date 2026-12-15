@@ -122,6 +122,7 @@ const walkInStartTime = ref(getWalkInInitialTime());
 const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_unit: boolean } | null>(null);
 const loadingWalkInQuote = ref(false);
 const walkInQuoteError = ref('');
+let walkInQuoteRequest = 0;
 const walkInUnits = computed(() => (activeSport.value?.units ?? []).map((unit) => {
     const availability = walkInQuote.value?.units.find((item) => item.id === unit.id);
     return { ...unit, ...availability, is_available: availability?.is_available ?? true, booked_times: availability?.booked_times ?? [] };
@@ -482,9 +483,13 @@ watch(memberId, (value) => {
 
 watch([sportId, walkInStartTime, walkInDuration, activeService, unitId], async () => {
     if (typeof window === 'undefined') return;
+    const requestId = ++walkInQuoteRequest;
     walkInQuote.value = null;
     walkInQuoteError.value = '';
-    if (!isWalkIn.value || !activeSport.value || !walkInStartTime.value || !unitId.value) return;
+    if (!isWalkIn.value || !activeSport.value || !walkInStartTime.value || !unitId.value) {
+        loadingWalkInQuote.value = false;
+        return;
+    }
 
     loadingWalkInQuote.value = true;
     try {
@@ -492,6 +497,7 @@ watch([sportId, walkInStartTime, walkInDuration, activeService, unitId], async (
             headers: { Accept: 'application/json' },
         });
         const data = await response.json();
+        if (requestId !== walkInQuoteRequest) return;
 
         if (!response.ok) {
             const validationMessage = data.errors
@@ -502,11 +508,12 @@ watch([sportId, walkInStartTime, walkInDuration, activeService, unitId], async (
 
         walkInQuote.value = data;
     } catch (error: unknown) {
+        if (requestId !== walkInQuoteRequest) return;
         console.error('[KASIR] Gagal memuat tarif Walk-in:', error);
         walkInQuote.value = null;
         walkInQuoteError.value = error instanceof Error ? error.message : 'Gagal menghitung tarif Walk-in.';
     } finally {
-        loadingWalkInQuote.value = false;
+        if (requestId === walkInQuoteRequest) loadingWalkInQuote.value = false;
     }
 }, { immediate: true });
 
