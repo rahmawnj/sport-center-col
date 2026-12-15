@@ -11,6 +11,7 @@ type PaymentStatus = 'pending' | 'paid' | 'partial' | 'failed' | 'refunded';
 type Transaction = {
     id: number;
     invoice_number: string | null;
+    receipt_url: string | null;
     customer_name: string | null;
     booking_source_label: string;
     is_free: boolean;
@@ -485,6 +486,19 @@ function formatDateTime(value: string | null) {
                             <td class="px-4 py-3">
                                 <div class="flex justify-end">
                                     <div class="flex justify-end gap-2">
+                                        <Button
+                                            v-if="row.receipt_url"
+                                            variant="outline"
+                                            size="sm"
+                                            title="Buka nota booking"
+                                            class="gap-2"
+                                            as-child
+                                        >
+                                            <a :href="row.receipt_url" target="_blank" rel="noopener noreferrer">
+                                                <Receipt class="size-4" />
+                                                Nota
+                                            </a>
+                                        </Button>
                                         <Button
                                             variant="outline"
                                             size="sm"
