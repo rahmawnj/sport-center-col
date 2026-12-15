@@ -28,7 +28,15 @@ defineProps<{
 const { currentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 
 const isItemActive = (item: NavItem) => {
-    if (item.href === '/admin/transactions' && currentUrl.value === '/admin/transactions/create') {
+    const href = typeof item.href === 'string' ? item.href : item.href.url;
+
+    // The admin dashboard is the parent of every admin route, but should
+    // only be highlighted on the dashboard itself.
+    if (href === '/admin' || href === '/admin/') {
+        return currentUrl.value === '/admin' || currentUrl.value === '/admin/';
+    }
+
+    if (href === '/admin/transactions' && currentUrl.value === '/admin/transactions/create') {
         return false;
     }
 
