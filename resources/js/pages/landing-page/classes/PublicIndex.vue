@@ -18,6 +18,7 @@ type Session = {
     capacity: number;
     registered_count: number;
     available_count: number;
+    is_past: boolean;
     price: number;
 };
 type SportClass = {
@@ -144,7 +145,7 @@ function chooseClass(sportClass: SportClass) {
     form.clearErrors();
 }
 function chooseSchedule(schedule: Session) {
-    if (schedule.available_count < 1) return;
+    if (schedule.available_count < 1 || schedule.is_past) return;
     selectedSchedule.value = schedule;
     selected.value = schedule;
     form.session_date = schedule.session_date;
@@ -346,7 +347,7 @@ onMounted(() => {
                             </div>
                             <div v-if="schedulesForSelectedDate.length" class="space-y-3">
                                 <button v-for="schedule in schedulesForSelectedDate" :key="schedule.id" type="button"
-                                    :disabled="schedule.available_count < 1"
+                                    :disabled="schedule.available_count < 1 || schedule.is_past"
                                     class="w-full rounded-2xl p-4 text-left shadow-sm transition hover:bg-[#eff5e2] disabled:cursor-not-allowed disabled:opacity-60"
                                     :class="selectedSchedule?.id === schedule.id ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'"
                                     @click="chooseSchedule(schedule)">
@@ -360,7 +361,7 @@ onMounted(() => {
                                     </div>
                                     <div class="mt-2 flex items-center justify-between gap-3">
                                         <p class="text-xs font-semibold" :class="schedule.available_count < 1 ? 'text-rose-600' : 'text-slate-600'">{{ schedule.registered_count }}/{{ schedule.capacity }} peserta terisi</p>
-                                        <span class="text-[11px] font-medium text-slate-500">{{ schedule.available_count > 0 ? schedule.available_count + ' slot tersisa' : 'Kuota penuh' }}</span>
+                                        <span class="text-[11px] font-medium text-slate-500">{{ schedule.is_past ? 'Waktu kelas sudah lewat' : schedule.available_count > 0 ? schedule.available_count + ' slot tersisa' : 'Kuota penuh' }}</span>
                                     </div>
                                     <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
                                         <div class="h-full rounded-full bg-[#a4da01] transition-all" :class="schedule.available_count < 1 ? 'bg-rose-500' : ''" :style="{ width: Math.min(100, schedule.capacity > 0 ? (schedule.registered_count / schedule.capacity) * 100 : 0) + '%' }"></div>
