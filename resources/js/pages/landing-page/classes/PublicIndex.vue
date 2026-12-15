@@ -359,7 +359,13 @@ onMounted(() => {
                                                     @click="chooseDate(item.session_date)">
                                                     <span class="text-xs font-bold tracking-wider text-lime-800 uppercase">{{ dayLabel(item.day) }}</span>
                                                     <h3 class="mt-1 text-sm font-bold">{{ dateLabel(item.session_date) }}</h3>
-                                                    <p class="mt-1 text-xs text-slate-500">{{ item.available_count }} tempat tersisa</p>
+                                                    <div class="mt-2 flex items-center justify-between gap-3">
+                                                        <p class="text-xs font-semibold" :class="item.available_count < 1 ? 'text-rose-600' : 'text-slate-600'">{{ item.registered_count }}/{{ item.capacity }} peserta terisi</p>
+                                                        <span class="text-[11px] font-medium text-slate-500">{{ item.available_count > 0 ? item.available_count + ' slot tersisa' : 'Kuota penuh' }}</span>
+                                                    </div>
+                                                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                                                        <div class="h-full rounded-full bg-[#a4da01] transition-all" :class="item.available_count < 1 ? 'bg-rose-500' : ''" :style="{ width: Math.min(100, item.capacity > 0 ? (item.registered_count / item.capacity) * 100 : 0) + '%' }"></div>
+                                                    </div>
                                                     <span class="mt-2 inline-flex items-center text-xs font-semibold text-lime-800">Pilih tanggal <ArrowRight class="ml-1 size-3" /></span>
                                                 </button>
                                             </div>
