@@ -165,7 +165,7 @@ async function shareLink() {
                                 <Clock class="mt-0.5 size-5 shrink-0 text-lime-800" />
                                 <div>
                                     <p class="font-semibold text-slate-900">Informasi pembayaran</p>
-                                    <p class="mt-1 text-sm leading-6 text-slate-600">Metode: {{ label(receipt.paymentMethod) }}. Status pembayaran: <strong>{{ label(receipt.paymentStatus) }}</strong>. Pendaftaran belum dianggap lunas sebelum pembayaran dikonfirmasi oleh pengelola.</p>
+                                    <p class="mt-1 text-sm leading-6 text-slate-600">Metode: {{ label(receipt.paymentMethod) }}. Status pembayaran: <strong>{{ label(receipt.paymentStatus) }}</strong>. {{ receipt.paymentStatus === 'fully_paid' ? 'Pembayaran telah diterima dan pendaftaran kelasmu sudah terkonfirmasi.' : 'Pendaftaran akan dikonfirmasi setelah pembayaran berhasil diterima.' }}</p>
                                 </div>
                             </div>
                         </section>
