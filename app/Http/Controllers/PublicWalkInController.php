@@ -181,7 +181,7 @@ class PublicWalkInController extends Controller
         $selectedUnit = $selectedUnitId ? $units->firstWhere('id', $selectedUnitId) : null;
         try {
             $unitIds = $units->pluck('id')->map(fn ($id) => (int) $id)->all();
-            $turnaround = max(0, (int) $sport->turnaround_minutes);
+            $turnaround = 0;
             $searchEnd = $requestedStart->copy()->addDays(30);
 
             // Ambil seluruh antrean dalam dua query, bukan mengulang query untuk setiap unit.
@@ -908,7 +908,7 @@ class PublicWalkInController extends Controller
             $candidateEnd = $candidate->copy()->addMinutes($durationMinutes);
             if ($candidate->lt($item['end']->copy()->addMinutes($turnaround))
                 && $candidateEnd->copy()->addMinutes($turnaround)->gt($item['start'])) {
-                $candidate = $item['end']->copy()->addMinutes($turnaround)->startOfMinute();
+                $candidate = $item['end']->copy()->addMinute()->startOfMinute();
             }
         }
 
@@ -930,7 +930,7 @@ class PublicWalkInController extends Controller
     private function nextAvailableWalkInStart(Sport $sport, int $unitId, CarbonInterface $requestedStart, int $durationMinutes): CarbonInterface
     {
         $candidate = Carbon::instance($requestedStart);
-        $turnaround = max(0, (int) $sport->turnaround_minutes);
+        $turnaround = 0;
 
         // Fetch the unit's schedule once. The previous implementation repeated
         // both database queries for every conflicting queue item, making a
@@ -987,7 +987,7 @@ class PublicWalkInController extends Controller
             $end = $candidate->copy()->addMinutes($durationMinutes);
             if ($candidate->lt($conflict['end']->copy()->addMinutes($turnaround))
                 && $end->copy()->addMinutes($turnaround)->gt($conflict['start'])) {
-                $candidate = $conflict['end']->copy()->addMinutes($turnaround)->startOfMinute();
+                $candidate = $conflict['end']->copy()->addMinute()->startOfMinute();
             }
         }
 
@@ -1009,7 +1009,7 @@ class PublicWalkInController extends Controller
                 if ($bookingEnd->lessThanOrEqualTo($bookingStart)) {
                     $bookingEnd->addDay();
                 }
-                $turnaround = max(0, (int) $sport->turnaround_minutes);
+                $turnaround = 0;
 
                 return $start->lt($bookingEnd->copy()->addMinutes($turnaround))
                     && $end->copy()->addMinutes($turnaround)->gt($bookingStart);
@@ -1019,7 +1019,7 @@ class PublicWalkInController extends Controller
             return true;
         }
 
-        $turnaround = max(0, (int) $sport->turnaround_minutes);
+        $turnaround = 0;
 
         return FacilityUsageSession::query()
             ->where('unit_id', $courtId)
