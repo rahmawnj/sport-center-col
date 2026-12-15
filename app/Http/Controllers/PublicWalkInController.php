@@ -197,7 +197,7 @@ class PublicWalkInController extends Controller
 
             $bookings = Booking::query()
                 ->where('unit_id', $courtId)
-                ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
+                ->whereBetween('date', [$unitStart->toDateString(), $unitEnd->toDateString()])
                 ->whereNotIn('status', ['cancelled'])
                 ->get(['date', 'start_time', 'end_time'])
                 ->map(fn (Booking $booking) => [
@@ -221,8 +221,8 @@ class PublicWalkInController extends Controller
                                     });
                             }));
                 })
-                ->where('start_time', '<', $end)
-                ->where('end_time', '>', $start->copy()->startOfDay())
+                ->where('start_time', '<', $unitEnd)
+                ->where('end_time', '>', $unitStart->copy()->startOfDay())
                 ->get(['start_time', 'end_time'])
                 ->map(fn (FacilityUsageSession $session) => [
                     'start_time' => Carbon::parse($session->start_time)->format('H:i'),
