@@ -100,8 +100,7 @@ const steps = [
     { id: 1, label: 'Olahraga' },
     { id: 2, label: 'Jadwal & lapangan' },
     { id: 3, label: 'Data pemesan' },
-    { id: 4, label: 'Konfirmasi' },
-    { id: 5, label: 'Pembayaran' },
+    { id: 4, label: 'Konfirmasi & pembayaran' },
 ];
 
 const unitLabel = computed(() => ({ court: 'lapangan', table: 'meja', area: 'area', rink: 'arena', room: 'ruangan', bike: 'sepeda spinning' }[sport.value?.unit_type ?? ''] ?? 'unit'));
@@ -130,8 +129,7 @@ const canNext = computed(() => {
                 && form.guest_email.includes('@')
                 && form.guest_email.includes('.')
             ));
-        case 4: return true;
-        case 5: return termsAccepted.value;
+        case 4: return termsAccepted.value;
         default: return false;
     }
 });
@@ -300,7 +298,7 @@ function next() {
         });
         form.unit_id = unitId.value;
     }
-    step.value = Math.min(5, step.value + 1);
+    step.value = Math.min(4, step.value + 1);
 }
 
 function back() {
@@ -575,19 +573,12 @@ function formatIDR(value: number) {
                                 </div>
                                 <div class="flex items-center justify-between border-t border-slate-200 pt-4"><div><p class="font-semibold">Total pesanan</p></div><p class="text-2xl font-bold">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</p></div>
                             </div>
-                        </section>
-
-                        <section v-else class="space-y-5">
-                            <h2 class="text-xl font-bold">Pembayaran & persetujuan</h2>
-                            <div class="rounded-2xl bg-[#001428] p-6 text-white">
-                                <div class="flex items-center gap-3"><div class="flex size-12 items-center justify-center rounded-full bg-[#a4da01] text-[#001428]"><Check class="size-6" :stroke-width="3" /></div><div><p class="text-lg font-bold">Konfirmasi booking</p><p class="mt-1 text-sm text-slate-300">Total pesanan</p></div></div>
-                                <p class="mt-5 text-3xl font-bold text-[#c9f36a]">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</p>
-                                <p class="mt-2 text-sm leading-6 text-slate-300">Selesaikan pembayaran melalui QRIS Midtrans setelah booking dibuat. Jadwal baru dikonfirmasi setelah pembayaran berhasil.</p>
-                            </div>
-                            <div class="flex items-center gap-4 rounded-xl bg-[#f5f7f0] p-4">
-                                <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-lg font-black text-[#001428]">QR</div>
-                                <div><p class="font-bold text-slate-900">QRIS Midtrans</p><p class="mt-1 text-sm text-slate-500">Scan menggunakan mobile banking atau dompet digital.</p></div>
-                                <span class="ml-auto rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">QRIS aktif</span>
+                            <div class="rounded-2xl bg-[#001428] p-5 text-white">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex size-11 items-center justify-center rounded-full bg-[#a4da01] text-[#001428]"><Check class="size-5" :stroke-width="3" /></div>
+                                    <div><p class="font-bold">Pembayaran melalui QRIS</p><p class="mt-1 text-sm text-slate-300">Kode QR akan ditampilkan setelah konfirmasi.</p></div>
+                                </div>
+                                <p class="mt-3 text-sm leading-6 text-slate-300">Booking berstatus menunggu pembayaran dan baru dikonfirmasi setelah pembayaran berhasil.</p>
                             </div>
                             <label class="flex cursor-pointer items-start gap-3 rounded-xl border-0 bg-[#f5f7f0] p-4 transition hover:bg-[#eff5e2]" :class="termsAccepted ? 'bg-[#e8f3c9]' : ''">
                                 <input v-model="termsAccepted" type="checkbox" class="mt-1 size-4 accent-[#a4da01]" />
@@ -609,7 +600,7 @@ function formatIDR(value: number) {
                                 <ArrowLeft class="size-5" />
                             </Button>
                             <Button
-                                v-if="step < 5"
+                                v-if="step < 4"
                                 type="button"
                                 :disabled="!canNext"
                                 aria-label="Lanjut"
@@ -623,8 +614,8 @@ function formatIDR(value: number) {
                                 v-else
                                 type="button"
                                 :disabled="!canNext || form.processing"
-                                aria-label="Konfirmasi booking"
-                                :title="form.processing ? 'Memproses booking' : 'Konfirmasi booking'"
+                                aria-label="Konfirmasi booking dan lanjut ke pembayaran"
+                                :title="form.processing ? 'Memproses booking' : 'Konfirmasi dan lanjut ke pembayaran'"
                                 class="size-11 rounded-xl !bg-[#a4da01] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
                                 @click="submit"
                             >
