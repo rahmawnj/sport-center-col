@@ -99,7 +99,7 @@ Artisan::command('walk-in:dispatch-queued', function () {
     }
 
     $cashierTransactions = Transaction::query()
-        ->where('booking_source', 'cashier')
+        ->whereIn('booking_source', ['cashier', 'website'])
         ->where('transactionable_type', 'booking')
         ->where('payment_status', 'fully_paid')
         ->where('invoice_number', 'like', 'BK-%')
@@ -142,7 +142,7 @@ Artisan::command('walk-in:dispatch-queued', function () {
                 'end_time' => $endAt->toIso8601String(),
                 'transaction_id' => $transaction->id,
                 'invoice_number' => $transaction->invoice_number,
-                'source' => 'queued-cashier-booking-start',
+                'source' => 'queued-booking-start',
             ]);
 
             Booking::query()
