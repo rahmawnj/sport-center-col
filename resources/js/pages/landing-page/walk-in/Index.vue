@@ -15,7 +15,7 @@ type Quote = {
     total: number;
     min_duration_minutes: number;
     breakdown: { label: string; minutes?: number; amount: number }[];
-    units: (Unit & { is_available: boolean })[];
+    units: (Unit & { is_available: boolean; next_start_time?: string })[];
     requires_unit: boolean;
     bookings?: { start_time: string; end_time: string; status: string }[];
 };
@@ -156,7 +156,7 @@ const scheduledTimeOptions = computed(() => {
     return options;
 });
 
-watch([() => sport.value?.id, duration, minuteKey, isFormStep, startMode, scheduledStartTime], () => {
+watch([() => sport.value?.id, selectedUnitId, duration, minuteKey, isFormStep, startMode, scheduledStartTime], () => {
     if (isFormStep.value && sport.value) {
         void checkPrice();
     } else {
@@ -279,7 +279,7 @@ function durationLabel(value: number) {
                 <div class="mx-auto flex size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700"><span class="block text-xl font-black leading-none">!</span></div>
                 <h2 id="active-session-title" class="mt-4 text-xl font-black text-slate-900">Unit sedang digunakan</h2>
                 <p class="mt-1 text-sm leading-6 text-slate-600">Ada pengguna yang masih bermain di unit ini. Perhatikan waktu selesai sebelum melanjutkan pemesanan.</p>
-                <p class="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">Jika ingin memesan unit ini, waktu mulai akan otomatis disesuaikan ke waktu berikutnya setelah sesi yang sedang berjalan selesai.</p>
+                <p class="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">Pemesanan tetap bisa dilanjutkan. Sistem akan memasukkan pesanan ke antrean dan menyesuaikan waktu mulai ke slot kosong berikutnya, termasuk setelah booking atau antrean lain.</p>
                 <div class="mt-4 space-y-3">
                     <div v-for="(session, index) in activeUsageSessions" :key="index" class="rounded-2xl bg-amber-50 p-4">
                         <p class="font-extrabold text-slate-900">{{ session.unit_name }}</p>
@@ -426,6 +426,7 @@ function durationLabel(value: number) {
                                 </div>
                                 <template v-if="quote">
                                     <div class="mt-3 flex justify-between gap-3 text-sm"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
+                                    <div class="mt-2 flex justify-between gap-3 text-sm"><span class="text-slate-500">Mulai penggunaan</span><span class="font-semibold">{{ quote.start_time }} WIB</span></div>
                                     <div v-for="(item, index) in quote.breakdown" :key="index" class="mt-2 flex justify-between gap-3 text-sm"><span class="text-slate-600">{{ item.label }}</span><span class="shrink-0 font-semibold">{{ money(item.amount) }}</span></div>
                                     <div class="mt-3 flex justify-between border-t border-slate-200 pt-3"><span class="font-bold">Estimasi total</span><strong class="text-xl font-black text-[#001428]">{{ money(quote.total) }}</strong></div>
                                 </template>
