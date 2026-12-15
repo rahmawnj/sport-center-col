@@ -333,7 +333,7 @@ class PublicWalkInController extends Controller
                             'invoice_number' => Transaction::query()->whereKey($session->transaction_id)->value('invoice_number'),
                             'source' => 'cashier',
                         ]);
-                    } catch (\\Throwable $exception) {
+                    } catch (\Throwable $exception) {
                         report($exception);
                     }
                 }
@@ -547,12 +547,12 @@ class PublicWalkInController extends Controller
                 return $session?->device_id ? (int) $session->device_id : null;
             }
 
-            \\App\\Models\\UserMembership::query()
+            \App\Models\UserMembership::query()
                 ->where('transaction_id', $locked->id)
                 ->where('status', 'pending')
                 ->update(['status' => 'active']);
 
-            \\App\\Models\\MemberTrainerPackage::query()
+            \App\Models\MemberTrainerPackage::query()
                 ->where('transaction_id', $locked->id)
                 ->where('status', 'pending')
                 ->update(['status' => 'active']);
@@ -572,7 +572,7 @@ class PublicWalkInController extends Controller
                         'invoice_number' => $transaction->invoice_number,
                         'source' => 'midtrans',
                     ]);
-                } catch (\\Throwable $exception) {
+                } catch (\Throwable $exception) {
                     report($exception);
                 }
             }
