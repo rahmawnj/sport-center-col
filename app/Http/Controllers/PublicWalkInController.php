@@ -327,6 +327,9 @@ class PublicWalkInController extends Controller
                 }
             }
 
+            $pricing = $this->calculatePrice($sport, $start, (int) $data['duration_minutes']);
+            $total = max(0, (int) round($pricing['total'] + $courtAdjustment));
+
             $transaction = Transaction::query()->create([
                 'transactionable_type' => 'walk_in',
                 'booking_source' => $isCashier ? 'cashier' : 'website',
@@ -355,8 +358,8 @@ class PublicWalkInController extends Controller
                 'sport_id' => $sport->id,
                 'unit_id' => $court?->id,
                 'device_id' => $court ? Device::forUnit($court->id)?->id : null,
-                'start_time' => $startMode === 'scheduled' ? $start : null,
-                'end_time' => $startMode === 'scheduled' ? $end : null,
+                'start_time' => $start,
+                'end_time' => $end,
                 'duration_minutes' => (int) $data['duration_minutes'],
                 'subtotal' => $total,
                 'pricing_breakdown' => $breakdown,
@@ -365,7 +368,7 @@ class PublicWalkInController extends Controller
         });
 
         if ($isCashier) {
-            if (($data['payment_status'] ?? 'paid') === 'paid' && $session->device_id) {
+            if (($data['payment_status'] ?? 'paid') === 'paid' && $session->device_id && $session->start_time?->lessThanOrEqualTo(now())) {
                 $device = Device::query()->find($session->device_id);
 
                 if ($device) {
@@ -375,6 +378,8 @@ class PublicWalkInController extends Controller
                             'action' => 'access',
                             'transaction_id' => $session->transaction_id,
                             'invoice_number' => Transaction::query()->whereKey($session->transaction_id)->value('invoice_number'),
+                            'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($session->end_time, false)) / 60),
+                            'end_time' => $session->end_time?->toIso8601String(),
                             'source' => 'cashier',
                         ]);
                     } catch (\Throwable $exception) {
