@@ -319,7 +319,7 @@ class MemberClassController extends Controller
                 'startTime' => substr((string) $schedule?->start_time, 0, 5),
                 'endTime' => substr((string) $schedule?->end_time, 0, 5),
                 'duration' => (int) ($sportClass?->duration_minutes ?? 0),
-                'participantStatus' => (string) $participant->status,
+                'participantStatus' => $transaction->payment_status === 'fully_paid' && $participant->status === 'pending' ? 'confirmed' : (string) $participant->status,
                 'paymentMethod' => (string) $transaction->payment_method,
                 'paymentStatus' => (string) $transaction->payment_status,
                 'qrisUrl' => $transaction->qris_url,
