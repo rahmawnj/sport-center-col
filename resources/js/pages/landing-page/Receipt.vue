@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { ArrowLeft, Check, Clock, Download } from '@lucide/vue';
+import { ArrowLeft, Check, Copy, Download } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 const props = defineProps<{ receipt: Record<string, any>; receiptUrl: string }>();
 const r = computed(() => props.receipt);
+const copied = ref(false);
+const copyFeedback = ref('');
 const invoice = computed(() => r.value.code ?? r.value.invoice ?? '');
 const customerName = computed(() => r.value.customerName ?? r.value.customer_name ?? '—');
 const customerEmail = computed(() => r.value.customerEmail ?? r.value.customer_email ?? '—');
 const customerPhone = computed(() => r.value.customerPhone ?? r.value.customer_phone ?? '—');
 const paymentStatus = computed(() => r.value.paymentStatus ?? r.value.payment_status ?? 'unpaid');
-const paymentMethod = computed(() => r.value.paymentMethod ?? r.value.payment_method ?? '');
 const qrisUrl = computed(() => r.value.qrisUrl ?? r.value.qris_url ?? null);
 const expiry = computed(() => r.value.qrisExpiryAt ?? r.value.qris_expiry_at ?? null);
 const paymentError = computed(() => r.value.paymentError ?? r.value.payment_error ?? null);
@@ -46,6 +47,16 @@ function money(value: number) { return new Intl.NumberFormat('id-ID', { style: '
 function label(value: string) {
     const labels: Record<string, string> = { pending: 'Menunggu pembayaran', confirmed: 'Terkonfirmasi', attended: 'Sudah hadir', no_show: 'Tidak hadir', cancelled: 'Dibatalkan', unpaid: 'Belum dibayar', fully_paid: 'Lunas', cash: 'Tunai', qris: 'QRIS', bank_transfer: 'Transfer bank' };
     return labels[value] ?? String(value || '—').replaceAll('_', ' ');
+}
+async function copyReceiptLink() {
+    try {
+        await navigator.clipboard.writeText(props.receiptUrl);
+        copied.value = true;
+        copyFeedback.value = 'Tautan berhasil disalin';
+    } catch {
+        copied.value = false;
+        copyFeedback.value = 'Gagal menyalin tautan';
+    }
 }
 function downloadReceipt() { window.print(); }
 
@@ -85,11 +96,16 @@ function downloadReceipt() { window.print(); }
                         <p v-if="!isClass && !isWalkIn && r.trainerAddonPrice" class="mt-3 text-sm text-slate-600">Tambahan trainer: {{ money(r.trainerAddonPrice) }}</p>
                         </section>
                         <section class="border-t border-dashed border-slate-200 pt-6"><h3 class="text-sm font-bold uppercase tracking-wide text-slate-500">Informasi pemesan</h3><dl class="mt-4 grid gap-4 sm:grid-cols-2"><div><dt class="text-sm text-slate-500">Nama</dt><dd class="mt-1 font-semibold">{{ customerName }}</dd></div><div><dt class="text-sm text-slate-500">Email</dt><dd class="mt-1 break-all font-semibold">{{ customerEmail }}</dd></div><div><dt class="text-sm text-slate-500">Nomor HP</dt><dd class="mt-1 font-semibold">{{ customerPhone }}</dd></div></dl></section>
-                        <section class="rounded-2xl border border-lime-200 bg-lime-50 p-4 sm:p-5"><div class="flex items-start gap-3"><Clock class="mt-0.5 size-5 shrink-0 text-lime-800" /><div><p class="font-semibold">Informasi pembayaran</p><p class="mt-1 text-sm leading-6 text-slate-600">Metode: {{ label(paymentMethod) }}. Status: <strong>{{ label(paymentStatus) }}</strong>. {{ paymentStatus === 'fully_paid' ? 'Pembayaran telah diterima.' : 'Transaksi menunggu penyelesaian pembayaran.' }}</p></div></div></section>
                         <section class="border-t border-slate-100 pt-6">
-                            <button type="button" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#10251b] transition hover:bg-lime-400 sm:w-auto" @click="downloadReceipt">
-                                <Download class="size-4" /> Download bukti transaksi
-                            </button>
+                            <div class="flex flex-col gap-3 sm:flex-row">
+                                <button type="button" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#10251b] transition hover:bg-lime-400" @click="downloadReceipt">
+                                    <Download class="size-4" /> Download bukti transaksi
+                                </button>
+                                <button type="button" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold transition-colors duration-200" :class="copied ? 'bg-emerald-600 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'" @click="copyReceiptLink">
+                                    <Copy class="size-4" /> {{ copied ? 'Tautan tersalin' : 'Salin tautan' }}
+                                </button>
+                            </div>
+                            <p v-if="copyFeedback" role="status" class="mt-3 rounded-lg px-3 py-2 text-sm transition-colors" :class="copied ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'">{{ copyFeedback }}</p>
                             <p class="mt-2 text-xs text-slate-500">Pilih “Save as PDF” pada dialog cetak untuk menyimpan bukti transaksi sebagai PDF.</p>
                         </section>
                     </div>
