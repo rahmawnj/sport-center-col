@@ -560,7 +560,7 @@ class PublicWalkInController extends Controller
             return null;
         });
 
-        if ($mqttDeviceId) {
+        if ($mqttDeviceId && ! $request->attributes->get('skip_mqtt_publish')) {
             $device = Device::query()->find($mqttDeviceId);
             $session = FacilityUsageSession::query()
                 ->where('transaction_id', $transaction->id)
