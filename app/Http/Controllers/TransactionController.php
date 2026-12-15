@@ -947,7 +947,7 @@ class TransactionController extends Controller
                         'invoice_number' => $mqttDispatch['invoice_number'],
                         'source' => 'payment-verification',
                     ]);
-                } catch (\\Throwable $exception) {
+                } catch (\Throwable $exception) {
                     report($exception);
                 }
             }
@@ -1925,7 +1925,7 @@ class TransactionController extends Controller
                         'invoice_number' => $dispatch['invoice_number'],
                         'source' => 'cashier',
                     ]);
-                } catch (\\Throwable $exception) {
+                } catch (\Throwable $exception) {
                     report($exception);
                 }
             }
