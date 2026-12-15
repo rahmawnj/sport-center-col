@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Models\\Device;
-use App\\Services\\MqttDevicePublisher;
-use Illuminate\\Console\\Command;
+use App\Models\Device;
+use App\Services\MqttDevicePublisher;
+use Illuminate\Console\Command;
 use Throwable;
 
 class TestMqttPublish extends Command
