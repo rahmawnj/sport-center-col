@@ -487,7 +487,6 @@ watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
     if (typeof window === 'undefined') return;
     const requestId = ++walkInAvailabilityRequest;
     walkInQuote.value = null;
-    walkInAvailability.value = null;
     walkInQuoteError.value = '';
     unitId.value = null;
     loadingWalkInQuote.value = false;
@@ -502,7 +501,7 @@ watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
         if (!response.ok) throw new Error(data.message || `Gagal memuat ketersediaan (${response.status})`);
         walkInAvailability.value = data;
     } catch (error: unknown) {
-        if (requestId !== walkInQuoteRequest) return;
+        if (requestId !== walkInAvailabilityRequest) return;
         console.error('[KASIR] Gagal memuat ketersediaan unit Walk-in:', error);
         walkInQuoteError.value = error instanceof Error ? error.message : 'Gagal memuat ketersediaan unit.';
     }
@@ -1006,7 +1005,7 @@ function formatDate(value: Date) {
                                         <span v-if="unit.amenities?.length" class="mt-1 block text-xs text-muted-foreground">{{ unit.amenities.join(' · ') }}</span>
                                         <span v-else class="mt-1 block text-xs text-muted-foreground">Tanpa fasilitas tambahan</span>
                                         <span class="text-xs" :class="unit.is_available ? 'text-emerald-600' : 'text-destructive'">
-                                            {{ !walkInQuote ? 'Pilih untuk cek ketersediaan' : unit.is_available ? 'Tersedia pada jam yang dipilih' : 'Bentrok dengan jadwal penggunaan' }}
+                                            {{ !walkInAvailability ? 'Memuat ketersediaan...' : unit.is_available ? 'Tersedia pada jam yang dipilih' : 'Bentrok dengan jadwal penggunaan' }}
                                         </span>
                                         <span v-if="unit.price_adjustment" class="mt-1 block text-xs text-muted-foreground">Penyesuaian {{ formatIDR(unit.price_adjustment) }}</span>
                                     </button>
@@ -1019,7 +1018,7 @@ function formatDate(value: Date) {
                                                 <span class="font-medium tabular-nums">{{ booking.start_time }}–{{ booking.end_time }}</span>
                                             </div>
                                         </div>
-                                        <p v-else class="mt-1 text-xs text-muted-foreground">{{ walkInQuote ? 'Belum ada pesanan.' : 'Jadwal dimuat setelah unit dipilih.' }}</p>
+                                        <p v-else class="mt-1 text-xs text-muted-foreground">{{ walkInAvailability ? 'Belum ada pesanan.' : 'Memuat jadwal antrean...' }}</p>
                                     </div>
                                 </div>
                             </div>
