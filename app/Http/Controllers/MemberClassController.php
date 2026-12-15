@@ -76,11 +76,11 @@ class MemberClassController extends Controller
                     $sessions = $sportClass->schedules->flatMap(function (ClassSchedule $schedule) use ($sportClass) {
                         return collect(range(0, 6))
                             ->map(fn (int $offset) => today()->copy()->addDays($offset))
-                            ->filter(function (Carbon $date) use ($schedule) {
+                            ->filter(function ($date) use ($schedule) {
                                 return strtolower($date->englishDayOfWeek) === strtolower($schedule->day)
                                     && ($date->isAfter(today()) || $schedule->start_time > now()->format('H:i:s'));
                             })
-                            ->map(function (Carbon $date) use ($schedule, $sportClass) {
+                            ->map(function ($date) use ($schedule, $sportClass) {
                                 $registered = SessionParticipant::query()
                                     ->where('class_schedule_id', $schedule->id)
                                     ->whereDate('session_date', $date->toDateString())
