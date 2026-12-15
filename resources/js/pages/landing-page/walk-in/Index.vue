@@ -294,27 +294,31 @@ function durationLabel(value: number) {
                 </nav>
 
                 <div v-if="isFormStep && sport" class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="font-extrabold text-slate-900">Pricelist {{ todayLabel }}</h2>
-                        <span class="text-xs text-slate-500">{{ liveDate }}</span>
-                    </div>
-                    <div v-if="todayPricingRules.length" class="mt-3 divide-y divide-slate-100">
-                        <div v-for="(rule, index) in todayPricingRules" :key="index" class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold text-slate-800">{{ pricingRuleLabel(rule) }}</p>
-                                <p v-if="rule.pricing_type !== 'duration_promo'" class="text-xs text-slate-500">Per jam</p>
-                            </div>
-                            <strong v-if="rule.price !== null" class="shrink-0 text-sm text-slate-900">{{ money(rule.price) }}<span class="font-normal text-slate-500"> / jam</span></strong>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs text-slate-500">Sport</p>
+                            <p class="truncate font-extrabold text-slate-900">{{ sport.name }}</p>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs text-slate-500">{{ unitLabel }}</p>
+                            <p class="truncate font-extrabold text-slate-900">{{ selectedUnitInfo?.name ?? 'Belum dipilih' }}</p>
                         </div>
                     </div>
-                    <p v-else class="mt-3 text-sm text-slate-500">Belum ada tarif untuk hari ini.</p>
-                </div>
-
-                <div v-if="isFormStep" class="mb-5 rounded-2xl border border-lime-200 bg-lime-50 p-4">
-                    <p class="text-xs font-bold uppercase tracking-wider text-lime-800">Pilihan olahraga dan {{ unitLabel.toLowerCase() }}</p>
-                    <div class="mt-2 grid grid-cols-2 gap-3">
-                        <div><p class="text-xs text-slate-500">Sport</p><p class="font-extrabold text-slate-900">{{ sport?.name ?? 'Belum dipilih' }}</p></div>
-                        <div><p class="text-xs text-slate-500">{{ unitLabel }}</p><p class="font-extrabold text-slate-900">{{ selectedUnitInfo?.name ?? 'Belum dipilih' }}</p></div>
+                    <div class="mt-4 border-t border-slate-100 pt-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <h2 class="font-extrabold text-slate-900">Pricelist {{ todayLabel }}</h2>
+                            <span class="text-xs text-slate-500">{{ liveDate }}</span>
+                        </div>
+                        <div v-if="todayPricingRules.length" class="mt-2 divide-y divide-slate-100">
+                            <div v-for="(rule, index) in todayPricingRules" :key="index" class="flex items-center justify-between gap-3 py-3 first:pt-2 last:pb-0">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-slate-800">{{ pricingRuleLabel(rule) }}</p>
+                                    <p v-if="rule.pricing_type !== 'duration_promo'" class="text-xs text-slate-500">Per jam</p>
+                                </div>
+                                <strong v-if="rule.price !== null" class="shrink-0 text-sm text-slate-900">{{ money(rule.price) }}<span class="font-normal text-slate-500"> / jam</span></strong>
+                            </div>
+                        </div>
+                        <p v-else class="mt-3 text-sm text-slate-500">Belum ada tarif untuk hari ini.</p>
                     </div>
                 </div>
 
