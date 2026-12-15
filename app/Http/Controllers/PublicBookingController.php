@@ -280,7 +280,7 @@ class PublicBookingController extends Controller
             throw ValidationException::withMessages(['selected_slots' => 'Pilih minimal satu jam booking.']);
         }
 
-        if ($date->isToday() && $startMinutes < (now()->hour * 60 + now()->minute)) {
+        if ($date->isToday() && $endMinutes <= (now()->hour * 60 + now()->minute)) {
             throw ValidationException::withMessages(['start_time' => 'Jam yang dipilih sudah lewat.']);
         }
 
@@ -357,7 +357,7 @@ class PublicBookingController extends Controller
 
             foreach ($starts as $cursor) {
                 $slotEnd = $duration > 0 ? $cursor + $duration : $windowEnd;
-                if ($slotEnd > $windowEnd || ($date->isToday() && $cursor < (now()->hour * 60 + now()->minute))) {
+                if ($slotEnd > $windowEnd) {
                     continue;
                 }
 
