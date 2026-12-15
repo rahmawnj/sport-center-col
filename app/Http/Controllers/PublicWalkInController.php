@@ -926,7 +926,7 @@ class PublicWalkInController extends Controller
         $session = FacilityUsageSession::query()->with(['sport:id,name', 'court:id,name'])->where('transaction_id', $transaction->id)->firstOrFail();
         $transaction->load('user:id,name,email');
 
-        return Inertia::render('landing-page/walk-in/Receipt', [
+        return Inertia::render('landing-page/Receipt', [
             'receiptUrl' => route('receipt', ['invoice' => $transaction->invoice_number]),
             'receipt' => [
                 'invoice' => $transaction->invoice_number,
