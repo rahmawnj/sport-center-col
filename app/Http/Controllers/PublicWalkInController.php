@@ -502,7 +502,7 @@ class PublicWalkInController extends Controller
                             'end_time' => $session->end_time?->toIso8601String(),
                             'source' => 'cashier',
                         ]);
-                        $session->forceFill(['mqtt_dispatched_at' => now()])->save();
+                        $session->forceFill(['device_dispatched_at' => now()])->save();
                     } catch (\Throwable $exception) {
                         report($exception);
                     }
