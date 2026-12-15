@@ -162,6 +162,8 @@ watch([() => sport.value?.id, selectedUnitId, duration, minuteKey, isFormStep, s
         void checkPrice();
     } else {
         quoteRequest++;
+        quoteAbortController?.abort();
+        quoteAbortController = null;
         loading.value = false;
         quote.value = null;
         quoteError.value = '';
@@ -193,6 +195,8 @@ async function checkPrice() {
     if (!sport.value) return;
     if (startMode.value === 'scheduled' && !scheduledStartTime.value) {
         quoteRequest++;
+        quoteAbortController?.abort();
+        quoteAbortController = null;
         loading.value = false;
         quote.value = null;
         quoteError.value = 'Pilih jam mulai untuk menghitung tarif dan ketersediaan.';
