@@ -1685,7 +1685,7 @@ class TransactionController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($package, $data, $date, $startTime, $endTime, $startMinutes, $endMinutes, $turnaround, $durationMinutes) {
+        $dispatch = DB::transaction(function () use ($package, $data, $date, $startTime, $endTime, $startMinutes, $endMinutes, $turnaround, $durationMinutes): array {
             $court = \App\Models\Unit::query()
                 ->lockForUpdate()
                 ->whereKey($data['unit_id'])
@@ -1735,7 +1735,7 @@ class TransactionController extends Controller
                 'status' => $paid ? 'confirmed' : 'pending',
             ]);
 
-            Transaction::create([
+            $transaction = Transaction::create([
                 'booking_source' => 'cashier',
                 'input_by' => auth()->id(),
                 'input_by_automatic' => false,
@@ -1752,7 +1752,31 @@ class TransactionController extends Controller
                 'payment_method' => $data['payment_method'],
                 'payment_status' => $paid ? 'fully_paid' : 'unpaid',
             ]);
+            return [
+                'device_id' => $booking->device_id ? (int) $booking->device_id : null,
+                'transaction_id' => (int) $transaction->id,
+                'invoice_number' => $transaction->invoice_number,
+                'paid' => $paid,
+            ];
         });
+
+        if ($dispatch['paid'] && $dispatch['device_id']) {
+            $device = Device::query()->find($dispatch['device_id']);
+
+            if ($device) {
+                try {
+                    app(MqttDevicePublisher::class)->publish($device, [
+                        'event' => 'transaction.paid',
+                        'action' => 'access',
+                        'transaction_id' => $dispatch['transaction_id'],
+                        'invoice_number' => $dispatch['invoice_number'],
+                        'source' => 'cashier',
+                    ]);
+                } catch (\\Throwable $exception) {
+                    report($exception);
+                }
+            }
+        }
     }
 
     /**
