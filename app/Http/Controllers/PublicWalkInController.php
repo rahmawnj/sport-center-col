@@ -492,7 +492,7 @@ class PublicWalkInController extends Controller
             if (($data['payment_status'] ?? 'paid') === 'paid' && $session->device_id && $session->start_time?->lessThanOrEqualTo(now())) {
                 $device = Device::query()->find($session->device_id);
 
-                if ($device) {
+                if ($device && $device->connection_type === 'mqtt' && $device->status === 'active') {
                     try {
                         app(MqttDevicePublisher::class)->publish($device, [
                             'action' => 'access',
