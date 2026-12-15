@@ -546,7 +546,7 @@ class PublicWalkInController extends Controller
                             'device_id' => $device->id,
                             'device_code' => $device->device_code,
                         ]);
-                    } catch (\\Throwable $exception) {
+                    } catch (\Throwable $exception) {
                         $allPublished = false;
                         Log::error('Kasir Walk-in: MQTT gagal dipublish.', [
                             'session_id' => $session->id,
