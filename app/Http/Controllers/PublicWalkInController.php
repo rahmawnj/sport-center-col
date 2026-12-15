@@ -798,7 +798,7 @@ class PublicWalkInController extends Controller
                 $endAt = Carbon::parse($booking->date->toDateString().' '.$booking->end_time);
 
                 if ($startAt->lessThanOrEqualTo(now()) && $endAt->greaterThan(now())) {
-                    $sportId = \\App\\Models\\Unit::query()->whereKey($booking->unit_id)->value('sport_id');
+                    $sportId = \App\Models\Unit::query()->whereKey($booking->unit_id)->value('sport_id');
                     $deviceIds = Device::query()
                         ->where('connection_type', 'mqtt')
                         ->where('status', 'active')
