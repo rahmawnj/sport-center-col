@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { ArrowLeft, Check, Copy, Download } from '@lucide/vue';
+import { ArrowLeft, Copy, Download } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
@@ -113,13 +113,14 @@ function downloadReceipt() { window.print(); }
                 <div class="mt-6 flex justify-center"><a href="/" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"><ArrowLeft class="size-4" /> Kembali ke beranda</a></div>
             </div>
         </main>
-        <style>
-            @media print {
-                body { background: white !important; }
-                .receipt-page { min-height: 0 !important; padding: 0 !important; background: white !important; }
-                .receipt-card { box-shadow: none !important; border: 1px solid #e5e7eb; }
-                .receipt-page a, .receipt-page button { display: none !important; }
-            }
-        </style>
     </PublicLayout>
 </template>
+
+<style>
+@media print {
+    body { background: white !important; }
+    .receipt-page { min-height: 0 !important; padding: 0 !important; background: white !important; }
+    .receipt-card { box-shadow: none !important; border: 1px solid #e5e7eb; }
+    .receipt-page a, .receipt-page button { display: none !important; }
+}
+</style>
