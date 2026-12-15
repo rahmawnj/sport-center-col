@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use PhpMqtt\\Client\\MqttClient;
-use PhpMqtt\\Client\\Repositories\\MemoryRepository;
+use PhpMqtt\Client\MqttClient;
+use PhpMqtt\Client\Repositories\MemoryRepository;
 
 // Empty values in .env are returned as empty strings by Laravel's env() helper.
 // The MQTT client interprets a blank username as an invalid authentication value,
