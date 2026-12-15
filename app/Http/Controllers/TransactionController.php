@@ -1736,10 +1736,6 @@ class TransactionController extends Controller
             ]);
 
             $transaction = Transaction::create([
-                'booking_source' => 'cashier',
-                'input_by' => auth()->id(),
-                'input_by_automatic' => false,
-                'handled_by_automatic' => true,
                 'transactionable_type' => 'booking',
                 'booking_source' => 'cashier',
                 'input_by' => auth()->id(),
