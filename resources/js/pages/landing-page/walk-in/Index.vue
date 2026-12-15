@@ -276,7 +276,7 @@ function durationLabel(value: number) {
                 <div v-if="showActiveSessionModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 px-4 py-6 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="active-session-title">
             <div class="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
                 <button type="button" aria-label="Tutup peringatan" class="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200" @click="showActiveSessionModal = false"><X class="size-4" /></button>
-                <div class="grid size-12 place-items-center rounded-2xl bg-amber-100 text-amber-700"><span class="text-xl font-black">!</span></div>
+                <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700"><span class="block text-xl font-black leading-none">!</span></div>
                 <h2 id="active-session-title" class="mt-4 text-xl font-black text-slate-900">Unit sedang digunakan</h2>
                 <p class="mt-1 text-sm leading-6 text-slate-600">Ada pengguna yang masih bermain di unit ini. Perhatikan waktu selesai sebelum melanjutkan pemesanan.</p>
                 <div class="mt-4 space-y-3">
