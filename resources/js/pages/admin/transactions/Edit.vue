@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { watch } from 'vue';
-import { Save, ShoppingBag, CreditCard } from '@lucide/vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
+import { Save, ShoppingBag, CreditCard, RefreshCw } from '@lucide/vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 
@@ -26,12 +26,17 @@ type Props = {
         paid_amount: number;
         payment_method: string | null;
         payment_review_status: 'pending' | 'accepted' | 'rejected';
+        payment_status: 'pending' | 'paid' | 'partial' | 'failed' | 'refunded';
+        qris_url: string | null;
+        qris_expiry_at: string | null;
         reference: string;
     };
     item: Item;
 };
 
 const props = defineProps<Props>();
+const showQrisModal = ref(false);
+const checkingQris = ref(false);
 const fields = props.item.fields ?? {};
 const form = useForm({
     customer_name: props.transaction.customer_name ?? '',
@@ -78,6 +83,24 @@ const formatCurrency = (value: number) => new Intl.NumberFormat('id-ID', {
     currency: 'IDR',
     maximumFractionDigits: 0,
 }).format(value);
+
+function checkQrisStatus() {
+    if (checkingQris.value || props.transaction.payment_status !== 'pending') return;
+
+    router.post(`/admin/transactions/${props.transaction.id}/qris/check`, {}, {
+        preserveScroll: true,
+        onStart: () => { checkingQris.value = true; },
+        onFinish: () => { checkingQris.value = false; },
+    });
+}
+
+function formatDateTime(value: string | null) {
+    if (!value) return '—';
+    return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit', month: 'long', year: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+    }).format(new Date(value));
+}
 
 function submit() {
     form.put(`/admin/transactions/${props.transaction.id}`);
@@ -126,6 +149,7 @@ function submit() {
                         <select id="payment_method" v-model="form.payment_method" required class="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring">
                             <option value="cash">Tunai</option>
                             <option value="bank_transfer">Transfer bank</option>
+                            <option v-if="transaction.payment_method === 'qris'" value="qris">QRIS</option>
                         </select>
                         <p v-if="form.errors.payment_method" class="text-sm text-destructive">{{ form.errors.payment_method }}</p>
                     </div>
@@ -149,6 +173,39 @@ function submit() {
                         <p v-if="form.errors.payment_review_status" class="text-sm text-destructive">{{ form.errors.payment_review_status }}</p>
                         <p class="text-xs text-muted-foreground">Status ini adalah keputusan admin setelah uang atau bukti pembayaran diperiksa. Metode transfer/tunai tidak otomatis berarti pembayaran diterima.</p>
                     </div>
+                </div>
+
+                <section v-if="transaction.payment_method === 'qris' && transaction.payment_status === 'pending'" class="space-y-4 rounded-xl border p-4 sm:col-span-2">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="font-semibold">Pembayaran QRIS</h3>
+                            <p class="mt-1 text-sm text-muted-foreground">Tampilkan kode QR atau periksa status langsung ke Midtrans.</p>
+                            <p v-if="transaction.qris_expiry_at" class="mt-1 text-xs text-muted-foreground">Berlaku sampai {{ formatDateTime(transaction.qris_expiry_at) }}</p>
+                            <p v-else class="mt-1 text-xs text-muted-foreground">Status pembayaran: Menunggu pembayaran</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <Button v-if="transaction.qris_url" type="button" variant="outline" @click="showQrisModal = true">Tampilkan QRIS</Button>
+                            <Button type="button" :disabled="checkingQris" @click="checkQrisStatus">
+                                <RefreshCw class="mr-2 size-4" :class="{ 'animate-spin': checkingQris }" />
+                                {{ checkingQris ? 'Memeriksa...' : 'Cek Status QRIS' }}
+                            </Button>
+                        </div>
+                    </div>
+                    <p v-if="!transaction.qris_url" class="text-sm text-amber-700">URL QRIS tidak tersedia pada transaksi ini. Status pembayaran tetap bisa diperiksa melalui Midtrans.</p>
+                </section>
+
+                <div v-if="showQrisModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" @click.self="showQrisModal = false">
+                    <section role="dialog" aria-modal="true" aria-labelledby="qris-modal-title" class="w-full max-w-md rounded-2xl bg-card p-5 shadow-2xl">
+                        <div class="flex items-center justify-between gap-4">
+                            <h3 id="qris-modal-title" class="font-semibold">QRIS Pembayaran</h3>
+                            <button type="button" class="rounded-lg px-3 py-1 text-sm text-muted-foreground hover:bg-muted" @click="showQrisModal = false">Tutup</button>
+                        </div>
+                        <p class="mt-2 text-sm text-muted-foreground">Pindai kode QR berikut menggunakan aplikasi pembayaran.</p>
+                        <div class="mt-5 flex justify-center rounded-xl bg-white p-4">
+                            <img :src="transaction.qris_url || ''" alt="Kode QRIS pembayaran" class="max-h-[min(65vh,420px)] max-w-full object-contain" />
+                        </div>
+                        <p class="mt-4 text-center text-xs text-muted-foreground">Invoice: {{ transaction.invoice_number }}</p>
+                    </section>
                 </div>
 
                 <div class="rounded-xl border border-sky-200 bg-sky-50/60 p-4 text-sm text-sky-900">
