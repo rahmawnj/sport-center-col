@@ -403,7 +403,7 @@ onMounted(() => {
                                     <h2 class="font-semibold">Data peserta</h2>
                                     <p class="mt-1 text-sm text-slate-500">Masukkan data peserta untuk pendaftaran kelas.</p>
                                 </div>
-                                <div v-if="isGuest" class="rounded-xl border border-sky-100 bg-sky-50 p-4 text-sm leading-6 text-sky-900">Kamu mendaftar sebagai tamu. Tidak perlu login atau membuat akun untuk mengikuti kelas.</div>
+                                
                                 <div v-else class="rounded-xl border border-lime-200 bg-lime-50/70 p-4 text-sm leading-6 text-lime-950">Pendaftaran akan ditautkan ke akun {{ props.currentUser?.email }}.</div>
                                 <div class="space-y-4">
                                     <div>
