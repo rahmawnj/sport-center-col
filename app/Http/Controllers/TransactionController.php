@@ -2033,24 +2033,33 @@ class TransactionController extends Controller
                 'payment_status' => $paid ? 'fully_paid' : 'unpaid',
             ]);
             return [
+                'booking_id' => (int) $booking->id,
                 'device_id' => $booking->device_id ? (int) $booking->device_id : null,
                 'transaction_id' => (int) $transaction->id,
                 'invoice_number' => $transaction->invoice_number,
+                'start_at' => $date->copy()->setTimeFromTimeString($startTime),
+                'end_at' => $date->copy()->setTimeFromTimeString($endTime),
                 'paid' => $paid,
             ];
         });
 
-        if ($dispatch['paid'] && $dispatch['device_id']) {
+        if ($dispatch['paid'] && $dispatch['device_id']
+            && $dispatch['start_at']->lessThanOrEqualTo(now())
+            && $dispatch['end_at']->greaterThan(now())) {
             $device = Device::query()->find($dispatch['device_id']);
 
-            if ($device) {
+            if ($device && $device->connection_type === 'mqtt' && $device->status === 'active') {
                 try {
                     app(MqttDevicePublisher::class)->publish($device, [
-                                'action' => 'access',
+                        'action' => 'access',
                         'transaction_id' => $dispatch['transaction_id'],
                         'invoice_number' => $dispatch['invoice_number'],
-                        'source' => 'cashier',
+                        'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($dispatch['end_at'], false)) / 60),
+                        'end_time' => $dispatch['end_at']->toIso8601String(),
+                        'source' => 'cashier-booking',
                     ]);
+                    Booking::query()->whereKey($dispatch['booking_id'])->whereNull('mqtt_dispatched_at')
+                        ->update(['mqtt_dispatched_at' => now()]);
                 } catch (\Throwable $exception) {
                     report($exception);
                 }
@@ -2212,24 +2221,33 @@ class TransactionController extends Controller
                 'paid_amount' => $isFree ? 0 : null,
             ]);
             return [
+                'booking_id' => (int) $booking->id,
                 'device_id' => $booking->device_id ? (int) $booking->device_id : null,
                 'transaction_id' => (int) $transaction->id,
                 'invoice_number' => $transaction->invoice_number,
+                'start_at' => $date->copy()->setTimeFromTimeString($this->toTime($startMinutes)),
+                'end_at' => $date->copy()->setTimeFromTimeString($this->toTime($endMinutes)),
                 'paid' => $paid && ! $isFree,
             ];
         });
 
-        if ($dispatch['paid'] && $dispatch['device_id']) {
+        if ($dispatch['paid'] && $dispatch['device_id']
+            && $dispatch['start_at']->lessThanOrEqualTo(now())
+            && $dispatch['end_at']->greaterThan(now())) {
             $device = Device::query()->find($dispatch['device_id']);
 
-            if ($device) {
+            if ($device && $device->connection_type === 'mqtt' && $device->status === 'active') {
                 try {
                     app(MqttDevicePublisher::class)->publish($device, [
-                                'action' => 'access',
+                        'action' => 'access',
                         'transaction_id' => $dispatch['transaction_id'],
                         'invoice_number' => $dispatch['invoice_number'],
-                        'source' => 'cashier',
+                        'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($dispatch['end_at'], false)) / 60),
+                        'end_time' => $dispatch['end_at']->toIso8601String(),
+                        'source' => 'cashier-booking',
                     ]);
+                    Booking::query()->whereKey($dispatch['booking_id'])->whereNull('mqtt_dispatched_at')
+                        ->update(['mqtt_dispatched_at' => now()]);
                 } catch (\Throwable $exception) {
                     report($exception);
                 }
