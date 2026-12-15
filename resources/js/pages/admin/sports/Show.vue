@@ -4,6 +4,7 @@ import {
     Building2,
     Clock,
     Cpu,
+    Copy,
     Download,
     EllipsisVertical,
     LayoutGrid,
@@ -212,8 +213,32 @@ function deleteWalkInPricing(rule: WalkInPricingRule) {
     if (confirm('Hapus tarif Walk-in ini?')) router.delete('/admin/walk-in/pricing-rules/' + rule.id, { preserveScroll: true });
 }
 
+const selectedWalkInQrUnit = ref<Unit | null>(null);
+const walkInQrCopied = ref(false);
+
+function openWalkInQrModal(unit: Unit) {
+    selectedWalkInQrUnit.value = unit;
+    walkInQrCopied.value = false;
+}
+
+function closeWalkInQrModal() {
+    selectedWalkInQrUnit.value = null;
+    walkInQrCopied.value = false;
+}
+
+async function copyWalkInUrl() {
+    if (!selectedWalkInQrUnit.value) return;
+    try {
+        await navigator.clipboard.writeText(selectedWalkInQrUnit.value.walk_in_url);
+        walkInQrCopied.value = true;
+        window.setTimeout(() => { walkInQrCopied.value = false; }, 1800);
+    } catch {
+        window.alert('URL gagal disalin. Salin URL secara manual.');
+    }
+}
+
 async function downloadWalkInQr(unit: Unit) {
-    const qr = document.querySelector<SVGSVGElement>(`#walk-in-qr-${unit.id} svg`);
+    const qr = document.querySelector<SVGSVGElement>('#walk-in-qr-modal svg');
     if (!qr) return;
 
     const qrClone = qr.cloneNode(true) as SVGSVGElement;
@@ -988,14 +1013,44 @@ function promoRange(rule: PricingRule) {
                                 <p class="truncate text-sm text-muted-foreground">{{ unit.name }}</p>
                             </div>
                             <p class="text-xs leading-relaxed text-muted-foreground">Scan untuk menjalankan.</p>
-                            <Button type="button" size="sm" variant="outline" @click="downloadWalkInQr(unit)">
-                                <Download class="mr-1.5 size-4" /> Download QR
+                            <Button type="button" size="sm" variant="outline" @click="openWalkInQrModal(unit)">
+                                Lihat QR
                             </Button>
                         </div>
                     </article>
                 </div>
                 <p v-else class="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">Tambahkan unit terlebih dahulu untuk membuat QR Code Walk-in.</p>
             </section>
+            <div v-if="selectedWalkInQrUnit" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="closeWalkInQrModal">
+                <div class="w-full max-w-lg overflow-hidden rounded-2xl border bg-background shadow-2xl">
+                    <div class="flex items-center justify-between border-b p-5">
+                        <div>
+                            <h3 class="font-semibold">{{ props.sport.name }}</h3>
+                            <p class="text-sm text-muted-foreground">{{ selectedWalkInQrUnit.name }}</p>
+                        </div>
+                        <Button type="button" variant="ghost" size="icon" @click="closeWalkInQrModal"><X class="size-4" /></Button>
+                    </div>
+                    <div class="space-y-4 p-5">
+                        <div id="walk-in-qr-modal" class="mx-auto w-fit rounded-xl bg-white p-3">
+                            <QrcodeVue :value="selectedWalkInQrUnit.walk_in_url" :size="220" level="H" render-as="svg" />
+                        </div>
+                        <div class="space-y-2">
+                            <Label for="walk-in-qr-url">URL Walk-in</Label>
+                            <div class="flex gap-2">
+                                <Input id="walk-in-qr-url" :model-value="selectedWalkInQrUnit.walk_in_url" readonly />
+                                <Button type="button" variant="outline" size="icon" @click="copyWalkInUrl" :aria-label="walkInQrCopied ? 'URL disalin' : 'Salin URL'">
+                                    <Copy class="size-4" />
+                                </Button>
+                            </div>
+                            <p v-if="walkInQrCopied" class="text-xs text-emerald-600">URL disalin.</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 border-t p-4">
+                        <Button type="button" variant="ghost" @click="closeWalkInQrModal">Tutup</Button>
+                        <Button type="button" @click="downloadWalkInQr(selectedWalkInQrUnit)"><Download class="mr-1.5 size-4" /> Download PNG</Button>
+                    </div>
+                </div>
+            </div>
             <div class="overflow-hidden rounded-2xl border bg-card">
                 <div v-for="(day, index) in walkInPricingByDay" :key="day.value" class="space-y-3 p-4" :class="index !== walkInPricingByDay.length - 1 ? 'border-b' : ''">
                     <div class="flex items-center justify-between gap-3">
