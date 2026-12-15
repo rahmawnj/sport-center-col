@@ -95,6 +95,7 @@ class FacilityController extends Controller
                     'amenities' => $court->amenities ?? [],
                     'price_adjustment' => (float) $court->price_adjustment,
                     'status' => $court->status,
+                    'walk_in_url' => url('/walk-in/form?'.http_build_query(['sport' => $sport->id, 'unit' => $court->id])),
                 ])->values(),
                 'packages' => $sport->packages->map(fn ($package) => [
                     'id' => $package->id,
