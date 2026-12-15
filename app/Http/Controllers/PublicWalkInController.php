@@ -363,7 +363,8 @@ class PublicWalkInController extends Controller
                 'duration_minutes' => (int) $data['duration_minutes'],
                 'subtotal' => $total,
                 'pricing_breakdown' => $breakdown,
-                'status' => 'pending',
+                'status' => $isCashier && ($data['payment_status'] ?? 'paid') === 'paid' && $start->lessThanOrEqualTo(now()) ? 'active' : 'pending',
+                'started_at' => $isCashier && ($data['payment_status'] ?? 'paid') === 'paid' && $start->lessThanOrEqualTo(now()) ? now() : null,
             ]);
         });
 
