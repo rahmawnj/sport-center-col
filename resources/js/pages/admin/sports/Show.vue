@@ -938,7 +938,7 @@ function promoRange(rule: PricingRule) {
                 <div v-if="props.sport.units.length" class="grid gap-3 md:grid-cols-2">
                     <article v-for="unit in props.sport.units" :key="unit.id" class="flex items-center gap-4 rounded-xl border bg-card p-4">
                         <div :id="`walk-in-qr-${unit.id}`" class="shrink-0 rounded-lg bg-white p-2">
-                            <QrcodeVue :value="unit.walk_in_url" :size="136" level="H" />
+                            <QrcodeVue :value="unit.walk_in_url" :size="136" level="H" render-as="svg" />
                         </div>
                         <div class="min-w-0 flex-1 space-y-2">
                             <div>
@@ -946,7 +946,7 @@ function promoRange(rule: PricingRule) {
                                 <h4 class="truncate font-semibold">{{ unit.name }}</h4>
                                 <p class="text-sm text-muted-foreground">{{ props.sport.name }}</p>
                             </div>
-                            <p class="text-xs leading-relaxed text-muted-foreground">Scan untuk langsung membuka form Walk-in unit ini.</p>
+                            <p class="text-xs leading-relaxed text-muted-foreground">Scan untuk menjalankan atau pesan.</p>
                             <Button type="button" size="sm" variant="outline" @click="downloadWalkInQr(unit)">
                                 <Download class="mr-1.5 size-4" /> Download QR
                             </Button>
