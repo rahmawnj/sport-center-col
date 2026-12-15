@@ -414,17 +414,17 @@ function durationLabel(value: number) {
                         </div>
 
                         <div v-if="isFormStep" class="border-t border-slate-100 pt-5">
-                            <h2 class="text-lg font-extrabold">2. Data pemesan <span class="text-sm font-medium text-slate-400">(opsional)</span></h2>
+                            <h2 class="text-lg font-extrabold">2. Data pemesan</h2>
                             <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                                <label class="block text-sm font-semibold">Nama (opsional)
+                                <label class="block text-sm font-semibold">Nama
                                     <input v-model="form.guest_name" type="text" autocomplete="name" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal" />
                                     <span v-if="form.errors.guest_name" class="mt-1 block text-xs text-rose-600">{{ form.errors.guest_name }}</span>
                                 </label>
-                                <label class="block text-sm font-semibold">Email (opsional)
+                                <label class="block text-sm font-semibold">Email
                                     <input v-model="form.guest_email" type="email" autocomplete="email" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal" />
                                     <span v-if="form.errors.guest_email" class="mt-1 block text-xs text-rose-600">{{ form.errors.guest_email }}</span>
                                 </label>
-                                <label class="block text-sm font-semibold sm:col-span-2">Nomor HP (opsional)
+                                <label class="block text-sm font-semibold sm:col-span-2">Nomor HP
                                     <input v-model="form.guest_phone" type="tel" autocomplete="tel" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 font-normal" />
                                     <span v-if="form.errors.guest_phone" class="mt-1 block text-xs text-rose-600">{{ form.errors.guest_phone }}</span>
                                 </label>
