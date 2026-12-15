@@ -209,7 +209,7 @@ class PublicBookingController extends Controller
                 ->post($baseUrl.'/v2/charge', $payload);
 
             if (! $response->successful()) {
-                report(new \\RuntimeException('Midtrans booking QRIS charge failed: '.$response->body()));
+                report(new \RuntimeException('Midtrans booking QRIS charge failed: '.$response->body()));
                 return redirect()->route('booking.receipt', ['booking' => $booking->id])
                     ->with('payment_error', 'Midtrans gagal membuat QRIS. Periksa konfigurasi dan log server.');
             }
@@ -217,7 +217,7 @@ class PublicBookingController extends Controller
             $midtrans = $response->json();
             $qrUrl = collect($midtrans['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
             if (! $qrUrl) {
-                report(new \\RuntimeException('Midtrans booking response does not contain generate-qr-code action.'));
+                report(new \RuntimeException('Midtrans booking response does not contain generate-qr-code action.'));
                 return redirect()->route('booking.receipt', ['booking' => $booking->id])
                     ->with('payment_error', 'Midtrans tidak mengembalikan tautan gambar QRIS.');
             }
@@ -229,7 +229,7 @@ class PublicBookingController extends Controller
                 'midtrans_transaction_status' => $midtrans['transaction_status'] ?? 'pending',
                 'midtrans_environment' => $production ? 'production' : 'sandbox',
             ])->save();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
             return redirect()->route('booking.receipt', ['booking' => $booking->id])
                 ->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS. Silakan coba lagi.');
