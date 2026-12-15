@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { ArrowLeft, Check, Clock, Copy, Share2 } from '@lucide/vue';
+import { ArrowLeft, Check, Clock, Download } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 const props = defineProps<{ receipt: Record<string, any>; receiptUrl: string }>();
-const feedback = ref('');
 const r = computed(() => props.receipt);
 const invoice = computed(() => r.value.code ?? r.value.invoice ?? '');
 const customerName = computed(() => r.value.customerName ?? r.value.customer_name ?? '—');
@@ -48,26 +47,28 @@ function label(value: string) {
     const labels: Record<string, string> = { pending: 'Menunggu pembayaran', confirmed: 'Terkonfirmasi', attended: 'Sudah hadir', no_show: 'Tidak hadir', cancelled: 'Dibatalkan', unpaid: 'Belum dibayar', fully_paid: 'Lunas', cash: 'Tunai', qris: 'QRIS', bank_transfer: 'Transfer bank' };
     return labels[value] ?? String(value || '—').replaceAll('_', ' ');
 }
-async function copyLink() { try { await navigator.clipboard.writeText(props.receiptUrl); feedback.value = 'Tautan berhasil disalin.'; } catch { feedback.value = 'Salin tautan dari bilah alamat browser.'; } }
-async function shareLink() { if (typeof navigator.share === 'function') { try { await navigator.share({ title: 'Bukti transaksi ' + invoice.value, url: props.receiptUrl }); } catch (e) { if (e instanceof Error && e.name !== 'AbortError') await copyLink(); } } else await copyLink(); }
+function downloadReceipt() { window.print(); }
+
 </script>
 
 <template>
     <Head :title="'Bukti transaksi ' + invoice" />
     <PublicLayout>
-        <main class="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:py-12">
+        <main class="receipt-page min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:py-12">
             <div class="mx-auto max-w-3xl">
-                <div class="mb-6 text-center">
-                    <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-lime-100 text-lime-800"><Check class="size-8" :stroke-width="3" /></div>
-                    <p class="mt-4 text-sm font-bold uppercase tracking-[0.18em] text-lime-700">Transaksi berhasil dibuat</p>
-                    <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Bukti transaksi</h1>
-                    <p class="mt-3 text-sm leading-6 text-slate-500">Simpan atau bagikan tautan ini untuk membuka bukti transaksi tanpa perlu login.</p>
-                </div>
-                <article class="overflow-hidden rounded-3xl bg-white shadow-[0_20px_70px_rgba(15,23,42,0.10)]">
-                    <header class="border-b border-lime-100 px-6 py-6 sm:px-8">
+                <article class="receipt-card overflow-hidden rounded-3xl bg-white shadow-[0_20px_70px_rgba(15,23,42,0.10)]">
+                    <header class="bg-[#a4da01] px-6 py-7 text-[#10251b] sm:px-8">
                         <div class="flex flex-wrap items-start justify-between gap-4">
-                            <div><div class="mb-2 inline-flex rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">{{ transactionType }}</div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-lime-700">Nomor transaksi</p><h2 class="mt-2 text-2xl font-bold">{{ invoice }}</h2><p class="mt-2 text-sm text-slate-500">Status pembayaran: <span class="font-semibold text-lime-700">{{ label(paymentStatus) }}</span></p></div>
-                            <div class="rounded-xl border border-lime-100 bg-lime-50 px-4 py-3"><p class="text-xs text-slate-500">Total pembayaran</p><p class="mt-1 text-xl font-bold text-lime-800">{{ money(total) }}</p></div>
+                            <div>
+                                <div class="mb-3 inline-flex rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-[#24420a]">{{ transactionType }}</div>
+                                <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#365b12]">Nomor transaksi</p>
+                                <h1 class="mt-2 break-all text-2xl font-extrabold tracking-tight sm:text-3xl">{{ invoice }}</h1>
+                                <p class="mt-3 text-sm text-[#365b12]">Status pembayaran: <span class="font-bold text-[#18330a]">{{ label(paymentStatus) }}</span></p>
+                            </div>
+                            <div class="rounded-xl bg-white/75 px-4 py-3">
+                                <p class="text-xs text-slate-600">Total pembayaran</p>
+                                <p class="mt-1 text-xl font-extrabold text-[#24420a]">{{ money(total) }}</p>
+                            </div>
                         </div>
                     </header>
                     <div class="space-y-7 p-6 sm:p-8">
@@ -85,11 +86,24 @@ async function shareLink() { if (typeof navigator.share === 'function') { try { 
                         </section>
                         <section class="border-t border-dashed border-slate-200 pt-6"><h3 class="text-sm font-bold uppercase tracking-wide text-slate-500">Informasi pemesan</h3><dl class="mt-4 grid gap-4 sm:grid-cols-2"><div><dt class="text-sm text-slate-500">Nama</dt><dd class="mt-1 font-semibold">{{ customerName }}</dd></div><div><dt class="text-sm text-slate-500">Email</dt><dd class="mt-1 break-all font-semibold">{{ customerEmail }}</dd></div><div><dt class="text-sm text-slate-500">Nomor HP</dt><dd class="mt-1 font-semibold">{{ customerPhone }}</dd></div></dl></section>
                         <section class="rounded-2xl border border-lime-200 bg-lime-50 p-4 sm:p-5"><div class="flex items-start gap-3"><Clock class="mt-0.5 size-5 shrink-0 text-lime-800" /><div><p class="font-semibold">Informasi pembayaran</p><p class="mt-1 text-sm leading-6 text-slate-600">Metode: {{ label(paymentMethod) }}. Status: <strong>{{ label(paymentStatus) }}</strong>. {{ paymentStatus === 'fully_paid' ? 'Pembayaran telah diterima.' : 'Transaksi menunggu penyelesaian pembayaran.' }}</p></div></div></section>
-                        <section class="border-t border-slate-100 pt-6"><p class="text-sm font-semibold">Tautan bukti transaksi</p><div class="mt-2 flex flex-col gap-2 sm:flex-row"><input readonly :value="receiptUrl" aria-label="URL bukti transaksi" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-600" /><button type="button" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-5 py-3 text-sm font-bold text-[#001428]" @click="copyLink"><Copy class="size-4" /> Salin tautan</button><button type="button" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold" @click="shareLink"><Share2 class="size-4" /> Bagikan</button></div><p v-if="feedback" role="status" class="mt-3 text-sm text-lime-800">{{ feedback }}</p><p class="mt-2 text-xs leading-5 text-slate-500">Siapa pun yang memiliki tautan ini dapat melihat bukti transaksi dan informasi pemesan. Bagikan hanya kepada orang yang kamu percaya.</p></section>
+                        <section class="border-t border-slate-100 pt-6">
+                            <button type="button" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#10251b] transition hover:bg-lime-400 sm:w-auto" @click="downloadReceipt">
+                                <Download class="size-4" /> Download bukti transaksi
+                            </button>
+                            <p class="mt-2 text-xs text-slate-500">Pilih “Save as PDF” pada dialog cetak untuk menyimpan bukti transaksi sebagai PDF.</p>
+                        </section>
                     </div>
                 </article>
                 <div class="mt-6 flex justify-center"><a href="/" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"><ArrowLeft class="size-4" /> Kembali ke beranda</a></div>
             </div>
         </main>
+        <style>
+            @media print {
+                body { background: white !important; }
+                .receipt-page { min-height: 0 !important; padding: 0 !important; background: white !important; }
+                .receipt-card { box-shadow: none !important; border: 1px solid #e5e7eb; }
+                .receipt-page a, .receipt-page button { display: none !important; }
+            }
+        </style>
     </PublicLayout>
 </template>
