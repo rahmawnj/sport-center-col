@@ -119,6 +119,16 @@ function getWalkInInitialTime() {
     return `${String(initial.getHours()).padStart(2, '0')}:${String(initial.getMinutes()).padStart(2, '0')}`;
 }
 const walkInStartTime = ref(getWalkInInitialTime());
+const walkInStartTimeError = computed(() => {
+    if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(walkInStartTime.value)) return '';
+    const [hours, minutes] = walkInStartTime.value.split(':').map(Number);
+    const selectedMinutes = hours * 60 + minutes;
+    const currentMinutes = clock.value.getHours() * 60 + clock.value.getMinutes();
+
+    return selectedMinutes <= currentMinutes
+        ? 'Jam mulai tidak boleh lebih awal dari waktu sekarang.'
+        : '';
+});
 const walkInQuote = ref<{ start_time: string; end_time: string; total: number; subtotal: number; breakdown: { label: string; amount: number }[]; units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[]; requires_unit: boolean } | null>(null);
 const walkInAvailability = ref<{ start_time: string; end_time: string; units: { id: number; is_available: boolean; booked_times: { start_time: string; end_time: string; date: string; type: string }[] }[] } | null>(null);
 const loadingWalkInQuote = ref(false);
@@ -491,6 +501,11 @@ watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
     unitId.value = null;
     loadingWalkInQuote.value = false;
     if (!isWalkIn.value || !activeSport.value || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(walkInStartTime.value)) return;
+
+    if (walkInStartTimeError.value) {
+        walkInAvailability.value = null;
+        return;
+    }
 
     try {
         const response = await fetch(`/walk-in/availability?sport_id=${sportId.value}&duration_minutes=${walkInDuration.value}&start_mode=scheduled&scheduled_start_time=${encodeURIComponent(walkInStartTime.value)}&check_only=1`, {
@@ -962,6 +977,7 @@ function formatDate(value: Date) {
                             <Label for="cashier-walkin-start">Jam mulai</Label>
                             <Input id="cashier-walkin-start" v-model="walkInStartTime" type="time" step="60" required />
                             <p class="text-xs text-muted-foreground">Format 24 jam, contoh 14:30.</p>
+                            <p v-if="walkInStartTimeError" class="text-xs text-destructive">{{ walkInStartTimeError }}</p>
                             <p v-if="form.errors.scheduled_start_time" class="text-xs text-destructive">{{ form.errors.scheduled_start_time }}</p>
                         </div>
                         <div class="grid gap-2">
