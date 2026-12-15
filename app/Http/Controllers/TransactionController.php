@@ -1848,7 +1848,7 @@ class TransactionController extends Controller
             }
         }
 
-        DB::transaction(function () use ($sport, $data, $date, $startMinutes, $endMinutes, $turnaround, $slotPrices) {
+        $dispatch = DB::transaction(function () use ($sport, $data, $date, $startMinutes, $endMinutes, $turnaround, $slotPrices): array {
             $court = \App\Models\Unit::query()
                 ->lockForUpdate()
                 ->whereKey($data['unit_id'])
@@ -1887,7 +1887,7 @@ class TransactionController extends Controller
             ]);
 
             $amount = $isFree ? 0 : array_sum($slotPrices) + (float) $court->price_adjustment;
-            Transaction::create([
+            $transaction = Transaction::create([
                 'transactionable_type' => 'booking',
                 'booking_source' => 'cashier',
                 'input_by' => auth()->id(),
@@ -1905,7 +1905,31 @@ class TransactionController extends Controller
                 'payment_review_status' => $isFree ? 'accepted' : null,
                 'paid_amount' => $isFree ? 0 : null,
             ]);
+            return [
+                'device_id' => $booking->device_id ? (int) $booking->device_id : null,
+                'transaction_id' => (int) $transaction->id,
+                'invoice_number' => $transaction->invoice_number,
+                'paid' => $paid && ! $isFree,
+            ];
         });
+
+        if ($dispatch['paid'] && $dispatch['device_id']) {
+            $device = Device::query()->find($dispatch['device_id']);
+
+            if ($device) {
+                try {
+                    app(MqttDevicePublisher::class)->publish($device, [
+                        'event' => 'transaction.paid',
+                        'action' => 'access',
+                        'transaction_id' => $dispatch['transaction_id'],
+                        'invoice_number' => $dispatch['invoice_number'],
+                        'source' => 'cashier',
+                    ]);
+                } catch (\\Throwable $exception) {
+                    report($exception);
+                }
+            }
+        }
     }
 
     private function windowsOverlap(int $start, int $end, int $otherStart, int $otherEnd, int $turnaround): bool
