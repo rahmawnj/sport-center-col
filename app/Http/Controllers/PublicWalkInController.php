@@ -797,8 +797,23 @@ class PublicWalkInController extends Controller
                 $startAt = Carbon::parse($booking->date->toDateString().' '.$booking->start_time);
                 $endAt = Carbon::parse($booking->date->toDateString().' '.$booking->end_time);
 
-                if ($booking->device_id && $startAt->lessThanOrEqualTo(now()) && $endAt->greaterThan(now())) {
-                    return ['type' => 'booking', 'device_id' => (int) $booking->device_id, 'booking_id' => $booking->id, 'end_at' => $endAt->toIso8601String()];
+                if ($startAt->lessThanOrEqualTo(now()) && $endAt->greaterThan(now())) {
+                    $sportId = \\App\\Models\\Unit::query()->whereKey($booking->unit_id)->value('sport_id');
+                    $deviceIds = Device::query()
+                        ->where('connection_type', 'mqtt')
+                        ->where('status', 'active')
+                        ->where(function ($query) use ($booking, $sportId) {
+                            $query->where('unit_id', $booking->unit_id)
+                                ->orWhere(function ($sportWide) use ($sportId) {
+                                    $sportWide->whereNull('unit_id')->where('sport_id', $sportId);
+                                });
+                        })
+                        ->pluck('id')
+                        ->all();
+
+                    return $deviceIds
+                        ? ['type' => 'booking', 'device_ids' => $deviceIds, 'booking_id' => $booking->id, 'end_at' => $endAt->toIso8601String()]
+                        : null;
                 }
 
                 return null;
@@ -818,9 +833,9 @@ class PublicWalkInController extends Controller
         });
 
         if ($dispatch && ! $request->attributes->get('skip_mqtt_publish')) {
-            $device = Device::query()->find($dispatch['device_id']);
             try {
-                if ($device && $dispatch['type'] === 'walkin') {
+                if ($dispatch['type'] === 'walkin') {
+                    $device = Device::query()->find($dispatch['device_id']);
                     $session = FacilityUsageSession::query()->whereKey($dispatch['session_id'])->first();
                     if ($session?->end_time) {
                         $remainingSeconds = max(0, now()->diffInSeconds($session->end_time, false));
@@ -835,18 +850,40 @@ class PublicWalkInController extends Controller
                         ]);
                         $session->forceFill(['device_dispatched_at' => now()])->save();
                     }
-                } elseif ($device && $dispatch['type'] === 'booking') {
+                } elseif ($dispatch['type'] === 'booking') {
                     $endAt = Carbon::parse($dispatch['end_at']);
-                    app(MqttDevicePublisher::class)->publish($device, [
-                        'action' => 'access',
-                        'type' => 'booking',
-                        'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($endAt, false)) / 60),
-                        'end_time' => $endAt->toIso8601String(),
-                        'transaction_id' => $transaction->id,
-                        'invoice_number' => $transaction->invoice_number,
-                        'source' => 'payment-callback',
-                    ]);
-                    Booking::query()->whereKey($dispatch['booking_id'])->whereNull('device_dispatched_at')->update(['device_dispatched_at' => now()]);
+                    $allPublished = true;
+                    foreach ($dispatch['device_ids'] as $deviceId) {
+                        $device = Device::query()->find($deviceId);
+                        if (! $device) {
+                            $allPublished = false;
+                            continue;
+                        }
+
+                        try {
+                            app(MqttDevicePublisher::class)->publish($device, [
+                                'action' => 'access',
+                                'type' => 'booking',
+                                'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($endAt, false)) / 60),
+                                'end_time' => $endAt->toIso8601String(),
+                                'transaction_id' => $transaction->id,
+                                'invoice_number' => $transaction->invoice_number,
+                                'source' => 'payment-callback',
+                            ]);
+                        } catch (\\Throwable $exception) {
+                            $allPublished = false;
+                            Log::error('Midtrans booking MQTT publish failed.', [
+                                'transaction_id' => $transaction->id,
+                                'booking_id' => $dispatch['booking_id'],
+                                'device_id' => $deviceId,
+                                'message' => $exception->getMessage(),
+                            ]);
+                        }
+                    }
+
+                    if ($allPublished) {
+                        Booking::query()->whereKey($dispatch['booking_id'])->whereNull('device_dispatched_at')->update(['device_dispatched_at' => now()]);
+                    }
                 }
             } catch (\Throwable $exception) {
                 Log::error('Midtrans callback MQTT dispatch failed.', [
