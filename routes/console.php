@@ -22,7 +22,7 @@ Artisan::command('walk-in:dispatch-queued', function () {
 
     $sessions = FacilityUsageSession::query()
         ->with(['transaction:id,payment_status,invoice_number', 'device'])
-        ->whereNull('mqtt_dispatched_at')
+        ->whereNull('device_dispatched_at')
         ->where(function ($query) {
             $query->where('status', 'pending')
                 ->orWhere(function ($active) {
@@ -45,7 +45,7 @@ Artisan::command('walk-in:dispatch-queued', function () {
                 ->find($session->id);
 
             if (! $locked || ! in_array($locked->status, ['pending', 'active'], true)
-                || $locked->mqtt_dispatched_at
+                || $locked->device_dispatched_at
                 || ! $locked->start_time || $locked->start_time->isFuture()
                 || ! $locked->end_time || $locked->end_time->lessThanOrEqualTo(now())
                 || $locked->transaction?->payment_status !== 'fully_paid') {
@@ -84,8 +84,8 @@ Artisan::command('walk-in:dispatch-queued', function () {
 
             FacilityUsageSession::query()
                 ->whereKey($session->id)
-                ->whereNull('mqtt_dispatched_at')
-                ->update(['mqtt_dispatched_at' => now()]);
+                ->whereNull('device_dispatched_at')
+                ->update(['device_dispatched_at' => now()]);
             $walkInCount++;
         } catch (Throwable $exception) {
             Log::error('Scheduled walk-in MQTT dispatch failed.', [
@@ -113,7 +113,7 @@ Artisan::command('walk-in:dispatch-queued', function () {
             ->with('device')
             ->whereKey((int) $matches[1])
             ->where('status', 'confirmed')
-            ->whereNull('mqtt_dispatched_at')
+            ->whereNull('device_dispatched_at')
             ->whereDate('date', $now->toDateString())
             ->first();
 
@@ -145,8 +145,8 @@ Artisan::command('walk-in:dispatch-queued', function () {
 
             Booking::query()
                 ->whereKey($booking->id)
-                ->whereNull('mqtt_dispatched_at')
-                ->update(['mqtt_dispatched_at' => now()]);
+                ->whereNull('device_dispatched_at')
+                ->update(['device_dispatched_at' => now()]);
             $bookingCount++;
         } catch (Throwable $exception) {
             Log::error('Scheduled cashier booking MQTT dispatch failed.', [
