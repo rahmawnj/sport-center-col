@@ -303,7 +303,7 @@ class PublicWalkInController extends Controller
 
         } catch (ValidationException $exception) {
             throw $exception;
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             Log::error('Walk-in availability calculation failed', [
                 'sport_id' => $data['sport_id'] ?? null,
                 'unit_id' => $data['unit_id'] ?? null,
