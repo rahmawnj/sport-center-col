@@ -562,17 +562,25 @@ class PublicWalkInController extends Controller
 
         if ($mqttDeviceId) {
             $device = Device::query()->find($mqttDeviceId);
+            $session = FacilityUsageSession::query()
+                ->where('transaction_id', $transaction->id)
+                ->first();
 
-            if ($device) {
+            if ($device && $session?->end_time) {
                 try {
+                    $remainingSeconds = max(0, now()->diffInSeconds($session->end_time, false));
+                    $remainingMinutes = (int) ceil($remainingSeconds / 60);
+
                     app(MqttDevicePublisher::class)->publish($device, [
                         'event' => 'transaction.paid',
                         'action' => 'access',
+                        'remaining_minutes' => $remainingMinutes,
+                        'end_time' => $session->end_time->toIso8601String(),
                         'transaction_id' => $transaction->id,
                         'invoice_number' => $transaction->invoice_number,
-                        'source' => 'midtrans',
+                        'source' => 'payment-callback',
                     ]);
-                } catch (\Throwable $exception) {
+                } catch (\\Throwable $exception) {
                     report($exception);
                 }
             }
