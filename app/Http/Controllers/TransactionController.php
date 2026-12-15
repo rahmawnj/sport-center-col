@@ -1371,7 +1371,7 @@ class TransactionController extends Controller
             return $unavailable('Perintah baru bisa dikirim saat waktu penggunaan dimulai.');
         }
 
-        if ($now->gt($endsAt)) {
+        if ($now->greaterThanOrEqualTo($endsAt)) {
             return $unavailable('Waktu penggunaan sudah berakhir. Perintah MQTT tidak dapat dikirim ulang.');
         }
 
