@@ -712,7 +712,7 @@ class PublicWalkInController extends Controller
         ]);
 
         $transaction = Transaction::query()->where('invoice_number', $data['order_id'])->first();
-        if (! $transaction || ! in_array($transaction->transactionable_type, ['walk_in', 'membership', 'trainer_package'], true)) {
+        if (! $transaction || ! in_array($transaction->transactionable_type, ['walk_in', 'booking', 'membership', 'trainer_package'], true)) {
             return response()->json(['message' => 'Transaction not found.'], 404);
         }
 
@@ -727,7 +727,7 @@ class PublicWalkInController extends Controller
             return response()->json(['message' => 'Invalid signature.'], 403);
         }
 
-        $mqttDeviceId = DB::transaction(function () use ($transaction, $data): ?int {
+        $dispatch = DB::transaction(function () use ($transaction, $data): ?array {
             $locked = Transaction::query()->lockForUpdate()->findOrFail($transaction->id);
             $locked->forceFill([
                 'midtrans_transaction_id' => $data['transaction_id'] ?? $locked->midtrans_transaction_id,
@@ -743,14 +743,20 @@ class PublicWalkInController extends Controller
                     'payment_status' => 'fully_paid',
                     'payment_review_status' => 'accepted',
                     'paid_amount' => $locked->total_amount,
+                    'booking_status' => $locked->transactionable_type === 'booking' ? 'confirmed' : $locked->booking_status,
                     'cancelled_at' => null,
                 ])->save();
             } elseif (in_array($data['transaction_status'], ['cancel', 'expire', 'deny'], true)) {
                 $locked->forceFill([
                     'payment_status' => 'failed',
                     'payment_review_status' => 'rejected',
+                    'booking_status' => $locked->transactionable_type === 'booking' ? 'cancelled' : $locked->booking_status,
                     'cancelled_at' => now(),
                 ])->save();
+
+                if ($locked->transactionable_type === 'booking' && preg_match('/^BK-(\d+)$/', (string) $locked->invoice_number, $matches)) {
+                    Booking::query()->whereKey((int) $matches[1])->where('status', 'pending')->update(['status' => 'cancelled']);
+                }
 
                 return null;
             } else {
@@ -776,7 +782,26 @@ class PublicWalkInController extends Controller
                     }
                 }
 
-                return $session?->status === 'active' && $session->device_id ? (int) $session->device_id : null;
+                return $session?->status === 'active' && $session->device_id
+                    ? ['type' => 'walkin', 'device_id' => (int) $session->device_id, 'session_id' => $session->id]
+                    : null;
+            }
+
+            if ($locked->transactionable_type === 'booking' && preg_match('/^BK-(\d+)$/', (string) $locked->invoice_number, $matches)) {
+                $booking = Booking::query()->lockForUpdate()->find((int) $matches[1]);
+                if (! $booking) {
+                    return null;
+                }
+
+                $booking->forceFill(['status' => 'confirmed'])->save();
+                $startAt = Carbon::parse($booking->date->toDateString().' '.$booking->start_time);
+                $endAt = Carbon::parse($booking->date->toDateString().' '.$booking->end_time);
+
+                if ($booking->device_id && $startAt->lessThanOrEqualTo(now()) && $endAt->greaterThan(now())) {
+                    return ['type' => 'booking', 'device_id' => (int) $booking->device_id, 'booking_id' => $booking->id, 'end_at' => $endAt->toIso8601String()];
+                }
+
+                return null;
             }
 
             \App\Models\UserMembership::query()
@@ -792,29 +817,44 @@ class PublicWalkInController extends Controller
             return null;
         });
 
-        if ($mqttDeviceId && ! $request->attributes->get('skip_mqtt_publish')) {
-            $device = Device::query()->find($mqttDeviceId);
-            $session = FacilityUsageSession::query()
-                ->where('transaction_id', $transaction->id)
-                ->first();
-
-            if ($device && $session?->end_time) {
-                try {
-                    $remainingSeconds = max(0, now()->diffInSeconds($session->end_time, false));
-                    $remainingMinutes = (int) ceil($remainingSeconds / 60);
-
+        if ($dispatch && ! $request->attributes->get('skip_mqtt_publish')) {
+            $device = Device::query()->find($dispatch['device_id']);
+            try {
+                if ($device && $dispatch['type'] === 'walkin') {
+                    $session = FacilityUsageSession::query()->whereKey($dispatch['session_id'])->first();
+                    if ($session?->end_time) {
+                        $remainingSeconds = max(0, now()->diffInSeconds($session->end_time, false));
+                        app(MqttDevicePublisher::class)->publish($device, [
+                            'action' => 'access',
+                            'type' => 'walkin',
+                            'remaining_minutes' => (int) ceil($remainingSeconds / 60),
+                            'end_time' => $session->end_time->toIso8601String(),
+                            'transaction_id' => $transaction->id,
+                            'invoice_number' => $transaction->invoice_number,
+                            'source' => 'payment-callback',
+                        ]);
+                        $session->forceFill(['device_dispatched_at' => now()])->save();
+                    }
+                } elseif ($device && $dispatch['type'] === 'booking') {
+                    $endAt = Carbon::parse($dispatch['end_at']);
                     app(MqttDevicePublisher::class)->publish($device, [
-                                'action' => 'access',
-                        'type' => 'walkin',
-                        'remaining_minutes' => $remainingMinutes,
-                        'end_time' => $session->end_time->toIso8601String(),
+                        'action' => 'access',
+                        'type' => 'booking',
+                        'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($endAt, false)) / 60),
+                        'end_time' => $endAt->toIso8601String(),
                         'transaction_id' => $transaction->id,
                         'invoice_number' => $transaction->invoice_number,
                         'source' => 'payment-callback',
                     ]);
-                } catch (\Throwable $exception) {
-                    report($exception);
+                    Booking::query()->whereKey($dispatch['booking_id'])->whereNull('device_dispatched_at')->update(['device_dispatched_at' => now()]);
                 }
+            } catch (\Throwable $exception) {
+                Log::error('Midtrans callback MQTT dispatch failed.', [
+                    'transaction_id' => $transaction->id,
+                    'dispatch' => $dispatch,
+                    'message' => $exception->getMessage(),
+                ]);
+                report($exception);
             }
         }
 
