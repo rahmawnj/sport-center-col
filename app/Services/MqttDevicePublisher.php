@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\Device;
-use Illuminate\\Support\\Facades\\Log;
-use PhpMqtt\\Client\\Facades\\MQTT;
+use App\Models\Device;
+use Illuminate\Support\Facades\Log;
+use PhpMqtt\Client\Facades\MQTT;
 use RuntimeException;
 
 class MqttDevicePublisher
