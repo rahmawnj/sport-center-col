@@ -176,7 +176,7 @@ Artisan::command('orders:dispatch-scheduled', function () {
     }
 
     $classCount = 0;
-    $participants = App\\Models\\SessionParticipant::query()
+    $participants = App\Models\SessionParticipant::query()
         ->with(['schedule.sportClass.sport', 'transaction'])
         ->whereNull('device_dispatched_at')
         ->whereIn('status', ['pending', 'confirmed'])
@@ -191,8 +191,8 @@ Artisan::command('orders:dispatch-scheduled', function () {
             continue;
         }
 
-        $startAt = \\Illuminate\\Support\\Carbon::parse($participant->session_date->toDateString().' '.$schedule->start_time);
-        $endAt = \\Illuminate\\Support\\Carbon::parse($participant->session_date->toDateString().' '.$schedule->end_time);
+        $startAt = \Illuminate\Support\Carbon::parse($participant->session_date->toDateString().' '.$schedule->start_time);
+        $endAt = \Illuminate\Support\Carbon::parse($participant->session_date->toDateString().' '.$schedule->end_time);
         if ($startAt->isFuture() || $endAt->lessThanOrEqualTo($now)) {
             continue;
         }
@@ -209,7 +209,7 @@ Artisan::command('orders:dispatch-scheduled', function () {
         }
 
         $locked = DB::transaction(function () use ($participant) {
-            $row = App\\Models\\SessionParticipant::query()->lockForUpdate()->find($participant->id);
+            $row = App\Models\SessionParticipant::query()->lockForUpdate()->find($participant->id);
             if (! $row || $row->device_dispatched_at || ! $row->transaction()->where('payment_status', 'fully_paid')->exists()) {
                 return false;
             }
@@ -229,7 +229,7 @@ Artisan::command('orders:dispatch-scheduled', function () {
                     'end_time' => $endAt->toIso8601String(),
                     'source' => 'scheduled-order-check',
                 ]);
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 $allPublished = false;
                 Log::error('Scheduled class MQTT dispatch failed.', [
                     'participant_id' => $participant->id,
@@ -241,7 +241,7 @@ Artisan::command('orders:dispatch-scheduled', function () {
         }
 
         if ($allPublished) {
-            App\\Models\\SessionParticipant::query()
+            App\Models\SessionParticipant::query()
                 ->whereKey($participant->id)
                 ->whereNull('device_dispatched_at')
                 ->update(['device_dispatched_at' => now()]);
