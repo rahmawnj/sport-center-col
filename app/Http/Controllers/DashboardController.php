@@ -110,7 +110,17 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function monitoring(Request $request): Response
+    public function monitoring(): Response
+    {
+        return Inertia::render('admin/monitoring/Index', $this->buildMonitoringData());
+    }
+
+    public function monitoringData(): \Illuminate\Http\JsonResponse
+    {
+        return response()->json($this->buildMonitoringData());
+    }
+
+    private function buildMonitoringData(): array
     {
         // Monitoring is an operational view for today; historical reporting belongs in Dashboard.
         $selectedDate = Carbon::today()->toDateString();
@@ -341,7 +351,7 @@ class DashboardController extends Controller
                 'created_at' => $transaction->created_at?->format('H:i:s'),
             ]);
 
-        return Inertia::render('admin/monitoring/Index', [
+        return [
             'generatedAt' => now()->format('H:i:s'),
             'courtMonitor' => $unitMonitor,
             'bookings' => $bookings,
@@ -349,6 +359,6 @@ class DashboardController extends Controller
             'recentTransactions' => $recentTransactions,
             'todayMembershipScans' => $todayMembershipScans,
             'todayTrainerSchedules' => $trainerSchedules,
-        ]);
+        ];
     }
 }
