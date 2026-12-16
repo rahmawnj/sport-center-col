@@ -94,6 +94,7 @@ class DeviceAccessController extends Controller
                 : $validated['scan_code']));
             $source = 'api';
             $similarity = null;
+        }
 
         if (! $device || $device->status !== 'active') {
             return $this->deny(
@@ -506,12 +507,12 @@ class DeviceAccessController extends Controller
 
         // Business-level denials return HTTP 200 so simple gate controllers can read allowed=false.
         return response()->json([
-            'status' => true,
+            'status' => false,
             'allowed' => false,
             'message' => $reason,
             'data' => [
                 'type' => $type,
-                'device_id' => $device?->id,
+                'device_code' => $device?->device_code,
                 ...$extraData,
             ],
         ]);
