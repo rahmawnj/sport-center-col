@@ -1002,7 +1002,7 @@ class TransactionController extends Controller
         }
 
         return $query->orderBy('name')
-            ->get(['id', 'sport_id', 'unit_id', 'name', 'type', 'device_code', 'status'])
+            ->get(['id', 'sport_id', 'unit_id', 'name', 'type', 'connection_type', 'device_code', 'status'])
             ->map(fn (Device $device) => [
                 'id' => (int) $device->id,
                 'name' => $device->name,
