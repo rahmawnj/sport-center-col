@@ -167,7 +167,7 @@ class TransactionSeeder extends Seeder
                         ?? $units->first();
                     $bookingDate = $createdAt->toDateString();
                     $startHour = random_int(7, 19);
-                    DB::table('bookings')->insert([
+                    DB::table('transaction_bookings')->insert([
                         'user_id' => $userId,
                         'guest_name' => $guestName,
                         'guest_email' => $userId ? $member->email : null,
@@ -229,7 +229,7 @@ class TransactionSeeder extends Seeder
                         $startAt->subDay();
                     }
                     $durationMinutes = random_int(60, 300);
-                    DB::table('sport_usage_sessions')->insert([
+                    DB::table('transaction_walk_ins')->insert([
                         'transaction_id' => $transaction->id,
                         'sport_id' => $sport->id,
                         'unit_id' => $venue?->id,
@@ -291,7 +291,7 @@ class TransactionSeeder extends Seeder
         $created = 0;
 
         DB::transaction(function () use ($units, $members, $slotsBySportDay, $from, $days, $basePerDay, $extraDays, &$created): void {
-            $oldBookingIds = DB::table('bookings')
+            $oldBookingIds = DB::table('transaction_bookings')
                 ->where('guest_name', 'like', 'Demo Booking Annual %')
                 ->pluck('id');
 
@@ -300,7 +300,7 @@ class TransactionSeeder extends Seeder
                     fn ($id) => 'BK-'.str_pad((string) $id, 6, '0', STR_PAD_LEFT)
                 );
                 DB::table('transactions')->whereIn('invoice_number', $oldInvoices)->delete();
-                DB::table('bookings')->whereIn('id', $oldBookingIds)->delete();
+                DB::table('transaction_bookings')->whereIn('id', $oldBookingIds)->delete();
             }
 
             $number = 0;
@@ -366,7 +366,7 @@ class TransactionSeeder extends Seeder
                         || ($date->isToday() && $candidate['end'] <= (now()->hour * 60 + now()->minute));
                     $bookingStatus = $isPast ? 'completed' : 'confirmed';
 
-                    $bookingId = DB::table('bookings')->insertGetId([
+                    $bookingId = DB::table('transaction_bookings')->insertGetId([
                         'user_id' => $member->id,
                         'guest_name' => 'Demo Booking Annual '.$member->name,
                         'guest_email' => $member->email,
