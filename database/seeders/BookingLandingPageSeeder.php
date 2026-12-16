@@ -22,13 +22,13 @@ class BookingLandingPageSeeder extends Seeder
         DB::transaction(function (): void {
             $sportData = [
                 // has_membership / has_booking / has_session follow each sport's real service model.
-                ['name' => 'Padel', 'slug' => 'padel', 'unit_type' => 'court', 'booking_mode' => 'exclusive', 'icon' => '🎾', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
-                ['name' => 'Billiard', 'slug' => 'billiard', 'unit_type' => 'table', 'booking_mode' => 'exclusive', 'icon' => '🎱', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
-                ['name' => 'Gym', 'slug' => 'gym', 'unit_type' => 'area', 'booking_mode' => 'shared', 'icon' => '🏋️', 'online' => false, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
-                ['name' => 'Ice Skating', 'slug' => 'ice-skating', 'unit_type' => 'rink', 'booking_mode' => 'shared', 'icon' => '⛸️', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
-                ['name' => 'Yoga', 'slug' => 'yoga', 'unit_type' => 'room', 'booking_mode' => 'shared', 'icon' => '🧘', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
-                ['name' => 'Pilates', 'slug' => 'pilates', 'unit_type' => 'room', 'booking_mode' => 'shared', 'icon' => '🤸', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
-                ['name' => 'Spinning', 'slug' => 'spinning', 'unit_type' => 'bike', 'booking_mode' => 'shared', 'icon' => '🚴', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
+                ['name' => 'Padel', 'slug' => 'padel', 'unit_type' => 'court', 'booking_mode' => 'exclusive', 'icon' => '🎾', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5, 'image' => 'https://media.istockphoto.com/id/2163796732/id/foto/lapangan-olahraga-raket-tenis-padel-dan-bola.jpg?s=1024x1024&w=is&k=20&c=LWF--FYUz5_SnR_h94lixIApFqjUbENycdNtZw6yR7k='],
+                ['name' => 'Billiard', 'slug' => 'billiard', 'unit_type' => 'table', 'booking_mode' => 'exclusive', 'icon' => '🎱', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5, 'image' => 'https://media.istockphoto.com/id/1370682737/id/foto/sekelompok-anak-muda-datang-untuk-bermain-biliar-dan-di-tangan-muda-ada-tongkat-dan-lapisan.jpg?s=612x612&w=0&k=20&c=a9rBG_wMxIRaV16QNYqYT7VSNLYcn24l9ObOegNkj_g='],
+                ['name' => 'Gym', 'slug' => 'gym', 'unit_type' => 'area', 'booking_mode' => 'shared', 'icon' => '🏋️', 'online' => false, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5, 'image' => 'https://media.istockphoto.com/id/2202976374/id/foto/gym-modern-dengan-mesin-olahraga.jpg?s=612x612&w=0&k=20&c=NqXq4cAH0JUrHIyjbmjZpqkogSmhBtsH1axcTimi2yU='],
+                ['name' => 'Ice Skating', 'slug' => 'ice-skating', 'unit_type' => 'rink', 'booking_mode' => 'shared', 'icon' => '⛸️', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5, 'image' => 'https://media.istockphoto.com/id/530118781/id/foto/arena-hoki-es-dramatis.jpg?s=1024x1024&w=is&k=20&c=QFlBL1zMH2RKiZwAeUR5gpJYJOO4HKnb5LARFGelPgI='],
+                ['name' => 'Yoga', 'slug' => 'yoga', 'unit_type' => 'room', 'booking_mode' => 'shared', 'icon' => '🧘', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10, 'image' => 'https://media.istockphoto.com/id/1483989816/id/foto/pria-arab-dewasa-dengan-kuncir-kuda-bermeditasi-di-kelas-yoga.jpg?s=612x612&w=0&k=20&c=DPCX_iFUUvW2-V_X7L8ibQctTicQoDWXRW4bSvVu1p8='],
+                ['name' => 'Pilates', 'slug' => 'pilates', 'unit_type' => 'room', 'booking_mode' => 'shared', 'icon' => '🤸', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10, 'image' => 'https://media.istockphoto.com/id/1483989758/id/foto/peserta-kelas-yoga-yang-beragam-melakukan-papan-samping-di-matras-yoga-mereka-di-studio-yoga.jpg?s=612x612&w=0&k=20&c=1TPnOI3D4HKnP9W46u7lJHuEchcY-nSdj0OxDj26oDI='],
+                ['name' => 'Spinning', 'slug' => 'spinning', 'unit_type' => 'bike', 'booking_mode' => 'shared', 'icon' => '🚴', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10, 'image' => 'https://media.istockphoto.com/id/820404152/id/foto/merangkul-kekuatan-sepeda.jpg?s=612x612&w=0&k=20&c=Cjy-5mMZGWIDcW88epiqqzCFOqU49ZljcQYllvxjvCw='],
             ];
 
             // Amenities belong to a venue unit, not to the sport itself.
@@ -57,6 +57,7 @@ class BookingLandingPageSeeder extends Seeder
                     'unit_type' => $data['unit_type'],
                     'booking_mode' => $data['booking_mode'],
                     'icon' => $data['icon'],
+                    'image' => $data['image'],
                     'is_bookable_online' => $data['online'],
                     'has_membership' => $data['membership'],
                     'has_booking' => $data['booking'],
