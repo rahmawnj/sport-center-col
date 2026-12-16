@@ -425,7 +425,6 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                                         <i class="fa-solid fa-user-tie"></i>
                                     </div>
                                 </div>
-                                <span class="relative z-10 max-w-full truncate rounded-full bg-[#001428] px-3 py-2 text-xs font-medium text-white shadow-lg">{{ trainer.specialty || 'Pelatih olahraga' }}</span>
                             </div>
                             <div class="p-4">
                                 <p class="text-[10px] font-medium uppercase tracking-[.16em] text-[#789900]">Personal trainer</p>
