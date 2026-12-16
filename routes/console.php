@@ -16,7 +16,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Artisan::command('walk-in:dispatch-queued', function () {
+Artisan::command('orders:dispatch-scheduled', function () {
     $now = now();
     $publisher = app(MqttDevicePublisher::class);
     $walkInCount = 0;
@@ -80,9 +80,7 @@ Artisan::command('walk-in:dispatch-queued', function () {
                 'type' => 'walkin',
                 'remaining_minutes' => (int) ceil($remainingSeconds / 60),
                 'end_time' => $session->end_time->toIso8601String(),
-                'transaction_id' => $session->transaction_id,
-                'invoice_number' => $session->transaction?->invoice_number,
-                'source' => 'queued-walk-in-start',
+                'source' => 'scheduled-order-check',
             ]);
 
             FacilityUsageSession::query()
@@ -154,9 +152,7 @@ Artisan::command('walk-in:dispatch-queued', function () {
                     'type' => 'booking',
                     'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($endAt, false)) / 60),
                     'end_time' => $endAt->toIso8601String(),
-                    'transaction_id' => $transaction->id,
-                    'invoice_number' => $transaction->invoice_number,
-                    'source' => 'queued-booking-start',
+                    'source' => 'scheduled-order-check',
                 ]);
             } catch (Throwable $exception) {
                 $allPublished = false;
@@ -180,6 +176,81 @@ Artisan::command('walk-in:dispatch-queued', function () {
     }
 
     $this->info("Scheduled MQTT dispatch: {$walkInCount} walk-in, {$bookingCount} booking.");
-})->purpose('Activate and dispatch paid cashier walk-in and booking sessions at their scheduled start time');
+    $classCount = 0;
+    $participants = \\App\\Models\\SessionParticipant::query()
+        ->with(['schedule.sportClass.sport', 'transaction'])
+        ->whereNull('device_dispatched_at')
+        ->whereIn('status', ['pending', 'confirmed'])
+        ->whereHas('transaction', fn ($query) => $query->where('payment_status', 'fully_paid')->where('transactionable_type', 'class'))
+        ->whereHas('schedule', fn ($query) => $query->whereDate('session_date', $now->toDateString()))
+        ->get();
 
-Schedule::command('walk-in:dispatch-queued')->everyMinute()->withoutOverlapping();
+    foreach ($participants as $participant) {
+        $schedule = $participant->schedule;
+        $sport = $schedule?->sportClass?->sport;
+        if (! $schedule || ! $sport || ! $participant->transaction) {
+            continue;
+        }
+
+        $startAt = \\Illuminate\\Support\\Carbon::parse($participant->session_date->toDateString().' '.$schedule->start_time);
+        $endAt = \\Illuminate\\Support\\Carbon::parse($participant->session_date->toDateString().' '.$schedule->end_time);
+        if ($startAt->isFuture() || $endAt->lessThanOrEqualTo($now)) {
+            continue;
+        }
+
+        $devices = Device::query()
+            ->where('sport_id', $sport->id)
+            ->whereNull('unit_id')
+            ->where('connection_type', 'mqtt')
+            ->where('status', 'active')
+            ->get();
+
+        if ($devices->isEmpty()) {
+            continue;
+        }
+
+        $locked = DB::transaction(function () use ($participant) {
+            $row = \\App\\Models\\SessionParticipant::query()->lockForUpdate()->find($participant->id);
+            if (! $row || $row->device_dispatched_at || ! $row->transaction()->where('payment_status', 'fully_paid')->exists()) {
+                return false;
+            }
+            return true;
+        });
+        if (! $locked) {
+            continue;
+        }
+
+        $allPublished = true;
+        foreach ($devices as $device) {
+            try {
+                $publisher->publish($device, [
+                    'action' => 'access',
+                    'type' => 'class',
+                    'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($endAt, false)) / 60),
+                    'end_time' => $endAt->toIso8601String(),
+                    'source' => 'scheduled-order-check',
+                ]);
+            } catch (\\Throwable $exception) {
+                $allPublished = false;
+                Log::error('Scheduled class MQTT dispatch failed.', [
+                    'participant_id' => $participant->id,
+                    'device_id' => $device->id,
+                    'message' => $exception->getMessage(),
+                ]);
+                report($exception);
+            }
+        }
+
+        if ($allPublished) {
+            \\App\\Models\\SessionParticipant::query()
+                ->whereKey($participant->id)
+                ->whereNull('device_dispatched_at')
+                ->update(['device_dispatched_at' => now()]);
+            $classCount++;
+        }
+    }
+
+    $this->info("Scheduled device dispatch: {$walkInCount} walk-in, {$bookingCount} booking, {$classCount} class.");
+})->purpose('Process all paid scheduled orders and dispatch access commands to active MQTT devices');
+
+Schedule::command('orders:dispatch-scheduled')->everyMinute()->withoutOverlapping();
