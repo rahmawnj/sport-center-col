@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SessionParticipant extends Model
 {
+    protected $table = 'transaction_class_registrations';
     protected $fillable = [
         'class_schedule_id',
         'session_date',
