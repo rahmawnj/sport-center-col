@@ -26,7 +26,7 @@ type SportItem = {
     image: string | null;
     can_book: boolean;
     can_walk_in: boolean;
-    walk_in_lowest_price: number | null;
+    current_regular_price: number | null;
     available_units: number;
     unit_label: string;
     packages: PackageItem[];
@@ -237,13 +237,8 @@ const formatCurrency = (amount: number | string) =>
         maximumFractionDigits: 0,
     }).format(Number(amount));
 
-const lowestPrice = (sport: SportItem) => {
-    const prices = sport.packages.flatMap((item) =>
-        item.pricing_rules.map((rule) => Number(rule.price)),
-    );
-
-    return prices.length ? Math.min(...prices) : null;
-};
+const currentRegularPrice = (sport: SportItem) =>
+    sport.current_regular_price !== null ? Number(sport.current_regular_price) : null;
 
 const priceUnit = (sport: SportItem) => {
     switch (sport.slug.toLowerCase()) {
@@ -392,8 +387,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             </div>
                             <div class="mt-6 flex items-end justify-between border-t border-slate-100 pt-5">
                                 <div>
-                                    <p class="text-xs font-medium text-slate-500">Mulai dari</p>
-                                    <p class="mt-1 text-lg font-medium text-[#001428]">{{ lowestPrice(sport) !== null ? formatCurrency(lowestPrice(sport) ?? 0) : 'Cek tarif' }}<span v-if="lowestPrice(sport) !== null" class="text-xs font-medium text-slate-400"> {{ priceUnit(sport) }}</span></p>
+                                    <p class="text-xs font-medium text-slate-500">Tarif reguler saat ini</p>
+                                    <p class="mt-1 text-lg font-medium text-[#001428]">{{ currentRegularPrice(sport) !== null ? formatCurrency(currentRegularPrice(sport) ?? 0) : 'Tidak tersedia' }}<span v-if="currentRegularPrice(sport) !== null" class="text-xs font-medium text-slate-400"> {{ priceUnit(sport) }}</span></p>
                                 </div>
                                 <div class="flex flex-wrap items-center justify-end gap-2"><Link v-if="sport.can_book" :href="`/book?sport=${sport.id}`" class="sport-cta-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-[15px] border px-4 py-3 text-sm font-semibold">Booking <i class="fa-solid fa-arrow-right text-xs"></i></Link><Link v-if="sport.can_walk_in" :href="`/walk-in?sport=${sport.id}`" class="sport-cta-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-[15px] border px-4 py-3 text-sm font-semibold">Walk-in <i class="fa-solid fa-arrow-right text-xs"></i></Link><span v-if="!sport.can_walk_in && !sport.can_book" class="rounded-full bg-slate-100 px-4 py-3 text-xs font-medium text-slate-500">Informasi olahraga</span></div>
                             </div>
