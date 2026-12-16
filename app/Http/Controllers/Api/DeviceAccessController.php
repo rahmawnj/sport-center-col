@@ -211,14 +211,49 @@ class DeviceAccessController extends Controller
             $startAt = $schedule && $sessionDate ? Carbon::parse($sessionDate.' '.$schedule->start_time) : null;
             $endAt = $schedule && $sessionDate ? Carbon::parse($sessionDate.' '.$schedule->end_time) : null;
             $paymentIsPaid = $transaction?->payment_status === 'fully_paid';
-            $participantConfirmed = in_array($participant?->status, ['confirmed', 'attended'], true);
-            $scheduleMatchesDevice = $classSportId && (int) $device->sport_id === (int) $classSportId;
-            $insideSchedule = $startAt && $endAt && now()->gte($startAt) && now()->lte($endAt);
+            // Sama dengan tampilan dashboard kelas: peserta berstatus pending
+            // dianggap terkonfirmasi setelah transaksi benar-benar lunas.
+            $participantConfirmed = in_array($participant?->status, ['confirmed', 'attended'], true)
+                || ($paymentIsPaid && $participant?->status === 'pending');
+            // Device dapat terhubung langsung ke sport atau melalui unit.
+            $deviceSportId = $device->sport_id ?: $device->unit?->sport_id;
+            $scheduleMatchesDevice = $classSportId && (int) $deviceSportId === (int) $classSportId;
+            $accessNow = now();
+            $insideSchedule = $startAt && $endAt && $accessNow->gte($startAt) && $accessNow->lte($endAt);
 
             if (! $transaction || ! $participant || ! $paymentIsPaid || ! $participantConfirmed || ! $scheduleMatchesDevice || ! $insideSchedule) {
+                $reasons = [];
+                if (! $transaction) {
+                    $reasons[] = 'Transaksi kelas tidak ditemukan.';
+                } elseif (! $paymentIsPaid) {
+                    $reasons[] = 'Pembayaran kelas belum lunas.';
+                }
+                if (! $participant) {
+                    $reasons[] = 'Data peserta kelas tidak ditemukan.';
+                } elseif (! $participantConfirmed) {
+                    $reasons[] = 'Status peserta belum dikonfirmasi.';
+                }
+                if (! $scheduleMatchesDevice) {
+                    $reasons[] = 'Perangkat tidak terhubung dengan fasilitas kelas ini.';
+                }
+                if (! $insideSchedule) {
+                    $reasons[] = 'Akses hanya berlaku pada jam kelas: '.($startAt?->format('d-m-Y H:i') ?? '—').' sampai '.($endAt?->format('H:i') ?? '—').'.';
+                }
+
                 return $this->deny(
                     $device, 'class', $identifier, $source,
-                    'QR Sesi Kelas tidak valid, pembayaran belum lunas, peserta belum dikonfirmasi, di luar jadwal, atau bukan untuk fasilitas perangkat ini.'
+                    implode(' ', $reasons) ?: 'QR Sesi Kelas tidak valid.',
+                    null,
+                    $participant?->user,
+                    [
+                        'payment_status' => $transaction?->payment_status,
+                        'participant_status' => $participant?->status,
+                        'access_time' => $accessNow->toDateTimeString(),
+                        'class_start' => $startAt?->toDateTimeString(),
+                        'class_end' => $endAt?->toDateTimeString(),
+                        'device_sport_id' => $deviceSportId,
+                        'class_sport_id' => $classSportId,
+                    ]
                 );
             }
 
