@@ -9,6 +9,7 @@ use App\Models\Trainer;
 use App\Models\TrainerPackage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -77,7 +78,11 @@ class PublicHomeController extends Controller
             ->map(fn (Sport $sport) => [
                 'id' => $sport->id,
                 'name' => $sport->name,
-                'image' => $sport->image ? Storage::disk('public')->url($sport->image) : null,
+                'image' => $sport->image
+                    ? (Str::startsWith($sport->image, ['http://', 'https://'])
+                        ? $sport->image
+                        : Storage::disk('public')->url($sport->image))
+                    : null,
                 'slug' => $sport->slug,
                 'can_book' => (bool) ($sport->has_booking && $sport->is_bookable_online),
                 'can_walk_in' => (bool) $sport->has_walk_in,
