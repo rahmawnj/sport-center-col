@@ -222,7 +222,7 @@ class BookingLandingPageSeeder extends Seeder
                     ->get();
 
                 foreach ($staleVenues as $staleVenue) {
-                    $hasBookings = DB::table('bookings')->where('unit_id', $staleVenue->id)->exists();
+                    $hasBookings = DB::table('transaction_bookings')->where('unit_id', $staleVenue->id)->exists();
 
                     if ($hasBookings) {
                         DB::table('units')->where('id', $staleVenue->id)->update([
