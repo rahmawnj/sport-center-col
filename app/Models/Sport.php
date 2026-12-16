@@ -13,7 +13,7 @@ class Sport extends Model
         'slug',
         'unit_type',
         'booking_mode',
-        'icon',
+        'image',
         'is_bookable_online',
         'has_membership',
         'has_booking',
