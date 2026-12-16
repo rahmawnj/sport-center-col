@@ -113,7 +113,7 @@ class ReportDemoSeeder extends Seeder
                     }
 
                     $bookingDate = $createdAt->copy()->addDays(1);
-                    DB::table('bookings')->insert([
+                    DB::table('transaction_bookings')->insert([
                         'user_id' => $member->id,
                         'guest_name' => $member->name,
                         'guest_email' => $member->email,
