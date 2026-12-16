@@ -73,6 +73,18 @@ class DeviceAccessController extends Controller
             );
         }
 
+        if ($type === 'qrcode') {
+            $ticketTransaction = Transaction::query()
+                ->where('invoice_number', $identifier)
+                ->first();
+
+            $type = match ($ticketTransaction?->transactionable_type) {
+                'walk_in' => 'walkin',
+                'class' => 'class',
+                default => 'qrcode',
+            };
+        }
+
         if ($type === 'member') {
             $profile = MemberProfile::query()
                 ->with('user')
@@ -245,8 +257,7 @@ class DeviceAccessController extends Controller
         $booking = $bookingId ? Booking::query()->with('user')->find($bookingId) : null;
 
         $actualServerReceivedAt = now();
-        $hasDeviceTimestamp = ! $isFaceCallback
-            && ($request->filled('test_date') || $request->filled('test_time'));
+        $hasDeviceTimestamp = $request->filled('test_date') || $request->filled('test_time');
         $effectiveDate = $request->filled('test_date')
             ? $request->input('test_date')
             : $actualServerReceivedAt->toDateString();
