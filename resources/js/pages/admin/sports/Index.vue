@@ -36,7 +36,8 @@ type Sport = {
     name: string;
     slug: string;
     unit_type: 'court' | 'table' | 'area' | 'rink' | 'room' | 'bike';
-    icon: string | null;
+    image: string | null;
+    booking_mode: 'exclusive' | 'shared';
     is_bookable_online: boolean;
     has_membership: boolean;
     has_booking: boolean;
@@ -64,6 +65,7 @@ const props = defineProps<Props>();
 const showForm = ref(false);
 const editing = ref<Sport | null>(null);
 const formKey = ref(0);
+const imagePreview = ref<string | null>(null);
 const search = ref(props.filters.search ?? '');
 const status = ref(props.filters.status ?? 'all');
 const title = computed(() =>
@@ -94,6 +96,7 @@ function unitTypeLabel(type: Sport['unit_type']) {
 }
 const form = ref({
     unit_type: 'court',
+    booking_mode: 'exclusive',
     status: 'active',
     is_bookable_online: '1',
     turnaround_minutes: '5',
@@ -153,7 +156,9 @@ function openCreate() {
         status: 'active',
         is_bookable_online: '1',
         turnaround_minutes: '5',
+        booking_mode: 'exclusive',
     };
+    imagePreview.value = null;
     formKey.value++;
     showForm.value = true;
 }
@@ -165,9 +170,16 @@ function openEdit(sport: Sport) {
         status: sport.status,
         is_bookable_online: sport.is_bookable_online ? '1' : '0',
         turnaround_minutes: String(sport.turnaround_minutes ?? 5),
+        booking_mode: sport.booking_mode ?? 'exclusive',
     };
+    imagePreview.value = sport.image;
     formKey.value++;
     showForm.value = true;
+}
+
+function onImageChange(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    imagePreview.value = file ? URL.createObjectURL(file) : editing.value?.image ?? null;
 }
 
 function closeForm() {
@@ -257,7 +269,7 @@ function formatDate(value: string | null) {
                         :class="headerGradient[row.status]"
                     >
                         <div class="absolute inset-0 bg-black/5"></div>
-                        <span v-if="row.icon" class="relative drop-shadow-sm text-7xl leading-none" :aria-label="`Ikon ${row.name}`">{{ row.icon }}</span>
+                        <img v-if="row.image" :src="row.image" :alt="row.name" class="absolute inset-0 size-full object-cover" />
                         <Building2 v-else class="relative size-16 text-white/90" />
                     </div>
                     <div class="flex flex-1 flex-col gap-3 p-4">
@@ -429,7 +441,7 @@ function formatDate(value: string | null) {
         @click.self="closeForm"
     >
         <div
-            class="w-full max-w-lg overflow-hidden rounded-2xl border bg-background shadow-2xl"
+            class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border bg-background shadow-2xl"
         >
             <div class="flex items-start justify-between border-b p-5">
                 <div>
@@ -470,7 +482,23 @@ function formatDate(value: string | null) {
                             {{ errors.name }}
                         </p>
                     </div>
+                    <div class="grid gap-2">
+                        <Label for="sport-image">Gambar olahraga</Label>
+                        <Input id="sport-image" name="image" type="file" accept="image/*" @change="onImageChange" />
+                        <p v-if="errors.image" class="text-xs text-destructive">{{ errors.image }}</p>
+                        <div v-if="imagePreview" class="overflow-hidden rounded-xl border">
+                            <img :src="imagePreview" alt="Preview gambar olahraga" class="h-40 w-full object-cover" />
+                        </div>
+                    </div>
                     <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="grid gap-2">
+                            <Label for="sport-booking-mode">Mode penggunaan</Label>
+                            <FormSelect id="sport-booking-mode" v-model="form.booking_mode" name="booking_mode" :options="[
+                                { value: 'exclusive', label: 'Exclusive · Satu transaksi per unit' },
+                                { value: 'shared', label: 'Shared · Akses bersama tanpa pilih unit' },
+                            ]" />
+                            <p v-if="errors.booking_mode" class="text-xs text-destructive">{{ errors.booking_mode }}</p>
+                        </div>
                         <div class="grid gap-2">
                             <Label for="sport-unit-type">Tipe unit</Label>
                             <FormSelect
