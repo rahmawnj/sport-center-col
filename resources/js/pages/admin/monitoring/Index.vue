@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { Activity, CalendarDays, CheckCircle2, Clock3, RefreshCw } from '@lucide/vue';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
 
 type Court = {
     id: number; name: string; capacity: number | null; sport: string | null; sport_icon: string | null; sport_unit_type: string | null; sport_id: number | null; status: string;
@@ -25,14 +25,24 @@ const props = defineProps<{
     todayTrainerSchedules: TrainerToday[];
 }>();
 
+const state = reactive({
+    generatedAt: props.generatedAt,
+    courtMonitor: state.courtMonitor,
+    bookings: state.bookings,
+    todaysClasses: state.todaysClasses,
+    recentTransactions: props.recentTransactions,
+    todayMembershipScans: state.todayMembershipScans,
+    todayTrainerSchedules: state.todayTrainerSchedules,
+});
+
 const refreshing = ref(false);
 let poller: ReturnType<typeof setInterval> | undefined;
-const usedCourts = computed(() => props.courtMonitor.filter(item => item.in_use).length);
-const availableCourts = computed(() => props.courtMonitor.filter(item => item.status === 'available' && !item.in_use).length);
-const unavailableCourts = computed(() => props.courtMonitor.filter(item => !item.in_use && item.status !== 'available').length);
-const incomingCourts = computed(() => props.courtMonitor.filter(item => item.upcoming.length > 0).length);
+const usedCourts = computed(() => state.courtMonitor.filter(item => item.in_use).length);
+const availableCourts = computed(() => state.courtMonitor.filter(item => item.status === 'available' && !item.in_use).length);
+const unavailableCourts = computed(() => state.courtMonitor.filter(item => !item.in_use && item.status !== 'available').length);
+const incomingCourts = computed(() => state.courtMonitor.filter(item => item.upcoming.length > 0).length);
 const selectedUnitStatus = ref<'all' | 'in_use' | 'available' | 'unavailable'>('all');
-const expandedSports = ref<string[]>([...new Set(props.courtMonitor.map(unit => unit.sport?.trim() || 'Olahraga lainnya'))]);
+const expandedSports = ref<string[]>([...new Set(state.courtMonitor.map(unit => unit.sport?.trim() || 'Olahraga lainnya'))]);
 function toggleSport(sport: string) {
     expandedSports.value = expandedSports.value.includes(sport)
         ? expandedSports.value.filter(item => item !== sport)
@@ -48,13 +58,13 @@ const unitStatusOptions: { value: 'all' | 'in_use' | 'available' | 'unavailable'
     { value: 'unavailable', label: 'Tidak tersedia' },
 ];
 const unitStatusCounts = computed(() => ({
-    all: props.courtMonitor.length,
+    all: state.courtMonitor.length,
     in_use: usedCourts.value,
     available: availableCourts.value,
     unavailable: unavailableCourts.value,
 }));
 const filteredUnitsBySport = computed(() => {
-    const filtered = props.courtMonitor.filter(unit => {
+    const filtered = state.courtMonitor.filter(unit => {
         if (selectedUnitStatus.value === 'all') return true;
         if (selectedUnitStatus.value === 'in_use') return unit.in_use;
         if (selectedUnitStatus.value === 'available') return unit.status === 'available' && !unit.in_use;
@@ -111,16 +121,31 @@ const statusClass = (status: string) => ({
     dp_paid: 'bg-sky-500/10 text-sky-600',
 }[status] ?? 'bg-muted text-muted-foreground');
 
-function refresh() {
+async function refresh() {
     if (refreshing.value) return;
     refreshing.value = true;
-    router.reload({
-        only: ['generatedAt', 'courtMonitor', 'bookings', 'todaysClasses', 'todayMembershipScans', 'todayTrainerSchedules'],
-        onFinish: () => { refreshing.value = false; },
-    });
+
+    try {
+        const response = await fetch('/admin/monitoring/data', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+        });
+
+        if (!response.ok) throw new Error('Gagal mengambil data monitoring.');
+        const data = await response.json();
+        Object.assign(state, data);
+    } catch (error) {
+        console.error('Monitoring refresh failed:', error);
+    } finally {
+        refreshing.value = false;
+    }
 }
 
-onMounted(() => { poller = setInterval(refresh, 10000); });
+onMounted(() => {
+    poller = setInterval(refresh, 30000);
+});
 onUnmounted(() => { if (poller) clearInterval(poller); });
 </script>
 
@@ -144,7 +169,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <div class="flex items-center gap-3 rounded-xl border bg-card px-3 py-2.5">
                     <div class="text-right">
                         <p class="text-[11px] text-muted-foreground">Update terakhir</p>
-                        <p class="font-mono text-sm font-semibold">{{ generatedAt }}</p>
+                        <p class="font-mono text-sm font-semibold">{{ state.generatedAt }}</p>
                     </div>
                     <button type="button" @click="refresh" class="inline-flex size-9 items-center justify-center rounded-lg border hover:bg-muted" :disabled="refreshing" title="Perbarui sekarang">
                         <RefreshCw class="size-4" :class="{ 'animate-spin': refreshing }" />
@@ -156,22 +181,22 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-2xl border bg-card p-4">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Tipe unit sedang digunakan</span><Activity class="size-4 text-emerald-600" /></div>
-                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ usedCourts }}<span class="text-base font-normal text-muted-foreground"> / {{ courtMonitor.length }}</span></p>
+                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ usedCourts }}<span class="text-base font-normal text-muted-foreground"> / {{ state.courtMonitor.length }}</span></p>
                 <p class="mt-1 text-xs text-muted-foreground">{{ availableCourts }} tipe unit tersedia saat ini</p>
             </div>
             <div class="rounded-2xl border bg-card p-4">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Booking hari ini</span><Clock3 class="size-4" /></div>
-                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ bookings.length }}</p>
+                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ state.bookings.length }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Jadwal pemesanan aktif hari ini</p>
             </div>
             <div class="rounded-2xl border bg-card p-4">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Peserta kelas hari ini</span><CalendarDays class="size-4" /></div>
-                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ todaysClasses.length }}</p>
+                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ state.todaysClasses.length }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Peserta terdaftar pada seluruh sesi</p>
             </div>
             <div class="rounded-2xl border bg-card p-4">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Member scan hari ini</span><Activity class="size-4 text-emerald-600" /></div>
-                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ new Set(todayMembershipScans.map(item => item.user_id)).size }}</p>
+                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ new Set(state.todayMembershipScans.map(item => item.user_id)).size }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Member unik dengan akses membership berhasil</p>
             </div>
         </div>
@@ -306,12 +331,12 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                     <p class="mt-1 text-xs text-muted-foreground">Daftar member unik berdasarkan scan membership terakhir hari ini.</p>
                 </div>
                 <div class="flex items-baseline gap-2 rounded-lg bg-emerald-500/10 px-3 py-2">
-                    <span class="text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ todayMembershipScans.length }}</span>
+                    <span class="text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ state.todayMembershipScans.length }}</span>
                     <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">member</span>
                 </div>
             </div>
-            <div v-if="todayMembershipScans.length" class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-                <article v-for="item in todayMembershipScans" :key="item.id" class="flex min-w-0 flex-col items-center rounded-xl border bg-card px-3 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
+            <div v-if="state.todayMembershipScans.length" class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+                <article v-for="item in state.todayMembershipScans" :key="item.id" class="flex min-w-0 flex-col items-center rounded-xl border bg-card px-3 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
                     <img v-if="item.image_profile_url" :src="item.image_profile_url" :alt="'Foto ' + item.member_name" class="size-14 rounded-full border-2 border-background object-cover shadow-sm" />
                     <div v-else class="flex size-14 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{{ item.member_name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }}</div>
                     <p class="mt-2.5 w-full truncate text-sm font-semibold">{{ item.member_name }}</p>
@@ -332,10 +357,10 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
         <section class="rounded-2xl border bg-card p-5 shadow-sm">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div><h2 class="font-semibold tracking-tight">Trainer bertugas hari ini</h2><p class="mt-1 text-xs text-muted-foreground">Trainer ditampilkan satu kali dengan seluruh sesi personal training hari ini.</p></div>
-                <div class="flex items-baseline gap-2 rounded-lg bg-sky-500/10 px-3 py-2"><span class="text-xl font-semibold tabular-nums text-sky-700 dark:text-sky-400">{{ todayTrainerSchedules.length }}</span><span class="text-xs font-medium text-sky-700 dark:text-sky-400">trainer</span></div>
+                <div class="flex items-baseline gap-2 rounded-lg bg-sky-500/10 px-3 py-2"><span class="text-xl font-semibold tabular-nums text-sky-700 dark:text-sky-400">{{ state.todayTrainerSchedules.length }}</span><span class="text-xs font-medium text-sky-700 dark:text-sky-400">trainer</span></div>
             </div>
-            <div v-if="todayTrainerSchedules.length" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                <article v-for="trainer in todayTrainerSchedules" :key="trainer.id" class="min-w-0 rounded-xl border bg-card p-4">
+            <div v-if="state.todayTrainerSchedules.length" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <article v-for="trainer in state.todayTrainerSchedules" :key="trainer.id" class="min-w-0 rounded-xl border bg-card p-4">
                     <div class="flex items-center gap-3 border-b pb-3">
                         <img v-if="trainer.image_profile_url" :src="trainer.image_profile_url" :alt="'Foto ' + trainer.trainer_name" class="size-11 rounded-full border object-cover" />
                         <div v-else class="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{{ trainer.trainer_name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }}</div>
@@ -368,8 +393,8 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                     <table class="w-full text-sm">
                         <thead class="border-b text-left text-muted-foreground"><tr><th class="pb-3 pr-3 font-medium">Waktu</th><th class="pb-3 pr-3 font-medium">Tipe unit</th><th class="pb-3 pr-3 font-medium">Pelanggan</th><th class="pb-3 font-medium">Status</th></tr></thead>
                         <tbody class="divide-y">
-                            <tr v-for="booking in bookings" :key="booking.id"><td class="whitespace-nowrap py-3 pr-3 font-mono text-xs">{{ booking.start_time }}–{{ booking.end_time }}</td><td class="py-3 pr-3">{{ booking.court || '—' }}</td><td class="py-3 pr-3">{{ booking.customer }}</td><td class="py-3"><span class="rounded-full px-2 py-1 text-xs" :class="statusClass(booking.status)">{{ statusLabel(booking.status) }}</span></td></tr>
-                            <tr v-if="!bookings.length"><td colspan="4" class="py-8 text-center text-muted-foreground">Belum ada jadwal booking hari ini.</td></tr>
+                            <tr v-for="booking in state.bookings" :key="booking.id"><td class="whitespace-nowrap py-3 pr-3 font-mono text-xs">{{ booking.start_time }}–{{ booking.end_time }}</td><td class="py-3 pr-3">{{ booking.court || '—' }}</td><td class="py-3 pr-3">{{ booking.customer }}</td><td class="py-3"><span class="rounded-full px-2 py-1 text-xs" :class="statusClass(booking.status)">{{ statusLabel(booking.status) }}</span></td></tr>
+                            <tr v-if="!state.bookings.length"><td colspan="4" class="py-8 text-center text-muted-foreground">Belum ada jadwal booking hari ini.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -381,8 +406,8 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                     <table class="w-full text-sm">
                         <thead class="border-b text-left text-muted-foreground"><tr><th class="pb-3 pr-3 font-medium">Waktu</th><th class="pb-3 pr-3 font-medium">Kelas / peserta</th><th class="pb-3 font-medium">Status</th></tr></thead>
                         <tbody class="divide-y">
-                            <tr v-for="item in todaysClasses" :key="item.id"><td class="whitespace-nowrap py-3 pr-3 font-mono text-xs">{{ item.start_time }}–{{ item.end_time }}</td><td class="py-3 pr-3"><p class="font-medium">{{ item.class_name }} · {{ item.participant_count }} / {{ item.capacity || '∞' }} peserta</p><p class="text-xs text-muted-foreground">{{ item.sport || '—' }} · {{ item.trainer || 'Trainer belum ditentukan' }}</p><p v-if="item.customer" class="mt-1 truncate text-xs text-muted-foreground">{{ item.customer }}</p></td><td class="py-3"><span class="rounded-full px-2 py-1 text-xs" :class="statusClass(item.status)">{{ statusLabel(item.status) }}</span></td></tr>
-                            <tr v-if="!todaysClasses.length"><td colspan="3" class="py-8 text-center text-muted-foreground">Belum ada jadwal kelas hari ini.</td></tr>
+                            <tr v-for="item in state.todaysClasses" :key="item.id"><td class="whitespace-nowrap py-3 pr-3 font-mono text-xs">{{ item.start_time }}–{{ item.end_time }}</td><td class="py-3 pr-3"><p class="font-medium">{{ item.class_name }} · {{ item.participant_count }} / {{ item.capacity || '∞' }} peserta</p><p class="text-xs text-muted-foreground">{{ item.sport || '—' }} · {{ item.trainer || 'Trainer belum ditentukan' }}</p><p v-if="item.customer" class="mt-1 truncate text-xs text-muted-foreground">{{ item.customer }}</p></td><td class="py-3"><span class="rounded-full px-2 py-1 text-xs" :class="statusClass(item.status)">{{ statusLabel(item.status) }}</span></td></tr>
+                            <tr v-if="!state.todaysClasses.length"><td colspan="3" class="py-8 text-center text-muted-foreground">Belum ada jadwal kelas hari ini.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -390,6 +415,6 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
         </div>
 
         
-        <p class="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground"><CheckCircle2 class="size-3.5 text-emerald-600" /> Data diperbarui otomatis setiap 10 detik. Pembaruan terakhir {{ generatedAt }}.</p>
+        <p class="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground"><CheckCircle2 class="size-3.5 text-emerald-600" /> Data diperbarui otomatis setiap 10 detik. Pembaruan terakhir {{ state.generatedAt }}.</p>
     </div>
 </template>
