@@ -193,6 +193,8 @@ class DeviceAccessController extends Controller
                     'start_time_display' => $session->start_time?->format('d-m-Y H:i').' WIB',
                     'end_time_display' => $session->end_time?->format('d-m-Y H:i').' WIB',
                     'session_status' => $session->status,
+                    'last_accessed_at' => $session->last_accessed_at?->toISOString(),
+                    'last_accessed_at_display' => $session->last_accessed_at?->format('d-m-Y H:i:s').' WIB',
                 ],
             ]);
         }
