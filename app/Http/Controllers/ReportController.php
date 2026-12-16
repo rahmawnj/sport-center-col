@@ -70,21 +70,21 @@ class ReportController extends Controller
                 'package.sport',
                 'transaction',
             ])
-            ->when($from, fn (Builder $query) => $query->whereDate('user_memberships.created_at', '>=', $from))
-            ->when($to, fn (Builder $query) => $query->whereDate('user_memberships.created_at', '<=', $to));
+            ->when($from, fn (Builder $query) => $query->whereDate('transaction_memberships.created_at', '>=', $from))
+            ->when($to, fn (Builder $query) => $query->whereDate('transaction_memberships.created_at', '<=', $to));
 
-        $aggregate = DB::table('user_memberships')
-            ->leftJoin('transactions', 'transactions.id', '=', 'user_memberships.transaction_id')
-            ->leftJoin('packages', 'packages.id', '=', 'user_memberships.package_id');
-        $this->applyJoinedDateFilter($aggregate, $from, $to, 'user_memberships.created_at');
-        $paymentStatus = "COALESCE(transactions.payment_status, CASE WHEN user_memberships.status = 'active' THEN 'fully_paid' ELSE 'unpaid' END)";
+        $aggregate = DB::table('transaction_memberships')
+            ->leftJoin('transactions', 'transactions.id', '=', 'transaction_memberships.transaction_id')
+            ->leftJoin('packages', 'packages.id', '=', 'transaction_memberships.package_id');
+        $this->applyJoinedDateFilter($aggregate, $from, $to, 'transaction_memberships.created_at');
+        $paymentStatus = "COALESCE(transactions.payment_status, CASE WHEN transaction_memberships.status = 'active' THEN 'fully_paid' ELSE 'unpaid' END)";
         $summary = [
-            'count' => (clone $aggregate)->count('user_memberships.id'),
+            'count' => (clone $aggregate)->count('transaction_memberships.id'),
             'paid' => (float) (clone $aggregate)->whereRaw("$paymentStatus = 'fully_paid'")->sum('packages.price'),
             'pending' => (float) (clone $aggregate)->whereRaw("$paymentStatus IN ('unpaid', 'dp_paid')")->sum('packages.price'),
         ];
 
-        $rows = $base->latest('user_memberships.created_at')
+        $rows = $base->latest('transaction_memberships.created_at')
             ->paginate(10)
             ->withQueryString()
             ->through(fn (UserMembership $membership) => [
@@ -111,20 +111,20 @@ class ReportController extends Controller
     {
         $base = MemberTrainerPackage::query()
             ->with(['transaction', 'trainer', 'trainerPackage', 'sport', 'user.memberProfile'])
-            ->when($from, fn (Builder $query) => $query->whereDate('member_trainer_packages.created_at', '>=', $from))
-            ->when($to, fn (Builder $query) => $query->whereDate('member_trainer_packages.created_at', '<=', $to));
+            ->when($from, fn (Builder $query) => $query->whereDate('transaction_trainer_packages.created_at', '>=', $from))
+            ->when($to, fn (Builder $query) => $query->whereDate('transaction_trainer_packages.created_at', '<=', $to));
 
-        $aggregate = DB::table('member_trainer_packages')
-            ->leftJoin('transactions', 'transactions.id', '=', 'member_trainer_packages.transaction_id')
-            ->leftJoin('trainer_packages', 'trainer_packages.id', '=', 'member_trainer_packages.trainer_package_id');
-        $this->applyJoinedDateFilter($aggregate, $from, $to, 'member_trainer_packages.created_at');
+        $aggregate = DB::table('transaction_trainer_packages')
+            ->leftJoin('transactions', 'transactions.id', '=', 'transaction_trainer_packages.transaction_id')
+            ->leftJoin('trainer_packages', 'trainer_packages.id', '=', 'transaction_trainer_packages.trainer_package_id');
+        $this->applyJoinedDateFilter($aggregate, $from, $to, 'transaction_trainer_packages.created_at');
         $summary = [
-            'count' => (clone $aggregate)->count('member_trainer_packages.id'),
+            'count' => (clone $aggregate)->count('transaction_trainer_packages.id'),
             'paid' => (float) (clone $aggregate)->where('transactions.payment_status', 'fully_paid')->sum('trainer_packages.price'),
             'pending' => (float) (clone $aggregate)->whereIn('transactions.payment_status', ['unpaid', 'dp_paid'])->sum('trainer_packages.price'),
         ];
 
-        $rows = $base->latest('member_trainer_packages.created_at')
+        $rows = $base->latest('transaction_trainer_packages.created_at')
             ->paginate(10)
             ->withQueryString()
             ->through(fn (MemberTrainerPackage $item) => [
@@ -150,10 +150,10 @@ class ReportController extends Controller
     {
         $base = Booking::query()
             ->with(['court.sport', 'user.memberProfile'])
-            ->when($from, fn (Builder $query) => $query->whereDate('bookings.created_at', '>=', $from))
-            ->when($to, fn (Builder $query) => $query->whereDate('bookings.created_at', '<=', $to));
+            ->when($from, fn (Builder $query) => $query->whereDate('transaction_bookings.created_at', '>=', $from))
+            ->when($to, fn (Builder $query) => $query->whereDate('transaction_bookings.created_at', '<=', $to));
 
-        $bookingIds = (clone $base)->pluck('bookings.id');
+        $bookingIds = (clone $base)->pluck('transaction_bookings.id');
         $invoiceNumbers = $bookingIds->map(fn ($id) => 'BK-'.str_pad((string) $id, 6, '0', STR_PAD_LEFT));
         $transactions = Transaction::query()
             ->whereIn('invoice_number', $invoiceNumbers)
@@ -166,7 +166,7 @@ class ReportController extends Controller
             'pending' => (float) $transactions->whereIn('payment_status', ['unpaid', 'dp_paid'])->sum('total_amount'),
         ];
 
-        $rows = $base->latest('bookings.created_at')
+        $rows = $base->latest('transaction_bookings.created_at')
             ->paginate(10)
             ->withQueryString()
             ->through(function (Booking $booking) use ($transactions) {
@@ -204,19 +204,19 @@ class ReportController extends Controller
                 'schedule.trainer',
                 'transaction',
             ])
-            ->when($from, fn (Builder $query) => $query->whereDate('session_participants.created_at', '>=', $from))
-            ->when($to, fn (Builder $query) => $query->whereDate('session_participants.created_at', '<=', $to));
+            ->when($from, fn (Builder $query) => $query->whereDate('transaction_class_registrations.created_at', '>=', $from))
+            ->when($to, fn (Builder $query) => $query->whereDate('transaction_class_registrations.created_at', '<=', $to));
 
-        $aggregate = DB::table('session_participants')
-            ->leftJoin('transactions', 'transactions.id', '=', 'session_participants.transaction_id');
-        $this->applyJoinedDateFilter($aggregate, $from, $to, 'session_participants.created_at');
+        $aggregate = DB::table('transaction_class_registrations')
+            ->leftJoin('transactions', 'transactions.id', '=', 'transaction_class_registrations.transaction_id');
+        $this->applyJoinedDateFilter($aggregate, $from, $to, 'transaction_class_registrations.created_at');
         $summary = [
-            'count' => (clone $aggregate)->count('session_participants.id'),
-            'paid' => (float) (clone $aggregate)->where('transactions.payment_status', 'fully_paid')->sum('session_participants.price'),
-            'pending' => (float) (clone $aggregate)->whereIn('transactions.payment_status', ['unpaid', 'dp_paid'])->sum('session_participants.price'),
+            'count' => (clone $aggregate)->count('transaction_class_registrations.id'),
+            'paid' => (float) (clone $aggregate)->where('transactions.payment_status', 'fully_paid')->sum('transaction_class_registrations.price'),
+            'pending' => (float) (clone $aggregate)->whereIn('transactions.payment_status', ['unpaid', 'dp_paid'])->sum('transaction_class_registrations.price'),
         ];
 
-        $rows = $base->latest('session_participants.created_at')
+        $rows = $base->latest('transaction_class_registrations.created_at')
             ->paginate(10)
             ->withQueryString()
             ->through(fn (SessionParticipant $participant) => [
@@ -246,20 +246,20 @@ class ReportController extends Controller
         $base = FacilityUsageSession::query()
             ->with(['transaction.user', 'sport', 'court'])
             ->whereHas('transaction', fn (Builder $query) => $query->where('transactionable_type', 'walk_in'))
-            ->when($from, fn (Builder $query) => $query->whereDate('sport_usage_sessions.created_at', '>=', $from))
-            ->when($to, fn (Builder $query) => $query->whereDate('sport_usage_sessions.created_at', '<=', $to));
+            ->when($from, fn (Builder $query) => $query->whereDate('transaction_walk_ins.created_at', '>=', $from))
+            ->when($to, fn (Builder $query) => $query->whereDate('transaction_walk_ins.created_at', '<=', $to));
 
-        $aggregate = DB::table('sport_usage_sessions')
-            ->join('transactions', 'transactions.id', '=', 'sport_usage_sessions.transaction_id')
+        $aggregate = DB::table('transaction_walk_ins')
+            ->join('transactions', 'transactions.id', '=', 'transaction_walk_ins.transaction_id')
             ->where('transactions.transactionable_type', 'walk_in');
-        $this->applyJoinedDateFilter($aggregate, $from, $to, 'sport_usage_sessions.created_at');
+        $this->applyJoinedDateFilter($aggregate, $from, $to, 'transaction_walk_ins.created_at');
         $summary = [
-            'count' => (clone $aggregate)->count('sport_usage_sessions.id'),
+            'count' => (clone $aggregate)->count('transaction_walk_ins.id'),
             'paid' => (float) (clone $aggregate)->whereIn('transactions.payment_status', ['fully_paid', 'paid'])->sum('transactions.total_amount'),
             'pending' => (float) (clone $aggregate)->whereIn('transactions.payment_status', ['unpaid', 'dp_paid'])->sum('transactions.total_amount'),
         ];
 
-        $rows = $base->latest('sport_usage_sessions.created_at')
+        $rows = $base->latest('transaction_walk_ins.created_at')
             ->paginate(10)
             ->withQueryString()
             ->through(fn (FacilityUsageSession $session) => [
