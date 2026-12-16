@@ -26,7 +26,7 @@ const accessMemberCode = ref('MEMBER_CODE');
 const accessScanCode = ref('BK-000001');
 
 const selectedAccessDevice = computed(() => props.devices.find((device) => device.device_code === accessDeviceId.value));
-const selectedDeviceCanTest = computed(() => selectedAccessDevice.value?.connection_type === 'api' && selectedAccessDevice.value.status === 'active');
+const selectedDeviceCanTest = computed(() => selectedAccessDevice.value?.connection_type === 'api' && selectedAccessDevice.value.status === 'active' && selectedAccessDevice.value.type === (accessExample.value === 'member' ? 'faceid' : 'qrcode'));
 const selectedDeviceConnectionLabel = computed(() => selectedAccessDevice.value?.connection_type === 'mqtt' ? 'MQTT' : selectedAccessDevice.value?.connection_type === 'api' ? 'API' : 'Belum dipilih / tidak diketahui');
 const accessPayload = computed(() => JSON.stringify(
     accessExample.value === 'member'
@@ -259,7 +259,7 @@ function curl(method: string, path: string, body?: string) {
                                     <option v-for="device in props.devices" :key="device.id" :value="device.device_code ?? ''">{{ device.name }} · {{ device.device_code ?? 'Belum ada code' }} · {{ device.type ?? 'Tipe belum diatur' }} · {{ device.connection_type?.toUpperCase() ?? 'TIDAK DIATUR' }}</option>
                                 </select>
                             </label>
-                            <p v-if="selectedAccessDevice" class="text-xs" :class="selectedDeviceCanTest ? 'text-emerald-700' : 'text-rose-700'">Koneksi: <strong>{{ selectedDeviceConnectionLabel }}</strong> · {{ selectedAccessDevice.status }}. {{ selectedDeviceCanTest ? 'Perangkat siap diuji melalui HTTP API.' : 'Perangkat harus aktif dan memakai connection_type API.' }}</p>
+                            <p v-if="selectedAccessDevice" class="text-xs" :class="selectedDeviceCanTest ? 'text-emerald-700' : 'text-rose-700'">Koneksi: <strong>{{ selectedDeviceConnectionLabel }}</strong> · {{ selectedAccessDevice.status }}. {{ selectedDeviceCanTest ? 'Perangkat siap diuji melalui HTTP API.' : 'Perangkat harus aktif, memakai connection_type API, dan memiliki tipe {{ accessExample === 'member' ? 'faceid' : 'qrcode' }}.' }}</p>
                             <div v-if="accessExample === 'member'">
                                 <p class="mb-2 text-xs text-slate-500">Payload Face ID untuk member gym.</p>
                                 <label class="block text-xs text-slate-500">Member Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="accessMemberCode" type="text" placeholder="Contoh: MBR-0001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
