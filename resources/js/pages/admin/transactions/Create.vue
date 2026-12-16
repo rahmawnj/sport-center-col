@@ -274,11 +274,35 @@ const selectedTrainerPackage = computed(() => props.trainerPackages.find((item) 
 const participantNames = computed(() => [form.customer_name.trim() || 'Umum']);
 const classOptions = computed(() => {
     if (!activeSport.value) return [];
-    const unique = new Map<number, { id: number; name: string }>();
+    const grouped = new Map<number, {
+        id: number;
+        name: string;
+        days: string[];
+        scheduleCount: number;
+        trainers: string[];
+        startingPrice: number;
+    }>();
+
     props.classSchedules
         .filter((item) => item.sport_id === activeSport.value?.id)
-        .forEach((item) => unique.set(item.class_id, { id: item.class_id, name: item.class_name }));
-    return [...unique.values()];
+        .forEach((item) => {
+            const current = grouped.get(item.class_id) ?? {
+                id: item.class_id,
+                name: item.class_name,
+                days: [],
+                scheduleCount: 0,
+                trainers: [],
+                startingPrice: item.price,
+            };
+
+            if (!current.days.includes(item.day)) current.days.push(item.day);
+            current.scheduleCount += 1;
+            if (item.trainer && !current.trainers.includes(item.trainer)) current.trainers.push(item.trainer);
+            current.startingPrice = Math.min(current.startingPrice, item.price);
+            grouped.set(item.class_id, current);
+        });
+
+    return [...grouped.values()];
 });
 const dayLabels: Record<string, string> = {
     monday: 'Sen', tuesday: 'Sel', wednesday: 'Rab', thursday: 'Kam',
@@ -1139,12 +1163,38 @@ function formatDate(value: Date) {
                     <div class="space-y-2">
                         <Label>Pilih kelas</Label>
                         <p v-if="!classOptions.length" class="text-sm text-muted-foreground">Belum ada kelas terjadwal untuk olahraga ini.</p>
-                        <div v-else class="grid gap-2 sm:grid-cols-2">
+                        <div v-else class="grid gap-3 sm:grid-cols-2">
                             <button v-for="item in classOptions" :key="item.id" type="button"
-                                class="rounded-xl border p-3 text-left font-semibold transition-colors hover:border-primary"
-                                :class="selectedClassId === item.id ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'bg-background'"
+                                class="group rounded-xl border p-4 text-left transition-all hover:border-primary hover:shadow-sm"
+                                :class="selectedClassId === item.id ? 'border-primary bg-primary/5 ring-1 ring-primary shadow-sm' : 'bg-background'"
                                 @click="chooseClass(item.id)">
-                                {{ item.name }}
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="font-semibold leading-tight">{{ item.name }}</div>
+                                        <div class="mt-1 text-xs text-muted-foreground">
+                                            {{ item.scheduleCount }} jadwal tersedia dalam seminggu
+                                        </div>
+                                    </div>
+                                    <span v-if="selectedClassId === item.id" class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                        <Check class="size-4" />
+                                    </span>
+                                    <span v-else class="size-6 shrink-0 rounded-full border border-border group-hover:border-primary"></span>
+                                </div>
+                                <div class="mt-3 flex flex-wrap gap-1.5">
+                                    <span v-for="day in item.days" :key="day" class="rounded-md bg-muted px-2 py-1 text-[11px] font-medium">
+                                        {{ dayLabels[day] ?? day }}
+                                    </span>
+                                </div>
+                                <div class="mt-3 space-y-1.5 border-t pt-3 text-xs text-muted-foreground">
+                                    <div class="flex items-center gap-2">
+                                        <Clock class="size-3.5 shrink-0" />
+                                        <span>{{ item.trainers.length ? item.trainers.join(', ') : 'Tanpa trainer' }}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span>Harga mulai</span>
+                                        <span class="text-sm font-semibold text-foreground">{{ formatIDR(item.startingPrice) }}</span>
+                                    </div>
+                                </div>
                             </button>
                         </div>
                     </div>
