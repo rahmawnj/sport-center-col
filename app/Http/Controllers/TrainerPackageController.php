@@ -123,48 +123,48 @@ class TrainerPackageController extends Controller
         $withoutMembership = (clone $activeTrainers)
             ->whereNotExists(function ($query) {
                 $query->selectRaw('1')
-                    ->from('user_memberships')
-                    ->join('packages', 'packages.id', '=', 'user_memberships.package_id')
-                    ->whereColumn('user_memberships.user_id', 'member_trainer_packages.user_id')
-                    ->whereColumn('packages.sport_id', 'member_trainer_packages.sport_id')
-                    ->where('user_memberships.status', 'active')
-                    ->whereDate('user_memberships.start_date', '<=', today())
-                    ->whereDate('user_memberships.end_date', '>=', today());
+                    ->from('transaction_memberships')
+                    ->join('packages', 'packages.id', '=', 'transaction_memberships.package_id')
+                    ->whereColumn('transaction_memberships.user_id', 'transaction_trainer_packages.user_id')
+                    ->whereColumn('packages.sport_id', 'transaction_trainer_packages.sport_id')
+                    ->where('transaction_memberships.status', 'active')
+                    ->whereDate('transaction_memberships.start_date', '<=', today())
+                    ->whereDate('transaction_memberships.end_date', '>=', today());
             })
             ->count();
 
         $membershipExpired = (clone $activeTrainers)
             ->whereExists(function ($query) {
                 $query->selectRaw('1')
-                    ->from('user_memberships')
-                    ->join('packages', 'packages.id', '=', 'user_memberships.package_id')
-                    ->whereColumn('user_memberships.user_id', 'member_trainer_packages.user_id')
-                    ->whereColumn('packages.sport_id', 'member_trainer_packages.sport_id')
-                    ->whereRaw('user_memberships.end_date = (
+                    ->from('transaction_memberships')
+                    ->join('packages', 'packages.id', '=', 'transaction_memberships.package_id')
+                    ->whereColumn('transaction_memberships.user_id', 'transaction_trainer_packages.user_id')
+                    ->whereColumn('packages.sport_id', 'transaction_trainer_packages.sport_id')
+                    ->whereRaw('transaction_memberships.end_date = (
                         SELECT MAX(latest_memberships.end_date)
-                        FROM user_memberships AS latest_memberships
+                        FROM transaction_memberships AS latest_memberships
                         INNER JOIN packages AS latest_packages ON latest_packages.id = latest_memberships.package_id
-                        WHERE latest_memberships.user_id = member_trainer_packages.user_id
-                            AND latest_packages.sport_id = member_trainer_packages.sport_id
+                        WHERE latest_memberships.user_id = transaction_trainer_packages.user_id
+                            AND latest_packages.sport_id = transaction_trainer_packages.sport_id
                     )')
                     ->where(function ($statusQuery) {
                         $statusQuery
-                            ->where('user_memberships.status', '!=', 'active')
-                            ->orWhereNull('user_memberships.status')
-                            ->orWhereDate('user_memberships.end_date', '<', today())
-                            ->orWhereNull('user_memberships.end_date')
+                            ->where('transaction_memberships.status', '!=', 'active')
+                            ->orWhereNull('transaction_memberships.status')
+                            ->orWhereDate('transaction_memberships.end_date', '<', today())
+                            ->orWhereNull('transaction_memberships.end_date')
                             ->orWhere(function ($dateQuery) {
                                 $dateQuery
-                                    ->whereDate('user_memberships.start_date', '>', today())
-                                    ->whereDate('user_memberships.end_date', '<', today());
+                                    ->whereDate('transaction_memberships.start_date', '>', today())
+                                    ->whereDate('transaction_memberships.end_date', '<', today());
                             });
                     })
                     ->where(function ($notUpcoming) {
                         $notUpcoming
-                            ->where('user_memberships.status', '!=', 'active')
-                            ->orWhereNull('user_memberships.status')
-                            ->orWhereDate('user_memberships.start_date', '<=', today())
-                            ->orWhereNull('user_memberships.start_date');
+                            ->where('transaction_memberships.status', '!=', 'active')
+                            ->orWhereNull('transaction_memberships.status')
+                            ->orWhereDate('transaction_memberships.start_date', '<=', today())
+                            ->orWhereNull('transaction_memberships.start_date');
                     });
             })
             ->count();
