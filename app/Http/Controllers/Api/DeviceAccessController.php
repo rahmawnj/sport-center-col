@@ -102,7 +102,6 @@ class DeviceAccessController extends Controller
 
             return response()->json([
                 'status' => true,
-                'allowed' => true,
                 'message' => 'Akses diberikan.',
                 'data' => [
                     'type' => 'member',
@@ -460,7 +459,6 @@ class DeviceAccessController extends Controller
         // Business-level denials return HTTP 200 with a boolean status=false.
         return response()->json([
             'status' => false,
-            'allowed' => false,
             'message' => $reason,
             'data' => [
                 'type' => $type,
