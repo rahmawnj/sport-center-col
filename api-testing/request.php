@@ -25,7 +25,7 @@ if($action==='face'){
  $base=rtrim(trim((string)($input['laravel_url']??'')),'/');$parsed=parse_url($base);$host=strtolower((string)($parsed['host']??''));
  if(!is_array($parsed)||!in_array(strtolower((string)($parsed['scheme']??'')),['http','https'],true)||!in_array($host,['127.0.0.1','localhost','::1'],true)||isset($parsed['user'])||isset($parsed['pass'])||isset($parsed['query'])||isset($parsed['fragment']))output(422,['success'=>false,'message'=>'Base URL Laravel harus localhost / 127.0.0.1.']);
  if($action==='member'&&(empty($payload['device_code'])||empty($payload['member_code'])||($payload['device_type']??'')!=='member'))output(422,['success'=>false,'message'=>'device_code, device_type=member, dan member_code wajib diisi.']);
- if($action==='ticket'&&(empty($payload['device_id'])||empty($payload['scan_code'])||($payload['device_type']??'')!=='qrcode'))output(422,['success'=>false,'message'=>'device_code, device_type=qrcode, dan scan_code wajib diisi.']);
+ if($action==='ticket'&&(empty($payload['device_code'])||empty($payload['scan_code'])||($payload['device_type']??'')!=='qrcode'))output(422,['success'=>false,'message'=>'device_code, device_type=qrcode, dan scan_code wajib diisi.']);
  $url=$base.'/api/device/access';$result=postJson($url,$payload);
 }else output(422,['success'=>false,'message'=>'Jenis request tidak dikenal.']);
 if($result['transport_error']!==null)output(502,['success'=>false,'message'=>'Gagal menghubungi endpoint: '.$result['transport_error'],'target_url'=>$url]);
