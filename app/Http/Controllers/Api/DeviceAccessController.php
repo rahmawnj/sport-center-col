@@ -20,14 +20,7 @@ use Illuminate\Support\Facades\Validator;
 
 class DeviceAccessController extends Controller
 {
-    /**
-     * Unified endpoint for gym member Face ID access and QR ticket access.
-     *
-     * Face device mapping:
-     * - info.IdCard is the member_code.
-     * - info.DeviceID is matched against devices.device_code.
-     * - SanpPic is intentionally ignored (never logged or persisted here).
-     */
+    /** Unified endpoint for gym member Face ID access and QR ticket access. */
     public function __invoke(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
