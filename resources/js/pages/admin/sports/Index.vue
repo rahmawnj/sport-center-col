@@ -6,7 +6,6 @@ import {
     EllipsisVertical,
     Eye,
     MapPin,
-    Package as PackageIcon,
     Pencil,
     Plus,
     Trash2,
@@ -41,7 +40,6 @@ type Sport = {
     turnaround_minutes: number;
     status: SportStatus;
     units_count: number;
-    packages_count: number;
     created_at: string | null;
 };
 type LinkItem = { url: string | null; label: string; active: boolean };
@@ -293,12 +291,6 @@ function formatDate(value: string | null) {
                             >
                                 <MapPin class="size-3.5" />
                                 {{ row.units_count }} {{ unitTypeLabel(row.unit_type) }}
-                            </span>
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-lg bg-violet-500/10 px-2 py-1 text-xs font-medium text-violet-700 dark:text-violet-400"
-                            >
-                                <PackageIcon class="size-3.5" />
-                                {{ row.packages_count }} paket
                             </span>
                             <span
                                 class="inline-flex items-center rounded-lg px-2 py-1 text-xs font-medium"
