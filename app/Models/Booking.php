@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
 {
+    protected $table = 'transaction_bookings';
     protected $fillable = [
         'user_id',
         'guest_name',
