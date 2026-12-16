@@ -24,7 +24,6 @@ Artisan::command('orders:dispatch-scheduled', function () {
 
     $sessions = FacilityUsageSession::query()
         ->with(['transaction:id,payment_status,invoice_number', 'device'])
-        ->whereNull('device_dispatched_at')
         ->where(function ($query) {
             $query->where('status', 'pending')
                 ->orWhere(function ($active) {
@@ -47,7 +46,6 @@ Artisan::command('orders:dispatch-scheduled', function () {
                 ->find($session->id);
 
             if (! $locked || ! in_array($locked->status, ['pending', 'active'], true)
-                || $locked->device_dispatched_at
                 || ! $locked->start_time || $locked->start_time->isFuture()
                 || ! $locked->end_time || $locked->end_time->lessThanOrEqualTo(now())
                 || $locked->transaction?->payment_status !== 'fully_paid') {
@@ -85,7 +83,6 @@ Artisan::command('orders:dispatch-scheduled', function () {
 
             FacilityUsageSession::query()
                 ->whereKey($session->id)
-                ->whereNull('device_dispatched_at')
                 ->update(['device_dispatched_at' => now()]);
             $walkInCount++;
         } catch (Throwable $exception) {
@@ -113,7 +110,6 @@ Artisan::command('orders:dispatch-scheduled', function () {
         $booking = Booking::query()
             ->whereKey((int) $matches[1])
             ->where('status', 'confirmed')
-            ->whereNull('device_dispatched_at')
             ->whereDate('date', $now->toDateString())
             ->first();
 
@@ -169,7 +165,6 @@ Artisan::command('orders:dispatch-scheduled', function () {
         if ($allPublished) {
             Booking::query()
                 ->whereKey($booking->id)
-                ->whereNull('device_dispatched_at')
                 ->update(['device_dispatched_at' => now()]);
             $bookingCount++;
         }
@@ -178,7 +173,6 @@ Artisan::command('orders:dispatch-scheduled', function () {
     $classCount = 0;
     $participants = App\Models\SessionParticipant::query()
         ->with(['schedule.sportClass.sport', 'transaction'])
-        ->whereNull('device_dispatched_at')
         ->whereIn('status', ['pending', 'confirmed'])
         ->whereHas('transaction', fn ($query) => $query->where('payment_status', 'fully_paid')->where('transactionable_type', 'class'))
         ->whereHas('schedule', fn ($query) => $query->whereDate('session_date', $now->toDateString()))
@@ -210,7 +204,7 @@ Artisan::command('orders:dispatch-scheduled', function () {
 
         $locked = DB::transaction(function () use ($participant) {
             $row = App\Models\SessionParticipant::query()->lockForUpdate()->find($participant->id);
-            if (! $row || $row->device_dispatched_at || ! $row->transaction()->where('payment_status', 'fully_paid')->exists()) {
+            if (! $row || ! $row->transaction()->where('payment_status', 'fully_paid')->exists()) {
                 return false;
             }
             return true;
@@ -243,13 +237,12 @@ Artisan::command('orders:dispatch-scheduled', function () {
         if ($allPublished) {
             App\Models\SessionParticipant::query()
                 ->whereKey($participant->id)
-                ->whereNull('device_dispatched_at')
                 ->update(['device_dispatched_at' => now()]);
             $classCount++;
         }
     }
 
     $this->info("Scheduled device dispatch: {$walkInCount} walk-in, {$bookingCount} booking, {$classCount} class.");
-})->purpose('Process all paid scheduled orders and dispatch access commands to active MQTT devices');
+})->purpose('Redispatch access commands every minute for all currently active paid services');
 
 Schedule::command('orders:dispatch-scheduled')->everyMinute()->withoutOverlapping();
