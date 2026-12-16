@@ -13,6 +13,7 @@ class Unit extends Model
         'sport_id',
         'name',
         'capacity',
+        'booking_mode',
         'image',
         'amenities',
         'price_adjustment',
