@@ -30,6 +30,7 @@ type Props = {
             id: number;
             name: string;
             type: string | null;
+            connection_type: string;
             device_code: string | null;
             unit_name: string | null;
             sport_name: string | null;
@@ -282,6 +283,7 @@ function formatDateTime(value: string | null) {
                                     Device ID: <span class="font-mono font-semibold">#{{ device.id }}</span>
                                     <span v-if="device.unit_name"> · {{ device.unit_name }}</span>
                                     <span v-if="device.type"> · {{ device.type }}</span>
+                                    <span> · {{ device.connection_type }}</span>
                                 </p>
                                 <p v-if="device.device_code" class="mt-1 font-mono text-xs text-muted-foreground">Kode: {{ device.device_code }}</p>
                             </div>
