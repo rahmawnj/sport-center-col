@@ -1180,8 +1180,6 @@ class TransactionController extends Controller
                     ['label' => 'Jenis pesanan', 'value' => 'Pendaftaran kelas'],
                     ['label' => 'Kelas', 'value' => $classSchedule->sportClass?->name],
                     ['label' => 'Fasilitas', 'value' => $classSchedule->sportClass?->sport?->name],
-                    ['label' => 'Tipe Device', 'value' => $this->resolveDeviceConnectionType(null, $sportId ?: null, null, 'type')],
-                    ['label' => 'Metode komunikasi', 'value' => $this->resolveDeviceConnectionType(null, $sportId ?: null)],
                     ['label' => 'Trainer', 'value' => $classSchedule->trainer?->name ?? 'Belum ditentukan'],
                     ['label' => 'Tanggal kelas', 'value' => $classParticipant?->session_date?->translatedFormat('l, d F Y')],
                     ['label' => 'Waktu kelas', 'value' => substr((string) $classSchedule->start_time, 0, 5).' - '.substr((string) $classSchedule->end_time, 0, 5)],
