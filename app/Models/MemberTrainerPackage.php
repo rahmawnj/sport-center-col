@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MemberTrainerPackage extends Model
 {
+    protected $table = 'transaction_trainer_packages';
     protected $fillable = [
         'user_id',
         'transaction_id',
