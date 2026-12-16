@@ -143,31 +143,34 @@ class DeviceAccessController extends Controller
                 ? (int) $session->device_id === (int) $device->id
                 : (int) $session->sport_id === (int) $device->sport_id);
             $paymentIsPaid = $transaction?->payment_status === 'fully_paid';
-            // QR Walk-in hanya boleh dipakai satu kali. Scan pertama mengubah sesi
-            // dari pending menjadi active; scan berikutnya harus ditolak.
-            $sessionCanStart = $session && $session->status === 'pending';
-            $scheduledStartReached = ! $session?->start_time || $session->start_time->lte(now());
-            $sessionNotExpired = ! $session?->end_time || $session->end_time->gte(now());
+            // QR Walk-in dapat dipindai berulang selama sesi masih aktif.
+            // Setiap scan valid memperbarui last_accessed_at.
+            $accessNow = now();
+            $sessionCanAccess = $session && in_array($session->status, ['pending', 'active'], true);
+            $scheduledStartReached = ! $session?->start_time || $session->start_time->lte($accessNow);
+            $sessionNotExpired = ! $session?->end_time || $session->end_time->gte($accessNow);
 
-            if (! $transaction || ! $session || ! $paymentIsPaid || ! $sessionCanStart || ! $scheduledStartReached || ! $sessionNotExpired || ! $deviceMatches) {
+            if (! $transaction || ! $session || ! $paymentIsPaid || ! $sessionCanAccess || ! $scheduledStartReached || ! $sessionNotExpired || ! $deviceMatches) {
                 return $this->deny(
                     $device, 'walkin', $identifier, $source,
-                    $session?->status === 'active'
-                        ? 'QR Walk-in sudah digunakan. Akses hanya dapat diberikan satu kali.'
-                        : 'QR Walk-in tidak valid, pembayaran belum lunas, sesi tidak aktif, di luar jadwal, atau bukan untuk perangkat ini.'
+                    ! $sessionCanAccess && $session
+                        ? 'Sesi Walk-in sudah berakhir atau tidak aktif.'
+                        : 'QR Walk-in tidak valid, pembayaran belum lunas, di luar jam aktif, atau bukan untuk perangkat ini.'
                 );
             }
 
+            $sessionUpdates = [
+                'last_accessed_at' => $accessNow,
+            ];
+
             if ($session->status === 'pending') {
-                $startedAt = now();
-                $session->forceFill([
-                    'started_at' => $startedAt,
-                    'start_time' => $session->start_time ?? $startedAt,
-                    'end_time' => $session->end_time ?? $startedAt->copy()->addMinutes((int) $session->duration_minutes),
-                    'status' => 'active',
-                ])->save();
+                $sessionUpdates['started_at'] = $accessNow;
+                $sessionUpdates['start_time'] = $session->start_time ?? $accessNow;
+                $sessionUpdates['end_time'] = $session->end_time ?? $accessNow->copy()->addMinutes((int) $session->duration_minutes);
+                $sessionUpdates['status'] = 'active';
             }
 
+            $session->forceFill($sessionUpdates)->save();
             $session->refresh();
 
             return response()->json([
