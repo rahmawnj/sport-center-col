@@ -21,12 +21,11 @@ if($action==='face'){
  $photo=(string)$payload['Personinfo_0']['picinfo'];if(!preg_match('#^data:image/jpeg;base64,#i',$photo))output(422,['success'=>false,'message'=>'Foto wajib JPEG data URL base64.']);
  $bytes=base64_decode(substr($photo,strpos($photo,',')+1),true);if($bytes===false||strlen($bytes)>10*1024*1024||@getimagesizefromstring($bytes)===false)output(422,['success'=>false,'message'=>'Foto JPEG tidak valid atau lebih dari 10 MB.']);
  $url=$base.'/action/AddPersons';$result=postJson($url,$payload,[$user,$pass]);
-}elseif(in_array($action,['member','ticket','callback'],true)){
+}elseif(in_array($action,['member','ticket'],true)){
  $base=rtrim(trim((string)($input['laravel_url']??'')),'/');$parsed=parse_url($base);$host=strtolower((string)($parsed['host']??''));
  if(!is_array($parsed)||!in_array(strtolower((string)($parsed['scheme']??'')),['http','https'],true)||!in_array($host,['127.0.0.1','localhost','::1'],true)||isset($parsed['user'])||isset($parsed['pass'])||isset($parsed['query'])||isset($parsed['fragment']))output(422,['success'=>false,'message'=>'Base URL Laravel harus localhost / 127.0.0.1.']);
- if($action==='member'&&(empty($payload['device_id'])||empty($payload['member_code'])||($payload['device_type']??'')!=='member'))output(422,['success'=>false,'message'=>'device_id, device_type=member, dan member_code wajib diisi.']);
- if($action==='ticket'&&(empty($payload['device_id'])||empty($payload['scan_code'])||($payload['device_type']??'')!=='qrcode'))output(422,['success'=>false,'message'=>'device_id, device_type=qrcode, dan scan_code wajib diisi.']);
- if($action==='callback'&&(($payload['operator']??'')!=='VerifyPush'||!is_array($payload['info']??null)||empty($payload['info']['DeviceID'])||empty($payload['info']['IdCard'])))output(422,['success'=>false,'message'=>'Callback wajib berisi operator=VerifyPush, info.DeviceID, dan info.IdCard.']);
+ if($action==='member'&&(empty($payload['device_code'])||empty($payload['member_code'])||($payload['device_type']??'')!=='member'))output(422,['success'=>false,'message'=>'device_code, device_type=member, dan member_code wajib diisi.']);
+ if($action==='ticket'&&(empty($payload['device_id'])||empty($payload['scan_code'])||($payload['device_type']??'')!=='qrcode'))output(422,['success'=>false,'message'=>'device_code, device_type=qrcode, dan scan_code wajib diisi.']);
  $url=$base.'/api/device/access';$result=postJson($url,$payload);
 }else output(422,['success'=>false,'message'=>'Jenis request tidak dikenal.']);
 if($result['transport_error']!==null)output(502,['success'=>false,'message'=>'Gagal menghubungi endpoint: '.$result['transport_error'],'target_url'=>$url]);
