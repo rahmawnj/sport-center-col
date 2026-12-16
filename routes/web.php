@@ -125,6 +125,10 @@ Route::middleware(['auth'])->group(function () {
         ->middleware(EnsureUserRole::class.':Superadmin')
         ->name('monitoring');
 
+    Route::get('admin/monitoring/data', [DashboardController::class, 'monitoringData'])
+        ->middleware(EnsureUserRole::class.':Superadmin')
+        ->name('monitoring.data');
+
     Route::get('member/trainer-schedules/{schedule}', [TrainerSessionController::class, 'showMember'])->middleware(EnsureUserRole::class.':Member')->name('member.trainer-schedules.show');
     Route::post('member/trainer-schedules/{schedule}/confirm', [TrainerSessionController::class, 'confirmMember'])->middleware(EnsureUserRole::class.':Member')->name('member.trainer-schedules.confirm');
 
