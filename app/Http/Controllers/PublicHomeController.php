@@ -64,8 +64,12 @@ class PublicHomeController extends Controller
                     ->where('type', '!=', 'membership')
                     ->with(['pricingRules' => fn ($rules) => $rules->orderBy('price')])
                     ->orderBy('name'),
-                'walkInPricingRules' => fn ($query) => $query->where('is_active', true)
-                    ->whereIn('pricing_type', ['regular', 'promo'])
+                'walkInPricingRules' => fn ($query) => $query
+                    ->where('is_active', true)
+                    ->where('pricing_type', 'regular')
+                    ->where('day_of_week', strtolower(now()->format('l')))
+                    ->whereTime('start_time', '<=', now()->format('H:i:s'))
+                    ->whereTime('end_time', '>', now()->format('H:i:s'))
                     ->orderBy('price'),
             ])
             ->orderBy('name')
@@ -77,7 +81,7 @@ class PublicHomeController extends Controller
                 'slug' => $sport->slug,
                 'can_book' => (bool) ($sport->has_booking && $sport->is_bookable_online),
                 'can_walk_in' => (bool) $sport->has_walk_in,
-                'walk_in_lowest_price' => $sport->walkInPricingRules->isNotEmpty() ? (float) $sport->walkInPricingRules->min('price') : null,
+                'current_regular_price' => $sport->walkInPricingRules->first() ? (float) $sport->walkInPricingRules->first()->price : null,
                 'available_units' => $sport->units_count,
                 'unit_label' => match ($sport->unit_type) {
                     'court' => 'lapangan',
