@@ -15,6 +15,7 @@ class SessionParticipant extends Model
         'guest_email',
         'guest_phone',
         'transaction_id',
+        'device_dispatched_at',
         'price',
         'status',
     ];
@@ -24,6 +25,7 @@ class SessionParticipant extends Model
         return [
             'session_date' => 'date',
             'price' => 'decimal:2',
+            'device_dispatched_at' => 'datetime',
         ];
     }
 
