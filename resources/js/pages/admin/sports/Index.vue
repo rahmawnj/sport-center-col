@@ -5,7 +5,6 @@ import {
     CheckCircle2,
     EllipsisVertical,
     Eye,
-    Globe,
     MapPin,
     Package as PackageIcon,
     Pencil,
@@ -39,9 +38,6 @@ type Sport = {
     image: string | null;
     booking_mode: 'exclusive' | 'shared';
     is_bookable_online: boolean;
-    has_membership: boolean;
-    has_booking: boolean;
-    has_session: boolean;
     turnaround_minutes: number;
     status: SportStatus;
     units_count: number;
@@ -305,29 +301,10 @@ function formatDate(value: string | null) {
                                 {{ row.packages_count }} paket
                             </span>
                             <span
-                                v-if="row.has_membership"
-                                class="inline-flex items-center gap-1.5 rounded-lg bg-violet-500/10 px-2 py-1 text-xs font-medium text-violet-700 dark:text-violet-400"
+                                class="inline-flex items-center rounded-lg px-2 py-1 text-xs font-medium"
+                                :class="row.booking_mode === 'shared' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'bg-sky-500/10 text-sky-700 dark:text-sky-400'"
                             >
-                                Membership dibuka
-                            </span>
-                            <span
-                                v-else
-                                class="inline-flex items-center gap-1.5 rounded-lg bg-slate-500/10 px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-400"
-                            >
-                                Membership ditutup
-                            </span>
-                            <span class="inline-flex items-center rounded-lg px-2 py-1 text-xs font-medium" :class="row.has_booking ? 'bg-emerald-500/10 text-emerald-700' : 'bg-slate-500/10 text-slate-600'">
-                                Booking {{ row.has_booking ? 'Enable' : 'Disable' }}
-                            </span>
-                            <span class="inline-flex items-center rounded-lg px-2 py-1 text-xs font-medium" :class="row.has_session ? 'bg-emerald-500/10 text-emerald-700' : 'bg-slate-500/10 text-slate-600'">
-                                Sesi {{ row.has_session ? 'Enable' : 'Disable' }}
-                            </span>
-                            <span
-                                v-if="row.is_bookable_online"
-                                class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400"
-                            >
-                                <Globe class="size-3.5" />
-                                Online
+                                {{ row.booking_mode === 'shared' ? 'Shared' : 'Exclusive' }}
                             </span>
                         </div>
 
