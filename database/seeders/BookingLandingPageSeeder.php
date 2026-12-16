@@ -22,13 +22,13 @@ class BookingLandingPageSeeder extends Seeder
         DB::transaction(function (): void {
             $sportData = [
                 // has_membership / has_booking / has_session follow each sport's real service model.
-                ['name' => 'Padel', 'slug' => 'padel', 'unit_type' => 'court', 'icon' => '🎾', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
-                ['name' => 'Billiard', 'slug' => 'billiard', 'unit_type' => 'table', 'icon' => '🎱', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
-                ['name' => 'Gym', 'slug' => 'gym', 'unit_type' => 'area', 'icon' => '🏋️', 'online' => false, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
-                ['name' => 'Ice Skating', 'slug' => 'ice-skating', 'unit_type' => 'rink', 'icon' => '⛸️', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
-                ['name' => 'Yoga', 'slug' => 'yoga', 'unit_type' => 'room', 'icon' => '🧘', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
-                ['name' => 'Pilates', 'slug' => 'pilates', 'unit_type' => 'room', 'icon' => '🤸', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
-                ['name' => 'Spinning', 'slug' => 'spinning', 'unit_type' => 'bike', 'icon' => '🚴', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
+                ['name' => 'Padel', 'slug' => 'padel', 'unit_type' => 'court', 'booking_mode' => 'exclusive', 'icon' => '🎾', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
+                ['name' => 'Billiard', 'slug' => 'billiard', 'unit_type' => 'table', 'booking_mode' => 'exclusive', 'icon' => '🎱', 'online' => true, 'membership' => false, 'booking' => true, 'session' => false, 'turnaround_minutes' => 5],
+                ['name' => 'Gym', 'slug' => 'gym', 'unit_type' => 'area', 'booking_mode' => 'shared', 'icon' => '🏋️', 'online' => false, 'membership' => true, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
+                ['name' => 'Ice Skating', 'slug' => 'ice-skating', 'unit_type' => 'rink', 'booking_mode' => 'shared', 'icon' => '⛸️', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 5],
+                ['name' => 'Yoga', 'slug' => 'yoga', 'unit_type' => 'room', 'booking_mode' => 'shared', 'icon' => '🧘', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
+                ['name' => 'Pilates', 'slug' => 'pilates', 'unit_type' => 'room', 'booking_mode' => 'shared', 'icon' => '🤸', 'online' => true, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
+                ['name' => 'Spinning', 'slug' => 'spinning', 'unit_type' => 'bike', 'booking_mode' => 'shared', 'icon' => '🚴', 'online' => false, 'membership' => false, 'booking' => false, 'session' => true, 'turnaround_minutes' => 10],
             ];
 
             // Amenities belong to a venue unit, not to the sport itself.
@@ -55,6 +55,7 @@ class BookingLandingPageSeeder extends Seeder
                 $attributes = [
                     'name' => $data['name'],
                     'unit_type' => $data['unit_type'],
+                    'booking_mode' => $data['booking_mode'],
                     'icon' => $data['icon'],
                     'is_bookable_online' => $data['online'],
                     'has_membership' => $data['membership'],
@@ -188,6 +189,7 @@ class BookingLandingPageSeeder extends Seeder
 
                     $venueAttributes = [
                         'status' => 'available',
+                        'booking_mode' => $sport['model'] === 'per_unit' && in_array($sport['slug'], ['padel', 'billiard'], true) ? 'exclusive' : 'shared',
                         'amenities' => json_encode($amenitiesBySport[$sport['slug']] ?? []),
                         'updated_at' => now(),
                     ];
