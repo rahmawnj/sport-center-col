@@ -38,7 +38,7 @@ class MonitoringTodayDemoSeeder extends Seeder
         }
 
         DB::transaction(function () use ($today, $now, $units, $members): void {
-            $oldBookingIds = DB::table('bookings')
+            $oldBookingIds = DB::table('transaction_bookings')
                 ->whereDate('date', $today->toDateString())
                 ->where('guest_name', 'like', 'Demo Monitoring %')
                 ->pluck('id');
@@ -52,23 +52,23 @@ class MonitoringTodayDemoSeeder extends Seeder
                 ->pluck('id');
 
             if ($oldTransactionIds->isNotEmpty()) {
-                DB::table('sport_usage_sessions')->whereIn('transaction_id', $oldTransactionIds)->delete();
+                DB::table('transaction_walk_ins')->whereIn('transaction_id', $oldTransactionIds)->delete();
                 DB::table('transactions')->whereIn('id', $oldTransactionIds)->delete();
             }
 
-            DB::table('bookings')
+            DB::table('transaction_bookings')
                 ->whereIn('id', $oldBookingIds)
                 ->delete();
 
             // Demo last successful membership scans for today's Monitoring screen.
-            $activeMemberships = DB::table('user_memberships')
-                ->join('packages', 'packages.id', '=', 'user_memberships.package_id')
+            $activeMemberships = DB::table('transaction_memberships')
+                ->join('packages', 'packages.id', '=', 'transaction_memberships.package_id')
                 ->where('packages.type', 'membership')
-                ->where('user_memberships.status', 'active')
-                ->whereDate('user_memberships.start_date', '<=', $today->toDateString())
-                ->whereDate('user_memberships.end_date', '>=', $today->toDateString())
-                ->select('user_memberships.id', 'user_memberships.user_id', 'packages.sport_id')
-                ->orderBy('user_memberships.id')
+                ->where('transaction_memberships.status', 'active')
+                ->whereDate('transaction_memberships.start_date', '<=', $today->toDateString())
+                ->whereDate('transaction_memberships.end_date', '>=', $today->toDateString())
+                ->select('transaction_memberships.id', 'transaction_memberships.user_id', 'packages.sport_id')
+                ->orderBy('transaction_memberships.id')
                 ->get();
 
             foreach ($activeMemberships as $index => $membership) {
@@ -87,7 +87,7 @@ class MonitoringTodayDemoSeeder extends Seeder
                     continue;
                 }
 
-                DB::table('user_memberships')
+                DB::table('transaction_memberships')
                     ->where('id', $membership->id)
                     ->update([
                         'last_scanned_at' => $now->copy()->subMinutes(($index * 7) % 55),
@@ -127,7 +127,7 @@ class MonitoringTodayDemoSeeder extends Seeder
             $makeBooking = function (int $unitId, User $member, Carbon $start, Carbon $end, string $status) use (&$bookingNumber, $today): int {
                 $bookingNumber++;
 
-                return DB::table('bookings')->insertGetId([
+                return DB::table('transaction_bookings')->insertGetId([
                     'user_id' => $member->id,
                     'guest_name' => 'Demo Monitoring '.$member->name,
                     'guest_email' => $member->email,
@@ -143,7 +143,7 @@ class MonitoringTodayDemoSeeder extends Seeder
                 ]);
             };
 
-            // Four completed bookings to populate the morning transaction history.
+            // Four completed transaction_bookings to populate the morning transaction history.
             for ($i = 0; $i < 4; $i++) {
                 $unit = $units[$i % $units->count()];
                 $member = $members[$i % $members->count()];
@@ -182,7 +182,7 @@ class MonitoringTodayDemoSeeder extends Seeder
                 );
                 $transactionNumber++;
 
-                DB::table('sport_usage_sessions')->insert([
+                DB::table('transaction_walk_ins')->insert([
                     'transaction_id' => $walkInTransactionId,
                     'sport_id' => $walkInUnit->sport_id,
                     'unit_id' => $walkInUnit->id,
@@ -198,7 +198,7 @@ class MonitoringTodayDemoSeeder extends Seeder
                 ]);
             }
 
-            // Create hourly incoming bookings from the next full hour through 21:00.
+            // Create hourly incoming transaction_bookings from the next full hour through 21:00.
             // Rotate across units so every unit can show a realistic evening timeline.
             $incomingStart = $now->copy()->addHour()->startOfHour();
             $eveningEnd = $today->copy()->setTime(21, 0);
