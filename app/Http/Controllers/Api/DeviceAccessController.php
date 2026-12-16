@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class DeviceAccessController extends Controller
@@ -30,7 +31,7 @@ class DeviceAccessController extends Controller
      */
     public function __invoke(Request $request): JsonResponse
     {
-        $isFaceCallback = $request->input('operator') === 'VerifyPush';
+        $isFaceCallback = false; // Device access uses the two documented JSON payloads only.
 
         if ($isFaceCallback) {
             $info = $request->input('info');
@@ -70,23 +71,29 @@ class DeviceAccessController extends Controller
                 );
             }
         } else {
-            $validated = $request->validate([
-                'device_id' => ['required', 'string', 'max:100'],
-                'device_type' => ['required', 'in:member,qrcode,walkin,class'],
+            $validator = Validator::make($request->all(), [
+                'device_code' => ['required', 'string', 'max:100'],
+                'device_type' => ['required', 'in:member,qrcode'],
                 'member_code' => ['required_if:device_type,member', 'nullable', 'string', 'max:100'],
-                'scan_code' => ['required_unless:device_type,member', 'nullable', 'string', 'max:255'],
-                'test_date' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-                'test_time' => ['sometimes', 'nullable', 'date_format:H:i:s'],
+                'scan_code' => ['required_if:device_type,qrcode', 'nullable', 'string', 'max:255'],
             ]);
 
-            $device = $this->findDevice($validated['device_id']);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Payload tidak valid.',
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            $validated = $validator->validated();
+            $device = $this->findDevice($validated['device_code']);
             $type = $validated['device_type'];
             $identifier = trim((string) ($type === 'member'
                 ? $validated['member_code']
                 : $validated['scan_code']));
             $source = 'api';
             $similarity = null;
-        }
 
         if (! $device || $device->status !== 'active') {
             return $this->deny(
@@ -96,6 +103,20 @@ class DeviceAccessController extends Controller
                 $source,
                 'Perangkat tidak ditemukan atau tidak aktif.',
                 $similarity
+            );
+        }
+
+        $expectedDeviceType = $type === 'member' ? 'faceid' : 'qrcode';
+
+        if ($device->connection_type !== 'api' || $device->type !== $expectedDeviceType) {
+            return $this->deny(
+                $device,
+                $type,
+                $identifier,
+                $source,
+                $device->connection_type !== 'api'
+                    ? 'Perangkat tidak dikonfigurasi menggunakan koneksi API.'
+                    : 'Jenis perangkat tidak sesuai dengan jenis payload.'
             );
         }
 
@@ -127,12 +148,12 @@ class DeviceAccessController extends Controller
             ])->save();
 
             return response()->json([
-                'status' => 'success',
+                'status' => true,
                 'allowed' => true,
                 'message' => 'Akses diberikan.',
                 'data' => [
                     'type' => 'member',
-                    'device_id' => $device->id,
+                    'device_code' => $device->device_code,
                     'member' => [
                         'id' => $profile->user->id,
                         'name' => $profile->user->name,
@@ -186,12 +207,12 @@ class DeviceAccessController extends Controller
             $session->refresh();
 
             return response()->json([
-                'status' => 'success',
+                'status' => true,
                 'allowed' => true,
                 'message' => 'Akses Walk-in diberikan.',
                 'data' => [
                     'type' => 'walkin',
-                    'device_id' => $device->id,
+                    'device_code' => $device->device_code,
                     'invoice_number' => $transaction->invoice_number,
                     'customer_name' => $transaction->user?->name ?? $transaction->guest_name,
                     'transaction_id' => $transaction->id,
@@ -238,12 +259,12 @@ class DeviceAccessController extends Controller
             }
 
             return response()->json([
-                'status' => 'success',
+                'status' => true,
                 'allowed' => true,
                 'message' => 'Akses Sesi Kelas diberikan.',
                 'data' => [
                     'type' => 'class',
-                    'device_id' => $device->id,
+                    'device_code' => $device->device_code,
                     'invoice_number' => $transaction->invoice_number,
                     'customer_name' => $participant->user?->name ?? $participant->guest_name ?? $transaction->guest_name,
                     'transaction_id' => $transaction->id,
@@ -360,7 +381,7 @@ class DeviceAccessController extends Controller
             Log::info('Device QR access validation', [
                 'booking_id' => $bookingId,
                 'transaction_id' => $transaction?->id,
-                'device_id' => $device->id,
+                'device_code' => $device->device_code,
                 'app_timezone' => config('app.timezone'),
                 'now_local' => $now->toDateTimeString(),
                 'now_utc' => $now->copy()->setTimezone('UTC')->toDateTimeString(),
@@ -420,12 +441,12 @@ class DeviceAccessController extends Controller
         $booking?->increment('scan_count');
 
         return response()->json([
-            'status' => 'success',
+            'status' => true,
             'allowed' => true,
             'message' => 'Akses tiket diberikan.',
             'data' => [
                 'type' => 'qrcode',
-                'device_id' => $device->id,
+                'device_code' => $device->device_code,
                 'booking_code' => $transaction->invoice_number,
                 'customer_name' => $customerName,
                 'transaction_id' => $transaction->id,
@@ -447,7 +468,6 @@ class DeviceAccessController extends Controller
         return Device::query()
             ->with('unit:id,sport_id')
             ->where('device_code', $identifier)
-            ->when(ctype_digit($identifier), fn ($query) => $query->orWhere('id', (int) $identifier))
             ->first();
     }
 
@@ -486,7 +506,7 @@ class DeviceAccessController extends Controller
 
         // Business-level denials return HTTP 200 so simple gate controllers can read allowed=false.
         return response()->json([
-            'status' => 'success',
+            'status' => true,
             'allowed' => false,
             'message' => $reason,
             'data' => [
