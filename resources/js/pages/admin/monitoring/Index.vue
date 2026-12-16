@@ -23,16 +23,17 @@ const props = defineProps<{
     todaysClasses: ClassItem[];
     todayMembershipScans: { id: number; user_id: number; member_name: string; image_profile_url: string | null; sport: string; sport_icon: string | null; device: string; scanned_at: string | null }[];
     todayTrainerSchedules: TrainerToday[];
+    recentTransactions: { id: number; invoice_number: string; customer: string; amount: number; payment_status: string; created_at: string | null }[];
 }>();
 
 const state = reactive({
     generatedAt: props.generatedAt,
-    courtMonitor: state.courtMonitor,
-    bookings: state.bookings,
-    todaysClasses: state.todaysClasses,
+    courtMonitor: props.courtMonitor,
+    bookings: props.bookings,
+    todaysClasses: props.todaysClasses,
     recentTransactions: props.recentTransactions,
-    todayMembershipScans: state.todayMembershipScans,
-    todayTrainerSchedules: state.todayTrainerSchedules,
+    todayMembershipScans: props.todayMembershipScans,
+    todayTrainerSchedules: props.todayTrainerSchedules,
 });
 
 const refreshing = ref(false);
