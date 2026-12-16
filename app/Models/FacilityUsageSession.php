@@ -22,6 +22,7 @@ class FacilityUsageSession extends Model
         'finished_at',
         'status',
         'device_dispatched_at',
+        'last_accessed_at',
     ];
 
     protected function casts(): array
@@ -32,6 +33,7 @@ class FacilityUsageSession extends Model
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
             'device_dispatched_at' => 'datetime',
+            'last_accessed_at' => 'datetime',
             'subtotal' => 'decimal:2',
             'pricing_breakdown' => 'array',
             'duration_minutes' => 'integer',
