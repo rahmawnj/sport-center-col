@@ -1245,7 +1245,7 @@ function formatDate(value: Date) {
                             <div class="text-xs text-muted-foreground">{{ item.trainer || 'Tanpa trainer' }}</div>
                             <div class="mt-1 text-sm font-semibold">{{ formatIDR(item.price) }}</div>
                             <div class="text-xs text-muted-foreground">
-                                {{ Math.max(0, item.capacity - (item.registered_by_date?.[classDate] ?? 0)) }} slot tersisa
+                                {{ item.registered_by_date?.[classDate] ?? 0 }}/{{ item.capacity }} peserta terdaftar
                             </div>
                         </button>
                     </div>
@@ -1442,7 +1442,7 @@ function formatDate(value: Date) {
 
                 <div v-if="isClassRegistration" class="space-y-4 pt-4">
                     <div class="font-medium">{{ selectedClassSchedule?.class_name || 'Pendaftaran kelas' }}</div>
-                    <div class="text-xs text-muted-foreground">{{ classDate || '—' }} · 1 peserta · {{ classRemaining }} slot tersisa</div>
+                    <div class="text-xs text-muted-foreground">{{ classDate || '—' }} · {{ selectedClassSchedule?.registered_by_date?.[classDate] ?? 0 }}/{{ selectedClassSchedule?.capacity ?? 0 }} peserta terdaftar</div>
                     <div class="grid gap-2">
                         <Label for="cashier-customer-email-extra" class="text-xs">Email (opsional)</Label>
                         <Input id="cashier-customer-email-extra" v-model="form.guest_email" type="email" placeholder="nama@email.com" />
