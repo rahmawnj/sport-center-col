@@ -25,6 +25,7 @@ class DeviceAccessController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'device_code' => ['required', 'string', 'max:100'],
+            'device_id' => ['prohibited'],
             'device_type' => ['required', 'in:member,qrcode'],
             'member_code' => ['required_if:device_type,member', 'nullable', 'string', 'max:100'],
             'scan_code' => ['required_if:device_type,qrcode', 'nullable', 'string', 'max:255'],
