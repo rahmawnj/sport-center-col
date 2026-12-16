@@ -76,9 +76,26 @@ const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0'
 const clock = ref(new Date());
 let timer: ReturnType<typeof setInterval> | undefined;
 
+let walkInStartTimeManuallyChanged = false;
+let isUpdatingWalkInStartTimeAutomatically = false;
+
+function formatLocalTime(date: Date) {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
 onMounted(() => {
     timer = setInterval(() => {
-        clock.value = new Date();
+        const currentTime = new Date();
+        clock.value = currentTime;
+
+        // Keep the default cashier start time current without triggering
+        // availability/price requests. Once edited manually, leave it alone.
+        const latestTime = formatLocalTime(currentTime);
+        if (!walkInStartTimeManuallyChanged && walkInStartTime.value !== latestTime) {
+            isUpdatingWalkInStartTimeAutomatically = true;
+            walkInStartTime.value = latestTime;
+            isUpdatingWalkInStartTimeAutomatically = false;
+        }
     }, 30_000);
 });
 
@@ -501,6 +518,7 @@ watch(memberId, (value) => {
 });
 
 watch([sportId, walkInStartTime, walkInDuration, activeService], async () => {
+    if (isUpdatingWalkInStartTimeAutomatically) return;
     if (typeof window === 'undefined') return;
     const requestId = ++walkInAvailabilityRequest;
     walkInQuote.value = null;
@@ -1033,7 +1051,7 @@ function formatDate(value: Date) {
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div class="grid gap-2">
                             <Label for="cashier-walkin-start">Jam mulai</Label>
-                            <Input id="cashier-walkin-start" v-model="walkInStartTime" type="time" step="60" required />
+                            <Input id="cashier-walkin-start" v-model="walkInStartTime" type="time" step="60" required @input="walkInStartTimeManuallyChanged = true" />
                             <p class="text-xs text-muted-foreground">Format 24 jam, contoh 14:30.</p>
                             <p v-if="walkInStartTimeError" class="text-xs text-destructive">{{ walkInStartTimeError }}</p>
                             <p v-if="form.errors.scheduled_start_time" class="text-xs text-destructive">{{ form.errors.scheduled_start_time }}</p>
