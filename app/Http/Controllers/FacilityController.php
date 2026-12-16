@@ -10,6 +10,7 @@ use App\Models\TrainerPackage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,7 +34,8 @@ class FacilityController extends Controller
                 'name' => $sport->name,
                 'slug' => $sport->slug,
                 'unit_type' => $sport->unit_type,
-                'icon' => $sport->icon,
+                'image' => $sport->image ? asset('storage/'.$sport->image) : null,
+                'booking_mode' => $sport->booking_mode ?? 'exclusive',
                 'is_bookable_online' => (bool) $sport->is_bookable_online,
                 'has_membership' => (bool) $sport->has_membership,
                 'has_booking' => (bool) $sport->has_booking,
@@ -208,6 +210,7 @@ class FacilityController extends Controller
     {
         $data = $request->validate($this->rules());
         $data['slug'] = $this->uniqueSlug($data['name']);
+        $data['image'] = $request->file('image')?->store('sports', 'public');
         $data['is_bookable_online'] = (bool) ($data['is_bookable_online'] ?? false);
         $data['has_membership'] = (bool) ($data['has_membership'] ?? false);
         $data['has_booking'] = (bool) ($data['has_booking'] ?? false);
@@ -223,6 +226,14 @@ class FacilityController extends Controller
     {
         $data = $request->validate($this->rules());
         $data['slug'] = $this->uniqueSlug($data['name'], $sport->id);
+        if ($request->hasFile('image')) {
+            if ($sport->image) {
+                Storage::disk('public')->delete($sport->image);
+            }
+            $data['image'] = $request->file('image')->store('sports', 'public');
+        } else {
+            unset($data['image']);
+        }
         $data['is_bookable_online'] = (bool) ($data['is_bookable_online'] ?? false);
         $data['has_membership'] = (bool) ($data['has_membership'] ?? $sport->has_membership);
         $data['has_booking'] = (bool) ($data['has_booking'] ?? $sport->has_booking);
@@ -271,6 +282,8 @@ class FacilityController extends Controller
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'booking_mode' => ['required', Rule::in(['exclusive', 'shared'])],
             'unit_type' => ['required', Rule::in(['court', 'table', 'area', 'rink', 'room', 'bike'])],
             'status' => ['required', Rule::in(['active', 'maintenance', 'inactive'])],
             'is_bookable_online' => ['boolean'],
