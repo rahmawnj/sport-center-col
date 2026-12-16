@@ -175,9 +175,8 @@ Artisan::command('orders:dispatch-scheduled', function () {
         }
     }
 
-    $this->info("Scheduled MQTT dispatch: {$walkInCount} walk-in, {$bookingCount} booking.");
     $classCount = 0;
-    $participants = \\App\\Models\\SessionParticipant::query()
+    $participants = App\\Models\\SessionParticipant::query()
         ->with(['schedule.sportClass.sport', 'transaction'])
         ->whereNull('device_dispatched_at')
         ->whereIn('status', ['pending', 'confirmed'])
@@ -210,7 +209,7 @@ Artisan::command('orders:dispatch-scheduled', function () {
         }
 
         $locked = DB::transaction(function () use ($participant) {
-            $row = \\App\\Models\\SessionParticipant::query()->lockForUpdate()->find($participant->id);
+            $row = App\\Models\\SessionParticipant::query()->lockForUpdate()->find($participant->id);
             if (! $row || $row->device_dispatched_at || ! $row->transaction()->where('payment_status', 'fully_paid')->exists()) {
                 return false;
             }
@@ -242,7 +241,7 @@ Artisan::command('orders:dispatch-scheduled', function () {
         }
 
         if ($allPublished) {
-            \\App\\Models\\SessionParticipant::query()
+            App\\Models\\SessionParticipant::query()
                 ->whereKey($participant->id)
                 ->whereNull('device_dispatched_at')
                 ->update(['device_dispatched_at' => now()]);
