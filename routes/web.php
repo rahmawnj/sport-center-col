@@ -97,7 +97,7 @@ Route::get('verify', [VerifyController::class, 'show'])->name('verify');
 
 Route::get('api-docs', fn () => Inertia::render('api-docs/Index', [
     'devices' => \App\Models\Device::query()
-        ->select('id', 'name', 'device_code', 'connection_type', 'status')
+        ->select('id', 'name', 'device_code', 'type', 'connection_type', 'status')
         ->orderBy('name')
         ->get(),
 ]))->name('api-docs');
