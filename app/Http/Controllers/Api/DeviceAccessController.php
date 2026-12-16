@@ -17,12 +17,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 
 class DeviceAccessController extends Controller
 {
     /**
-     * Unified endpoint for member-code access, ticket QR access and face-device callbacks.
+     * Unified endpoint for gym member Face ID access and QR ticket access.
      *
      * Face device mapping:
      * - info.IdCard is the member_code.
@@ -31,70 +30,29 @@ class DeviceAccessController extends Controller
      */
     public function __invoke(Request $request): JsonResponse
     {
-        $isFaceCallback = false; // Device access uses the two documented JSON payloads only.
+        $validator = Validator::make($request->all(), [
+            'device_code' => ['required', 'string', 'max:100'],
+            'device_type' => ['required', 'in:member,qrcode'],
+            'member_code' => ['required_if:device_type,member', 'nullable', 'string', 'max:100'],
+            'scan_code' => ['required_if:device_type,qrcode', 'nullable', 'string', 'max:255'],
+        ]);
 
-        if ($isFaceCallback) {
-            $info = $request->input('info');
-
-            if (! is_array($info)) {
-                throw ValidationException::withMessages([
-                    'info' => ['Payload VerifyPush wajib memiliki object info.'],
-                ]);
-            }
-
-            $deviceIdentifier = $info['DeviceID'] ?? null;
-            $identifier = isset($info['IdCard']) ? trim((string) $info['IdCard']) : '';
-            $similarity = is_numeric($info['Similarity1'] ?? null)
-                ? (float) $info['Similarity1']
-                : null;
-            $verified = (string) ($info['VerifyStatus'] ?? '') === '1';
-
-            if ($deviceIdentifier === null || $identifier === '') {
-                throw ValidationException::withMessages([
-                    'info.IdCard' => ['info.IdCard dan info.DeviceID wajib diisi.'],
-                ]);
-            }
-
-            $device = $this->findDevice((string) $deviceIdentifier);
-            $minimumSimilarity = (float) config('services.face_device.minimum_similarity', 80);
-            $source = 'face';
-            $type = 'member';
-
-            if (! $verified || $similarity === null || $similarity < $minimumSimilarity) {
-                return $this->deny(
-                    $device,
-                    $type,
-                    $identifier,
-                    $source,
-                    ! $verified ? 'Verifikasi wajah ditolak oleh perangkat.' : 'Similarity wajah di bawah batas minimum.',
-                    $similarity
-                );
-            }
-        } else {
-            $validator = Validator::make($request->all(), [
-                'device_code' => ['required', 'string', 'max:100'],
-                'device_type' => ['required', 'in:member,qrcode'],
-                'member_code' => ['required_if:device_type,member', 'nullable', 'string', 'max:100'],
-                'scan_code' => ['required_if:device_type,qrcode', 'nullable', 'string', 'max:255'],
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Payload tidak valid.',
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
-
-            $validated = $validator->validated();
-            $device = $this->findDevice($validated['device_code']);
-            $type = $validated['device_type'];
-            $identifier = trim((string) ($type === 'member'
-                ? $validated['member_code']
-                : $validated['scan_code']));
-            $source = 'api';
-            $similarity = null;
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Payload tidak valid.',
+                'errors' => $validator->errors(),
+            ], 422);
         }
+
+        $validated = $validator->validated();
+        $device = $this->findDevice($validated['device_code']);
+        $type = $validated['device_type'];
+        $identifier = trim((string) ($type === 'member'
+            ? $validated['member_code']
+            : $validated['scan_code']));
+        $source = 'api';
+        $similarity = null;
 
         if (! $device || $device->status !== 'active') {
             return $this->deny(
@@ -505,7 +463,7 @@ class DeviceAccessController extends Controller
         array $extraData = []
     ): JsonResponse {
 
-        // Business-level denials return HTTP 200 so simple gate controllers can read allowed=false.
+        // Business-level denials return HTTP 200 with a boolean status=false.
         return response()->json([
             'status' => false,
             'allowed' => false,
