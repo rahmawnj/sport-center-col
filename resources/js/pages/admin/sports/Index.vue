@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form, Head, Link, router } from '@inertiajs/vue3';
 import {
-    Building2,
+    Dumbbell,
     CheckCircle2,
     EllipsisVertical,
     Eye,
@@ -105,7 +105,7 @@ const statCards = computed(() => [
     {
         label: 'Total olahraga',
         value: props.stats.total,
-        icon: Building2,
+        icon: Dumbbell,
         accent: 'sky' as const,
     },
     {
@@ -270,7 +270,7 @@ function formatDate(value: string | null) {
                     >
                         <div class="absolute inset-0 bg-black/5"></div>
                         <img v-if="row.image" :src="row.image" :alt="row.name" class="absolute inset-0 size-full object-cover" />
-                        <Building2 v-else class="relative size-16 text-white/90" />
+                        <Dumbbell v-else class="relative size-16 text-white/90" />
                     </div>
                     <div class="flex flex-1 flex-col gap-3 p-4">
                         <div class="flex items-start justify-between gap-2">
@@ -395,7 +395,7 @@ function formatDate(value: string | null) {
                 <div
                     class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500/15 to-violet-500/15 text-primary"
                 >
-                    <Building2 class="size-7" />
+                    <Dumbbell class="size-7" />
                 </div>
                 <p class="mt-4 font-medium">Belum ada olahraga</p>
                 <p class="mt-1 text-sm text-muted-foreground">
