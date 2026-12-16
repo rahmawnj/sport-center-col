@@ -34,7 +34,7 @@ class FacilityController extends Controller
                 'name' => $sport->name,
                 'slug' => $sport->slug,
                 'unit_type' => $sport->unit_type,
-                'image' => $sport->image ? asset('storage/'.$sport->image) : null,
+                'image' => $this->sportImageUrl($sport->image),
                 'booking_mode' => $sport->booking_mode ?? 'exclusive',
                 'is_bookable_online' => (bool) $sport->is_bookable_online,
                 'has_membership' => (bool) $sport->has_membership,
@@ -210,7 +210,8 @@ class FacilityController extends Controller
     {
         $data = $request->validate($this->rules());
         $data['slug'] = $this->uniqueSlug($data['name']);
-        $data['image'] = $request->file('image')?->store('sports', 'public');
+        $imagePath = $request->file('image')?->store('sports', 'public');
+        $data['image'] = $imagePath ? Storage::disk('public')->url($imagePath) : null;
         $data['is_bookable_online'] = (bool) ($data['is_bookable_online'] ?? false);
         $data['has_membership'] = (bool) ($data['has_membership'] ?? false);
         $data['has_booking'] = (bool) ($data['has_booking'] ?? false);
@@ -227,10 +228,9 @@ class FacilityController extends Controller
         $data = $request->validate($this->rules());
         $data['slug'] = $this->uniqueSlug($data['name'], $sport->id);
         if ($request->hasFile('image')) {
-            if ($sport->image) {
-                Storage::disk('public')->delete($sport->image);
-            }
-            $data['image'] = $request->file('image')->store('sports', 'public');
+            $this->deleteSportImage($sport->image);
+            $imagePath = $request->file('image')->store('sports', 'public');
+            $data['image'] = Storage::disk('public')->url($imagePath);
         } else {
             unset($data['image']);
         }
@@ -293,6 +293,34 @@ class FacilityController extends Controller
             'has_session' => ['boolean'],
             'turnaround_minutes' => ['required', 'integer', 'min:0', 'max:120'],
         ];
+    }
+
+
+    private function sportImageUrl(?string $image): ?string
+    {
+        if (!$image) {
+            return null;
+        }
+
+        return Str::startsWith($image, ['http://', 'https://'])
+            ? $image
+            : asset('storage/'.$image);
+    }
+
+    private function deleteSportImage(?string $image): void
+    {
+        if (!$image) {
+            return;
+        }
+
+        $path = parse_url($image, PHP_URL_PATH) ?: $image;
+        $path = Str::after($path, '/storage/');
+
+        if ($path !== $image && $path !== '') {
+            Storage::disk('public')->delete($path);
+        } elseif (!Str::startsWith($image, ['http://', 'https://'])) {
+            Storage::disk('public')->delete($image);
+        }
     }
 
     private function uniqueSlug(string $name, ?int $ignoreId = null): string
