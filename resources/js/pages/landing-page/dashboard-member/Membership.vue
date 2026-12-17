@@ -60,7 +60,7 @@ const statusClass = (value: string) => ({
                         <div><p class="text-xs text-slate-400">Berakhir</p><p class="mt-1 text-sm font-medium text-slate-800">{{ dateLabel(item.end_date) }}</p></div>
                     </div>
                     <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-                        <span>{{ item.duration_days ? item.duration_days + ' hari' : 'Membership' }} · {{ item.access_count }} scan</span>
+                        <span>{{ item.duration_days ? item.duration_days + ' hari' : 'Membership' }} · {{ item.access_count }} akses</span>
                         <span class="font-semibold text-slate-700 transition group-hover:text-[#527500]">Detail <span aria-hidden="true">→</span></span>
                     </div>
                 </Link>
