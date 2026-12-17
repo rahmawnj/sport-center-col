@@ -493,9 +493,15 @@ class TransactionController extends Controller
 
         $members = User::query()
             ->whereHas('memberProfile')
+            ->with('memberProfile:id,user_id,phone')
             ->orderBy('name')
-            ->get(['id', 'name'])
-            ->map(fn (User $user) => ['id' => $user->id, 'name' => $user->name]);
+            ->get(['id', 'name', 'email'])
+            ->map(fn (User $user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->memberProfile?->phone,
+            ]);
 
         $classRegistrationCounts = SessionParticipant::query()
             ->select('class_schedule_id', 'session_date', DB::raw('COUNT(*) as registered_count'))
