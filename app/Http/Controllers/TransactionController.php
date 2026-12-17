@@ -564,6 +564,14 @@ class TransactionController extends Controller
             $trainerPurchase = MemberTrainerPackage::query()->with(['trainerPackage', 'sport', 'trainer'])->where('transaction_id', $transaction->id)->first();
 
             if ($membership) {
+                $accessTracking[] = [
+                    'label' => 'Membership',
+                    'access_count' => (int) ($membership->access_count ?? 0),
+                    'last_accessed_at' => $membership->last_accessed_at?->toISOString(),
+                    'last_device_name' => $membership->lastAccessDevice?->name,
+                    'last_device_code' => $membership->lastAccessDevice?->device_code,
+                    'device_dispatched_at' => null,
+                ];
                 $sportId = (int) ($membership->package?->sport_id ?? 0);
                 $item['fields'] = [
                     'package_id' => $membership->package_id,
@@ -1095,6 +1103,7 @@ class TransactionController extends Controller
         $details = [];
         $itemName = 'Transaksi';
         $accessDevices = collect();
+        $accessTracking = [];
 
         if ($transaction->transactionable_type === 'booking') {
             // Booking menyimpan ID-nya di kode BK-xxxx pada invoice transaksi.
@@ -1103,10 +1112,18 @@ class TransactionController extends Controller
                 : null;
 
             $booking = $bookingId
-                ? Booking::query()->with(['court.sport', 'trainerAddon.trainer'])->find($bookingId)
+                ? Booking::query()->with(['court.sport', 'trainerAddon.trainer', 'lastAccessDevice:id,name,device_code'])->find($bookingId)
                 : null;
 
             if ($booking) {
+                $accessTracking[] = [
+                    'label' => 'Booking',
+                    'access_count' => (int) ($booking->access_count ?? 0),
+                    'last_accessed_at' => $booking->last_accessed_at?->toISOString(),
+                    'last_device_name' => $booking->lastAccessDevice?->name,
+                    'last_device_code' => $booking->lastAccessDevice?->device_code,
+                    'device_dispatched_at' => $booking->device_dispatched_at?->toISOString(),
+                ];
                 $accessDevices = $this->resolveAccessDevices(
                     $booking->court?->sport_id ? (int) $booking->court->sport_id : null,
                     $booking->device_id ? (int) $booking->device_id : null,
@@ -1133,11 +1150,19 @@ class TransactionController extends Controller
                 ];
             } else {
                 $membership = UserMembership::query()
-                    ->with('package.sport')
+                    ->with(['package.sport', 'lastAccessDevice:id,name,device_code'])
                     ->where('transaction_id', $transaction->id)
                     ->first();
 
                 if ($membership) {
+                    $accessTracking[] = [
+                        'label' => 'Membership',
+                        'access_count' => (int) ($membership->access_count ?? 0),
+                        'last_accessed_at' => $membership->last_accessed_at?->toISOString(),
+                        'last_device_name' => $membership->lastAccessDevice?->name,
+                        'last_device_code' => $membership->lastAccessDevice?->device_code,
+                        'device_dispatched_at' => null,
+                    ];
                     $itemName = 'Membership';
                     $details = [
                         ['label' => 'Jenis pesanan', 'value' => 'Membership'],
@@ -1152,7 +1177,7 @@ class TransactionController extends Controller
             }
         } elseif ($transaction->transactionable_type === 'membership') {
             $membership = UserMembership::query()
-                ->with('package.sport')
+                ->with(['package.sport', 'lastAccessDevice:id,name,device_code'])
                 ->where('transaction_id', $transaction->id)
                 ->first();
 
@@ -1214,6 +1239,14 @@ class TransactionController extends Controller
                 ];
             }
         } elseif ($transaction->transactionable_type === 'class') {
+            $accessTracking = $transaction->sessionParticipants->map(fn (SessionParticipant $participant) => [
+                'label' => $participant->guest_name ?: $participant->user?->name ?: 'Peserta kelas',
+                'access_count' => (int) ($participant->access_count ?? 0),
+                'last_accessed_at' => $participant->last_accessed_at?->toISOString(),
+                'last_device_name' => $participant->lastAccessDevice?->name,
+                'last_device_code' => $participant->lastAccessDevice?->device_code,
+                'device_dispatched_at' => $participant->device_dispatched_at?->toISOString(),
+            ])->values()->all();
             $classParticipant = $transaction->sessionParticipants->first();
             $classSchedule = $classParticipant?->schedule;
 
@@ -1235,11 +1268,19 @@ class TransactionController extends Controller
             }
         } elseif ($transaction->transactionable_type === 'walk_in') {
             $session = FacilityUsageSession::query()
-                ->with(['sport:id,name', 'court:id,name'])
+                ->with(['sport:id,name', 'court:id,name', 'lastAccessDevice:id,name,device_code'])
                 ->where('transaction_id', $transaction->id)
                 ->first();
 
             if ($session) {
+                $accessTracking[] = [
+                    'label' => 'Walk-in',
+                    'access_count' => (int) ($session->access_count ?? 0),
+                    'last_accessed_at' => $session->last_accessed_at?->toISOString(),
+                    'last_device_name' => $session->lastAccessDevice?->name,
+                    'last_device_code' => $session->lastAccessDevice?->device_code,
+                    'device_dispatched_at' => $session->device_dispatched_at?->toISOString(),
+                ];
                 $accessDevices = $this->resolveAccessDevices(
                     $session->sport_id ? (int) $session->sport_id : null,
                     $session->device_id ? (int) $session->device_id : null,
@@ -1324,6 +1365,7 @@ class TransactionController extends Controller
                 'item_name' => $itemName,
                 'details' => $details,
                 'access_devices' => $accessDevices,
+                'access_tracking' => $accessTracking,
                 'mqtt_retry' => $mqttRetry,
             ],
         ]);
