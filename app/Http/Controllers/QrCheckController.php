@@ -50,6 +50,7 @@ class QrCheckController extends Controller
             $candidate = $apiResponse->getData(true);
             if ($payload === null || ($candidate['status'] ?? false)) {
                 $payload = $candidate;
+                $matchedDevice = $device;
             }
 
             if ($candidate['status'] ?? false) {
@@ -93,12 +94,12 @@ class QrCheckController extends Controller
         return Inertia::render('admin/operations/QrCheck', [
             'searchedCode' => $code,
             'result' => [
-                'device' => $matchedDevice ? [
+                'device' => ($data['device'] ?? null) ?: ($matchedDevice ? [
                     'name' => $matchedDevice->name,
                     'device_code' => $matchedDevice->device_code,
                     'sport' => $matchedDevice->sport?->name,
                     'unit' => $matchedDevice->unit?->name,
-                ] : null,
+                ] : null),
                 'kind' => $kind,
                 'valid' => $valid,
                 'status' => $valid ? 'BOLEH MASUK' : 'AKSES DITOLAK',
