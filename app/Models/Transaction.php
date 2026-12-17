@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Str;
+use App\Services\InvoiceNumberService;
 
 class Transaction extends Model
 {
@@ -57,7 +57,7 @@ class Transaction extends Model
     protected static function booted(): void
     {
         static::creating(function (Transaction $transaction) {
-            $transaction->invoice_number ??= 'INV'.now()->format('YmdHis').strtoupper(Str::random(4));
+            $transaction->invoice_number ??= app(InvoiceNumberService::class)->generate((string) ($transaction->transactionable_type ?? 'booking'));
 
             if ($transaction->payment_status === 'paid') {
                 $transaction->payment_status = 'fully_paid';
