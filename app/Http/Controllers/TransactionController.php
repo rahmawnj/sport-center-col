@@ -91,7 +91,7 @@ class TransactionController extends Controller
                 'type' => $transaction->transactionable_type,
                 'type_label' => $this->transactionTypeLabel($transaction->transactionable_type),
                 'item_summary' => $this->transactionItemSummary($transaction),
-                'scan_count' => $this->transactionScanCount($transaction),
+                'access_count' => $this->transactionAccessCount($transaction),
                 'created_at' => $transaction->created_at?->toISOString(),
             ]);
 
@@ -279,7 +279,7 @@ class TransactionController extends Controller
         ])->deleteFileAfterSend(true);
     }
 
-    private function transactionScanCount(Transaction $transaction): ?int
+    private function transactionAccessCount(Transaction $transaction): ?int
     {
         return match ($transaction->transactionable_type) {
             'booking' => (function () use ($transaction) {
@@ -288,18 +288,18 @@ class TransactionController extends Controller
                     : null;
 
                 return $bookingId
-                    ? (int) (Booking::query()->whereKey($bookingId)->value('scan_count') ?? 0)
+                    ? (int) (Booking::query()->whereKey($bookingId)->value('access_count') ?? 0)
                     : 0;
             })(),
             'walk_in' => (int) (FacilityUsageSession::query()
                 ->where('transaction_id', $transaction->id)
-                ->value('scan_count') ?? 0),
+                ->value('access_count') ?? 0),
             'class' => (int) (SessionParticipant::query()
                 ->where('transaction_id', $transaction->id)
-                ->value('scan_count') ?? 0),
+                ->value('access_count') ?? 0),
             'membership' => (int) (UserMembership::query()
                 ->where('transaction_id', $transaction->id)
-                ->value('scan_count') ?? 0),
+                ->value('access_count') ?? 0),
             default => null,
         };
     }
@@ -1121,7 +1121,7 @@ class TransactionController extends Controller
                         ? (string) max(1, (int) round((strtotime((string) $booking->end_time) - strtotime((string) $booking->start_time)) / 3600)).' jam'
                         : '—'],
                     ['label' => 'Add-on trainer', 'value' => $booking->trainerAddon?->trainer?->name ?? 'Tidak ada'],
-                    ['label' => 'Jumlah scan QR', 'value' => (string) ((int) ($booking->scan_count ?? 0)).' kali'],
+                    ['label' => 'Jumlah akses', 'value' => (string) ((int) ($booking->access_count ?? 0)).' kali'],
                     ['label' => 'Status booking', 'value' => ucfirst((string) $booking->status)],
                     ['label' => 'Waktu perintah akses dikirim', 'value' => $booking->device_dispatched_at?->format('d/m/Y H:i:s') ?? 'Belum dikirim'],
                 ];
