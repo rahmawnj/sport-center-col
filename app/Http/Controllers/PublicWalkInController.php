@@ -272,15 +272,9 @@ class PublicWalkInController extends Controller
                 ]);
             }
 
+            // Walk-in mode "now" tidak boleh otomatis mengantrekan pelanggan.
+            // Jika unit sedang dipakai atau bentrok jadwal, unit dinyatakan tidak tersedia.
             $start = $requestedStart;
-            if (($data['start_mode'] ?? 'now') === 'now' && $selectedUnit && ! $this->isSharedSport($sport)) {
-                $start = $this->nextAvailableFromSchedule(
-                    $schedulesByUnit[(int) $selectedUnit->id] ?? [],
-                    $requestedStart,
-                    $durationMinutes,
-                    $turnaround,
-                );
-            }
 
             $pricing = $this->calculatePrice($sport, $start, $durationMinutes);
             $end = $start->copy()->addMinutes($durationMinutes);
@@ -288,17 +282,10 @@ class PublicWalkInController extends Controller
             $courts = $units->map(function ($court) use ($requestedStart, $start, $sport, $durationMinutes, $selectedUnitId, $data, $schedulesByUnit, $turnaround) {
                 $courtId = (int) $court->id;
                 $schedule = $schedulesByUnit[$courtId] ?? [];
-                $unitStart = $this->isSharedSport($sport)
-                    ? $requestedStart
-                    : ((($data['start_mode'] ?? 'now') === 'now')
-                        ? ($selectedUnitId === $courtId
-                            ? $start
-                            : $this->nextAvailableFromSchedule($schedule, $requestedStart, $durationMinutes, $turnaround))
-                        : $requestedStart);
+                $unitStart = $requestedStart;
                 $unitEnd = $unitStart->copy()->addMinutes($durationMinutes);
-                $available = $this->isSharedSport($sport) || (($data['start_mode'] ?? 'now') === 'now'
-                    ? true
-                    : ! $this->scheduleHasConflict($schedule, $unitStart, $unitEnd, $turnaround));
+                $available = $this->isSharedSport($sport)
+                    || ! $this->scheduleHasConflict($schedule, $unitStart, $unitEnd, $turnaround);
 
                 $bookedTimes = collect($schedule)
                     ->filter(fn (array $item) => $item['end']->gt($requestedStart))
@@ -431,11 +418,8 @@ class PublicWalkInController extends Controller
             if (! $court) {
                 throw ValidationException::withMessages(['unit_id' => 'Unit tidak tersedia untuk fasilitas ini.']);
             }
-            if ($startMode === 'now' && ! $this->isSharedSport($sport)) {
-                $start = $this->nextAvailableWalkInStart($sport, (int) $court->id, $requestedStart, (int) $data['duration_minutes']);
-                $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
-            } elseif (! $this->isSharedSport($sport) && $this->courtHasConflict($sport, (int) $court->id, $start, $end)) {
-                throw ValidationException::withMessages(['unit_id' => 'Unit sudah terisi pada waktu tersebut. Pilih waktu lain.']);
+            if (! $this->isSharedSport($sport) && $this->courtHasConflict($sport, (int) $court->id, $start, $end)) {
+                throw ValidationException::withMessages(['unit_id' => 'Unit sedang digunakan atau sudah memiliki jadwal pada waktu tersebut. Silakan pilih unit atau waktu lain.']);
             }
         } elseif (! empty($data['unit_id'])) {
             throw ValidationException::withMessages(['unit_id' => 'Fasilitas ini tidak menggunakan pilihan unit.']);
@@ -453,11 +437,10 @@ class PublicWalkInController extends Controller
 
             if ($court) {
                 $lockedUnit = $lockedSport->units()->whereKey($court->id)->lockForUpdate()->firstOrFail();
-                if ($startMode === 'now' && ! $this->isSharedSport($lockedSport)) {
-                    $start = $this->nextAvailableWalkInStart($lockedSport, (int) $lockedUnit->id, now()->startOfMinute(), (int) $data['duration_minutes']);
-                    $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
-                } elseif (! $this->isSharedSport($lockedSport) && $this->courtHasConflict($lockedSport, (int) $court->id, $start, $end, true)) {
-                    throw ValidationException::withMessages(['unit_id' => 'Unit baru saja dibooking pada waktu tersebut. Silakan pilih waktu lain.']);
+                // Validasi ulang di dalam transaksi untuk mencegah dua checkout
+                // mengambil unit yang sama pada rentang waktu yang bertabrakan.
+                if (! $this->isSharedSport($lockedSport) && $this->courtHasConflict($lockedSport, (int) $lockedUnit->id, $start, $end, true)) {
+                    throw ValidationException::withMessages(['unit_id' => 'Unit baru saja digunakan atau dibooking. Silakan pilih unit atau waktu lain.']);
                 }
             }
 
