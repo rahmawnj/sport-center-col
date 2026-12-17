@@ -209,7 +209,6 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                         <Activity class="size-5 text-emerald-600" />
                         <h2 class="text-lg font-semibold tracking-tight">Status tipe unit saat ini</h2>
                     </div>
-                    <p class="mt-1 text-sm text-muted-foreground">Kondisi seluruh tipe unit berdasarkan olahraga, diperbarui otomatis setiap 10 detik.</p>
                 </div>
                 <div class="grid grid-cols-3 gap-2 sm:min-w-[360px]">
                     <div class="rounded-xl bg-emerald-500/10 px-3 py-2.5">
