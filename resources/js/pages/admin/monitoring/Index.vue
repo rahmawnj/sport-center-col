@@ -357,7 +357,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
 
         <section class="rounded-2xl border bg-card p-5 shadow-sm">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div><h2 class="font-semibold tracking-tight">Trainer bertugas hari ini</h2><p class="mt-1 text-xs text-muted-foreground">Trainer ditampilkan satu kali dengan seluruh sesi personal training hari ini.</p></div>
+                <div><h2 class="font-semibold tracking-tight">Trainer bertugas hari ini</h2></div>
                 <div class="flex items-baseline gap-2 rounded-lg bg-sky-500/10 px-3 py-2"><span class="text-xl font-semibold tabular-nums text-sky-700 dark:text-sky-400">{{ state.todayTrainerSchedules.length }}</span><span class="text-xs font-medium text-sky-700 dark:text-sky-400">trainer</span></div>
             </div>
             <div v-if="state.todayTrainerSchedules.length" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
