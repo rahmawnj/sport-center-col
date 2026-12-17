@@ -55,6 +55,13 @@ class DeviceAccessController extends Controller
 
         $validated = $validator->validated();
         $device = $this->findDevice($validated['device_code']);
+
+        // Record every real API request received from a known device, even when
+        // its access payload is later rejected. Admin preview calls are excluded.
+        if ($device && ! $preview) {
+            $device->forceFill(['last_seen_at' => now()])->save();
+        }
+
         $type = $validated['device_type'];
         $identifier = trim((string) ($type === 'member'
             ? $validated['member_code']
