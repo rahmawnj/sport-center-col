@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { CheckCircle2, QrCode, Search, XCircle } from '@lucide/vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,8 @@ type CheckResult = {
     identifier: string;
     detail: string;
     period: string | null;
+    mqtt_dispatch?: { attempted: boolean; sent: boolean; message: string | null };
+    order?: { id: number; invoice_number: string | null; type: string; type_label: string; url: string } | null;
 };
 
 const props = withDefaults(defineProps<{
@@ -42,7 +44,7 @@ function submit() {
         <PageHeader
             eyebrow="Operasional"
             title="Cek QR Code"
-            description="Periksa validitas QR untuk perangkat API maupun MQTT tanpa mengirim perintah buka akses."
+            description="Periksa validitas QR dan kirim perintah akses melalui MQTT jika QR valid."
         />
 
         <div class="grid w-full gap-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
@@ -110,6 +112,20 @@ function submit() {
                         <p v-else class="mt-2 text-sm text-muted-foreground">Tidak ada perangkat yang menerima QR ini. Periksa kembali keterkaitan QR dengan perangkat dan fasilitasnya.</p>
                     </div>
 
+                    <div v-if="result.mqtt_dispatch?.message" class="mt-5 rounded-lg border p-3 text-sm" :class="result.mqtt_dispatch.sent ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-700' : result.mqtt_dispatch.attempted ? 'border-destructive/30 bg-destructive/5 text-destructive' : 'bg-muted/30 text-muted-foreground'">
+                        {{ result.mqtt_dispatch.message }}
+                    </div>
+
+                    <div v-if="result.order" class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-5">
+                        <div>
+                            <h3 class="text-sm font-semibold">Pesanan</h3>
+                            <p class="mt-1 text-sm text-muted-foreground">{{ result.order.type_label }} · {{ result.order.invoice_number || 'Tanpa invoice' }}</p>
+                        </div>
+                        <Button as-child variant="outline" size="sm">
+                            <Link :href="result.order.url">Detail transaksi</Link>
+                        </Button>
+                    </div>
+
                     <dl class="mt-5 grid gap-4 border-t pt-5 sm:grid-cols-2 xl:grid-cols-3">
                         <div>
                             <dt class="text-xs text-muted-foreground">Nama</dt>
@@ -135,7 +151,7 @@ function submit() {
                             <Search class="size-5" />
                         </div>
                         <h2 class="mt-3 font-semibold">Hasil pemeriksaan QR</h2>
-                        <p class="mt-1 text-sm text-muted-foreground">Masukkan kode QR. Status QR tetap diperiksa meskipun perangkat menggunakan MQTT. Pemeriksaan ini hanya validasi, bukan perintah membuka akses.</p>
+                        <p class="mt-1 text-sm text-muted-foreground">Masukkan kode QR. Status QR diperiksa terlebih dahulu. Jika valid dan perangkat menggunakan MQTT, perintah akses akan dikirim.</p>
                     </div>
                 </div>
             </div>
