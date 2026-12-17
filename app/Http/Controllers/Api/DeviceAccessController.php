@@ -333,11 +333,11 @@ class DeviceAccessController extends Controller
             ->where('transactionable_type', 'booking')
             ->first();
 
-        // Public booking QR uses BK-{booking_id}; its matching payment row lives in transactions.
-        $bookingId = preg_match('/^BK-(\\d{6,})$/i', $identifier, $matches)
-            ? (int) $matches[1]
-            : null;
-        $booking = $bookingId ? Booking::query()->with(['user', 'court.sport'])->find($bookingId) : null;
+        // New and legacy booking QR tickets both resolve through the transaction relation.
+        $bookingId = $transaction?->booking_id;
+        if (! $booking && $bookingId) {
+            $booking = Booking::query()->with(['user', 'court.sport'])->find($bookingId);
+        }
 
         $actualServerReceivedAt = now();
         $hasDeviceTimestamp = $request->filled('test_date') || $request->filled('test_time');
