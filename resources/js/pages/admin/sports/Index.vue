@@ -65,7 +65,11 @@ const action = computed(() =>
     editing.value ? `/admin/sports/${editing.value.id}` : '/admin/sports',
 );
 const method = 'post';
-const sportStatusOptions = statusOptions.filter((o) => o.value !== 'all');
+const sportStatusOptions = [
+    { value: 'active', label: 'Aktif' },
+    { value: 'maintenance', label: 'Perawatan' },
+    { value: 'inactive', label: 'Tidak aktif' },
+];
 const unitTypeOptions = [
     { value: 'court', label: 'Lapangan' },
     { value: 'table', label: 'Meja' },
