@@ -325,7 +325,7 @@ function formatDateTime(value: string | null) {
         <PageHeader
             eyebrow="Keuangan"
             title="Transaksi"
-            description="Riwayat transaksi dan pembayaran di Sport Center."
+            :description="`Periode: ${summaryPeriodLabel}`"
         >
             <div class="flex flex-wrap gap-2">
                 <Button as-child>
@@ -346,12 +346,6 @@ function formatDateTime(value: string | null) {
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs font-medium text-muted-foreground">Ringkasan transaksi</p>
-            <p class="text-xs text-muted-foreground">
-                Periode: <span class="font-medium text-foreground">{{ summaryPeriodLabel }}</span>
-            </p>
-        </div>
         <SummaryCards :items="statCards" />
 
         <div class="space-y-4">
