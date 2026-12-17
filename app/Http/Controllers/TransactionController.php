@@ -283,9 +283,7 @@ class TransactionController extends Controller
     {
         return match ($transaction->transactionable_type) {
             'booking' => (function () use ($transaction) {
-                $bookingId = preg_match('/^BK-(\\d+)$/', (string) $transaction->invoice_number, $matches)
-                    ? (int) $matches[1]
-                    : null;
+                $bookingId = $transaction->booking_id;
 
                 return $bookingId
                     ? (int) (Booking::query()->whereKey($bookingId)->value('access_count') ?? 0)
@@ -342,7 +340,7 @@ class TransactionController extends Controller
         }
 
         if ($transaction->transactionable_type === 'booking') {
-            $bookingId = preg_match('/^BK-(\\d+)$/', (string) $transaction->invoice_number, $matches) ? (int) $matches[1] : null;
+            $bookingId = $transaction->booking_id;
             $booking = $bookingId ? Booking::query()->with(['court.sport', 'trainerAddon.trainer'])->find($bookingId) : null;
 
             return implode(' · ', array_filter([
@@ -942,8 +940,8 @@ class TransactionController extends Controller
                     }
                 }
             } elseif ($locked->transactionable_type === 'booking') {
-                if (preg_match('/^BK-(\\d+)$/', (string) $locked->invoice_number, $matches)) {
-                    $booking = Booking::query()->lockForUpdate()->find((int) $matches[1]);
+                if ($locked->booking_id) {
+                    $booking = Booking::query()->lockForUpdate()->find($locked->booking_id);
                     if ($booking) {
                         $booking->update([
                             'status' => match ($childStatus) {
@@ -993,8 +991,8 @@ class TransactionController extends Controller
                 $deviceId = null;
 
                 if ($locked->transactionable_type === 'booking'
-                    && preg_match('/^BK-(\\d+)$/', (string) $locked->invoice_number, $matches)) {
-                    $deviceId = Booking::query()->whereKey((int) $matches[1])->value('device_id');
+                    && $locked->booking_id) {
+                    $deviceId = Booking::query()->whereKey($locked->booking_id)->value('device_id');
                 } elseif ($locked->transactionable_type === 'walk_in') {
                     $deviceId = FacilityUsageSession::query()
                         ->where('transaction_id', $locked->id)
@@ -1109,10 +1107,8 @@ class TransactionController extends Controller
         $accessTracking = [];
 
         if ($transaction->transactionable_type === 'booking') {
-            // Booking menyimpan ID-nya di kode BK-xxxx pada invoice transaksi.
-            $bookingId = preg_match('/^BK-(\\d+)$/', (string) $transaction->invoice_number, $matches)
-                ? (int) $matches[1]
-                : null;
+            // Booking ID disimpan sebagai relasi eksplisit pada transaksi.
+            $bookingId = $transaction->booking_id;
 
             $booking = $bookingId
                 ? Booking::query()->with(['court.sport', 'trainerAddon.trainer', 'lastAccessDevice:id,name,device_code'])->find($bookingId)
