@@ -1317,7 +1317,7 @@ function formatDate(value: Date) {
                                     <input
                                         type="checkbox"
                                         :checked="isSlotSelected(item)"
-                                        :disabled="!item.units.some((unit) => unit.is_available !== false) || isSlotPast(item)"
+                                        :disabled="!isSlotAvailable(item) || isSlotPast(item)"
                                         class="mt-1 size-4 accent-primary disabled:cursor-not-allowed"
                                         @change="chooseSlot(item)"
                                     />
