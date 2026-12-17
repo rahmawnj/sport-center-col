@@ -32,12 +32,13 @@ type Sport = {
     name: string;
     icon: string | null;
     unit_type: string;
+    booking_mode: 'exclusive' | 'shared';
     has_booking: boolean;
     has_session: boolean;
     has_membership: boolean;
     has_walk_in: boolean;
     walk_in_pricing_rules: { id: number; day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; price: number; min_duration_minutes: number }[];
-    units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number; booking_mode?: 'exclusive' | 'shared' }[];
+    units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number }[];
     packages: SellPackage[];
 };
 type Member = { id: number; name: string; email: string; phone: string | null };
@@ -49,7 +50,7 @@ type Slot = {
     start_time: string;
     end_time: string;
     price: number;
-    units: { id: number; name: string; image?: string | null; amenities?: string[]; price_adjustment?: number; booking_mode?: 'exclusive' | 'shared'; is_available?: boolean }[];
+    units: { id: number; name: string; image?: string | null; amenities?: string[]; price_adjustment?: number; is_available?: boolean }[];
 };
 type ExistingBooking = {
     unit_id: number;
@@ -665,7 +666,7 @@ function isSlotSelected(slot: Slot) {
 }
 
 function isSharedUnit(id: number) {
-    return activeSport.value?.units.some((unit) => unit.id === id && unit.booking_mode === 'shared') ?? false;
+    return activeSport.value?.booking_mode === 'shared';
 }
 
 function isSlotAvailable(slot: Slot) {
@@ -972,11 +973,11 @@ function formatDate(value: Date) {
                                 @click="sportId = item.id">
                                 <span v-if="item.icon" class="shrink-0 text-base leading-none">{{ item.icon }}</span>
                                 <span>{{ item.name }}</span>
-                                <span class="ml-1 inline-flex items-center gap-1.5" :aria-label="item.units.some((unit) => unit.booking_mode === 'shared') ? 'Shared' : 'Exclusive'">
-                                    <span v-if="item.units.some((unit) => unit.booking_mode === 'shared')" title="Shared: dapat digunakan bersamaan" class="inline-flex size-6 items-center justify-center rounded-md bg-sky-500/10 text-sky-600">
+                                <span class="ml-1 inline-flex items-center gap-1.5" :aria-label="item.booking_mode === 'shared' ? 'Shared' : 'Exclusive'">
+                                    <span v-if="item.booking_mode === 'shared'" title="Shared: dapat digunakan bersamaan" class="inline-flex size-6 items-center justify-center rounded-md bg-sky-500/10 text-sky-600">
                                         <Users class="size-3.5" />
                                     </span>
-                                    <span v-if="item.units.some((unit) => (unit.booking_mode ?? 'exclusive') === 'exclusive')" title="Exclusive: satu pemesanan dalam satu waktu" class="inline-flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-600">
+                                    <span v-if="item.booking_mode !== 'shared'" title="Exclusive: satu pemesanan dalam satu waktu" class="inline-flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-600">
                                         <Lock class="size-3.5" />
                                     </span>
                                 </span>
