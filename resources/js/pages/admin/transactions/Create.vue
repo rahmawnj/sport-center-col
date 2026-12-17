@@ -35,7 +35,7 @@ type Sport = {
     has_membership: boolean;
     has_walk_in: boolean;
     walk_in_pricing_rules: { id: number; day_of_week: string; start_time: string; end_time: string; pricing_type: 'regular' | 'promo'; price: number; min_duration_minutes: number }[];
-    units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number }[];
+    units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number; booking_mode?: 'exclusive' | 'shared' }[];
     packages: SellPackage[];
 };
 type Member = { id: number; name: string; email: string; phone: string | null };
@@ -47,7 +47,7 @@ type Slot = {
     start_time: string;
     end_time: string;
     price: number;
-    units: { id: number; name: string; image?: string | null; amenities?: string[]; price_adjustment?: number; is_available?: boolean }[];
+    units: { id: number; name: string; image?: string | null; amenities?: string[]; price_adjustment?: number; booking_mode?: 'exclusive' | 'shared'; is_available?: boolean }[];
 };
 type ExistingBooking = {
     unit_id: number;
@@ -662,8 +662,16 @@ function isSlotSelected(slot: Slot) {
     return selectedSlots.value.some((item) => item.start_time === slot.start_time);
 }
 
+function isSharedUnit(id: number) {
+    return activeSport.value?.units.some((unit) => unit.id === id && unit.booking_mode === 'shared') ?? false;
+}
+
+function isSlotAvailable(slot: Slot) {
+    return slot.units.some((unit) => unit.is_available !== false || isSharedUnit(unit.id));
+}
+
 function chooseSlot(slot: Slot) {
-    if (isSlotPast(slot) || !slot.units.some((unit) => unit.is_available !== false)) return;
+    if (isSlotPast(slot) || !isSlotAvailable(slot)) return;
     slotSelectionError.value = '';
     const selected = new Set(selectedSlots.value.map((item) => item.start_time));
     const clickedIndex = slots.value.findIndex((item) => item.start_time === slot.start_time);
@@ -701,15 +709,15 @@ function chooseSlot(slot: Slot) {
 
     const commonUnitIds = chosen.length
         ? chosen[0].units
-            .filter((unit) => unit.is_available !== false)
+             .filter((unit) => unit.is_available !== false || isSharedUnit(unit.id))
             .filter((unit) => chosen.every((item) =>
-                item.units.some((option) => option.id === unit.id && option.is_available !== false)
+                item.units.some((option) => option.id === unit.id && (option.is_available !== false || isSharedUnit(unit.id)))
             ))
             .map((unit) => unit.id)
         : [];
 
     selectedSlots.value = chosen.filter((item) =>
-        item.units.some((unit) => commonUnitIds.includes(unit.id) && unit.is_available !== false)
+        item.units.some((unit) => commonUnitIds.includes(unit.id) && (unit.is_available !== false || isSharedUnit(unit.id)))
     );
     selectedSlot.value = selectedSlots.value[0] ?? null;
     unitId.value = null;
@@ -720,11 +728,11 @@ const bookingUnits = computed(() => selectedSlots.value[0]?.units ?? []);
 function isUnitAvailable(id: number) {
     if (isBooking.value) {
         return selectedSlots.value.length > 0 && selectedSlots.value.every((slot) =>
-            slot.units.some((unit) => unit.id === id && unit.is_available !== false)
+            slot.units.some((unit) => unit.id === id && (unit.is_available !== false || isSharedUnit(id)))
         );
     }
 
-    return selectedSlot.value?.units.some((unit) => unit.id === id && unit.is_available !== false) ?? false;
+    return selectedSlot.value?.units.some((unit) => unit.id === id && (unit.is_available !== false || isSharedUnit(id))) ?? false;
 }
 const bookingStartTime = computed(() => selectedSlots.value[0]?.start_time ?? '');
 const bookingEndTime = computed(() => selectedSlots.value[selectedSlots.value.length - 1]?.end_time ?? '');
@@ -1300,7 +1308,7 @@ function formatDate(value: Date) {
                                     :key="item.start_time"
                                     class="flex items-start gap-3 rounded-xl border p-3 transition-colors"
                                     :class="[
-                                        !item.units.some((unit) => unit.is_available !== false) || isSlotPast(item)
+                                        !isSlotAvailable(item) || isSlotPast(item)
                                             ? 'cursor-not-allowed border-dashed border-slate-200 bg-slate-100/70 opacity-60'
                                             : 'cursor-pointer border-transparent bg-muted/30 hover:bg-primary/5 has-[:checked]:bg-primary/10',
                                         isSlotSelected(item) ? 'ring-2 ring-inset ring-primary' : '',
@@ -1317,12 +1325,12 @@ function formatDate(value: Date) {
                                         <span class="block font-semibold">{{ item.start_time }}–{{ item.end_time }}</span>
                                         <span
                                             class="block text-sm font-medium"
-                                            :class="!item.units.some((unit) => unit.is_available !== false) ? 'text-slate-500' : 'text-foreground'"
+                                            :class="!isSlotAvailable(item) ? 'text-slate-500' : 'text-foreground'"
                                         >{{ formatIDR(item.price) }}</span>
                                         <span
                                             class="block text-xs"
-                                            :class="!item.units.some((unit) => unit.is_available !== false) ? 'text-slate-400' : 'text-muted-foreground'"
-                                        >{{ item.units.filter((unit) => unit.is_available !== false).length }} {{ unitLabel.plural }} tersedia</span>
+                                            :class="!isSlotAvailable(item) ? 'text-slate-400' : 'text-muted-foreground'"
+                                        >{{ item.units.filter((unit) => unit.is_available !== false || isSharedUnit(unit.id)).length }} {{ unitLabel.plural }} tersedia</span>
                                     </span>
                                 </label>
                             </div>
