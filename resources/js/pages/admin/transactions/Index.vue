@@ -26,7 +26,7 @@ type Transaction = {
     type: string;
     type_label: string;
     item_summary: string;
-    scan_count: number | null;
+    access_count: number | null;
     created_at: string | null;
 };
 type LinkItem = { url: string | null; label: string; active: boolean };
@@ -467,7 +467,7 @@ function formatDateTime(value: string | null) {
                                 {{ row.reference }}
                             </td>
                             <td class="px-4 py-3 tabular-nums">
-                                {{ row.scan_count === null ? "—" : row.scan_count + " kali" }}
+                                {{ row.access_count === null ? "—" : row.access_count + " kali" }}
                             </td>
                             <td class="px-4 py-3">
                                 {{
