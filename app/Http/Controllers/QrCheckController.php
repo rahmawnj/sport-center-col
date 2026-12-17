@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Api\DeviceAccessController;
+use App\Models\Booking;
 use App\Models\Device;
+use App\Models\Transaction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -23,17 +25,42 @@ class QrCheckController extends Controller
         ]);
 
         $code = trim($validated['code']);
-        $devices = Device::query()
-            ->with(['sport:id,name', 'unit:id,name'])
+        $transaction = Transaction::query()
+            ->where('invoice_number', $code)
+            ->where('transactionable_type', 'booking')
+            ->first();
+
+        $bookingId = preg_match('/^BK-(\d+)$/i', $code, $matches)
+            ? (int) $matches[1]
+            : ($transaction?->transactionable_id ? (int) $transaction->transactionable_id : null);
+
+        $booking = $bookingId
+            ? Booking::query()->with('court:id,sport_id')->find($bookingId)
+            : null;
+
+        // Untuk booking, perangkat harus dicari dari relasi unit booking,
+        // bukan dari seluruh perangkat API atau dari sport secara umum.
+        $deviceQuery = Device::query()
+            ->with(['sport:id,name', 'unit:id,name,sport_id'])
             ->where('type', 'qrcode')
-            ->where('connection_type', 'api')
-            ->where('status', 'active')
-            ->orderBy('name')
-            ->get();
+            ->where('status', 'active');
+
+        if ($booking?->device_id) {
+            $deviceQuery->whereKey($booking->device_id);
+        } elseif ($booking?->unit_id) {
+            $deviceQuery->where('unit_id', $booking->unit_id);
+        } elseif ($booking?->court?->sport_id) {
+            $deviceQuery->where('sport_id', $booking->court->sport_id)
+                ->whereNull('unit_id');
+        }
+
+        $devices = $deviceQuery->orderBy('name')->get();
 
         if ($devices->isEmpty()) {
             return back()->withErrors([
-                'code' => 'Belum ada perangkat QR Code dengan koneksi API yang aktif.',
+                'code' => $booking
+                    ? 'Belum ada perangkat QR Code aktif yang terhubung dengan unit booking ini.'
+                    : 'Tidak ditemukan perangkat QR Code aktif untuk memeriksa kode tersebut.',
             ])->withInput();
         }
 
@@ -48,12 +75,15 @@ class QrCheckController extends Controller
             ]));
 
             $candidate = $apiResponse->getData(true);
-            if ($payload === null || ($candidate['status'] ?? false)) {
+
+            // Simpan hasil pertama sebagai fallback jika semua perangkat menolak.
+            if ($payload === null) {
                 $payload = $candidate;
                 $matchedDevice = $device;
             }
 
             if ($candidate['status'] ?? false) {
+                $payload = $candidate;
                 $matchedDevice = $device;
                 break;
             }
@@ -97,7 +127,7 @@ class QrCheckController extends Controller
                 'device' => ($data['device'] ?? null) ?: ($matchedDevice ? [
                     'name' => $matchedDevice->name,
                     'device_code' => $matchedDevice->device_code,
-                    'sport' => $matchedDevice->sport?->name,
+                    'sport' => $matchedDevice->sport?->name ?? $matchedDevice->unit?->sport?->name,
                     'unit' => $matchedDevice->unit?->name,
                 ] : null),
                 'kind' => $kind,
@@ -110,5 +140,4 @@ class QrCheckController extends Controller
             ],
         ]);
     }
-
 }
