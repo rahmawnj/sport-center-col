@@ -1126,6 +1126,10 @@ class TransactionController extends Controller
                     'last_device_name' => $booking->lastAccessDevice?->name,
                     'last_device_code' => $booking->lastAccessDevice?->device_code,
                     'device_dispatched_at' => $booking->device_dispatched_at?->toISOString(),
+                    'unit_name' => $booking->court?->name,
+                    'unit_id' => $booking->unit_id ? (string) $booking->unit_id : '—',
+                    'device_type' => $this->resolveDeviceConnectionType($booking->unit_id ? (int) $booking->unit_id : null, $booking->court?->sport_id ? (int) $booking->court->sport_id : null, $booking->device_id ? (int) $booking->device_id : null, 'type'),
+                    'connection_type' => $this->resolveDeviceConnectionType($booking->unit_id ? (int) $booking->unit_id : null, $booking->court?->sport_id ? (int) $booking->court->sport_id : null, $booking->device_id ? (int) $booking->device_id : null),
                 ];
                 $accessDevices = $this->resolveAccessDevices(
                     $booking->court?->sport_id ? (int) $booking->court->sport_id : null,
@@ -1136,10 +1140,6 @@ class TransactionController extends Controller
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Booking unit'],
                     ['label' => 'Fasilitas / olahraga', 'value' => $booking->court?->sport?->name ?? 'Belum ditentukan'],
-                    ['label' => 'Unit', 'value' => $booking->court?->name ?? 'Belum ditentukan'],
-                    ['label' => 'ID Unit', 'value' => $booking->unit_id ? (string) $booking->unit_id : '—'],
-                    ['label' => 'Tipe Device', 'value' => $this->resolveDeviceConnectionType($booking->unit_id ? (int) $booking->unit_id : null, $booking->court?->sport_id ? (int) $booking->court->sport_id : null, $booking->device_id ? (int) $booking->device_id : null, 'type')],
-                    ['label' => 'Metode komunikasi', 'value' => $this->resolveDeviceConnectionType($booking->unit_id ? (int) $booking->unit_id : null, $booking->court?->sport_id ? (int) $booking->court->sport_id : null, $booking->device_id ? (int) $booking->device_id : null)],
                     ['label' => 'Tanggal bermain', 'value' => $booking->date?->translatedFormat('l, d F Y')],
                     ['label' => 'Jam bermain', 'value' => $booking->start_time && $booking->end_time
                         ? substr((string) $booking->start_time, 0, 5).' - '.substr((string) $booking->end_time, 0, 5)
@@ -1292,6 +1292,10 @@ class TransactionController extends Controller
                     'last_device_name' => $session->lastAccessDevice?->name,
                     'last_device_code' => $session->lastAccessDevice?->device_code,
                     'device_dispatched_at' => $session->device_dispatched_at?->toISOString(),
+                    'unit_name' => $session->court?->name,
+                    'unit_id' => $session->unit_id ? (string) $session->unit_id : '—',
+                    'device_type' => $this->resolveDeviceConnectionType($session->unit_id ? (int) $session->unit_id : null, $session->sport_id ? (int) $session->sport_id : null, $session->device_id ? (int) $session->device_id : null, 'type'),
+                    'connection_type' => $this->resolveDeviceConnectionType($session->unit_id ? (int) $session->unit_id : null, $session->sport_id ? (int) $session->sport_id : null, $session->device_id ? (int) $session->device_id : null),
                 ];
                 $accessDevices = $this->resolveAccessDevices(
                     $session->sport_id ? (int) $session->sport_id : null,
@@ -1302,10 +1306,6 @@ class TransactionController extends Controller
                 $details = [
                     ['label' => 'Jenis pesanan', 'value' => 'Penggunaan fasilitas Walk-in'],
                     ['label' => 'Fasilitas', 'value' => $session->sport?->name ?? '—'],
-                    ['label' => 'Unit', 'value' => $session->court?->name ?? 'Tidak ditentukan'],
-                    ['label' => 'ID Unit', 'value' => $session->unit_id ? (string) $session->unit_id : '—'],
-                    ['label' => 'Tipe Device', 'value' => $this->resolveDeviceConnectionType($session->unit_id ? (int) $session->unit_id : null, $session->sport_id ? (int) $session->sport_id : null, $session->device_id ? (int) $session->device_id : null, 'type')],
-                    ['label' => 'Metode komunikasi', 'value' => $this->resolveDeviceConnectionType($session->unit_id ? (int) $session->unit_id : null, $session->sport_id ? (int) $session->sport_id : null, $session->device_id ? (int) $session->device_id : null)],
                     ['label' => 'Tanggal penggunaan', 'value' => $session->start_time?->translatedFormat('l, d F Y')],
                     ['label' => 'Waktu penggunaan', 'value' => $session->start_time && $session->end_time
                         ? $session->start_time->format('H:i').' - '.$session->end_time->format('H:i')
