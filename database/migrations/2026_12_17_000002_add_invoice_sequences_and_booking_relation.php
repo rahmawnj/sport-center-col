@@ -30,7 +30,8 @@ return new class extends Migration
             ->orderBy('id')
             ->get(['id', 'invoice_number'])
             ->each(function ($transaction) {
-                if (preg_match('/^BK-(\d+)$/', (string) $transaction->invoice_number, $matches)) {
+                if (preg_match('/^BK-(\d+)$/', (string) $transaction->invoice_number, $matches)
+                    && DB::table('transaction_bookings')->where('id', (int) $matches[1])->exists()) {
                     DB::table('transactions')
                         ->where('id', $transaction->id)
                         ->update(['booking_id' => (int) $matches[1]]);
