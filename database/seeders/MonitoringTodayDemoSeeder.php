@@ -61,14 +61,14 @@ class MonitoringTodayDemoSeeder extends Seeder
                 ->delete();
 
             // Demo last successful membership scans for today's Monitoring screen.
-            $activeMemberships = DB::table('user_memberships')
-                ->join('packages', 'packages.id', '=', 'user_memberships.package_id')
+            $activeMemberships = DB::table('transaction_memberships')
+                ->join('packages', 'packages.id', '=', 'transaction_memberships.package_id')
                 ->where('packages.type', 'membership')
-                ->where('user_memberships.status', 'active')
-                ->whereDate('user_memberships.start_date', '<=', $today->toDateString())
-                ->whereDate('user_memberships.end_date', '>=', $today->toDateString())
-                ->select('user_memberships.id', 'user_memberships.user_id', 'packages.sport_id')
-                ->orderBy('user_memberships.id')
+                ->where('transaction_memberships.status', 'active')
+                ->whereDate('transaction_memberships.start_date', '<=', $today->toDateString())
+                ->whereDate('transaction_memberships.end_date', '>=', $today->toDateString())
+                ->select('transaction_memberships.id', 'transaction_memberships.user_id', 'packages.sport_id')
+                ->orderBy('transaction_memberships.id')
                 ->get();
 
             foreach ($activeMemberships as $index => $membership) {
@@ -87,7 +87,7 @@ class MonitoringTodayDemoSeeder extends Seeder
                     continue;
                 }
 
-                DB::table('user_memberships')
+                DB::table('transaction_memberships')
                     ->where('id', $membership->id)
                     ->update([
                         'last_scanned_at' => $now->copy()->subMinutes(($index * 7) % 55),
