@@ -20,7 +20,7 @@ type Activity = {
     trainer?: string | null;
     invoice_number?: string | null;
     duration_minutes?: number;
-    scan_count?: number;
+    access_count?: number;
 };
 
 const props = defineProps<{
