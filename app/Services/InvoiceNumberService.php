@@ -15,6 +15,7 @@ class InvoiceNumberService
         'membership' => 'MB',
         'trainer_package' => 'TP',
         'entry' => 'WI',
+        'App\\Models\\Package' => 'WI',
     ];
 
     public function generate(string $transactionType, ?Carbon $date = null): string
