@@ -91,7 +91,7 @@ class TransactionController extends Controller
                 'type' => $transaction->transactionable_type,
                 'type_label' => $this->transactionTypeLabel($transaction->transactionable_type),
                 'item_summary' => $this->transactionItemSummary($transaction),
-                'scan_count' => null,
+                'scan_count' => $this->transactionScanCount($transaction),
                 'created_at' => $transaction->created_at?->toISOString(),
             ]);
 
@@ -277,6 +277,31 @@ class TransactionController extends Controller
         return response()->download($tempPath, $filename, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
+    }
+
+    private function transactionScanCount(Transaction $transaction): ?int
+    {
+        return match ($transaction->transactionable_type) {
+            'booking' => (function () use ($transaction) {
+                $bookingId = preg_match('/^BK-(\\d+)$/', (string) $transaction->invoice_number, $matches)
+                    ? (int) $matches[1]
+                    : null;
+
+                return $bookingId
+                    ? (int) (Booking::query()->whereKey($bookingId)->value('scan_count') ?? 0)
+                    : 0;
+            })(),
+            'walk_in' => (int) (FacilityUsageSession::query()
+                ->where('transaction_id', $transaction->id)
+                ->value('scan_count') ?? 0),
+            'class' => (int) (SessionParticipant::query()
+                ->where('transaction_id', $transaction->id)
+                ->value('scan_count') ?? 0),
+            'membership' => (int) (UserMembership::query()
+                ->where('transaction_id', $transaction->id)
+                ->value('scan_count') ?? 0),
+            default => null,
+        };
     }
 
     private function transactionTypeLabel(?string $type): string
