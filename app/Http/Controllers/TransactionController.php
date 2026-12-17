@@ -749,7 +749,7 @@ class TransactionController extends Controller
                 ]);
                 $data['amount'] = (float) $trainerPackage->price;
             } elseif ($locked->transactionable_type === 'booking' && ! empty($data['item_unit_id'])) {
-                $bookingId = $transaction->booking_id;
+                $bookingId = $locked->booking_id;
                 $booking = $bookingId ? Booking::query()->with('court.sport')->lockForUpdate()->findOrFail($bookingId) : null;
                 if ($booking) {
                     $court = \App\Models\Unit::query()->where('sport_id', $booking->court?->sport_id)
