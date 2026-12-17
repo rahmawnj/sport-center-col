@@ -587,6 +587,7 @@ class DeviceAccessController extends Controller
                     'device_code' => $device->device_code,
                     'sport' => $device->sport?->name ?? $device->unit?->sport?->name,
                     'unit' => $device->unit?->name,
+                    'connection_type' => strtoupper((string) $device->connection_type),
                 ] : null,
                 ...$extraData,
             ],
