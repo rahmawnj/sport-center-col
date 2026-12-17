@@ -19,7 +19,8 @@ class InvoiceNumberService
 
     public function generate(string $transactionType, ?Carbon $date = null): string
     {
-        $code = self::TYPE_CODES[$transactionType] ?? null;
+        $code = self::TYPE_CODES[$transactionType]
+            ?? (str_ends_with($transactionType, 'MemberTrainerPackage') ? 'TP' : null);
 
         if (! $code) {
             throw new InvalidArgumentException("Jenis transaksi tidak memiliki kode invoice: {$transactionType}");
