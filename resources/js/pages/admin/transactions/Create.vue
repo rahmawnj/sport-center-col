@@ -4,7 +4,9 @@ import {
     Check,
     Clock,
     Loader2,
+    Lock,
     MapPin,
+    Users,
     Package as PackageIcon,
     ShoppingCart,
 } from '@lucide/vue';
@@ -970,6 +972,14 @@ function formatDate(value: Date) {
                                 @click="sportId = item.id">
                                 <span v-if="item.icon" class="shrink-0 text-base leading-none">{{ item.icon }}</span>
                                 <span>{{ item.name }}</span>
+                                <span class="ml-1 inline-flex items-center gap-1.5" :aria-label="item.units.some((unit) => unit.booking_mode === 'shared') ? 'Shared' : 'Exclusive'">
+                                    <span v-if="item.units.some((unit) => unit.booking_mode === 'shared')" title="Shared: dapat digunakan bersamaan" class="inline-flex size-6 items-center justify-center rounded-md bg-sky-500/10 text-sky-600">
+                                        <Users class="size-3.5" />
+                                    </span>
+                                    <span v-if="item.units.some((unit) => (unit.booking_mode ?? 'exclusive') === 'exclusive')" title="Exclusive: satu pemesanan dalam satu waktu" class="inline-flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-600">
+                                        <Lock class="size-3.5" />
+                                    </span>
+                                </span>
                             </button>
                         </div>
                     </div>
