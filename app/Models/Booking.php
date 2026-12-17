@@ -21,6 +21,8 @@ class Booking extends Model
         'end_time',
         'status',
         'device_dispatched_at',
+        'last_scanned_at',
+        'last_device_id',
     ];
 
     protected function casts(): array
@@ -28,6 +30,7 @@ class Booking extends Model
         return [
             'date' => 'date',
             'device_dispatched_at' => 'datetime',
+            'last_scanned_at' => 'datetime',
         ];
     }
 
@@ -49,5 +52,10 @@ class Booking extends Model
     public function device(): BelongsTo
     {
         return $this->belongsTo(Device::class);
+    }
+
+    public function lastDevice(): BelongsTo
+    {
+        return $this->belongsTo(Device::class, 'last_device_id');
     }
 }
