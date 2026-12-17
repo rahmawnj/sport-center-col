@@ -1,14 +1,14 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\MemberProfile;
-use App\\Models\\Transaction;
-use App\\Models\\UserMembership;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Inertia\\Inertia;
-use Inertia\\Response;
+use App\Models\MemberProfile;
+use App\Models\Transaction;
+use App\Models\UserMembership;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class QrCheckController extends Controller
 {
@@ -53,7 +53,7 @@ class QrCheckController extends Controller
         }
 
         $transaction = Transaction::query()
-            ->with('sessionParticipants.schedule.sportClass')
+            
             ->where('invoice_number', $code)
             ->first();
 
