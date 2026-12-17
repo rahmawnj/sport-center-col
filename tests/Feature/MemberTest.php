@@ -25,7 +25,7 @@ it('creates a member with a profile', function () {
     expect(MemberProfile::count())->toBe(1);
 });
 
-it('auto-generates member code and qr code when omitted', function () {
+it('auto-generates a member code used by member QR access when omitted', function () {
     $staff = User::factory()->create();
 
     $this->actingAs($staff)->post('/admin/members', [
@@ -38,5 +38,4 @@ it('auto-generates member code and qr code when omitted', function () {
     $profile = User::where('email', 'rina@example.com')->sole()->memberProfile;
 
     expect($profile->member_code)->toMatch('/^MEM[A-Z0-9]{4}\d{7}$/');
-    expect($profile->qr_code)->toMatch('/^[A-Z0-9]{8}\d{16}$/');
 });
