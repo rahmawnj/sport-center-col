@@ -224,13 +224,13 @@ class QrCheckController extends Controller
         return Inertia::render('admin/operations/QrCheck', [
             'searchedCode' => $code,
             'result' => [
-                'device' => ($data['device'] ?? null) ?: ($matchedDevice ? [
+                'device' => $matchedDevice ? [
                     'name' => $matchedDevice->name,
                     'device_code' => $matchedDevice->device_code,
                     'sport' => $matchedDevice->sport?->name ?? $matchedDevice->unit?->sport?->name,
                     'unit' => $matchedDevice->unit?->name,
                     'connection_type' => strtoupper((string) $matchedDevice->connection_type),
-                ] : null),
+                ] : ($data['device'] ?? null),
                 'kind' => $kind,
                 'valid' => $valid,
                 'status' => $valid ? 'BOLEH MASUK' : 'AKSES DITOLAK',
