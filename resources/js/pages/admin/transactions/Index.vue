@@ -422,14 +422,13 @@ function formatDateTime(value: string | null) {
 
             <div class="overflow-hidden rounded-2xl border bg-card shadow-sm">
                 <div class="overflow-x-auto">
-                <table class="w-full min-w-[1400px] text-sm">
+                <table class="w-full min-w-[1200px] text-sm">
                     <thead class="sticky top-0 z-20 border-b bg-muted/95 text-left text-xs backdrop-blur">
                         <tr>
                             <th class="w-14 px-3 py-2 text-center font-medium">No.</th>
                             <th class="px-3 py-2 font-medium">Waktu</th>
                             <th class="px-3 py-2 font-medium">Invoice</th>
                             <th class="px-3 py-2 font-medium">Pelanggan</th>
-                            <th class="px-3 py-2 font-medium">Sumber & Petugas</th>
                             <th class="px-3 py-2 font-medium">Jenis & detail pesanan</th>
                             <th class="px-3 py-2 font-medium">Referensi</th>
                             <th class="px-3 py-2 font-medium">Jumlah Scan</th>
@@ -464,18 +463,6 @@ function formatDateTime(value: string | null) {
                             </td>
                             <td class="px-4 py-3">
                                 {{ row.customer_name || 'Umum' }}
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" :class="row.booking_source_label === 'Cashier' ? 'bg-sky-500/10 text-sky-600' : 'bg-violet-500/10 text-violet-600'">
-                                    {{ row.booking_source_label }}
-                                </span>
-                                <span v-if="row.is_free" class="ml-1 inline-flex rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600" :title="row.free_reason || 'Booking gratis'">
-                                    FREE
-                                </span>
-                                <div class="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
-                                    <p>Input By: <span class="font-medium text-foreground">{{ row.input_by_label }}</span></p>
-                                    <p>Handled By: <span class="font-medium text-foreground">{{ row.handled_by_label }}</span></p>
-                                </div>
                             </td>
                             <td class="min-w-[240px] px-4 py-3">
                                 <div class="font-medium">{{ row.type_label }}</div>
@@ -560,7 +547,7 @@ function formatDateTime(value: string | null) {
                         </tr>
                         <tr v-if="!props.transactions.data.length">
                             <td
-                                colspan="12"
+                                colspan="11"
                                 class="px-4 py-12 text-center text-muted-foreground"
                             >
                                 <Receipt
