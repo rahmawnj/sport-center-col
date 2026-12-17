@@ -267,9 +267,10 @@ const activityTab = ref<'access' | 'trainer' | 'booking' | 'class'>('access');
                 <h2 class="font-semibold">Aktivitas hari ini</h2>
                 <p class="mt-1 text-xs text-muted-foreground">Pilih aktivitas untuk melihat rincian tanpa memenuhi halaman sekaligus.</p>
                 <div class="mt-4 flex flex-wrap gap-1.5">
-                    <button v-for="tab in [{ value: 'access', label: 'Akses membership', count: state.todayMembershipAccesses.length }, { value: 'trainer', label: 'Trainer', count: state.todayTrainerSchedules.length }, { value: 'booking', label: 'Booking', count: state.bookings.length }, { value: 'class', label: 'Kelas', count: state.todaysClasses.length }]" :key="tab.value" type="button" @click="activityTab = tab.value as typeof activityTab" class="rounded-lg px-3 py-2 text-xs font-medium" :class="activityTab === tab.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/70'">
-                        {{ tab.label }} <span class="ml-1 opacity-75">{{ tab.count }}</span>
-                    </button>
+                    <button type="button" @click="activityTab = 'access'" class="rounded-lg px-3 py-2 text-xs font-medium" :class="activityTab === 'access' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/70'">Akses membership <span class="ml-1 opacity-75">{{ state.todayMembershipAccesses.length }}</span></button>
+                    <button type="button" @click="activityTab = 'trainer'" class="rounded-lg px-3 py-2 text-xs font-medium" :class="activityTab === 'trainer' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/70'">Trainer <span class="ml-1 opacity-75">{{ state.todayTrainerSchedules.length }}</span></button>
+                    <button type="button" @click="activityTab = 'booking'" class="rounded-lg px-3 py-2 text-xs font-medium" :class="activityTab === 'booking' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/70'">Booking <span class="ml-1 opacity-75">{{ state.bookings.length }}</span></button>
+                    <button type="button" @click="activityTab = 'class'" class="rounded-lg px-3 py-2 text-xs font-medium" :class="activityTab === 'class' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/70'">Kelas <span class="ml-1 opacity-75">{{ state.todaysClasses.length }}</span></button>
                 </div>
             </div>
 
