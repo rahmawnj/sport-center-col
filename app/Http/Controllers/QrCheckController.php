@@ -6,6 +6,12 @@ use App\Http\Controllers\Api\DeviceAccessController;
 use App\Models\Booking;
 use App\Models\Device;
 use App\Models\Transaction;
+use App\Models\UserMembership;
+use App\Models\MemberProfile;
+use App\Models\FacilityUsageSession;
+use App\Models\SessionParticipant;
+use App\Services\MqttDevicePublisher;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,7 +24,7 @@ class QrCheckController extends Controller
         return Inertia::render('admin/operations/QrCheck');
     }
 
-    public function check(Request $request, DeviceAccessController $deviceAccess): Response|RedirectResponse
+    public function check(Request $request, DeviceAccessController $deviceAccess, MqttDevicePublisher $mqttPublisher): Response|RedirectResponse
     {
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:255'],
@@ -118,6 +124,100 @@ class QrCheckController extends Controller
             $period = trim(($data['access_date'] ?? '').' '.($data['access_start_time'] ?? '').' - '.($data['access_end_time'] ?? ''));
         }
 
+
+        $orderTransaction = ! empty($data['transaction_id'])
+            ? Transaction::query()->find((int) $data['transaction_id'])
+            : Transaction::query()->where('invoice_number', $code)->first();
+
+        $membership = null;
+        if ($kind === 'member' && ! empty($data['member']['id'])) {
+            $profile = MemberProfile::query()->where('user_id', (int) $data['member']['id'])->first();
+            $sportId = $matchedDevice?->sport_id ?: $matchedDevice?->unit?->sport_id;
+            $membership = $profile
+                ? UserMembership::query()
+                    ->with('transaction')
+                    ->where('user_id', $profile->user_id)
+                    ->where('status', 'active')
+                    ->whereDate('start_date', '<=', today())
+                    ->whereDate('end_date', '>=', today())
+                    ->whereHas('package', fn ($query) => $query->where('sport_id', $sportId)->where('type', 'membership'))
+                    ->latest('end_date')
+                    ->first()
+                : null;
+            $orderTransaction ??= $membership?->transaction;
+        }
+
+        $mqttDispatch = ['attempted' => false, 'sent' => false, 'message' => null];
+
+        if ($valid && $matchedDevice?->connection_type === 'mqtt') {
+            $mqttDispatch['attempted'] = true;
+
+            try {
+                $endAt = match ($kind) {
+                    'walkin', 'class' => ! empty($data['end_time']) ? Carbon::parse($data['end_time']) : null,
+                    'qrcode' => ! empty($data['access_date']) && ! empty($data['access_end_time'])
+                        ? Carbon::parse($data['access_date'].' '.$data['access_end_time'])
+                        : null,
+                    'member' => $membership?->end_date?->copy()->endOfDay(),
+                    default => null,
+                };
+
+                if (! $endAt || $endAt->lessThanOrEqualTo(now())) {
+                    throw new \RuntimeException('Waktu akses sudah berakhir atau tidak dapat ditentukan.');
+                }
+
+                $mqttPublisher->publish($matchedDevice, [
+                    'action' => 'access',
+                    'type' => match ($kind) {
+                        'walkin' => 'walkin',
+                        'class' => 'class',
+                        'member' => 'member',
+                        default => 'booking',
+                    },
+                    'remaining_minutes' => (int) ceil(max(0, now()->diffInSeconds($endAt, false)) / 60),
+                    'end_time' => $endAt->toIso8601String(),
+                    'source' => 'manual-retry',
+                ]);
+
+                if ($kind === 'walkin' && ! empty($data['session_id'])) {
+                    $session = FacilityUsageSession::query()->find((int) $data['session_id']);
+                    if ($session) {
+                        $updates = ['last_accessed_at' => now(), 'last_access_device_id' => $matchedDevice->id];
+                        if ($session->status === 'pending') {
+                            $updates['started_at'] = now();
+                            $updates['start_time'] = $session->start_time ?? now();
+                            $updates['status'] = 'active';
+                        }
+                        $session->increment('access_count');
+                        $session->forceFill($updates)->save();
+                    }
+                } elseif ($kind === 'class' && ! empty($data['participant_id'])) {
+                    $participant = SessionParticipant::query()->find((int) $data['participant_id']);
+                    if ($participant) {
+                        $participant->increment('access_count');
+                        $participant->forceFill(['last_accessed_at' => now(), 'last_access_device_id' => $matchedDevice->id])->save();
+                    }
+                } elseif ($kind === 'qrcode' && ! empty($data['booking_id'])) {
+                    $bookingRecord = Booking::query()->find((int) $data['booking_id']);
+                    if ($bookingRecord) {
+                        $bookingRecord->increment('access_count');
+                        $bookingRecord->forceFill(['last_accessed_at' => now(), 'last_access_device_id' => $matchedDevice->id])->save();
+                    }
+                } elseif ($kind === 'member' && $membership) {
+                    $membership->increment('access_count');
+                    $membership->forceFill(['last_accessed_at' => now(), 'last_access_device_id' => $matchedDevice->id])->save();
+                }
+
+                $mqttDispatch['sent'] = true;
+                $mqttDispatch['message'] = 'Perintah akses MQTT berhasil dikirim.';
+            } catch (\Throwable $exception) {
+                report($exception);
+                $mqttDispatch['message'] = 'QR valid, tetapi perintah MQTT gagal dikirim: '.$exception->getMessage();
+            }
+        } elseif ($valid && $matchedDevice?->connection_type === 'api') {
+            $mqttDispatch['message'] = 'QR valid. Perangkat menggunakan API, tidak ada perintah MQTT yang dikirim.';
+        }
+
         $reason = $payload['message'] ?? ($valid ? 'Akses diberikan.' : 'Akses ditolak.');
         $reasons = $data['reasons'] ?? [];
 
@@ -138,6 +238,21 @@ class QrCheckController extends Controller
                 'identifier' => $code,
                 'detail' => $valid ? $detail : (count($reasons) ? implode(' ', $reasons) : $reason),
                 'period' => $period,
+                'mqtt_dispatch' => $mqttDispatch,
+                'order' => $orderTransaction ? [
+                    'id' => (int) $orderTransaction->id,
+                    'invoice_number' => $orderTransaction->invoice_number,
+                    'type' => $orderTransaction->transactionable_type,
+                    'type_label' => match ($orderTransaction->transactionable_type) {
+                        'booking' => 'Booking',
+                        'walk_in' => 'Walk-in',
+                        'class' => 'Kelas',
+                        'membership' => 'Membership',
+                        'trainer_package' => 'Paket Trainer',
+                        default => 'Transaksi',
+                    },
+                    'url' => route('transactions.show', $orderTransaction),
+                ] : null,
             ],
         ]);
     }
