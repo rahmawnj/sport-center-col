@@ -17,18 +17,9 @@ type CheckResult = {
     period: string | null;
 };
 
-type DeviceInfo = {
-    id: number;
-    name: string;
-    device_code: string;
-    sport: string | null;
-    unit: string | null;
-};
-
 const props = withDefaults(defineProps<{
     searchedCode?: string | null;
     result?: CheckResult | null;
-    devices: DeviceInfo[];
 }>(), {
     searchedCode: null,
     result: null,
