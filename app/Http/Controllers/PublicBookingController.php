@@ -368,19 +368,48 @@ class PublicBookingController extends Controller
                 ->firstOrFail();
 
             // Shared units are common-use areas: concurrent bookings are allowed.
-            $conflict = $sport->booking_mode !== 'shared' && Booking::query()
-                ->where('unit_id', $unit->id)
-                ->whereDate('date', $date->toDateString())
-                ->whereNotIn('status', ['cancelled'])
-                ->lockForUpdate()
-                ->get(['start_time', 'end_time'])
-                ->contains(fn (Booking $booking) => $this->windowsOverlap(
-                    $startMinutes,
-                    $endMinutes,
-                    $this->toMinutes((string) $booking->start_time),
-                    $this->toMinutes((string) $booking->end_time),
-                    $turnaround,
-                ));
+            $conflict = false;
+
+            if ($sport->booking_mode !== 'shared') {
+                $conflict = Booking::query()
+                    ->where('unit_id', $unit->id)
+                    ->whereDate('date', $date->toDateString())
+                    ->whereNotIn('status', ['cancelled'])
+                    ->lockForUpdate()
+                    ->get(['start_time', 'end_time'])
+                    ->contains(fn (Booking $booking) => $this->windowsOverlap(
+                        $startMinutes,
+                        $endMinutes,
+                        $this->toMinutes((string) $booking->start_time),
+                        $this->toMinutes((string) $booking->end_time),
+                        $turnaround,
+                    ));
+
+                if (! $conflict) {
+                    $requestedStart = $date->copy()->startOfDay()->addMinutes($startMinutes);
+                    $requestedEnd = $date->copy()->startOfDay()->addMinutes($endMinutes);
+                    $conflict = FacilityUsageSession::query()
+                        ->where('unit_id', $unit->id)
+                        ->whereIn('status', ['pending', 'active'])
+                        ->where(function ($query) {
+                            $query->where('status', 'active')
+                                ->orWhereHas('transaction', fn ($transaction) => $transaction
+                                    ->where(function ($payment) {
+                                        $payment->where('payment_status', 'fully_paid')
+                                            ->orWhere(function ($unpaid) {
+                                                $unpaid->where('payment_status', 'unpaid')
+                                                    ->where('created_at', '>=', now()->subMinutes(15));
+                                            });
+                                    }));
+                        })
+                        ->whereNotNull('start_time')
+                        ->whereNotNull('end_time')
+                        ->where('start_time', '<', $requestedEnd->copy()->addMinutes($turnaround))
+                        ->where('end_time', '>', $requestedStart->copy()->subMinutes($turnaround))
+                        ->lockForUpdate()
+                        ->exists();
+                }
+            }
 
             if ($conflict) {
                 throw ValidationException::withMessages(['start_time' => 'Jadwal tersebut baru saja dibooking. Silakan pilih jam lain.']);
@@ -422,6 +451,27 @@ class PublicBookingController extends Controller
             ->whereNotIn('status', ['cancelled'])
             ->get(['unit_id', 'start_time', 'end_time']);
 
+        // Paid/active walk-in sessions also reserve exclusive units, just like bookings.
+        $sessions = FacilityUsageSession::query()
+            ->whereIn('unit_id', $courts->pluck('id'))
+            ->whereIn('status', ['pending', 'active'])
+            ->where(function ($query) {
+                $query->where('status', 'active')
+                    ->orWhereHas('transaction', fn ($transaction) => $transaction
+                        ->where(function ($payment) {
+                            $payment->where('payment_status', 'fully_paid')
+                                ->orWhere(function ($unpaid) {
+                                    $unpaid->where('payment_status', 'unpaid')
+                                        ->where('created_at', '>=', now()->subMinutes(15));
+                                });
+                        }));
+            })
+            ->whereNotNull('start_time')
+            ->whereNotNull('end_time')
+            ->where('start_time', '<', $date->copy()->endOfDay())
+            ->where('end_time', '>', $date->copy()->startOfDay())
+            ->get(['unit_id', 'start_time', 'end_time']);
+
         $windows = BookingTimeSlot::query()
             ->where('sport_id', $sport->id)
             ->where('day', $day)
@@ -445,8 +495,8 @@ class PublicBookingController extends Controller
                 }
 
                 $courtOptions = $courts
-                    ->map(function ($court) use ($bookings, $cursor, $slotEnd, $turnaround, $sport) {
-                        $isAvailable = $sport->booking_mode === 'shared' || ! $bookings->contains(
+                    ->map(function ($court) use ($bookings, $sessions, $cursor, $slotEnd, $turnaround, $sport, $date) {
+                        $bookingConflict = $bookings->contains(
                             fn ($booking) => (int) $booking->unit_id === $court->id
                                 && $this->windowsOverlap(
                                     $cursor,
@@ -456,6 +506,14 @@ class PublicBookingController extends Controller
                                     $turnaround,
                                 )
                         );
+
+                        $requestedStart = $date->copy()->startOfDay()->addMinutes($cursor);
+                        $requestedEnd = $date->copy()->startOfDay()->addMinutes($slotEnd);
+                        $walkInConflict = $sessions->contains(fn ($session) => (int) $session->unit_id === $court->id
+                            && $requestedStart->lt($session->end_time->copy()->addMinutes($turnaround))
+                            && $requestedEnd->copy()->addMinutes($turnaround)->gt($session->start_time));
+
+                        $isAvailable = $sport->booking_mode === 'shared' || (! $bookingConflict && ! $walkInConflict);
 
                         return [
                             'id' => $court->id,
