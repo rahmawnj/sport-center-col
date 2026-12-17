@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { CalendarRange, Check, CheckCircle2, Clock, Download, Eye, Pencil, Receipt, Wallet } from '@lucide/vue';
+import { CalendarRange, Check, CheckCircle2, Clock, Eye, Pencil, Receipt, Wallet } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SummaryCards from '@/components/SummaryCards.vue';
-import TableFilters from '@/components/TableFilters.vue';
+import TableFilterCard from '@/components/TableFilterCard.vue';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -349,83 +349,71 @@ function formatDateTime(value: string | null) {
         <SummaryCards :items="statCards" />
 
         <div class="space-y-4">
-            <div class="rounded-2xl border bg-card p-4 shadow-sm">
-                <div class="flex flex-col gap-3">
-                    <TableFilters
-                        :actions-below="true"
-                        v-model:search="search"
-                        v-model:status="status"
-                        search-placeholder="Cari nama pelanggan..."
-                        :status-options="statusOptions"
-                        @filter="filter"
-                        @reset="reset"
-                    >
-                        <template #actions-left>
-                            <Button variant="secondary" as-child>
-                                <a :href="exportUrl">
-                                    <Download class="mr-2 size-4" />
-                                    Export Excel
-                                </a>
-                            </Button>
-                        </template>
-                        <template #after-search>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <Select v-model="type" @update:model-value="filter">
-                                    <SelectTrigger class="w-full lg:w-48" aria-label="Filter jenis transaksi">
-                                        <SelectValue placeholder="Semua jenis transaksi" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem v-for="option in typeOptions" :key="option.value" :value="option.value">
-                                            {{ option.label }}
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            <div class="relative">
-                                <button
-                                    type="button"
-                                    class="flex h-9 w-full items-center justify-start gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm shadow-xs outline-none transition-[color,box-shadow] hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:w-48"
-                                    title="Filter rentang tanggal"
-                                    aria-label="Filter rentang tanggal"
-                                    :aria-expanded="rangeOpen"
-                                    @click="rangeOpen = !rangeOpen"
-                                >
-                                    <CalendarRange class="size-4 shrink-0 text-muted-foreground" />
-                                    <span class="truncate">{{ rangeLabel }}</span>
-                                </button>
-                                <div v-if="rangeOpen" class="absolute left-0 z-30 mt-2 w-[min(680px,calc(100vw-2.5rem))] rounded-xl border bg-popover p-4 text-popover-foreground shadow-xl">
-                                    <div class="mb-3 flex items-center justify-between gap-3">
-                                        <p class="text-sm font-medium">{{ rangeLabel }}</p>
-                                        <button type="button" class="text-xs font-medium text-primary hover:underline" @click="reset">Hapus rentang</button>
-                                    </div>
-                                    <div class="mb-4 flex flex-wrap gap-2">
-                                        <button v-for="preset in datePresets" :key="preset.value" type="button" class="rounded-md border px-3 py-1.5 text-xs hover:bg-muted" @click="applyPreset(preset.value)">{{ preset.label }}</button>
-                                    </div>
-                                    <div class="mb-3 flex items-center justify-between">
-                                        <button type="button" class="rounded-md border px-2.5 py-1 text-sm hover:bg-muted" aria-label="Bulan sebelumnya" @click="shiftMonths(-1)">‹</button>
-                                        <p class="text-xs text-muted-foreground">Pilih tanggal awal, lalu tanggal akhir</p>
-                                        <button type="button" class="rounded-md border px-2.5 py-1 text-sm hover:bg-muted" aria-label="Bulan berikutnya" @click="shiftMonths(1)">›</button>
-                                    </div>
-                                    <div class="grid gap-5 sm:grid-cols-2">
-                                        <div v-for="month in monthViews" :key="month.key" class="min-w-0">
-                                            <p class="mb-3 text-center text-sm font-semibold capitalize">{{ month.title }}</p>
-                                            <div class="mb-1 grid grid-cols-7 text-center text-xs text-muted-foreground">
-                                                <span v-for="day in ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']" :key="day" class="py-1">{{ day }}</span>
-                                            </div>
-                                            <div class="grid grid-cols-7 gap-y-1">
-                                                <button v-for="day in month.days" :key="day.value" type="button" class="mx-auto flex size-8 items-center justify-center rounded-full text-xs transition-colors" :class="[!day.inMonth ? 'text-muted-foreground/40' : 'hover:bg-muted', isInRange(day.value) ? 'rounded-none bg-primary/10 text-primary' : '', isRangeEdge(day.value) ? 'rounded-full bg-primary text-primary-foreground hover:bg-primary' : '']" @click="chooseDay(day.value)">{{ day.day }}</button>
-                                            </div>
+            <TableFilterCard
+                v-model:search="search"
+                v-model:status="status"
+                search-placeholder="Cari nama pelanggan..."
+                :status-options="statusOptions"
+                :export-url="exportUrl"
+                @filter="filter"
+                @reset="reset"
+            >
+                <template #filters>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <Select v-model="type" @update:model-value="filter">
+                            <SelectTrigger class="w-full lg:w-48" aria-label="Filter jenis transaksi">
+                                <SelectValue placeholder="Semua jenis transaksi" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem v-for="option in typeOptions" :key="option.value" :value="option.value">
+                                    {{ option.label }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <div class="relative">
+                            <button
+                                type="button"
+                                class="flex h-9 w-full items-center justify-start gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm shadow-xs outline-none transition-[color,box-shadow] hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:w-48"
+                                title="Filter rentang tanggal"
+                                aria-label="Filter rentang tanggal"
+                                :aria-expanded="rangeOpen"
+                                @click="rangeOpen = !rangeOpen"
+                            >
+                                <CalendarRange class="size-4 shrink-0 text-muted-foreground" />
+                                <span class="truncate">{{ rangeLabel }}</span>
+                            </button>
+                            <div v-if="rangeOpen" class="absolute left-0 z-30 mt-2 w-[min(680px,calc(100vw-2.5rem))] rounded-xl border bg-popover p-4 text-popover-foreground shadow-xl">
+                                <div class="mb-3 flex items-center justify-between gap-3">
+                                    <p class="text-sm font-medium">{{ rangeLabel }}</p>
+                                    <button type="button" class="text-xs font-medium text-primary hover:underline" @click="reset">Hapus rentang</button>
+                                </div>
+                                <div class="mb-4 flex flex-wrap gap-2">
+                                    <button v-for="preset in datePresets" :key="preset.value" type="button" class="rounded-md border px-3 py-1.5 text-xs hover:bg-muted" @click="applyPreset(preset.value)">{{ preset.label }}</button>
+                                </div>
+                                <div class="mb-3 flex items-center justify-between">
+                                    <button type="button" class="rounded-md border px-2.5 py-1 text-sm hover:bg-muted" aria-label="Bulan sebelumnya" @click="shiftMonths(-1)">‹</button>
+                                    <p class="text-xs text-muted-foreground">Pilih tanggal awal, lalu tanggal akhir</p>
+                                    <button type="button" class="rounded-md border px-2.5 py-1 text-sm hover:bg-muted" aria-label="Bulan berikutnya" @click="shiftMonths(1)">›</button>
+                                </div>
+                                <div class="grid gap-5 sm:grid-cols-2">
+                                    <div v-for="month in monthViews" :key="month.key" class="min-w-0">
+                                        <p class="mb-3 text-center text-sm font-semibold capitalize">{{ month.title }}</p>
+                                        <div class="mb-1 grid grid-cols-7 text-center text-xs text-muted-foreground">
+                                            <span v-for="day in ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']" :key="day" class="py-1">{{ day }}</span>
+                                        </div>
+                                        <div class="grid grid-cols-7 gap-y-1">
+                                            <button v-for="day in month.days" :key="day.value" type="button" class="mx-auto flex size-8 items-center justify-center rounded-full text-xs transition-colors" :class="[!day.inMonth ? 'text-muted-foreground/40' : 'hover:bg-muted', isInRange(day.value) ? 'rounded-none bg-primary/10 text-primary' : '', isRangeEdge(day.value) ? 'rounded-full bg-primary text-primary-foreground hover:bg-primary' : '']" @click="chooseDay(day.value)">{{ day.day }}</button>
                                         </div>
                                     </div>
-                                    <div class="mt-4 border-t pt-3 text-xs text-muted-foreground">
-                                        {{ rangeStart ? formatDate(rangeStart) : 'Tanggal awal' }} – {{ rangeEnd ? formatDate(rangeEnd) : 'Tanggal akhir' }}
-                                    </div>
+                                </div>
+                                <div class="mt-4 border-t pt-3 text-xs text-muted-foreground">
+                                    {{ rangeStart ? formatDate(rangeStart) : 'Tanggal awal' }} – {{ rangeEnd ? formatDate(rangeEnd) : 'Tanggal akhir' }}
                                 </div>
                             </div>
-                            </div>
-                        </template>
-                    </TableFilters>
-                </div>
-            </div>
+                        </div>
+                    </div>
+                </template>
+            </TableFilterCard>
 
             <div class="overflow-hidden rounded-2xl border bg-card shadow-sm">
                 <div class="overflow-x-auto">
