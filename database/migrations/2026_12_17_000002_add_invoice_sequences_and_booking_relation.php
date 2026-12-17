@@ -20,7 +20,7 @@ return new class extends Migration
 
         Schema::table('transactions', function (Blueprint $table) {
             $table->foreignId('booking_id')->nullable()->after('invoice_number')
-                ->constrained('bookings')->nullOnDelete();
+                ->constrained('transaction_bookings')->nullOnDelete();
         });
 
         // Keep old booking invoices working while moving lookups to a real relation.
