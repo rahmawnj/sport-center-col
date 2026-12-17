@@ -423,6 +423,7 @@ class TransactionController extends Controller
                 'name' => $sport->name,
                 'icon' => $sport->icon,
                 'unit_type' => $sport->unit_type,
+                'booking_mode' => $sport->booking_mode ?? 'exclusive',
                 'has_booking' => (bool) $sport->has_booking,
                 'turnaround_minutes' => max(1, (int) $sport->turnaround_minutes),
                 'has_session' => (bool) $sport->has_session,
@@ -435,7 +436,6 @@ class TransactionController extends Controller
                     'amenities' => $unit->amenities ?? [],
                     'capacity' => $unit->capacity !== null ? (int) $unit->capacity : null,
                     'price_adjustment' => (float) $unit->price_adjustment,
-                    'booking_mode' => $unit->booking_mode ?? 'exclusive',
                 ])->values(),
                 'walk_in_pricing_rules' => $sport->walkInPricingRules->map(fn ($rule) => [
                     'id' => $rule->id,
@@ -2096,7 +2096,7 @@ class TransactionController extends Controller
                 ->where('status', 'available')
                 ->firstOrFail();
 
-            $conflict = $court->booking_mode !== 'shared' && Booking::query()
+            $conflict = $package->sport->booking_mode !== 'shared' && Booking::query()
                 ->where('unit_id', $court->id)
                 ->whereDate('date', $date->toDateString())
                 ->whereNotIn('status', ['cancelled'])
@@ -2293,7 +2293,7 @@ class TransactionController extends Controller
                 ->where('status', 'available')
                 ->firstOrFail();
 
-            $conflict = $court->booking_mode !== 'shared' && Booking::query()
+            $conflict = $sport->booking_mode !== 'shared' && Booking::query()
                 ->where('unit_id', $court->id)
                 ->whereDate('date', $date->toDateString())
                 ->whereNotIn('status', ['cancelled'])
