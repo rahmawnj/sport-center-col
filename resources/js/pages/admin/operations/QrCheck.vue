@@ -69,7 +69,6 @@ function submit() {
                     </div>
                 </div>
                 <div class="space-y-2">
-                    <div class="space-y-2">
                     <Label for="qr-device">Perangkat QR API</Label>
                     <select
                         id="qr-device"
