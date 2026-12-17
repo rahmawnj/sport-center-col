@@ -107,6 +107,7 @@ class DeviceAccessController extends Controller
                 );
             }
 
+            $membership->increment('scan_count');
             $membership->forceFill([
                 'last_scanned_at' => now(),
                 'last_device_id' => $device->id,
