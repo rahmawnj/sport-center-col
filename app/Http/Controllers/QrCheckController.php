@@ -13,9 +13,7 @@ class QrCheckController extends Controller
 {
     public function index(): Response
     {
-        return Inertia::render('admin/operations/QrCheck', [
-            'devices' => $this->availableDevices(),
-        ]);
+        return Inertia::render('admin/operations/QrCheck');
     }
 
     public function check(Request $request, DeviceAccessController $deviceAccess): Response|RedirectResponse
@@ -93,7 +91,6 @@ class QrCheckController extends Controller
         $reasons = $data['reasons'] ?? [];
 
         return Inertia::render('admin/operations/QrCheck', [
-            'devices' => $this->availableDevices(),
             'searchedCode' => $code,
             'result' => [
                 'device' => $matchedDevice ? [
@@ -113,22 +110,4 @@ class QrCheckController extends Controller
         ]);
     }
 
-    private function availableDevices()
-    {
-        return Device::query()
-            ->with(['sport:id,name', 'unit:id,name'])
-            ->where('type', 'qrcode')
-            ->where('connection_type', 'api')
-            ->where('status', 'active')
-            ->orderBy('name')
-            ->get(['id', 'sport_id', 'unit_id', 'name', 'device_code'])
-            ->map(fn (Device $device) => [
-                'id' => $device->id,
-                'name' => $device->name,
-                'device_code' => $device->device_code,
-                'sport' => $device->sport?->name,
-                'unit' => $device->unit?->name,
-            ])
-            ->values();
-    }
 }
