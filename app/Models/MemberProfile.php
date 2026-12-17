@@ -11,7 +11,6 @@ class MemberProfile extends Model
     protected $fillable = [
         'user_id',
         'member_code',
-        'qr_code',
         'phone',
         'date_of_birth',
         'gender',
@@ -25,7 +24,6 @@ class MemberProfile extends Model
     {
         static::creating(function (MemberProfile $profile) {
             $profile->member_code ??= self::makeMemberCode();
-            $profile->qr_code ??= self::makeQrCode();
         });
     }
 
@@ -34,13 +32,6 @@ class MemberProfile extends Model
         $digits = str_pad((string) random_int(0, 9999999), 7, '0', STR_PAD_LEFT);
 
         return 'MEM'.strtoupper(Str::random(4)).$digits;
-    }
-
-    public static function makeQrCode(): string
-    {
-        $digits = implode('', array_map(fn () => random_int(0, 9), range(1, 16)));
-
-        return strtoupper(Str::random(8)).$digits;
     }
 
     protected function casts(): array
