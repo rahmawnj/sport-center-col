@@ -1099,7 +1099,7 @@ class TransactionController extends Controller
 
     public function show(Transaction $transaction): Response
     {
-        $transaction->load(['inputBy:id,name', 'handledBy:id,name', 'sessionParticipants.schedule.sportClass.sport', 'sessionParticipants.schedule.trainer']);
+        $transaction->load(['inputBy:id,name', 'handledBy:id,name', 'sessionParticipants.user:id,name', 'sessionParticipants.lastAccessDevice:id,name,device_code', 'sessionParticipants.schedule.sportClass.sport', 'sessionParticipants.schedule.trainer']);
         $details = [];
         $itemName = 'Transaksi';
         $accessDevices = collect();
@@ -1182,6 +1182,14 @@ class TransactionController extends Controller
                 ->first();
 
             if ($membership) {
+                $accessTracking[] = [
+                    'label' => 'Membership',
+                    'access_count' => (int) ($membership->access_count ?? 0),
+                    'last_accessed_at' => $membership->last_accessed_at?->toISOString(),
+                    'last_device_name' => $membership->lastAccessDevice?->name,
+                    'last_device_code' => $membership->lastAccessDevice?->device_code,
+                    'device_dispatched_at' => null,
+                ];
                 $sportId = (int) ($membership->package?->sport_id ?? 0);
                 $accessDevices = $this->resolveAccessDevices($sportId ?: null);
                 $itemName = 'Membership';
