@@ -87,9 +87,9 @@ class PublicBookingController extends Controller
             ->where('is_active', true)
             ->exists();
 
-        $exclusiveUnitIds = $sport->units
-            ->where('booking_mode', '!=', 'shared')
-            ->pluck('id');
+        $exclusiveUnitIds = $sport->booking_mode === 'shared'
+            ? collect()
+            : $sport->units->pluck('id');
 
         $bookings = Booking::with(['court:id,name', 'user:id,name'])
             ->whereIn('unit_id', $exclusiveUnitIds)
@@ -370,7 +370,7 @@ class PublicBookingController extends Controller
                 ->firstOrFail();
 
             // Shared units are common-use areas: concurrent bookings are allowed.
-            $conflict = $unit->booking_mode !== 'shared' && Booking::query()
+            $conflict = $sport->booking_mode !== 'shared' && Booking::query()
                 ->where('unit_id', $unit->id)
                 ->whereDate('date', $date->toDateString())
                 ->whereNotIn('status', ['cancelled'])
@@ -447,8 +447,8 @@ class PublicBookingController extends Controller
                 }
 
                 $courtOptions = $courts
-                    ->map(function ($court) use ($bookings, $cursor, $slotEnd, $turnaround) {
-                        $isAvailable = $court->booking_mode === 'shared' || ! $bookings->contains(
+                    ->map(function ($court) use ($bookings, $cursor, $slotEnd, $turnaround, $sport) {
+                        $isAvailable = $sport->booking_mode === 'shared' || ! $bookings->contains(
                             fn ($booking) => (int) $booking->unit_id === $court->id
                                 && $this->windowsOverlap(
                                     $cursor,
