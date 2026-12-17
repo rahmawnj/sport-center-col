@@ -37,7 +37,7 @@ type Props = {
         total: number;
         links: LinkItem[];
     };
-    filters: { search: string; status: string; from: string | null; to: string | null };
+    filters: { search: string; status: string; type: string; from: string | null; to: string | null };
     stats: { today: number; total: number; paid: number; pending: number };
 };
 
@@ -52,6 +52,7 @@ watch(() => flash.value.success, (message) => {
 
 const search = ref(props.filters.search ?? '');
 const status = ref(props.filters.status ?? 'all');
+const type = ref(props.filters.type ?? 'all');
 const from = ref(props.filters.from ?? '');
 const to = ref(props.filters.to ?? '');
 
@@ -70,12 +71,21 @@ const exportUrl = computed(() => {
     const params = new URLSearchParams({
         search: search.value || '',
         status: status.value === 'all' ? '' : status.value,
+        type: type.value === 'all' ? '' : type.value,
         from: from.value || '',
         to: to.value || '',
     });
 
     return '/admin/transactions/export?' + params.toString();
 });
+const typeOptions = [
+    { value: 'all', label: 'Semua jenis transaksi' },
+    { value: 'booking', label: 'Booking' },
+    { value: 'walk_in', label: 'Walk-in' },
+    { value: 'class', label: 'Pendaftaran kelas' },
+    { value: 'membership', label: 'Membership' },
+    { value: 'trainer_package', label: 'Paket personal trainer' },
+];
 const statusOptions = [
     { value: 'all', label: 'Semua status' },
     { value: 'paid', label: 'Lunas' },
@@ -243,6 +253,7 @@ function filter() {
         {
             search: search.value || undefined,
             status: status.value === 'all' ? undefined : status.value,
+            type: type.value === 'all' ? undefined : type.value,
             from: from.value || undefined,
             to: to.value || undefined,
         },
@@ -253,6 +264,7 @@ function filter() {
 function reset() {
     search.value = '';
     status.value = 'all';
+    type.value = 'all';
     from.value = '';
     to.value = '';
     rangeStart.value = '';
@@ -356,6 +368,10 @@ function formatDateTime(value: string | null) {
                         @reset="reset"
                     >
                         <template #after-search>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select v-model="type" class="h-10 min-w-[190px] rounded-md border border-input bg-background px-3 text-sm shadow-sm outline-none focus:ring-2 focus:ring-ring" aria-label="Filter jenis transaksi" @change="filter">
+                                    <option v-for="option in typeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+                                </select>
                             <div class="relative">
                                 <Button
                                     type="button"
@@ -397,6 +413,7 @@ function formatDateTime(value: string | null) {
                                         {{ rangeStart ? formatDate(rangeStart) : 'Tanggal awal' }} – {{ rangeEnd ? formatDate(rangeEnd) : 'Tanggal akhir' }}
                                     </div>
                                 </div>
+                            </div>
                             </div>
                         </template>
                     </TableFilters>
