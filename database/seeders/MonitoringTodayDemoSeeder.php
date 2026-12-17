@@ -90,8 +90,8 @@ class MonitoringTodayDemoSeeder extends Seeder
                 DB::table('transaction_memberships')
                     ->where('id', $membership->id)
                     ->update([
-                        'last_scanned_at' => $now->copy()->subMinutes(($index * 7) % 55),
-                        'last_device_id' => $device->id,
+                        'last_accessed_at' => $now->copy()->subMinutes(($index * 7) % 55),
+                        'last_access_device_id' => $device->id,
                         'updated_at' => $now,
                     ]);
             }
@@ -137,7 +137,7 @@ class MonitoringTodayDemoSeeder extends Seeder
                     'start_time' => $start->format('H:i:s'),
                     'end_time' => $end->format('H:i:s'),
                     'status' => $status,
-                    'scan_count' => 0,
+                    'access_count' => 0,
                     'created_at' => $today->copy()->setTime(8, 0)->addMinutes($bookingNumber * 25),
                     'updated_at' => now(),
                 ]);
