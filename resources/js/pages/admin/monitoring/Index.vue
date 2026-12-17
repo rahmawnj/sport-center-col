@@ -219,7 +219,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                         <tr>
                             <th class="px-5 py-3 font-medium">Perangkat</th>
                             <th class="px-5 py-3 font-medium">Fasilitas</th>
-                            <th class="px-5 py-3 font-medium">Koneksi</th>
+                            <th class="px-5 py-3 font-medium">Metode komunikasi</th>
                             <th class="px-5 py-3 font-medium">Status</th>
                             <th class="px-5 py-3 font-medium">Terakhir mengirim data</th>
                         </tr>
@@ -234,7 +234,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                                 <p>{{ device.unit || device.sport || '—' }}</p>
                                 <p v-if="device.unit && device.sport" class="mt-0.5 text-xs text-muted-foreground">{{ device.sport }}</p>
                             </td>
-                            <td class="px-5 py-3 uppercase text-xs font-medium">{{ device.connection_type || '—' }}</td>
+                            <td class="px-5 py-3"><span v-if="device.connection_type" class="inline-flex rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide" :class="device.connection_type.toLowerCase() === 'mqtt' ? 'bg-sky-500/10 text-sky-700 dark:text-sky-400' : device.connection_type.toLowerCase() === 'api' ? 'bg-violet-500/10 text-violet-700 dark:text-violet-400' : 'bg-muted text-muted-foreground'">{{ device.connection_type }}</span><span v-else class="text-xs text-muted-foreground">—</span></td>
                             <td class="px-5 py-3">
                                 <span class="rounded-full px-2 py-1 text-xs font-medium"
                                     :class="device.status === 'active' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : device.status === 'maintenance' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400' : 'bg-muted text-muted-foreground'">
