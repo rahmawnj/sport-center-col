@@ -47,12 +47,15 @@ class TransactionController extends Controller
         $statusMap = ['paid' => 'fully_paid', 'pending' => 'unpaid', 'partial' => 'dp_paid'];
         $dbStatus = $statusMap[$status] ?? null;
 
-        $transactions = Transaction::query()
-            ->with(['inputBy:id,name', 'handledBy:id,name'])
+        $filteredTransactions = Transaction::query()
             ->when($search !== '', fn ($query) => $query->where('guest_name', 'like', "%{$search}%"))
             ->when($dbStatus, fn ($query) => $query->where('payment_status', $dbStatus))
             ->when($from, fn ($query) => $query->whereDate('created_at', '>=', $from))
-            ->when($to, fn ($query) => $query->whereDate('created_at', '<=', $to))
+            ->when($to, fn ($query) => $query->whereDate('created_at', '<=', $to));
+
+        $statsQuery = clone $filteredTransactions;
+        $transactions = (clone $filteredTransactions)
+            ->with(['inputBy:id,name', 'handledBy:id,name'])
             ->latest()
             ->paginate(10)
             ->withQueryString()
@@ -90,12 +93,10 @@ class TransactionController extends Controller
             'transactions' => $transactions,
             'filters' => ['search' => $search, 'status' => $status, 'from' => $from, 'to' => $to],
             'stats' => [
-                'today' => (float) Transaction::whereDate('created_at', today())
-                    ->where('payment_status', 'fully_paid')
-                    ->sum('total_amount'),
-                'total' => Transaction::count(),
-                'paid' => Transaction::where('payment_status', 'fully_paid')->count(),
-                'pending' => Transaction::where('payment_status', 'unpaid')->count(),
+                'income' => (float) (clone $statsQuery)->where('payment_status', 'fully_paid')->sum('total_amount'),
+                'total' => (clone $statsQuery)->count(),
+                'paid' => (clone $statsQuery)->where('payment_status', 'fully_paid')->count(),
+                'pending' => (clone $statsQuery)->where('payment_status', 'unpaid')->count(),
             ],
         ]);
     }
