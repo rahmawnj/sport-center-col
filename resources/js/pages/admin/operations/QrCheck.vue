@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 type CheckResult = {
+    device: { name: string; device_code: string; sport: string | null; unit: string | null } | null;
     kind: string;
     valid: boolean;
     status: string;
@@ -83,23 +84,7 @@ function submit() {
                 </Button>
             </form>
 
-            <div class="min-w-0 space-y-5">
-                <section class="rounded-xl border bg-card p-5">
-                    <h2 class="font-semibold">Informasi perangkat</h2>
-                    <div v-if="devices.length" class="mt-4 space-y-3">
-                        <div v-for="device in devices" :key="device.id" class="flex items-start justify-between gap-3 border-b pb-3 last:border-0 last:pb-0">
-                            <div class="min-w-0">
-                                <p class="font-medium">{{ device.name }}</p>
-                                <p class="text-sm text-muted-foreground">
-                                    {{ device.sport || '—' }}<span v-if="device.unit"> · {{ device.unit }}</span>
-                                </p>
-                            </div>
-                            <code class="shrink-0 rounded bg-muted px-2 py-1 text-xs">{{ device.device_code }}</code>
-                        </div>
-                    </div>
-                    <p v-else class="mt-2 text-sm text-muted-foreground">Belum ada perangkat QR Code dengan koneksi API yang aktif.</p>
-                </section>
-
+            <div class="min-w-0">
                 <div v-if="result" class="min-w-0 rounded-xl border bg-card p-5">
                     <div class="flex items-start gap-3">
                         <div
@@ -115,6 +100,20 @@ function submit() {
                             </p>
                             <p class="mt-1 text-sm text-muted-foreground">{{ result.detail }}</p>
                         </div>
+                    </div>
+
+                    <div class="mt-5 border-t pt-5">
+                        <h3 class="text-sm font-semibold">Perangkat yang terkait</h3>
+                        <div v-if="result.device" class="mt-3 flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <p class="font-medium">{{ result.device.name }}</p>
+                                <p class="mt-1 text-sm text-muted-foreground">
+                                    {{ result.device.sport || '—' }}<span v-if="result.device.unit"> · {{ result.device.unit }}</span>
+                                </p>
+                            </div>
+                            <code class="rounded bg-muted px-2 py-1 text-xs">{{ result.device.device_code }}</code>
+                        </div>
+                        <p v-else class="mt-2 text-sm text-muted-foreground">Tidak ada perangkat yang menerima QR ini. Periksa kembali keterkaitan QR dengan perangkat dan fasilitasnya.</p>
                     </div>
 
                     <dl class="mt-5 grid gap-4 border-t pt-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -141,8 +140,8 @@ function submit() {
                         <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
                             <Search class="size-5" />
                         </div>
-                        <h2 class="mt-3 font-semibold">Data hasil pemeriksaan</h2>
-                        <p class="mt-1 text-sm text-muted-foreground">Hasil keputusan akses akan tampil di sini setelah kode QR diperiksa.</p>
+                        <h2 class="mt-3 font-semibold">Hasil pemeriksaan QR</h2>
+                        <p class="mt-1 text-sm text-muted-foreground">Masukkan kode QR. Informasi ruangan dan perangkat yang cocok akan tampil bersama hasil pemeriksaan.</p>
                     </div>
                 </div>
             </div>
