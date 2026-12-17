@@ -23,7 +23,6 @@ type Props = {
             name: string | null;
             email: string | null;
             member_code: string | null;
-            qr_code: string | null;
         };
         package: {
             name: string | null;
@@ -126,7 +125,7 @@ function formatIDR(value: number) {
             >
                 <div class="rounded-2xl bg-white p-4 shadow-inner">
                     <QrcodeVue
-                        :value="meta.member.qr_code ?? ''"
+                        :value="meta.member.member_code ?? ''"
                         :size="180"
                         level="M"
                         render-as="svg"
