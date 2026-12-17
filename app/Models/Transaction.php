@@ -124,6 +124,11 @@ class Transaction extends Model
         return $this->belongsTo(User::class, 'handled_by');
     }
 
+    public function booking(): BelongsTo
+    {
+        return $this->belongsTo(Booking::class);
+    }
+
     public function sessionParticipants(): HasMany
     {
         return $this->hasMany(SessionParticipant::class, 'transaction_id');
