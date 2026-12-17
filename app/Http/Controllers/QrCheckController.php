@@ -129,6 +129,7 @@ class QrCheckController extends Controller
                     'device_code' => $matchedDevice->device_code,
                     'sport' => $matchedDevice->sport?->name ?? $matchedDevice->unit?->sport?->name,
                     'unit' => $matchedDevice->unit?->name,
+                    'connection_type' => strtoupper((string) $matchedDevice->connection_type),
                 ] : null),
                 'kind' => $kind,
                 'valid' => $valid,
