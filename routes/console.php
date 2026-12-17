@@ -174,7 +174,7 @@ Artisan::command('orders:dispatch-scheduled', function () {
         ->whereHas('transaction', fn ($query) => $query
             ->where('payment_status', 'fully_paid')
             ->where('transactionable_type', 'class'))
-        ->whereHas('schedule', fn ($query) => $query->whereDate('session_date', $now->toDateString()))
+        ->whereDate('session_date', $now->toDateString())
         ->get()
         ->groupBy(fn ($participant) => $participant->class_schedule_id.'|'.$participant->session_date->toDateString());
 
