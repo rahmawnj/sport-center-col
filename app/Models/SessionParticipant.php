@@ -19,6 +19,8 @@ class SessionParticipant extends Model
         'device_dispatched_at',
         'price',
         'status',
+        'last_scanned_at',
+        'last_device_id',
     ];
 
     protected function casts(): array
@@ -27,6 +29,7 @@ class SessionParticipant extends Model
             'session_date' => 'date',
             'price' => 'decimal:2',
             'device_dispatched_at' => 'datetime',
+            'last_scanned_at' => 'datetime',
         ];
     }
 
@@ -43,5 +46,10 @@ class SessionParticipant extends Model
     public function transaction(): BelongsTo
     {
         return $this->belongsTo(Transaction::class);
+    }
+
+    public function lastDevice(): BelongsTo
+    {
+        return $this->belongsTo(Device::class, 'last_device_id');
     }
 }
