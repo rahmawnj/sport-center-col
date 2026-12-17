@@ -70,21 +70,21 @@ class ReportController extends Controller
                 'package.sport',
                 'transaction',
             ])
-            ->when($from, fn (Builder $query) => $query->whereDate('user_memberships.created_at', '>=', $from))
-            ->when($to, fn (Builder $query) => $query->whereDate('user_memberships.created_at', '<=', $to));
+            ->when($from, fn (Builder $query) => $query->whereDate('transaction_memberships.created_at', '>=', $from))
+            ->when($to, fn (Builder $query) => $query->whereDate('transaction_memberships.created_at', '<=', $to));
 
-        $aggregate = DB::table('user_memberships')
-            ->leftJoin('transactions', 'transactions.id', '=', 'user_memberships.transaction_id')
-            ->leftJoin('packages', 'packages.id', '=', 'user_memberships.package_id');
-        $this->applyJoinedDateFilter($aggregate, $from, $to, 'user_memberships.created_at');
-        $paymentStatus = "COALESCE(transactions.payment_status, CASE WHEN user_memberships.status = 'active' THEN 'fully_paid' ELSE 'unpaid' END)";
+        $aggregate = DB::table('transaction_memberships')
+            ->leftJoin('transactions', 'transactions.id', '=', 'transaction_memberships.transaction_id')
+            ->leftJoin('packages', 'packages.id', '=', 'transaction_memberships.package_id');
+        $this->applyJoinedDateFilter($aggregate, $from, $to, 'transaction_memberships.created_at');
+        $paymentStatus = "COALESCE(transactions.payment_status, CASE WHEN transaction_memberships.status = 'active' THEN 'fully_paid' ELSE 'unpaid' END)";
         $summary = [
-            'count' => (clone $aggregate)->count('user_memberships.id'),
+            'count' => (clone $aggregate)->count('transaction_memberships.id'),
             'paid' => (float) (clone $aggregate)->whereRaw("$paymentStatus = 'fully_paid'")->sum('packages.price'),
             'pending' => (float) (clone $aggregate)->whereRaw("$paymentStatus IN ('unpaid', 'dp_paid')")->sum('packages.price'),
         ];
 
-        $rows = $base->latest('user_memberships.created_at')
+        $rows = $base->latest('transaction_memberships.created_at')
             ->paginate(10)
             ->withQueryString()
             ->through(fn (UserMembership $membership) => [
