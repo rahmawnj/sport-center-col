@@ -819,8 +819,8 @@ class PublicWalkInController extends Controller
                     : null;
             }
 
-            if ($locked->transactionable_type === 'booking' && preg_match('/^BK-(\d+)$/', (string) $locked->invoice_number, $matches)) {
-                $booking = Booking::query()->lockForUpdate()->find((int) $matches[1]);
+            if ($locked->transactionable_type === 'booking' && $locked->booking_id) {
+                $booking = Booking::query()->lockForUpdate()->find($locked->booking_id);
                 if (! $booking) {
                     return null;
                 }
