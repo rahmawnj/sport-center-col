@@ -665,12 +665,12 @@ function isSlotSelected(slot: Slot) {
     return selectedSlots.value.some((item) => item.start_time === slot.start_time);
 }
 
-function isSharedUnit(id: number) {
+function isSharedSport() {
     return activeSport.value?.booking_mode === 'shared';
 }
 
 function isSlotAvailable(slot: Slot) {
-    return slot.units.some((unit) => unit.is_available !== false || isSharedUnit(unit.id));
+    return slot.units.some((unit) => unit.is_available !== false || isSharedSport());
 }
 
 function chooseSlot(slot: Slot) {
@@ -712,15 +712,15 @@ function chooseSlot(slot: Slot) {
 
     const commonUnitIds = chosen.length
         ? chosen[0].units
-             .filter((unit) => unit.is_available !== false || isSharedUnit(unit.id))
+             .filter((unit) => unit.is_available !== false || isSharedSport())
             .filter((unit) => chosen.every((item) =>
-                item.units.some((option) => option.id === unit.id && (option.is_available !== false || isSharedUnit(unit.id)))
+                item.units.some((option) => option.id === unit.id && (option.is_available !== false || isSharedSport()))
             ))
             .map((unit) => unit.id)
         : [];
 
     selectedSlots.value = chosen.filter((item) =>
-        item.units.some((unit) => commonUnitIds.includes(unit.id) && (unit.is_available !== false || isSharedUnit(unit.id)))
+        item.units.some((unit) => commonUnitIds.includes(unit.id) && (unit.is_available !== false || isSharedSport()))
     );
     selectedSlot.value = selectedSlots.value[0] ?? null;
     unitId.value = null;
@@ -731,11 +731,11 @@ const bookingUnits = computed(() => selectedSlots.value[0]?.units ?? []);
 function isUnitAvailable(id: number) {
     if (isBooking.value) {
         return selectedSlots.value.length > 0 && selectedSlots.value.every((slot) =>
-            slot.units.some((unit) => unit.id === id && (unit.is_available !== false || isSharedUnit(id)))
+            slot.units.some((unit) => unit.id === id && (unit.is_available !== false || isSharedSport()))
         );
     }
 
-    return selectedSlot.value?.units.some((unit) => unit.id === id && (unit.is_available !== false || isSharedUnit(id))) ?? false;
+    return selectedSlot.value?.units.some((unit) => unit.id === id && (unit.is_available !== false || isSharedSport())) ?? false;
 }
 const bookingStartTime = computed(() => selectedSlots.value[0]?.start_time ?? '');
 const bookingEndTime = computed(() => selectedSlots.value[selectedSlots.value.length - 1]?.end_time ?? '');
@@ -1341,7 +1341,7 @@ function formatDate(value: Date) {
                                         <span
                                             class="block text-xs"
                                             :class="!isSlotAvailable(item) ? 'text-slate-400' : 'text-muted-foreground'"
-                                        >{{ item.units.filter((unit) => unit.is_available !== false || isSharedUnit(unit.id)).length }} {{ unitLabel.plural }} tersedia</span>
+                                        >{{ item.units.filter((unit) => unit.is_available !== false || isSharedSport()).length }} {{ unitLabel.plural }} tersedia</span>
                                     </span>
                                 </label>
                             </div>
