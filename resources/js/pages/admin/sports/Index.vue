@@ -16,7 +16,6 @@ import { computed, ref } from 'vue';
 import FormSelect from '@/components/FormSelect.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SummaryCards from '@/components/SummaryCards.vue';
-import TableFilters from '@/components/TableFilters.vue';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -51,7 +50,6 @@ type Props = {
         total: number;
         links: LinkItem[];
     };
-    filters: { search: string; status: string };
     stats: { total: number; active: number; maintenance: number };
 };
 
@@ -60,8 +58,6 @@ const showForm = ref(false);
 const editing = ref<Sport | null>(null);
 const formKey = ref(0);
 const imagePreview = ref<string | null>(null);
-const search = ref(props.filters.search ?? '');
-const status = ref(props.filters.status ?? 'all');
 const title = computed(() =>
     editing.value ? 'Edit olahraga' : 'Tambah olahraga',
 );
@@ -69,12 +65,6 @@ const action = computed(() =>
     editing.value ? `/admin/sports/${editing.value.id}` : '/admin/sports',
 );
 const method = 'post';
-const statusOptions = [
-    { value: 'all', label: 'Semua status' },
-    { value: 'active', label: 'Aktif' },
-    { value: 'maintenance', label: 'Perawatan' },
-    { value: 'inactive', label: 'Tidak aktif' },
-];
 const sportStatusOptions = statusOptions.filter((o) => o.value !== 'all');
 const unitTypeOptions = [
     { value: 'court', label: 'Lapangan' },
@@ -181,23 +171,6 @@ function closeForm() {
     editing.value = null;
 }
 
-function filter() {
-    router.get(
-        '/admin/sports',
-        {
-            search: search.value || undefined,
-            status: status.value === 'all' ? undefined : status.value,
-        },
-        { preserveState: true, replace: true },
-    );
-}
-
-function reset() {
-    search.value = '';
-    status.value = 'all';
-    filter();
-}
-
 function removeSport(sport: Sport) {
     if (!window.confirm(`Hapus olahraga ${sport.name}?`)) {
         return;
@@ -236,19 +209,6 @@ function formatDate(value: string | null) {
         <SummaryCards :items="statCards" />
 
         <div class="space-y-4">
-            <div
-                class="rounded-2xl border bg-gradient-to-br from-card to-muted/30 p-4 shadow-sm"
-            >
-                <TableFilters
-                    v-model:search="search"
-                    v-model:status="status"
-                    search-placeholder="Cari olahraga..."
-                    :status-options="statusOptions"
-                    @filter="filter"
-                    @reset="reset"
-                />
-            </div>
-
             <div
                 v-if="props.sports.data.length"
                 class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
@@ -368,7 +328,7 @@ function formatDate(value: string | null) {
                 </div>
                 <p class="mt-4 font-medium">Belum ada olahraga</p>
                 <p class="mt-1 text-sm text-muted-foreground">
-                    Coba ubah filter atau tambahkan olahraga baru.
+                    Tambahkan olahraga baru untuk mulai mengelola fasilitas.
                 </p>
             </div>
 
