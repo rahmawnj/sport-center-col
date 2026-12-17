@@ -18,7 +18,7 @@ const midtransStatus = ref<'settlement' | 'pending' | 'cancel' | 'expire' | 'den
 const accessExample = ref<'member' | 'qrcode'>('member');
 const accessDeviceId = ref('');
 const accessMemberCode = ref('MEMBER_CODE');
-const accessScanCode = ref('BK-000001');
+const accessScanCode = ref('INV/BK202612170001');
 
 const selectedAccessDevice = computed(() => props.devices.find((device) => device.device_code === accessDeviceId.value));
 const selectedDeviceCanTest = computed(() => selectedAccessDevice.value?.connection_type === 'api' && selectedAccessDevice.value.status === 'active' && selectedAccessDevice.value.type === (accessExample.value === 'member' ? 'faceid' : 'qrcode'));
@@ -220,7 +220,7 @@ function curl(method: string, path: string, body?: string) {
                             </div>
                             <div v-else>
                                 <p class="mb-2 text-xs text-slate-500">Payload tiket yang dibaca dari QR Code.</p>
-                                <label class="block text-xs text-slate-500">Scan Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="accessScanCode" type="text" placeholder="Contoh: BK-000001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
+                                <label class="block text-xs text-slate-500">Scan Code <span class="font-semibold text-rose-600">Wajib</span><input v-model="accessScanCode" type="text" placeholder="Contoh: INV/BK202612170001" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none focus:border-emerald-600"></label>
                             </div>
                             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="mb-2 flex items-center justify-between"><span class="text-xs font-semibold text-slate-600">Generated JSON body</span><button class="text-xs font-semibold text-emerald-700" @click="copyText('access-json', accessPayload)">{{ copied === 'access-json' ? 'Tersalin ✓' : 'Salin JSON' }}</button></div><pre class="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-5 text-emerald-800">{{ accessPayload }}</pre></div>
                             <button :disabled="accessLoading || !selectedDeviceCanTest || !accessDeviceId.trim() || (accessExample === 'member' ? !accessMemberCode.trim() : !accessScanCode.trim())" class="rounded-lg bg-[#a4da01] px-4 py-2.5 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] disabled:opacity-50" @click="sendAccess">{{ accessLoading ? 'Mengirim…' : '▶ Send request' }}</button>
