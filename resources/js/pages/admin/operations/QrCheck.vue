@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 type CheckResult = {
-    device: { name: string; device_code: string; sport: string | null; unit: string | null } | null;
+    device: { name: string; device_code: string; sport: string | null; unit: string | null; connection_type: string | null } | null;
     kind: string;
     valid: boolean;
     status: string;
@@ -42,7 +42,7 @@ function submit() {
         <PageHeader
             eyebrow="Operasional"
             title="Cek QR Code"
-            description="Masukkan kode QR untuk memeriksa validitas akses."
+            description="Periksa validitas QR untuk perangkat API maupun MQTT tanpa mengirim perintah buka akses."
         />
 
         <div class="grid w-full gap-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
@@ -102,7 +102,10 @@ function submit() {
                                     {{ result.device.sport || '—' }}<span v-if="result.device.unit"> · {{ result.device.unit }}</span>
                                 </p>
                             </div>
-                            <code class="rounded bg-muted px-2 py-1 text-xs">{{ result.device.device_code }}</code>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="rounded-full bg-muted px-2 py-1 text-xs font-medium">{{ result.device.connection_type || '—' }}</span>
+                                <code class="rounded bg-muted px-2 py-1 text-xs">{{ result.device.device_code }}</code>
+                            </div>
                         </div>
                         <p v-else class="mt-2 text-sm text-muted-foreground">Tidak ada perangkat yang menerima QR ini. Periksa kembali keterkaitan QR dengan perangkat dan fasilitasnya.</p>
                     </div>
@@ -132,7 +135,7 @@ function submit() {
                             <Search class="size-5" />
                         </div>
                         <h2 class="mt-3 font-semibold">Hasil pemeriksaan QR</h2>
-                        <p class="mt-1 text-sm text-muted-foreground">Masukkan kode QR. Informasi ruangan dan perangkat yang cocok akan tampil bersama hasil pemeriksaan.</p>
+                        <p class="mt-1 text-sm text-muted-foreground">Masukkan kode QR. Status QR tetap diperiksa meskipun perangkat menggunakan MQTT. Pemeriksaan ini hanya validasi, bukan perintah membuka akses.</p>
                     </div>
                 </div>
             </div>
