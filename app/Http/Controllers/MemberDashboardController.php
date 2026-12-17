@@ -188,8 +188,6 @@ class MemberDashboardController extends Controller
             'member' => [
                 'name' => $user->name,
                 'member_code' => $profile?->member_code,
-                // The tripod member-access endpoint expects member_code.
-                'qr_value' => $profile?->member_code,
             ],
             'membership' => $membership ? [
                 'package' => $membership->package?->name ?? 'Membership',
