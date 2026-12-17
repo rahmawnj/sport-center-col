@@ -74,6 +74,14 @@ class DeviceAccessController extends Controller
         }
 
         if ($type === 'qrcode') {
+            // Member QR contains the canonical member_code used by Face ID/RFID.
+            $memberProfile = MemberProfile::query()->where('member_code', $identifier)->first();
+            if ($memberProfile) {
+                $type = 'member';
+            }
+        }
+
+        if ($type === 'qrcode' && ! isset($memberProfile)) {
             $ticketTransaction = Transaction::query()
                 ->where('invoice_number', $identifier)
                 ->first();
