@@ -8,18 +8,13 @@ const props = defineProps<{ devices: ApiDevice[] }>();
 const emptyResult = (): ApiResult => ({ status: null, elapsed: null, body: '', error: '', headers: '' });
 const origin = ref('');
 const membersResult = ref<ApiResult>(emptyResult());
-const faceResult = ref<ApiResult>(emptyResult());
 const accessResult = ref<ApiResult>(emptyResult());
 const midtransResult = ref<ApiResult>(emptyResult());
 const membersLoading = ref(false);
-const faceLoading = ref(false);
 const accessLoading = ref(false);
 const midtransLoading = ref(false);
 const midtransOrderId = ref('');
 const midtransStatus = ref<'settlement' | 'pending' | 'cancel' | 'expire' | 'deny'>('settlement');
-const memberId = ref('1');
-const faceFile = ref<File | null>(null);
-const faceFileInput = ref<HTMLInputElement | null>(null);
 const accessExample = ref<'member' | 'qrcode'>('member');
 const accessDeviceId = ref('');
 const accessMemberCode = ref('MEMBER_CODE');
@@ -41,7 +36,7 @@ let sectionObserver: IntersectionObserver | null = null;
 
 onMounted(() => {
     origin.value = window.location.origin;
-    const sectionIds = ['members', 'face-photo', 'device-access', 'midtrans'];
+    const sectionIds = ['members', 'device-access', 'midtrans'];
     sectionObserver = new IntersectionObserver((entries) => {
         const visible = entries
             .filter((entry) => entry.isIntersecting)
@@ -104,22 +99,6 @@ function setAccessExample(key: 'member' | 'qrcode') {
 async function sendMembers() {
     await runRequest(membersResult.value, membersLoading, '/api/members', { headers: { Accept: 'application/json' } });
 }
-function onFaceFile(event: Event) {
-    const target = event.target as HTMLInputElement;
-    faceFile.value = target.files?.[0] ?? null;
-}
-async function sendFacePhoto() {
-    faceResult.value = emptyResult();
-    if (!faceFile.value) { faceResult.value.error = 'Pilih file foto terlebih dahulu.'; return; }
-    const form = new FormData();
-    form.append('photo', faceFile.value);
-    const xsrf = document.cookie.split('; ').find((item) => item.startsWith('XSRF-TOKEN='))?.split('=').slice(1).join('=');
-    await runRequest(faceResult.value, faceLoading, '/api/members/' + encodeURIComponent(memberId.value) + '/face-photo', {
-        method: 'POST',
-        headers: { Accept: 'application/json', ...(xsrf ? { 'X-XSRF-TOKEN': decodeURIComponent(xsrf) } : {}) },
-        body: form,
-    });
-}
 async function sendMidtransSimulation() {
     if (!midtransOrderId.value.trim()) {
         midtransResult.value = emptyResult();
@@ -166,9 +145,8 @@ function curl(method: string, path: string, body?: string) {
                     <p class="mb-3 hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 lg:block">On this page</p>
                     <nav class="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible">
                         <a href="#members" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'members' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">01</span><span>Members</span></a>
-                        <a href="#face-photo" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'face-photo' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">02</span><span>Face Photo</span></a>
-                        <a href="#device-access" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'device-access' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">03</span><span>Device Access</span></a>
-                        <a href="#midtrans" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'midtrans' ? 'border-emerald-600 bg-emerald-50 text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">05</span><span>Midtrans</span></a>
+                        <a href="#device-access" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'device-access' ? 'border-emerald-600 bg-emerald-600/[0.08] text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">02</span><span>Device Access</span></a>
+                        <a href="#midtrans" class="group flex shrink-0 items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2.5 text-sm text-slate-500 transition hover:border-emerald-600 hover:bg-emerald-50 hover:text-slate-900" :class="activeSection === 'midtrans' ? 'border-emerald-600 bg-emerald-50 text-slate-900' : ''"><span class="font-mono text-[10px] text-slate-500 group-hover:text-emerald-700">03</span><span>Midtrans</span></a>
                     </nav>
                     <div class="mt-auto hidden border-t border-slate-200 pt-5 text-[11px] leading-5 text-slate-500 lg:block">
                         <p class="mb-1 uppercase tracking-wider text-slate-500">Base URL</p>
@@ -215,33 +193,9 @@ function curl(method: string, path: string, body?: string) {
                 </div>
             </section>
 
-            <section id="face-photo" class="scroll-mt-6 space-y-4">
-                <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">02 · Face registration</p>
-                    <h2 class="mt-1 text-xl font-semibold">Upload / replace member face photo</h2>
-                    <p class="mt-1 text-sm text-slate-500">Menyimpan foto wajah member. Foto lama akan diganti dan file sebelumnya dihapus jika upload berhasil.</p>
-                </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-                    <div class="flex flex-wrap items-center gap-3"><span class="rounded-md bg-blue-50 px-2.5 py-1 font-mono text-xs font-bold text-blue-700">POST</span><code class="text-sm text-slate-800">/api/members/{member}/face-photo</code><span class="text-xs text-slate-500">Multipart form-data · Throttle 10/min</span></div>
-                    <div class="mt-4 grid gap-5 lg:grid-cols-2">
-                        <div class="space-y-3">
-                            <h3 class="text-sm font-semibold">Path parameter</h3>
-                            <label class="block text-sm text-slate-400">member ID<input v-model="memberId" type="text" class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm outline-none focus:border-emerald-600" placeholder="1"></label>
-                            <label class="block text-sm text-slate-400">photo · JPEG / JPG / PNG · Maks. 10 MB<input ref="faceFileInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="mt-2 block w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs text-slate-400" @change="onFaceFile"></label>
-                            <div class="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">Field form-data: <code class="text-emerald-700">photo</code> (file). Tidak perlu mengatur Content-Type manual, browser akan membuat multipart boundary.</div>
-                            <button :disabled="faceLoading || !memberId.trim()" class="rounded-lg bg-[#a4da01] px-4 py-2.5 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] disabled:opacity-50" @click="sendFacePhoto">{{ faceLoading ? 'Mengupload…' : '▶ Upload face photo' }}</button>
-                        </div>
-                        <div class="min-w-0 rounded-xl border border-slate-200 bg-white">
-                            <div class="flex items-center justify-between border-b border-slate-200 p-3"><strong class="text-sm">Response · Face photo</strong><span v-if="faceResult.status" class="font-mono text-xs" :class="faceResult.status < 300 ? 'text-emerald-700' : 'text-rose-700'">HTTP {{ faceResult.status }}</span><span v-else class="text-xs text-slate-500">Belum dikirim</span></div>
-                            <div class="p-3"><p class="mb-2 text-xs text-slate-500">Body · {{ faceResult.elapsed ?? '—' }} ms</p><pre class="min-h-36 overflow-auto whitespace-pre-wrap break-all text-xs leading-5 text-emerald-800">{{ faceResult.body || 'Belum ada response.' }}</pre><p v-if="faceResult.error" class="mt-2 text-xs text-rose-700">{{ faceResult.error }}</p><pre v-if="faceResult.headers" class="mt-3 text-xs text-slate-500">{{ faceResult.headers }}</pre></div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             <section id="device-access" class="scroll-mt-6 space-y-4">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">03 · Device integration</p>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">02 · Device integration</p>
                     <h2 class="mt-1 text-xl font-semibold">Device access</h2>
                     <p class="mt-1 text-sm text-slate-500">Satu endpoint untuk akses member gym melalui Face ID dan tiket melalui QR Code.</p>
                 </div>
@@ -281,7 +235,7 @@ function curl(method: string, path: string, body?: string) {
 
             <section id="midtrans" class="scroll-mt-6 space-y-5">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">05 · Payment gateway</p>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">03 · Payment gateway</p>
                     <h2 class="mt-1 text-xl font-semibold">Midtrans API</h2>
                     <p class="mt-1 text-sm text-slate-500">Dokumentasi endpoint Midtrans secara terpisah. URL Sandbox dan Production dicantumkan langsung di setiap endpoint.</p>
                 </div>
