@@ -376,7 +376,7 @@ class TransactionSeeder extends Seeder
                         'start_time' => $startTime,
                         'end_time' => $endTime,
                         'status' => $bookingStatus,
-                        'scan_count' => $isPast ? random_int(1, 3) : 0,
+                        'access_count' => $isPast ? random_int(1, 3) : 0,
                         'created_at' => $createdAt,
                         'updated_at' => $createdAt,
                     ]);
