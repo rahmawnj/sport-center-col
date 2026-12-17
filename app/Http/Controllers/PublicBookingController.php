@@ -358,8 +358,16 @@ class PublicBookingController extends Controller
         }
 
         return DB::transaction(function () use ($request, $data, $date, $startMinutes, $endMinutes, $turnaround) {
-            $conflict = Booking::query()
-                ->where('unit_id', $data['unit_id'])
+            $unit = Unit::query()
+                ->whereKey($data['unit_id'])
+                ->where('sport_id', $data['sport_id'])
+                ->where('status', 'available')
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Shared units are common-use areas: concurrent bookings are allowed.
+            $conflict = $unit->booking_mode !== 'shared' && Booking::query()
+                ->where('unit_id', $unit->id)
                 ->whereDate('date', $date->toDateString())
                 ->whereNotIn('status', ['cancelled'])
                 ->lockForUpdate()
@@ -383,8 +391,8 @@ class PublicBookingController extends Controller
                 'guest_name' => $user ? $user->name : $data['guest_name'],
                 'guest_email' => $user ? $user->email : $data['guest_email'],
                 'guest_phone' => $data['guest_phone'],
-                'unit_id' => $data['unit_id'],
-                'device_id' => Device::forUnit($data['unit_id'])?->id,
+                'unit_id' => $unit->id,
+                'device_id' => Device::forUnit($unit->id)?->id,
                 'date' => $date->toDateString(),
                 'start_time' => $this->toTime($startMinutes),
                 'end_time' => $this->toTime($endMinutes),
@@ -436,7 +444,7 @@ class PublicBookingController extends Controller
 
                 $courtOptions = $courts
                     ->map(function ($court) use ($bookings, $cursor, $slotEnd, $turnaround) {
-                        $isAvailable = ! $bookings->contains(
+                        $isAvailable = $court->booking_mode === 'shared' || ! $bookings->contains(
                             fn ($booking) => (int) $booking->unit_id === $court->id
                                 && $this->windowsOverlap(
                                     $cursor,
