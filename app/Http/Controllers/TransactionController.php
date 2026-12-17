@@ -2095,7 +2095,7 @@ class TransactionController extends Controller
                 ->where('status', 'available')
                 ->firstOrFail();
 
-            $conflict = Booking::query()
+            $conflict = $court->booking_mode !== 'shared' && Booking::query()
                 ->where('unit_id', $court->id)
                 ->whereDate('date', $date->toDateString())
                 ->whereNotIn('status', ['cancelled'])
@@ -2292,7 +2292,7 @@ class TransactionController extends Controller
                 ->where('status', 'available')
                 ->firstOrFail();
 
-            $conflict = Booking::query()
+            $conflict = $court->booking_mode !== 'shared' && Booking::query()
                 ->where('unit_id', $court->id)
                 ->whereDate('date', $date->toDateString())
                 ->whereNotIn('status', ['cancelled'])
