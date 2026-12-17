@@ -180,6 +180,14 @@ const monthViews = computed(() => [0, 1].map((offset) => {
         days,
     };
 }));
+const summaryPeriodLabel = computed(() => {
+    if (from.value && to.value) {
+        return `${formatDate(from.value)} – ${formatDate(to.value)}`;
+    }
+    if (from.value) return `Sejak ${formatDate(from.value)}`;
+    if (to.value) return `Sampai ${formatDate(to.value)}`;
+    return 'Seluruh periode';
+});
 const rangeLabel = computed(() => {
     if (!from.value && !to.value) return 'Pilih rentang tanggal';
     return `${from.value ? formatDate(from.value) : 'Awal'} – ${to.value ? formatDate(to.value) : 'Akhir'}`;
@@ -328,6 +336,12 @@ function formatDateTime(value: string | null) {
             </div>
         </div>
 
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-medium text-muted-foreground">Ringkasan transaksi</p>
+            <p class="text-xs text-muted-foreground">
+                Periode: <span class="font-medium text-foreground">{{ summaryPeriodLabel }}</span>
+            </p>
+        </div>
         <SummaryCards :items="statCards" />
 
         <div class="space-y-4">
