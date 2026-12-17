@@ -21,7 +21,7 @@ const props = defineProps<{
     courtMonitor: Court[];
     bookings: Booking[];
     todaysClasses: ClassItem[];
-    todayMembershipScans: { id: number; user_id: number; member_name: string; image_profile_url: string | null; sport: string; sport_icon: string | null; device: string; scanned_at: string | null }[];
+    todayMembershipAccesses: { id: number; user_id: number; member_name: string; image_profile_url: string | null; sport: string; sport_icon: string | null; device: string; accessed_at: string | null }[];
     todayTrainerSchedules: TrainerToday[];
     recentTransactions: { id: number; invoice_number: string; customer: string; amount: number; payment_status: string; created_at: string | null }[];
 }>();
@@ -32,7 +32,7 @@ const state = reactive({
     bookings: props.bookings,
     todaysClasses: props.todaysClasses,
     recentTransactions: props.recentTransactions,
-    todayMembershipScans: props.todayMembershipScans,
+    todayMembershipAccesses: props.todayMembershipAccesses,
     todayTrainerSchedules: props.todayTrainerSchedules,
 });
 
@@ -196,8 +196,8 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <p class="mt-1 text-xs text-muted-foreground">Peserta terdaftar pada seluruh sesi</p>
             </div>
             <div class="rounded-2xl border bg-card p-4">
-                <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Member scan hari ini</span><Activity class="size-4 text-emerald-600" /></div>
-                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ new Set(state.todayMembershipScans.map(item => item.user_id)).size }}</p>
+                <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Member dengan akses hari ini</span><Activity class="size-4 text-emerald-600" /></div>
+                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ new Set(state.todayMembershipAccesses.map(item => item.user_id)).size }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Member unik dengan akses membership berhasil</p>
             </div>
         </div>
@@ -328,30 +328,30 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
         <section class="overflow-hidden rounded-2xl border bg-card shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 md:px-6">
                 <div>
-                    <h2 class="font-semibold tracking-tight">Member membership yang scan hari ini</h2>
-                    <p class="mt-1 text-xs text-muted-foreground">Daftar member unik berdasarkan scan membership terakhir hari ini.</p>
+                    <h2 class="font-semibold tracking-tight">Member yang mengakses membership hari ini</h2>
+                    <p class="mt-1 text-xs text-muted-foreground">Daftar member unik berdasarkan akses membership terakhir hari ini.</p>
                 </div>
                 <div class="flex items-baseline gap-2 rounded-lg bg-emerald-500/10 px-3 py-2">
-                    <span class="text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ state.todayMembershipScans.length }}</span>
+                    <span class="text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">{{ state.todayMembershipAccesses.length }}</span>
                     <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">member</span>
                 </div>
             </div>
-            <div v-if="state.todayMembershipScans.length" class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-                <article v-for="item in state.todayMembershipScans" :key="item.id" class="flex min-w-0 flex-col items-center rounded-xl border bg-card px-3 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
+            <div v-if="state.todayMembershipAccesses.length" class="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+                <article v-for="item in state.todayMembershipAccesses" :key="item.id" class="flex min-w-0 flex-col items-center rounded-xl border bg-card px-3 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
                     <img v-if="item.image_profile_url" :src="item.image_profile_url" :alt="'Foto ' + item.member_name" class="size-14 rounded-full border-2 border-background object-cover shadow-sm" />
                     <div v-else class="flex size-14 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{{ item.member_name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase() }}</div>
                     <p class="mt-2.5 w-full truncate text-sm font-semibold">{{ item.member_name }}</p>
                     <p class="mt-1 w-full truncate text-[11px] text-muted-foreground">{{ item.sport }} · {{ item.device }}</p>
                     <div class="mt-3 w-full rounded-lg bg-muted/60 px-2 py-2">
-                        <p class="font-mono text-sm font-semibold tabular-nums">{{ item.scanned_at || '—' }}</p>
-                        <p class="mt-0.5 text-[10px] text-muted-foreground">Scan terakhir</p>
+                        <p class="font-mono text-sm font-semibold tabular-nums">{{ item.accessed_at || '—' }}</p>
+                        <p class="mt-0.5 text-[10px] text-muted-foreground">Akses terakhir</p>
                     </div>
                 </article>
             </div>
             <div v-else class="px-5 py-10 text-center">
                 <div class="mx-auto flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground"><Activity class="size-5" /></div>
-                <p class="mt-3 text-sm font-medium">Belum ada scan membership hari ini</p>
-                <p class="mt-1 text-xs text-muted-foreground">Member yang berhasil melakukan scan akan muncul di sini.</p>
+                <p class="mt-3 text-sm font-medium">Belum ada akses membership hari ini</p>
+                <p class="mt-1 text-xs text-muted-foreground">Member yang berhasil mengakses membership akan muncul di sini.</p>
             </div>
         </section>
 
