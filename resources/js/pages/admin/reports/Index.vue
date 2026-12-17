@@ -174,12 +174,16 @@ function applyFilter() {
     router.get(`/admin/reports/${props.type}`, { from: from.value || undefined, to: to.value || undefined }, { preserveState: true, replace: true });
 }
 function reset() {
-    from.value = '';
-    to.value = '';
-    rangeStart.value = '';
-    rangeEnd.value = '';
+    const end = new Date();
+    const start = new Date(end);
+    start.setDate(end.getDate() - 6);
+    from.value = toISO(start);
+    to.value = toISO(end);
+    rangeStart.value = from.value;
+    rangeEnd.value = to.value;
+    viewMonth.value = monthStart(from.value);
     rangeOpen.value = false;
-    router.get(`/admin/reports/${props.type}`, {}, { preserveState: true, replace: true });
+    router.get(`/admin/reports/${props.type}`, { from: from.value, to: to.value }, { preserveState: true, replace: true });
 }
 function formatIDR(value: number) {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
