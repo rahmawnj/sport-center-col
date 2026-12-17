@@ -26,6 +26,7 @@ class QrCheckController extends Controller
 
         $code = trim($validated['code']);
         $devices = Device::query()
+            ->with(['sport:id,name', 'unit:id,name'])
             ->where('type', 'qrcode')
             ->where('connection_type', 'api')
             ->where('status', 'active')
@@ -39,6 +40,7 @@ class QrCheckController extends Controller
         }
 
         $payload = null;
+        $matchedDevice = null;
 
         foreach ($devices as $device) {
             $apiResponse = $deviceAccess->preview(new Request([
@@ -53,6 +55,7 @@ class QrCheckController extends Controller
             }
 
             if ($candidate['status'] ?? false) {
+                $matchedDevice = $device;
                 break;
             }
         }
@@ -93,6 +96,12 @@ class QrCheckController extends Controller
             'devices' => $this->availableDevices(),
             'searchedCode' => $code,
             'result' => [
+                'device' => $matchedDevice ? [
+                    'name' => $matchedDevice->name,
+                    'device_code' => $matchedDevice->device_code,
+                    'sport' => $matchedDevice->sport?->name,
+                    'unit' => $matchedDevice->unit?->name,
+                ] : null,
                 'kind' => $kind,
                 'valid' => $valid,
                 'status' => $valid ? 'BOLEH MASUK' : 'AKSES DITOLAK',
