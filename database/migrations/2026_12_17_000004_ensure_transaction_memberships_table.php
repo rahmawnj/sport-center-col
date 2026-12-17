@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Database\\Schema\\Blueprint;
 use Illuminate\\Support\\Facades\\Schema;
 
 return new class extends Migration
@@ -11,6 +12,54 @@ return new class extends Migration
         // table back to user_memberships.
         if (Schema::hasTable('user_memberships') && ! Schema::hasTable('transaction_memberships')) {
             Schema::rename('user_memberships', 'transaction_memberships');
+        }
+
+        if (! Schema::hasTable('transaction_memberships')) {
+            return;
+        }
+
+        $tableName = 'transaction_memberships';
+
+        if (Schema::hasColumn($tableName, 'scan_count') && ! Schema::hasColumn($tableName, 'access_count')) {
+            Schema::table($tableName, function (Blueprint $table) {
+                $table->renameColumn('scan_count', 'access_count');
+            });
+        }
+
+        if (Schema::hasColumn($tableName, 'last_scanned_at') && ! Schema::hasColumn($tableName, 'last_accessed_at')) {
+            Schema::table($tableName, function (Blueprint $table) {
+                $table->renameColumn('last_scanned_at', 'last_accessed_at');
+            });
+        }
+
+        if (Schema::hasColumn($tableName, 'last_device_id') && ! Schema::hasColumn($tableName, 'last_access_device_id')) {
+            Schema::table($tableName, function (Blueprint $table) {
+                $table->dropForeign('user_memberships_last_device_id_foreign');
+                $table->renameColumn('last_device_id', 'last_access_device_id');
+            });
+        }
+
+        if (
+            Schema::hasColumn($tableName, 'last_access_device_id')
+            && ! Schema::hasColumn($tableName, 'last_accessed_at')
+        ) {
+            Schema::table($tableName, function (Blueprint $table) {
+                $table->timestamp('last_accessed_at')->nullable();
+            });
+        }
+
+        if (
+            Schema::hasColumn($tableName, 'last_access_device_id')
+            && ! collect(Schema::getForeignKeys($tableName))->contains(
+                fn (array $foreignKey) => in_array('last_access_device_id', $foreignKey['columns'] ?? [], true)
+            )
+        ) {
+            Schema::table($tableName, function (Blueprint $table) {
+                $table->foreign('last_access_device_id', 'transaction_memberships_access_device_fk')
+                    ->references('id')
+                    ->on('devices')
+                    ->nullOnDelete();
+            });
         }
     }
 
