@@ -364,6 +364,7 @@ function formatDateTime(value: string | null) {
             <div class="rounded-2xl border bg-card p-4 shadow-sm">
                 <div class="flex flex-col gap-3">
                     <TableFilters
+                        :actions-below="true"
                         v-model:search="search"
                         v-model:status="status"
                         search-placeholder="Cari nama pelanggan..."
