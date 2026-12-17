@@ -41,7 +41,7 @@ function submit() {
             description="Periksa kode member atau tiket transaksi sebelum digunakan untuk akses."
         />
 
-        <div class="mx-auto w-full max-w-2xl space-y-5">
+        <div class="grid w-full gap-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
             <form class="space-y-4 rounded-xl border bg-card p-5" @submit.prevent="submit">
                 <div class="flex items-center gap-3">
                     <div class="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -71,7 +71,7 @@ function submit() {
                 </Button>
             </form>
 
-            <div v-if="result" class="rounded-xl border bg-card p-5">
+            <div v-if="result" class="min-w-0 rounded-xl border bg-card p-5">
                 <div class="flex items-start gap-3">
                     <div
                         class="flex size-11 shrink-0 items-center justify-center rounded-full"
@@ -88,7 +88,7 @@ function submit() {
                     </div>
                 </div>
 
-                <dl class="mt-5 grid gap-4 border-t pt-5 sm:grid-cols-2">
+                <dl class="mt-5 grid gap-4 border-t pt-5 sm:grid-cols-2 xl:grid-cols-3">
                     <div>
                         <dt class="text-xs text-muted-foreground">Nama</dt>
                         <dd class="mt-1 font-medium">{{ result.name || '—' }}</dd>
@@ -106,6 +106,15 @@ function submit() {
                         <dd class="mt-1 font-medium">{{ result.period || '—' }}</dd>
                     </div>
                 </dl>
+            </div>
+            <div v-else class="flex min-h-64 items-center justify-center rounded-xl border border-dashed bg-muted/20 p-8 text-center">
+                <div class="max-w-sm">
+                    <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                        <Search class="size-5" />
+                    </div>
+                    <h2 class="mt-3 font-semibold">Data hasil pemeriksaan</h2>
+                    <p class="mt-1 text-sm text-muted-foreground">Hasil validasi member atau tiket transaksi akan ditampilkan di area ini setelah kode diperiksa.</p>
+                </div>
             </div>
         </div>
     </div>
