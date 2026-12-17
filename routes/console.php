@@ -168,7 +168,7 @@ Artisan::command('orders:dispatch-scheduled', function () {
     }
 
     $classCount = 0;
-    $classSessions = App\\Models\\SessionParticipant::query()
+    $classSessions = App\Models\SessionParticipant::query()
         ->with(['schedule.sportClass.sport'])
         ->whereIn('status', ['pending', 'confirmed'])
         ->whereHas('transaction', fn ($query) => $query
@@ -188,8 +188,8 @@ Artisan::command('orders:dispatch-scheduled', function () {
         }
 
         $sessionDate = $participant->session_date->toDateString();
-        $startAt = \\Illuminate\\Support\\Carbon::parse($sessionDate.' '.$schedule->start_time);
-        $endAt = \\Illuminate\\Support\\Carbon::parse($sessionDate.' '.$schedule->end_time);
+        $startAt = \Illuminate\Support\Carbon::parse($sessionDate.' '.$schedule->start_time);
+        $endAt = \Illuminate\Support\Carbon::parse($sessionDate.' '.$schedule->end_time);
 
         if ($startAt->isFuture() || $endAt->lessThanOrEqualTo($now)) {
             continue;
@@ -235,7 +235,7 @@ Artisan::command('orders:dispatch-scheduled', function () {
                     ]
                 );
                 $classCount++;
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 Log::error('Scheduled class MQTT dispatch failed.', [
                     'class_schedule_id' => $schedule->id,
                     'session_date' => $sessionDate,
