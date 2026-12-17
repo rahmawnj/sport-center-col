@@ -75,7 +75,7 @@ class MembershipController extends Controller
                     'name' => $membership->package?->name,
                     'type' => $membership->package?->type,
                     'duration_days' => $membership->package?->duration_days,
-            'scan_count' => (int) $membership->scan_count,
+            'access_count' => (int) $membership->access_count,
                     'price' => (float) ($membership->package?->price ?? 0),
                 ],
             ],
@@ -188,7 +188,7 @@ class MembershipController extends Controller
             'days_left' => (int) Carbon::today()->diffInDays($membership->end_date, false),
             'status' => $cancelled ? 'cancelled' : ($scheduled ? 'scheduled' : ($expired ? 'expired' : 'active')),
             'duration_days' => $membership->package?->duration_days,
-            'scan_count' => (int) ($membership->scan_count ?? 0),
+            'access_count' => (int) ($membership->access_count ?? 0),
         ];
     }
 }
