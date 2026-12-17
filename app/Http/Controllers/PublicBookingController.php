@@ -87,8 +87,12 @@ class PublicBookingController extends Controller
             ->where('is_active', true)
             ->exists();
 
+        $exclusiveUnitIds = $sport->units
+            ->where('booking_mode', '!=', 'shared')
+            ->pluck('id');
+
         $bookings = Booking::with(['court:id,name', 'user:id,name'])
-            ->whereIn('unit_id', $sport->units->pluck('id'))
+            ->whereIn('unit_id', $exclusiveUnitIds)
             ->whereDate('date', $date->toDateString())
             ->whereNotIn('status', ['cancelled'])
             ->orderBy('start_time')
