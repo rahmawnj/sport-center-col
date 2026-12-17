@@ -11,6 +11,7 @@ import {
     LayoutGrid,
     MapPin,
     ReceiptText,
+    QrCode,
     ShoppingCart,
     ShieldCheck,
     Users,
@@ -45,6 +46,7 @@ const overviewItems = computed<NavItem[]>(() => [
 const operationalItems: NavItem[] = [
     { title: 'Kasir', href: '/admin/transactions/create', icon: ShoppingCart },
     { title: 'Transaksi', href: '/admin/transactions', icon: ReceiptText },
+    { title: 'Cek QR Code', href: '/admin/operasional/cek-qr', icon: QrCode },
 ];
 
 const managementItems = computed<(NavItem | NavGroup)[]>(() => isSuperadmin.value ? [
