@@ -246,7 +246,7 @@ class DashboardController extends Controller
                     'end_time' => $currentSession->end_time?->format('H:i'),
                 ] : ($currentBooking ? [
                     'type' => 'booking',
-                    'state' => ((int) ($currentBooking->scan_count ?? 0)) > 0 ? 'in_use' : 'scheduled',
+                    'state' => ((int) ($currentBooking->access_count ?? 0)) > 0 ? 'in_use' : 'scheduled',
                     'customer' => $currentBooking->user?->name ?? $currentBooking->guest_name ?? 'Umum',
                     'start_time' => substr((string) $currentBooking->start_time, 0, 5),
                     'end_time' => substr((string) $currentBooking->end_time, 0, 5),
@@ -310,18 +310,18 @@ class DashboardController extends Controller
             'status' => $booking->status,
         ])->values();
 
-        $todayMembershipScans = UserMembership::query()
+        $todayMembershipAccesses = UserMembership::query()
             ->with([
                 'user:id,name,image_profile',
                 'package.sport:id,name,icon',
-                'lastDevice:id,name',
+                'lastAccessDevice:id,name',
             ])
-            ->whereNotNull('last_scanned_at')
-            ->whereDate('last_scanned_at', $selectedDate)
+            ->whereNotNull('last_accessed_at')
+            ->whereDate('last_accessed_at', $selectedDate)
             ->where('status', 'active')
             ->whereDate('start_date', '<=', $selectedDate)
             ->whereDate('end_date', '>=', $selectedDate)
-            ->orderByDesc('last_scanned_at')
+            ->orderByDesc('last_accessed_at')
             ->get()
             ->map(fn (UserMembership $membership) => [
                 'id' => $membership->id,
@@ -331,8 +331,8 @@ class DashboardController extends Controller
                 'image_profile_url' => $membership->user?->image_profile ? '/storage/'.ltrim($membership->user->image_profile, '/') : null,
                 'sport' => $membership->package?->sport?->name ?? '—',
                 'sport_icon' => $membership->package?->sport?->icon,
-                'device' => $membership->lastDevice?->name ?? 'Perangkat tidak tercatat',
-                'scanned_at' => $membership->last_scanned_at?->format('H:i:s'),
+                'device' => $membership->lastAccessDevice?->name ?? 'Perangkat tidak tercatat',
+                'accessed_at' => $membership->last_accessed_at?->format('H:i:s'),
             ])
             ->unique(fn (array $item) => $item['user_id'].'-'.($item['sport_id'] ?? 'none'))
             ->values();
@@ -357,7 +357,7 @@ class DashboardController extends Controller
             'bookings' => $bookings,
             'todaysClasses' => $selectedClasses,
             'recentTransactions' => $recentTransactions,
-            'todayMembershipScans' => $todayMembershipScans,
+            'todayMembershipAccesses' => $todayMembershipAccesses,
             'todayTrainerSchedules' => $trainerSchedules,
         ];
     }
