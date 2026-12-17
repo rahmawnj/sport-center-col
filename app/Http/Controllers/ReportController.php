@@ -36,8 +36,8 @@ class ReportController extends Controller
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
-        $from = $filters['from'] ?? null;
-        $to = $filters['to'] ?? null;
+        $from = $filters['from'] ?? now()->subDays(6)->toDateString();
+        $to = $filters['to'] ?? today()->toDateString();
 
         try {
             return match ($type) {
