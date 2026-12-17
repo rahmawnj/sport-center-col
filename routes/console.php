@@ -99,8 +99,9 @@ Artisan::command('orders:dispatch-scheduled', function () {
         ->whereIn('booking_source', ['cashier', 'website'])
         ->where('transactionable_type', 'booking')
         ->where('payment_status', 'fully_paid')
-        ->where('invoice_number', 'like', 'BK-%')
-        ->get(['id', 'invoice_number']);
+        ->whereNotNull('booking_id')
+        ->with('booking')
+        ->get(['id', 'booking_id']);
 
     foreach ($cashierTransactions as $transaction) {
         if (! preg_match('/^BK-(\d+)$/', (string) $transaction->invoice_number, $matches)) {
