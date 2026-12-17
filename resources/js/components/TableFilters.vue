@@ -54,9 +54,14 @@ const emit = defineEmits<{
                 </SelectContent>
             </Select>
         </div>
-        <div class="flex flex-wrap items-center gap-2 border-t pt-3">
-            <Button variant="secondary" @click="emit('filter')">Filter</Button>
-            <Button variant="ghost" @click="emit('reset')">Reset</Button>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <slot name="actions-left" />
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <Button variant="ghost" @click="emit('reset')">Reset</Button>
+                <Button variant="secondary" @click="emit('filter')">Filter</Button>
+            </div>
         </div>
     </div>
     <div v-else class="flex flex-col gap-3 lg:flex-row lg:items-center">
