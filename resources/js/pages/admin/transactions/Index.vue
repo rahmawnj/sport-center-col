@@ -237,7 +237,7 @@ function applyPreset(preset: 'today' | '7days' | '30days' | 'month') {
     const end = new Date();
     const start = new Date(end);
     if (preset === '7days') start.setDate(end.getDate() - 6);
-    if (preset === '30days') start.setDate(end.getDate() - 6);
+    if (preset === '30days') start.setDate(end.getDate() - 29);
     if (preset === 'month') start.setDate(1);
     from.value = toISO(start);
     to.value = toISO(end);
@@ -268,7 +268,7 @@ function reset() {
     type.value = 'all';
     const end = new Date();
     const start = new Date(end);
-    start.setDate(end.getDate() - 29);
+    start.setDate(end.getDate() - 6);
     from.value = toISO(start);
     to.value = toISO(end);
     rangeStart.value = from.value;
