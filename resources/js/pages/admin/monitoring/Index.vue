@@ -153,7 +153,6 @@ const activityTab = ref<'access' | 'trainer' | 'booking' | 'class'>('access');
 </script>
 
 <template>
-<template>
     <Head title="Monitoring" />
     <div class="space-y-6 p-4 md:p-6">
         <header class="flex flex-wrap items-start justify-between gap-4">
