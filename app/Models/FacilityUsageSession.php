@@ -22,8 +22,8 @@ class FacilityUsageSession extends Model
         'finished_at',
         'status',
         'device_dispatched_at',
-        'last_scanned_at',
-        'last_device_id',
+        'last_accessed_at',
+        'last_access_device_id',
     ];
 
     protected function casts(): array
@@ -34,7 +34,7 @@ class FacilityUsageSession extends Model
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
             'device_dispatched_at' => 'datetime',
-            'last_scanned_at' => 'datetime',
+            'last_accessed_at' => 'datetime',
             'subtotal' => 'decimal:2',
             'pricing_breakdown' => 'array',
             'duration_minutes' => 'integer',
@@ -66,8 +66,8 @@ class FacilityUsageSession extends Model
         return $this->belongsTo(Device::class);
     }
 
-    public function lastDevice(): BelongsTo
+    public function lastAccessDevice(): BelongsTo
     {
-        return $this->belongsTo(Device::class, 'last_device_id');
+        return $this->belongsTo(Device::class, 'last_access_device_id');
     }
 }
