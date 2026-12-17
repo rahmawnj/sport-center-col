@@ -23,6 +23,20 @@ class DeviceAccessController extends Controller
     /** Unified endpoint for gym member Face ID access and QR ticket access. */
     public function __invoke(Request $request): JsonResponse
     {
+        return $this->handle($request, false);
+    }
+
+    /**
+     * Run the exact access rules for the admin QR checker without granting
+     * access or changing scan/session counters.
+     */
+    public function preview(Request $request): JsonResponse
+    {
+        return $this->handle($request, true);
+    }
+
+    private function handle(Request $request, bool $preview): JsonResponse
+    {
         $validator = Validator::make($request->all(), [
             'device_code' => ['required', 'string', 'max:100'],
             'device_id' => ['prohibited'],
@@ -115,11 +129,13 @@ class DeviceAccessController extends Controller
                 );
             }
 
-            $membership->increment('access_count');
-            $membership->forceFill([
-                'last_accessed_at' => now(),
-                'last_access_device_id' => $device->id,
-            ])->save();
+            if (! $preview) {
+                $membership->increment('access_count');
+                $membership->forceFill([
+                    'last_accessed_at' => now(),
+                    'last_access_device_id' => $device->id,
+                ])->save();
+            }
 
             return response()->json([
                 'status' => true,
@@ -180,9 +196,11 @@ class DeviceAccessController extends Controller
                 $sessionUpdates['status'] = 'active';
             }
 
-            $session->increment('access_count');
-            $session->forceFill($sessionUpdates)->save();
-            $session->refresh();
+            if (! $preview) {
+                $session->increment('access_count');
+                $session->forceFill($sessionUpdates)->save();
+                $session->refresh();
+            }
 
             return response()->json([
                 'status' => true,
@@ -275,12 +293,14 @@ class DeviceAccessController extends Controller
                 );
             }
 
-            $participant->increment('access_count');
-            $participant->forceFill([
-                'last_accessed_at' => $accessNow,
-                'last_access_device_id' => $device->id,
-            ])->save();
-            $participant->refresh();
+            if (! $preview) {
+                $participant->increment('access_count');
+                $participant->forceFill([
+                    'last_accessed_at' => $accessNow,
+                    'last_access_device_id' => $device->id,
+                ])->save();
+                $participant->refresh();
+            }
 
             return response()->json([
                 'status' => true,
@@ -464,7 +484,7 @@ class DeviceAccessController extends Controller
             );
         }
 
-        if ($booking) {
+        if ($booking && ! $preview) {
             $booking->increment('access_count');
             $booking->forceFill([
                 'last_accessed_at' => $now,
