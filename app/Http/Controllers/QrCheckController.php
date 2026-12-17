@@ -1,99 +1,114 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Models\MemberProfile;
-use App\Models\Transaction;
-use App\Models\UserMembership;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use App\\Http\\Controllers\\Api\\DeviceAccessController;
+use App\\Models\\Device;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Http\\Request;
+use Inertia\\Inertia;
+use Inertia\\Response;
 
 class QrCheckController extends Controller
 {
     public function index(): Response
     {
-        return Inertia::render('admin/operations/QrCheck');
+        return Inertia::render('admin/operations/QrCheck', [
+            'devices' => $this->availableDevices(),
+        ]);
     }
 
-    public function check(Request $request): Response|RedirectResponse
+    public function check(Request $request, DeviceAccessController $deviceAccess): Response|RedirectResponse
     {
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:255'],
+            'device_id' => ['required', 'integer', 'exists:devices,id'],
         ]);
 
-        $code = trim($validated['code']);
-        $member = MemberProfile::query()->with('user:id,name,email')->where('member_code', $code)->first();
-
-        if ($member) {
-            $membership = UserMembership::query()
-                ->with('package:id,name')
-                ->where('user_id', $member->user_id)
-                ->where('status', 'active')
-                ->whereDate('start_date', '<=', today())
-                ->whereDate('end_date', '>=', today())
-                ->latest('end_date')
-                ->first();
-
-            return Inertia::render('admin/operations/QrCheck', [
-                'searchedCode' => $code,
-                'result' => [
-                    'kind' => 'member',
-                    'valid' => (bool) $membership,
-                    'status' => $membership ? 'Membership aktif' : 'Tidak memiliki membership aktif',
-                    'name' => $member->user?->name ?? '—',
-                    'identifier' => $member->member_code,
-                    'detail' => $membership?->package?->name ?? 'Tidak ada paket aktif',
-                    'period' => $membership
-                        ? $membership->start_date->format('d M Y').' - '.$membership->end_date->format('d M Y')
-                        : null,
-                ],
-            ]);
-        }
-
-        $transaction = Transaction::query()
-            
-            ->where('invoice_number', $code)
+        $device = Device::query()
+            ->whereKey($validated['device_id'])
+            ->where('type', 'qrcode')
+            ->where('connection_type', 'api')
+            ->where('status', 'active')
             ->first();
 
-        if (! $transaction) {
-            return Inertia::render('admin/operations/QrCheck', [
-                'searchedCode' => $code,
-                'result' => [
-                    'kind' => 'unknown',
-                    'valid' => false,
-                    'status' => 'QR Code tidak ditemukan',
-                    'name' => null,
-                    'identifier' => $code,
-                    'detail' => 'Kode bukan member code atau nomor invoice yang terdaftar.',
-                    'period' => null,
-                ],
-            ]);
+        if (! $device) {
+            return back()->withErrors(['device_id' => 'Perangkat QR API tidak aktif atau tidak ditemukan.'])
+                ->withInput();
         }
 
-        $paid = in_array($transaction->payment_status, ['fully_paid', 'paid'], true);
-        $approved = $transaction->transactionable_type !== 'booking' || $transaction->booking_status === 'approved';
-        $valid = $paid && $approved;
+        $code = trim($validated['code']);
+        $apiResponse = $deviceAccess->preview(new Request([
+            'device_code' => $device->device_code,
+            'device_type' => 'qrcode',
+            'scan_code' => $code,
+        ]));
+        $payload = $apiResponse->getData(true);
+        $data = $payload['data'] ?? [];
+        $valid = (bool) ($payload['status'] ?? false);
+        $kind = $data['type'] ?? 'unknown';
+
+        $detail = match ($kind) {
+            'member' => 'Membership',
+            'walkin' => 'Walk-in',
+            'class' => 'Pendaftaran kelas',
+            'qrcode' => 'Booking',
+            default => 'QR Code',
+        };
+
+        $name = $data['member']['name']
+            ?? $data['customer_name']
+            ?? null;
+
+        $period = null;
+        if ($kind === 'member') {
+            $period = $data['member']['member_code'] ?? null;
+        } elseif (! empty($data['start_time_display']) || ! empty($data['end_time_display'])) {
+            $period = trim(($data['start_time_display'] ?? '').' - '.($data['end_time_display'] ?? ''));
+        } elseif (! empty($data['start_time']) || ! empty($data['end_time'])) {
+            $period = trim(($data['start_time'] ?? '').' - '.($data['end_time'] ?? ''));
+        } elseif (! empty($data['class_start']) || ! empty($data['class_end'])) {
+            $period = trim(($data['class_start'] ?? '').' - '.($data['class_end'] ?? ''));
+        } elseif (! empty($data['access_date'])) {
+            $period = trim(($data['access_date'] ?? '').' '.($data['access_start_time'] ?? '').' - '.($data['access_end_time'] ?? ''));
+        }
+
+        $reason = $payload['message'] ?? ($valid ? 'Akses diberikan.' : 'Akses ditolak.');
+        $reasons = $data['reasons'] ?? [];
+        $message = $valid ? 'BOLEH MASUK' : 'AKSES DITOLAK';
 
         return Inertia::render('admin/operations/QrCheck', [
+            'devices' => $this->availableDevices(),
             'searchedCode' => $code,
+            'selectedDeviceId' => (int) $device->id,
             'result' => [
-                'kind' => $transaction->transactionable_type,
+                'kind' => $kind,
                 'valid' => $valid,
-                'status' => ! $paid ? 'Pembayaran belum lunas' : (! $approved ? 'Booking belum disetujui' : 'Transaksi valid'),
-                'name' => $transaction->customer_name ?? 'Umum',
-                'identifier' => $transaction->invoice_number,
-                'detail' => match ($transaction->transactionable_type) {
-                    'booking' => 'Booking',
-                    'walk_in' => 'Walk-in',
-                    'class' => 'Pendaftaran kelas',
-                    'membership' => 'Membership',
-                    'trainer_package' => 'Paket personal trainer',
-                    default => 'Transaksi',
-                },
-                'period' => $transaction->created_at?->format('d M Y H:i'),
+                'status' => $message,
+                'name' => $name,
+                'identifier' => $code,
+                'detail' => $valid ? $detail : (count($reasons) ? implode(' ', $reasons) : $reason),
+                'period' => $period,
             ],
         ]);
+    }
+
+    private function availableDevices()
+    {
+        return Device::query()
+            ->with(['sport:id,name', 'unit:id,name'])
+            ->where('type', 'qrcode')
+            ->where('connection_type', 'api')
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get(['id', 'sport_id', 'unit_id', 'name', 'device_code'])
+            ->map(fn (Device $device) => [
+                'id' => $device->id,
+                'name' => $device->name,
+                'device_code' => $device->device_code,
+                'sport' => $device->sport?->name,
+                'unit' => $device->unit?->name,
+            ])
+            ->values();
     }
 }
