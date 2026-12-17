@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\BookingTimeSlot;
 use App\Models\Unit;
 use App\Models\Device;
+use App\Models\FacilityUsageSession;
 use App\Models\Sport;
 use App\Models\Package;
 use App\Models\Transaction;
@@ -359,7 +360,7 @@ class PublicBookingController extends Controller
             throw ValidationException::withMessages(['start_time' => 'Jam yang dipilih sudah lewat.']);
         }
 
-        return DB::transaction(function () use ($request, $data, $date, $startMinutes, $endMinutes, $turnaround) {
+        return DB::transaction(function () use ($request, $sport, $data, $date, $startMinutes, $endMinutes, $turnaround) {
             $unit = Unit::query()
                 ->whereKey($data['unit_id'])
                 ->where('sport_id', $data['sport_id'])
