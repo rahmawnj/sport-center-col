@@ -6,6 +6,7 @@ import PageHeader from '@/components/PageHeader.vue';
 import SummaryCards from '@/components/SummaryCards.vue';
 import TableFilters from '@/components/TableFilters.vue';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type PaymentStatus = 'pending' | 'paid' | 'partial' | 'failed' | 'refunded';
 type Transaction = {
@@ -372,13 +373,20 @@ function formatDateTime(value: string | null) {
                     >
                         <template #after-search>
                             <div class="flex flex-wrap items-center gap-2">
-                                <select v-model="type" class="h-10 min-w-[190px] rounded-md border border-input bg-background px-3 text-sm shadow-sm outline-none focus:ring-2 focus:ring-ring" aria-label="Filter jenis transaksi" @change="filter">
-                                    <option v-for="option in typeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-                                </select>
+                                <Select v-model="type" @update:model-value="filter">
+                                    <SelectTrigger class="w-full lg:w-48" aria-label="Filter jenis transaksi">
+                                        <SelectValue placeholder="Semua jenis transaksi" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="option in typeOptions" :key="option.value" :value="option.value">
+                                            {{ option.label }}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
                             <div class="relative">
                                 <button
                                     type="button"
-                                    class="flex h-10 min-w-[190px] items-center gap-2 rounded-md border border-input bg-background px-3 text-left text-sm shadow-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                                    class="flex h-9 w-full items-center justify-start gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm shadow-xs outline-none transition-[color,box-shadow] hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:w-48"
                                     title="Filter rentang tanggal"
                                     aria-label="Filter rentang tanggal"
                                     :aria-expanded="rangeOpen"
