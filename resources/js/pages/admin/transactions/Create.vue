@@ -38,7 +38,7 @@ type Sport = {
     units: { id: number; name: string; image?: string | null; amenities?: string[]; capacity: number | null; price_adjustment: number }[];
     packages: SellPackage[];
 };
-type Member = { id: number; name: string };
+type Member = { id: number; name: string; email: string; phone: string | null };
 type CashierTrainerPackage = { id: number; sport_id: number; name: string; price: number; total_sessions: number; duration_days: number };
 type CashierTrainer = { id: number; name: string; sport_ids: number[] };
 type CashierClassSchedule = { id: number; class_id: number; class_name: string; sport_id: number; day: string; start_time: string; end_time: string; trainer: string | null; capacity: number; registered_count: number; registered_by_date: Record<string, number>; price: number };
@@ -538,6 +538,8 @@ watch(memberId, (value) => {
 
     if (isMembership.value && membershipMemberType.value === 'existing') {
         form.customer_name = member?.name ?? '';
+        form.guest_email = member?.email ?? '';
+        form.guest_phone = member?.phone ?? '';
     } else if (member) {
         form.customer_name = member.name;
     }
@@ -1518,12 +1520,12 @@ function formatDate(value: Date) {
                     </div>
                     <div class="grid gap-2">
                         <Label for="cashier-customer-email" class="text-xs">Email (opsional)</Label>
-                        <Input id="cashier-customer-email" v-model="form.guest_email" type="email" placeholder="nama@email.com" />
+                        <Input id="cashier-customer-email" v-model="form.guest_email" type="email" :readonly="isMembership && membershipMemberType === 'existing'" :class="isMembership && membershipMemberType === 'existing' ? 'cursor-not-allowed bg-muted text-muted-foreground' : ''" placeholder="nama@email.com" />
                         <p v-if="form.errors.guest_email" class="text-xs text-destructive">{{ form.errors.guest_email }}</p>
                     </div>
                     <div class="grid gap-2">
                         <Label for="cashier-customer-phone" class="text-xs">Nomor telepon (opsional)</Label>
-                        <Input id="cashier-customer-phone" v-model="form.guest_phone" type="tel" placeholder="08xxxxxxxxxx" />
+                        <Input id="cashier-customer-phone" v-model="form.guest_phone" type="tel" :readonly="isMembership && membershipMemberType === 'existing'" :class="isMembership && membershipMemberType === 'existing' ? 'cursor-not-allowed bg-muted text-muted-foreground' : ''" placeholder="08xxxxxxxxxx" />
                         <p v-if="form.errors.guest_phone" class="text-xs text-destructive">{{ form.errors.guest_phone }}</p>
                     </div>
                     <div class="grid gap-2">
