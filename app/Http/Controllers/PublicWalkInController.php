@@ -247,7 +247,7 @@ class PublicWalkInController extends Controller
 
             if ($request->boolean('check_only')) {
                 $end = $requestedStart->copy()->addMinutes($durationMinutes);
-                $availabilityUnits = $units->map(function ($unit) use ($requestedStart, $end, $schedulesByUnit, $turnaround) {
+                $availabilityUnits = $units->map(function ($unit) use ($requestedStart, $end, $schedulesByUnit, $turnaround, $sport) {
                     $schedule = $schedulesByUnit[(int) $unit->id] ?? [];
                     $bookedTimes = collect($schedule)
                         ->filter(fn (array $item) => $item['end']->gt(now()))
@@ -260,7 +260,7 @@ class PublicWalkInController extends Controller
 
                     return [
                         'id' => (int) $unit->id,
-                        'is_available' => ! $this->scheduleHasConflict($schedule, $requestedStart, $end, $turnaround),
+                        'is_available' => $sport->booking_mode === 'shared' || ! $this->scheduleHasConflict($schedule, $requestedStart, $end, $turnaround),
                         'booked_times' => $bookedTimes,
                     ];
                 })->values();
@@ -273,7 +273,7 @@ class PublicWalkInController extends Controller
             }
 
             $start = $requestedStart;
-            if (($data['start_mode'] ?? 'now') === 'now' && $selectedUnit) {
+            if (($data['start_mode'] ?? 'now') === 'now' && $selectedUnit && $sport->booking_mode !== 'shared') {
                 $start = $this->nextAvailableFromSchedule(
                     $schedulesByUnit[(int) $selectedUnit->id] ?? [],
                     $requestedStart,
@@ -288,15 +288,17 @@ class PublicWalkInController extends Controller
             $courts = $units->map(function ($court) use ($requestedStart, $start, $sport, $durationMinutes, $selectedUnitId, $data, $schedulesByUnit, $turnaround) {
                 $courtId = (int) $court->id;
                 $schedule = $schedulesByUnit[$courtId] ?? [];
-                $unitStart = (($data['start_mode'] ?? 'now') === 'now')
-                    ? ($selectedUnitId === $courtId
-                        ? $start
-                        : $this->nextAvailableFromSchedule($schedule, $requestedStart, $durationMinutes, $turnaround))
-                    : $requestedStart;
+                $unitStart = $sport->booking_mode === 'shared'
+                    ? $requestedStart
+                    : ((($data['start_mode'] ?? 'now') === 'now')
+                        ? ($selectedUnitId === $courtId
+                            ? $start
+                            : $this->nextAvailableFromSchedule($schedule, $requestedStart, $durationMinutes, $turnaround))
+                        : $requestedStart);
                 $unitEnd = $unitStart->copy()->addMinutes($durationMinutes);
-                $available = ($data['start_mode'] ?? 'now') === 'now'
+                $available = $sport->booking_mode === 'shared' || (($data['start_mode'] ?? 'now') === 'now'
                     ? true
-                    : ! $this->scheduleHasConflict($schedule, $unitStart, $unitEnd, $turnaround);
+                    : ! $this->scheduleHasConflict($schedule, $unitStart, $unitEnd, $turnaround));
 
                 $bookedTimes = collect($schedule)
                     ->filter(fn (array $item) => $item['end']->gt($requestedStart))
