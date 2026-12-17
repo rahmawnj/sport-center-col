@@ -424,10 +424,10 @@ class PublicWalkInController extends Controller
             if (! $court) {
                 throw ValidationException::withMessages(['unit_id' => 'Unit tidak tersedia untuk fasilitas ini.']);
             }
-            if ($startMode === 'now') {
+            if ($startMode === 'now' && $sport->booking_mode !== 'shared') {
                 $start = $this->nextAvailableWalkInStart($sport, (int) $court->id, $requestedStart, (int) $data['duration_minutes']);
                 $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
-            } elseif ($this->courtHasConflict($sport, (int) $court->id, $start, $end)) {
+            } elseif ($sport->booking_mode !== 'shared' && $this->courtHasConflict($sport, (int) $court->id, $start, $end)) {
                 throw ValidationException::withMessages(['unit_id' => 'Unit sudah terisi pada waktu tersebut. Pilih waktu lain.']);
             }
         } elseif (! empty($data['unit_id'])) {
@@ -442,10 +442,10 @@ class PublicWalkInController extends Controller
         $session = DB::transaction(function () use ($request, $user, $data, $sport, $court, $start, $end, $pricing, $courtAdjustment, $total, $isCashier, $startMode) {
             if ($court) {
                 $lockedUnit = $sport->units()->whereKey($court->id)->lockForUpdate()->firstOrFail();
-                if ($startMode === 'now') {
+                if ($startMode === 'now' && $sport->booking_mode !== 'shared') {
                     $start = $this->nextAvailableWalkInStart($sport, (int) $lockedUnit->id, now()->startOfMinute(), (int) $data['duration_minutes']);
                     $end = $start->copy()->addMinutes((int) $data['duration_minutes']);
-                } elseif ($this->courtHasConflict($sport, (int) $court->id, $start, $end, true)) {
+                } elseif ($sport->booking_mode !== 'shared' && $this->courtHasConflict($sport, (int) $court->id, $start, $end, true)) {
                     throw ValidationException::withMessages(['unit_id' => 'Unit baru saja dibooking pada waktu tersebut. Silakan pilih waktu lain.']);
                 }
             }
