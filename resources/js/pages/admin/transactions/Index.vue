@@ -124,8 +124,8 @@ const methodLabel: Record<string, string> = {
 
 const statCards = computed(() => [
     {
-        label: 'Pendapatan hari ini',
-        value: formatIDR(props.stats.today),
+        label: 'Pendapatan',
+        value: formatIDR(props.stats.income),
         icon: Wallet,
         accent: 'emerald' as const,
     },
