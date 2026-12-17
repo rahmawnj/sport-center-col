@@ -104,12 +104,8 @@ Artisan::command('orders:dispatch-scheduled', function () {
         ->get(['id', 'booking_id']);
 
     foreach ($cashierTransactions as $transaction) {
-        if (! preg_match('/^BK-(\d+)$/', (string) $transaction->invoice_number, $matches)) {
-            continue;
-        }
-
         $booking = Booking::query()
-            ->whereKey((int) $matches[1])
+            ->whereKey($transaction->booking_id)
             ->where('status', 'confirmed')
             ->whereDate('date', $now->toDateString())
             ->first();
