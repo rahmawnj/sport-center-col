@@ -36,7 +36,6 @@ type Member = {
     image_profile_url: string | null;
     member_code: string | null;
     face_photo_path: string | null;
-    qr_code: string | null;
     phone: string;
     date_of_birth: string | null;
     gender: Gender | null;
@@ -256,10 +255,10 @@ function initials(value: string) {
                                     >—</span
                                 >
                                 <div
-                                    v-if="row.qr_code"
+                                    v-if="row.member_code"
                                     class="mt-1 font-mono text-[10px] text-muted-foreground"
                                 >
-                                    QR: {{ row.qr_code }}
+                                    QR: {{ row.member_code }}
                                 </div>
                             </td>
                             <td class="px-4 py-3">
