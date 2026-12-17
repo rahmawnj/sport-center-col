@@ -1039,12 +1039,14 @@ class TransactionController extends Controller
      * A recorded device_id takes precedence; otherwise show every active device
      * configured for the sport, including devices attached to individual units.
      */
-    private function resolveAccessDevices(?int $sportId, ?int $deviceId = null)
+    private function resolveAccessDevices(?int $sportId, ?int $deviceId = null, ?int $unitId = null)
     {
         $query = Device::query()->with(['unit:id,name,sport_id', 'sport:id,name']);
 
         if ($deviceId) {
             $query->whereKey($deviceId);
+        } elseif ($unitId) {
+            $query->where('unit_id', $unitId)->where('status', 'active');
         } elseif ($sportId) {
             $query->where('status', 'active')
                 ->where(function ($devices) use ($sportId) {
@@ -1128,6 +1130,7 @@ class TransactionController extends Controller
                 $accessDevices = $this->resolveAccessDevices(
                     $booking->court?->sport_id ? (int) $booking->court->sport_id : null,
                     $booking->device_id ? (int) $booking->device_id : null,
+                    $booking->unit_id ? (int) $booking->unit_id : null,
                 );
                 $itemName = 'Booking Tipe Unit';
                 $details = [
@@ -1293,6 +1296,7 @@ class TransactionController extends Controller
                 $accessDevices = $this->resolveAccessDevices(
                     $session->sport_id ? (int) $session->sport_id : null,
                     $session->device_id ? (int) $session->device_id : null,
+                    $session->unit_id ? (int) $session->unit_id : null,
                 );
                 $itemName = 'Walk-in';
                 $details = [
