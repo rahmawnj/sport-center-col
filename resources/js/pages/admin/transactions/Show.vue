@@ -43,6 +43,10 @@ type Props = {
             last_device_name: string | null;
             last_device_code: string | null;
             device_dispatched_at: string | null;
+            unit_name?: string | null;
+            unit_id?: string | null;
+            device_type?: string | null;
+            connection_type?: string | null;
         }>;
         mqtt_retry: {
             available: boolean;
@@ -260,6 +264,22 @@ function formatDateTime(value: string | null) {
                                 <dt class="text-xs text-muted-foreground">Perintah akses dikirim</dt>
                                 <dd class="mt-1 text-sm font-semibold">{{ formatDateTime(access.device_dispatched_at) }}</dd>
                             </div>
+                            <div v-if="access.unit_name">
+                                <dt class="text-xs text-muted-foreground">Unit</dt>
+                                <dd class="mt-1 text-sm font-semibold">{{ access.unit_name }}</dd>
+                            </div>
+                            <div v-if="access.unit_id">
+                                <dt class="text-xs text-muted-foreground">ID Unit</dt>
+                                <dd class="mt-1 text-sm font-semibold">{{ access.unit_id }}</dd>
+                            </div>
+                            <div v-if="access.device_type">
+                                <dt class="text-xs text-muted-foreground">Tipe Device</dt>
+                                <dd class="mt-1 text-sm font-semibold">{{ access.device_type }}</dd>
+                            </div>
+                            <div v-if="access.connection_type">
+                                <dt class="text-xs text-muted-foreground">Metode komunikasi</dt>
+                                <dd class="mt-1 text-sm font-semibold">{{ access.connection_type }}</dd>
+                            </div>
                         </dl>
                     </div>
                 </div>
@@ -328,33 +348,7 @@ function formatDateTime(value: string | null) {
 
             </aside>
 
-        <section v-if="['booking', 'walk_in', 'membership', 'trainer_package', 'class'].includes(meta.transactionable_type ?? '')" class="rounded-2xl border bg-card p-5 shadow-sm xl:col-span-2">
-            <div class="flex items-center justify-between gap-3">
-                <h3 class="font-semibold">Perangkat Terkait</h3>
-                <span class="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600">
-                    {{ meta.access_devices.length }} tersedia
-                </span>
-            </div>
-            <p class="mt-1 text-xs text-muted-foreground">Perangkat akses yang terhubung dengan unit atau fasilitas pada transaksi ini.</p>
-            <div v-if="meta.access_devices.length" class="mt-4 divide-y">
-                <div v-for="device in meta.access_devices" :key="device.id" class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                    <div class="min-w-0">
-                <p class="text-sm font-semibold">{{ device.name }}</p>
-                <p class="mt-0.5 text-xs text-muted-foreground">
-                    Device ID: <span class="font-mono font-semibold">#{{ device.id }}</span>
-                    <span v-if="device.unit_name"> · {{ device.unit_name }}</span>
-                    <span v-if="device.type"> · {{ device.type }}</span>
-                    <span> · {{ device.connection_type }}</span>
-                </p>
-                <p v-if="device.device_code" class="mt-1 font-mono text-xs text-muted-foreground">Kode: {{ device.device_code }}</p>
-                    </div>
-                    <span class="shrink-0 rounded-full px-2 py-1 text-xs font-medium" :class="device.status === 'active' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-muted text-muted-foreground'">{{ device.status === 'active' ? 'Aktif' : 'Tidak aktif' }}</span>
-                </div>
-            </div>
-            <p v-else class="mt-4 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
-                Belum ada perangkat aktif yang terhubung dengan unit atau fasilitas transaksi ini.
-            </p>
-        </section>
+
         </div>
     </div>
 </template>
