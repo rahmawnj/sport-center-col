@@ -190,7 +190,6 @@ class BookingLandingPageSeeder extends Seeder
 
                     $venueAttributes = [
                         'status' => 'available',
-                        'booking_mode' => $sport['model'] === 'per_unit' && in_array($sport['slug'], ['padel', 'billiard'], true) ? 'exclusive' : 'shared',
                         'amenities' => json_encode($amenitiesBySport[$sport['slug']] ?? []),
                         'updated_at' => now(),
                     ];
