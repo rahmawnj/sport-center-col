@@ -361,7 +361,7 @@ function formatDateTime(value: string | null) {
                         @reset="reset"
                     >
                         <template #actions-left>
-                            <Button variant="outline" as-child>
+                            <Button variant="secondary" as-child>
                                 <a :href="exportUrl">
                                     <Download class="mr-2 size-4" />
                                     Export Excel
