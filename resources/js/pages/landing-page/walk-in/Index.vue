@@ -240,7 +240,9 @@ async function checkPrice() {
             ? previousUnitId
             : null;
         if (data.requires_unit && !data.units.some((unit: Quote['units'][number]) => unit.is_available)) {
-            quoteError.value = 'Tidak ada {{ unitLabel.toLowerCase() }} yang tersedia pada rentang waktu tersebut.';
+            quoteError.value = 'Tidak ada unit yang tersedia pada rentang waktu tersebut.';
+        } else if (previousUnitId !== null && !data.units.find((unit: Quote['units'][number]) => unit.id === previousUnitId)?.is_available) {
+            quoteError.value = 'Unit sedang digunakan atau sudah memiliki jadwal pada waktu tersebut. Checkout tidak dapat dilanjutkan.';
         }
     } catch (error) {
         if (requestId === quoteRequest) {
@@ -303,7 +305,7 @@ function durationLabel(value: number) {
                 <div class="mx-auto flex size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700"><span class="block text-xl font-black leading-none">!</span></div>
                 <h2 id="active-session-title" class="mt-4 text-xl font-black text-slate-900">Unit sedang digunakan</h2>
                 <p class="mt-1 text-sm leading-6 text-slate-600">Ada pengguna yang masih bermain di unit ini. Perhatikan waktu selesai sebelum melanjutkan pemesanan.</p>
-                <p class="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">Pemesanan tetap bisa dilanjutkan. Sistem akan memasukkan pesanan ke antrean dan menyesuaikan waktu mulai ke slot kosong berikutnya, termasuk setelah booking atau antrean lain.</p>
+                <p class="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">Unit ini belum tersedia untuk Walk-in sekarang. Checkout akan dinonaktifkan sampai unit benar-benar kosong.</p>
                 <div class="mt-4 space-y-3">
                     <div v-for="(session, index) in activeUsageSessions" :key="index" class="rounded-2xl bg-amber-50 p-4">
                         <p class="font-extrabold text-slate-900">{{ session.unit_name }}</p>
@@ -449,6 +451,7 @@ function durationLabel(value: number) {
                                     <span v-if="loading" class="text-xs font-medium text-slate-500">Menghitung...</span>
                                 </div>
                                 <template v-if="quote">
+                                    <p v-if="selectedUnit && !selectedUnit.is_available" role="alert" class="mt-3 rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-700">Unit sedang penuh atau memiliki jadwal yang bentrok. Silakan kembali dan pilih unit lain.</p>
                                     <div class="mt-3 flex justify-between gap-3 text-sm"><span class="text-slate-500">Durasi</span><span class="font-semibold">{{ durationLabel(duration) }}</span></div>
                                     <div class="mt-2 flex justify-between gap-3 text-sm"><span class="text-slate-500">Estimasi waktu penggunaan</span><span class="text-right font-semibold">{{ quote.start_time }}–{{ quote.end_time }} WIB</span></div>
                                     <div class="mt-3 rounded-xl border border-slate-200 bg-white p-3">
