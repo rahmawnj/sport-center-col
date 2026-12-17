@@ -145,7 +145,7 @@ class DeviceAccessController extends Controller
                 : (int) $session->sport_id === (int) $device->sport_id);
             $paymentIsPaid = $transaction?->payment_status === 'fully_paid';
             // QR Walk-in dapat dipindai berulang selama sesi masih aktif.
-            // Setiap scan valid memperbarui last_accessed_at.
+            // Setiap scan valid memperbarui last_scanned_at.
             $accessNow = now();
             $sessionCanAccess = $session && in_array($session->status, ['pending', 'active'], true);
             $scheduledStartReached = ! $session?->start_time || $session->start_time->lte($accessNow);
@@ -161,7 +161,8 @@ class DeviceAccessController extends Controller
             }
 
             $sessionUpdates = [
-                'last_accessed_at' => $accessNow,
+                'last_scanned_at' => $accessNow,
+                'last_device_id' => $device->id,
             ];
 
             if ($session->status === 'pending') {
@@ -196,8 +197,9 @@ class DeviceAccessController extends Controller
                     'end_time_display' => $session->end_time?->format('d-m-Y H:i').' WIB',
                     'session_status' => $session->status,
                     'scan_count' => (int) $session->scan_count,
-                    'last_accessed_at' => $session->last_accessed_at?->toISOString(),
-                    'last_accessed_at_display' => $session->last_accessed_at?->format('d-m-Y H:i:s').' WIB',
+                    'last_scanned_at' => $session->last_scanned_at?->toISOString(),
+                    'last_scanned_at_display' => $session->last_scanned_at?->format('d-m-Y H:i:s').' WIB',
+                    'last_device_id' => $session->last_device_id,
                 ],
             ]);
         }
@@ -266,6 +268,10 @@ class DeviceAccessController extends Controller
             }
 
             $participant->increment('scan_count');
+            $participant->forceFill([
+                'last_scanned_at' => $accessNow,
+                'last_device_id' => $device->id,
+            ])->save();
             $participant->refresh();
 
             return response()->json([
@@ -287,6 +293,8 @@ class DeviceAccessController extends Controller
                     'end_time' => $endAt->toISOString(),
                     'participant_status' => $participant->status,
                     'scan_count' => (int) $participant->scan_count,
+                    'last_scanned_at' => $participant->last_scanned_at?->toISOString(),
+                    'last_device_id' => $participant->last_device_id,
                 ],
             ]);
         }
@@ -448,7 +456,14 @@ class DeviceAccessController extends Controller
             );
         }
 
-        $booking?->increment('scan_count');
+        if ($booking) {
+            $booking->increment('scan_count');
+            $booking->forceFill([
+                'last_scanned_at' => $now,
+                'last_device_id' => $device->id,
+            ])->save();
+            $booking->refresh();
+        }
 
         return response()->json([
             'status' => true,
@@ -461,6 +476,9 @@ class DeviceAccessController extends Controller
                 'customer_name' => $customerName,
                 'transaction_id' => $transaction->id,
                 'booking_id' => $booking?->id,
+                'scan_count' => (int) ($booking?->scan_count ?? 0),
+                'last_scanned_at' => $booking?->last_scanned_at?->toISOString(),
+                'last_device_id' => $booking?->last_device_id,
                 'transaction_status' => $transaction->booking_status,
                 'payment_status' => $transaction->payment_status,
                 ...($bookingId !== null ? $accessTiming : [
