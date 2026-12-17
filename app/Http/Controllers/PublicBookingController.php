@@ -158,10 +158,8 @@ class PublicBookingController extends Controller
         $booking = DB::transaction(function () use ($request, $sport, $data, $total) {
             $booking = $this->storeBooking($request, $sport, $data);
             $user = $request->user();
-            $bookingCode = 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT);
-
-            Transaction::query()->create([
-                'booking_code' => $bookingCode,
+            $transaction = Transaction::query()->create([
+                'booking_id' => $booking->id,
                 'transactionable_type' => 'booking',
                 'booking_source' => 'website',
                 'input_by' => null,
@@ -178,11 +176,13 @@ class PublicBookingController extends Controller
                 'booking_status' => 'pending',
             ]);
 
-            return $booking;
+            return ['booking' => $booking, 'transaction' => $transaction];
         });
 
-        $bookingCode = 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT);
-        $transaction = Transaction::query()->where('invoice_number', $bookingCode)->firstOrFail();
+        $created = $booking;
+        $booking = $created['booking'];
+        $transaction = $created['transaction'];
+        $bookingCode = $transaction->invoice_number;
         $production = (bool) config('services.midtrans.is_production');
         $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
 
@@ -251,9 +251,7 @@ class PublicBookingController extends Controller
             ->where('transactionable_type', 'booking')
             ->firstOrFail();
 
-        abort_unless(preg_match('/^BK-(\\d{6})$/', $invoice, $matches) === 1, 404);
-
-        $booking = Booking::query()->findOrFail((int) $matches[1]);
+        $booking = Booking::query()->findOrFail($transaction->booking_id);
         $booking->load(['court.sport', 'user', 'trainerAddon.trainer']);
         $receiptDetails = Cache::get('booking_receipt_'.$booking->id, []);
 
