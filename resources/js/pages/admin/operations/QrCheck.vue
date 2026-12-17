@@ -16,15 +16,29 @@ type CheckResult = {
     period: string | null;
 };
 
+type DeviceOption = {
+    id: number;
+    name: string;
+    device_code: string;
+    sport: string | null;
+    unit: string | null;
+};
+
 const props = withDefaults(defineProps<{
     searchedCode?: string | null;
     result?: CheckResult | null;
+    devices: DeviceOption[];
+    selectedDeviceId?: number | null;
 }>(), {
     searchedCode: null,
     result: null,
+    selectedDeviceId: null,
 });
 
-const form = useForm({ code: props.searchedCode ?? '' });
+const form = useForm({
+    code: props.searchedCode ?? '',
+    device_id: props.selectedDeviceId ? String(props.selectedDeviceId) : '',
+});
 function submit() {
     form.post('/admin/operasional/cek-qr', {
         preserveScroll: true,
@@ -38,7 +52,7 @@ function submit() {
         <PageHeader
             eyebrow="Operasional"
             title="Cek QR Code"
-            description="Periksa kode member atau tiket transaksi sebelum digunakan untuk akses."
+            description="Simulasikan validasi QR melalui perangkat API tanpa membuka akses atau menambah jumlah scan."
         />
 
         <div class="grid w-full gap-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
@@ -53,19 +67,35 @@ function submit() {
                     </div>
                 </div>
                 <div class="space-y-2">
-                    <Label for="qr-code-input">Kode QR / Member Code / Invoice</Label>
+                    <div class="space-y-2">
+                    <Label for="qr-device">Perangkat QR API</Label>
+                    <select
+                        id="qr-device"
+                        v-model="form.device_id"
+                        class="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        :disabled="form.processing"
+                    >
+                        <option value="" disabled>Pilih perangkat QR</option>
+                        <option v-for="device in devices" :key="device.id" :value="String(device.id)">
+                            {{ device.name }} · {{ device.sport || '—' }}{{ device.unit ? ' / ' + device.unit : '' }} ({{ device.device_code }})
+                        </option>
+                    </select>
+                    <p v-if="form.errors.device_id" class="text-sm text-destructive">{{ form.errors.device_id }}</p>
+                </div>
+                <div class="space-y-2">
+                    <Label for="qr-code-input">Kode hasil scan QR</Label>
                     <Input
                         id="qr-code-input"
                         v-model="form.code"
                         autofocus
                         autocomplete="off"
-                        placeholder="Masukkan atau scan kode di sini"
+                        placeholder="Scan atau masukkan kode QR"
                         :disabled="form.processing"
                         @keydown.enter.prevent="submit"
                     />
                     <p v-if="form.errors.code" class="text-sm text-destructive">{{ form.errors.code }}</p>
                 </div>
-                <Button type="submit" class="w-full" :disabled="form.processing || !form.code.trim()">
+                <Button type="submit" class="w-full" :disabled="form.processing || !form.code.trim() || !form.device_id">
                     <Search class="mr-2 size-4" />
                     Periksa QR Code
                 </Button>
@@ -112,8 +142,8 @@ function submit() {
                     <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
                         <Search class="size-5" />
                     </div>
-                    <h2 class="mt-3 font-semibold">Data hasil pemeriksaan</h2>
-                    <p class="mt-1 text-sm text-muted-foreground">Hasil validasi member atau tiket transaksi akan ditampilkan di area ini setelah kode diperiksa.</p>
+                    <h2 class="mt-3 font-semibold">{{ devices.length ? 'Data hasil pemeriksaan' : 'Belum ada perangkat QR API' }}</h2>
+                    <p class="mt-1 text-sm text-muted-foreground">{{ devices.length ? 'Pilih perangkat QR API dan scan kode. Hasil keputusan akses akan tampil di sini.' : 'Aktifkan perangkat dengan tipe QR Code dan koneksi API pada menu perangkat terlebih dahulu.' }}</p>
                 </div>
             </div>
         </div>
