@@ -28,6 +28,7 @@ use App\Http\Controllers\TrainerDashboardController;
 use App\Http\Controllers\TrainerPackageController;
 use App\Http\Controllers\TrainerSessionController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\QrCheckController;
 use App\Http\Controllers\VerifyController;
 use App\Http\Middleware\EnsurePublicPurchaseAllowed;
 use App\Http\Middleware\EnsureUserRole;
@@ -164,6 +165,8 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::prefix('admin')->middleware([EnsureUserRole::class.':Superadmin,Admin'])->group(function () {
+        Route::get('operasional/cek-qr', [QrCheckController::class, 'index'])->name('operasional.qr-check');
+        Route::post('operasional/cek-qr', [QrCheckController::class, 'check'])->name('operasional.qr-check.submit');
 
         Route::get('transactions', [TransactionController::class, 'index'])->name('transactions.index');
         Route::get('transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
