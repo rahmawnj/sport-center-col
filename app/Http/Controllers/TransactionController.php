@@ -622,7 +622,7 @@ class TransactionController extends Controller
                     ])->values();
             }
         } elseif ($transaction->transactionable_type === 'booking') {
-            $bookingId = preg_match('/^BK-(\d+)$/', (string) $transaction->invoice_number, $matches) ? (int) $matches[1] : null;
+            $bookingId = $transaction->booking_id;
             $booking = $bookingId ? Booking::query()->with(['court.sport', 'trainerAddon.trainer'])->find($bookingId) : null;
             if ($booking) {
                 $sport = $booking->court?->sport;
@@ -749,7 +749,7 @@ class TransactionController extends Controller
                 ]);
                 $data['amount'] = (float) $trainerPackage->price;
             } elseif ($locked->transactionable_type === 'booking' && ! empty($data['item_unit_id'])) {
-                $bookingId = preg_match('/^BK-(\d+)$/', (string) $locked->invoice_number, $matches) ? (int) $matches[1] : null;
+                $bookingId = $transaction->booking_id;
                 $booking = $bookingId ? Booking::query()->with('court.sport')->lockForUpdate()->findOrFail($bookingId) : null;
                 if ($booking) {
                     $court = \App\Models\Unit::query()->where('sport_id', $booking->court?->sport_id)
@@ -1558,9 +1558,7 @@ class TransactionController extends Controller
         $sessionStatus = null;
 
         if ($transaction->transactionable_type === 'booking') {
-            $bookingId = preg_match('/^BK-(\\d+)$/', (string) $transaction->invoice_number, $matches)
-                ? (int) $matches[1]
-                : null;
+            $bookingId = $transaction->booking_id;
             $booking = $bookingId ? Booking::query()->find($bookingId) : null;
 
             if (! $booking) {
