@@ -328,12 +328,6 @@ function formatDateTime(value: string | null) {
             description="Riwayat transaksi dan pembayaran di Sport Center."
         >
             <div class="flex flex-wrap gap-2">
-                <Button variant="outline" as-child>
-                    <a :href="exportUrl">
-                        <Download class="mr-2 size-4" />
-                        Export Excel
-                    </a>
-                </Button>
                 <Button as-child>
                 <Link href="/admin/transactions/create">
                     <Receipt class="mr-2 size-4" />
@@ -372,6 +366,14 @@ function formatDateTime(value: string | null) {
                         @filter="filter"
                         @reset="reset"
                     >
+                        <template #actions-left>
+                            <Button variant="outline" as-child>
+                                <a :href="exportUrl">
+                                    <Download class="mr-2 size-4" />
+                                    Export Excel
+                                </a>
+                            </Button>
+                        </template>
                         <template #after-search>
                             <div class="flex flex-wrap items-center gap-2">
                                 <Select v-model="type" @update:model-value="filter">
