@@ -36,6 +36,14 @@ type Props = {
             sport_name: string | null;
             status: string;
         }>;
+        access_tracking: Array<{
+            label: string;
+            access_count: number;
+            last_accessed_at: string | null;
+            last_device_name: string | null;
+            last_device_code: string | null;
+            device_dispatched_at: string | null;
+        }>;
         mqtt_retry: {
             available: boolean;
             reason: string | null;
@@ -223,6 +231,37 @@ function formatDateTime(value: string | null) {
                 </dl>
                 <div v-else class="px-5 py-12 text-center text-sm text-muted-foreground">
                     Rincian pesanan belum tersedia.
+                </div>
+            </section>
+
+            <section v-if="meta.access_tracking.length" class="overflow-hidden rounded-2xl border bg-card shadow-sm">
+                <div class="border-b p-5">
+                    <h3 class="font-semibold">Riwayat Akses</h3>
+                    <p class="mt-1 text-xs text-muted-foreground">Ringkasan data scan yang berhasil tercatat pada transaksi ini.</p>
+                </div>
+                <div class="divide-y">
+                    <div v-for="(access, index) in meta.access_tracking" :key="index" class="p-5">
+                        <p class="text-sm font-semibold">{{ access.label }}</p>
+                        <dl class="mt-3 grid gap-3 sm:grid-cols-2">
+                            <div>
+                                <dt class="text-xs text-muted-foreground">Jumlah akses berhasil</dt>
+                                <dd class="mt-1 text-sm font-semibold tabular-nums">{{ access.access_count }} kali</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs text-muted-foreground">Terakhir diakses</dt>
+                                <dd class="mt-1 text-sm font-semibold">{{ formatDateTime(access.last_accessed_at) }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs text-muted-foreground">Device terakhir</dt>
+                                <dd class="mt-1 text-sm font-semibold">{{ access.last_device_name || '—' }}</dd>
+                                <p v-if="access.last_device_code" class="mt-0.5 font-mono text-xs text-muted-foreground">{{ access.last_device_code }}</p>
+                            </div>
+                            <div>
+                                <dt class="text-xs text-muted-foreground">Perintah akses dikirim</dt>
+                                <dd class="mt-1 text-sm font-semibold">{{ formatDateTime(access.device_dispatched_at) }}</dd>
+                            </div>
+                        </dl>
+                    </div>
                 </div>
             </section>
 
