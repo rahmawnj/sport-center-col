@@ -69,7 +69,6 @@ class MembershipController extends Controller
                     'name' => $membership->user?->name,
                     'email' => $membership->user?->email,
                     'member_code' => $membership->user?->memberProfile?->member_code,
-                    'qr_code' => $membership->user?->memberProfile?->qr_code,
                 ],
                 'package' => [
                     'name' => $membership->package?->name,
