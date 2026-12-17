@@ -35,7 +35,7 @@ class TransactionController extends Controller
 {
     public function index(Request $request): Response
     {
-        $defaultFrom = now()->subDays(29)->toDateString();
+        $defaultFrom = now()->subDays(6)->toDateString();
         $defaultTo = today()->toDateString();
         $search = trim((string) $request->input('search', ''));
         $status = $request->input('status', 'all');
@@ -109,7 +109,7 @@ class TransactionController extends Controller
 
     public function export(Request $request)
     {
-        $defaultFrom = now()->subDays(29)->toDateString();
+        $defaultFrom = now()->subDays(6)->toDateString();
         $defaultTo = today()->toDateString();
         $search = trim((string) $request->input('search', ''));
         $status = $request->input('status', 'all');
