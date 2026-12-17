@@ -155,7 +155,7 @@ it('generates an invoice number and qr code for a transaction', function () {
 
     $transaction = Transaction::latest('id')->sole();
 
-    expect($transaction->invoice_number)->toMatch('/^INV\d{14}[A-Z0-9]{4}$/');
+    expect($transaction->invoice_number)->toMatch('/^INV\/[A-Z]{2}\d{12}$/');
     expect($transaction->qr_code)->toMatch('/^[A-Z0-9]{8}\d{16}$/');
 
     $this->get('/verify?code='.$transaction->qr_code)->assertOk();
