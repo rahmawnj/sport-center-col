@@ -551,7 +551,7 @@ class MemberDashboardController extends Controller
             'trainer' => $booking->trainerAddon?->trainer?->name,
             'trainer_addon_price' => (float) ($booking->trainerAddon?->price ?? 0),
             'status' => $booking->status,
-            'scan_count' => (int) $booking->scan_count,
+            'access_count' => (int) $booking->access_count,
         ];
     }
 
@@ -570,7 +570,7 @@ class MemberDashboardController extends Controller
             'end_date' => $membership->end_date?->toDateString(),
             'duration_days' => $membership->package?->duration_days,
             'status' => $pending ? 'pending' : ($cancelled ? 'cancelled' : ($scheduled ? 'scheduled' : ($expired ? 'expired' : 'active'))),
-            'scan_count' => (int) $membership->scan_count,
+            'access_count' => (int) $membership->access_count,
         ];
     }
 }
