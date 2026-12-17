@@ -209,19 +209,16 @@ class MemberDashboardController extends Controller
             ->latest('start_time')
             ->get();
 
-        $bookingCodes = $bookingModels->map(fn (Booking $booking) => 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT));
-        $bookingTransactions = Transaction::query()
+        $bookingTransactionsById = Transaction::query()
             ->where('user_id', $userId)
             ->where('transactionable_type', 'booking')
-            ->whereIn('invoice_number', $bookingCodes)
-            ->get(['id', 'invoice_number', 'payment_status']);
+            ->whereIn('booking_id', $bookingModels->pluck('id'))
+            ->get(['id', 'booking_id', 'invoice_number', 'payment_status'])
+            ->keyBy('booking_id');
 
-        $bookingTransactionsByCode = $bookingTransactions->keyBy('invoice_number');
-
-        $bookings = $bookingModels->map(function (Booking $booking) use ($bookingTransactionsByCode) {
+        $bookings = $bookingModels->map(function (Booking $booking) use ($bookingTransactionsById) {
             $row = $this->bookingRow($booking);
-            $code = 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT);
-            $transaction = $bookingTransactionsByCode->get($code);
+            $transaction = $bookingTransactionsById->get($booking->id);
 
             return [
                 ...$row,
