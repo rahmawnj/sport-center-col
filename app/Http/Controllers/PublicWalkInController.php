@@ -786,8 +786,8 @@ class PublicWalkInController extends Controller
                     return null;
                 }
 
-                if ($locked->transactionable_type === 'booking' && preg_match('/^BK-(\\d+)$/', (string) $locked->invoice_number, $matches)) {
-                    Booking::query()->whereKey((int) $matches[1])->where('status', 'pending')->update(['status' => 'cancelled']);
+                if ($locked->transactionable_type === 'booking' && $locked->booking_id) {
+                    Booking::query()->whereKey($locked->booking_id)->where('status', 'pending')->update(['status' => 'cancelled']);
                 }
 
                 return null;
