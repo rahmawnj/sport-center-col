@@ -95,7 +95,6 @@ class DatabaseSeeder extends Seeder
 
             $profile->phone ??= $memberData['phone'];
             $profile->member_code ??= MemberProfile::makeMemberCode();
-            $profile->qr_code ??= MemberProfile::makeQrCode();
             $profile->save();
         }
 
