@@ -226,10 +226,12 @@ class DashboardController extends Controller
             ->sortBy('trainer_name')
             ->values();
 
+        $devices = Device::query()->get();
+
         $unitMonitor = Unit::with('sport:id,name,icon,unit_type')
             ->orderBy('name')
             ->get()
-            ->map(function (Unit $unit) use ($selectedBookings, $usageSessions, $nowTime) {
+            ->map(function (Unit $unit) use ($selectedBookings, $usageSessions, $nowTime, $devices) {
                 $unitBookings = $selectedBookings->where('unit_id', $unit->id);
                 $unitSessions = $usageSessions->where('unit_id', $unit->id);
 
@@ -294,6 +296,9 @@ class DashboardController extends Controller
                     'sport_icon' => $unit->sport?->icon,
                     'sport_unit_type' => $unit->sport?->unit_type,
                     'sport_id' => $unit->sport_id,
+                    'devices' => $devices->filter(fn (Device $device) => (int) $device->unit_id === (int) $unit->id || ($device->unit_id === null && (int) $device->sport_id === (int) $unit->sport_id))
+                        ->map(fn (Device $device) => ['id' => $device->id, 'name' => $device->name, 'connection_type' => $device->connection_type])
+                        ->values(),
                     'status' => $unit->status,
                     'in_use' => ($current['state'] ?? null) === 'in_use',
                     'current' => $current,
@@ -352,26 +357,8 @@ class DashboardController extends Controller
                 'created_at' => $transaction->created_at?->format('H:i:s'),
             ]);
 
-        $devices = Device::query()
-            ->with(['sport:id,name', 'unit:id,name'])
-            ->orderBy('name')
-            ->get()
-            ->map(fn (Device $device) => [
-                'id' => $device->id,
-                'name' => $device->name,
-                'device_code' => $device->device_code,
-                'type' => $device->type,
-                'connection_type' => $device->connection_type,
-                'status' => $device->status,
-                'sport' => $device->sport?->name ?? $device->unit?->sport?->name,
-                'unit' => $device->unit?->name,
-                'last_seen_at' => $device->last_seen_at?->format('Y-m-d H:i:s'),
-            ])
-            ->values();
-
         return [
             'generatedAt' => now()->format('H:i:s'),
-            'devices' => $devices,
             'courtMonitor' => $unitMonitor,
             'bookings' => $bookings,
             'todaysClasses' => $selectedClasses,
