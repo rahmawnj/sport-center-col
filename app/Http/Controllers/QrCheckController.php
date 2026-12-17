@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Http\Controllers\Api\DeviceAccessController;
-use App\Models\Device;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use App\\Http\\Controllers\\Api\\DeviceAccessController;
+use App\\Models\\Device;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Http\\Request;
+use Inertia\\Inertia;
+use Inertia\\Response;
 
 class QrCheckController extends Controller
 {
@@ -22,28 +22,41 @@ class QrCheckController extends Controller
     {
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:255'],
-            'device_id' => ['required', 'integer', 'exists:devices,id'],
         ]);
 
-        $device = Device::query()
-            ->whereKey($validated['device_id'])
+        $code = trim($validated['code']);
+        $devices = Device::query()
             ->where('type', 'qrcode')
             ->where('connection_type', 'api')
             ->where('status', 'active')
-            ->first();
+            ->orderBy('name')
+            ->get();
 
-        if (! $device) {
-            return back()->withErrors(['device_id' => 'Perangkat QR API tidak aktif atau tidak ditemukan.'])
-                ->withInput();
+        if ($devices->isEmpty()) {
+            return back()->withErrors([
+                'code' => 'Belum ada perangkat QR Code dengan koneksi API yang aktif.',
+            ])->withInput();
         }
 
-        $code = trim($validated['code']);
-        $apiResponse = $deviceAccess->preview(new Request([
-            'device_code' => $device->device_code,
-            'device_type' => 'qrcode',
-            'scan_code' => $code,
-        ]));
-        $payload = $apiResponse->getData(true);
+        $payload = null;
+
+        foreach ($devices as $device) {
+            $apiResponse = $deviceAccess->preview(new Request([
+                'device_code' => $device->device_code,
+                'device_type' => 'qrcode',
+                'scan_code' => $code,
+            ]));
+
+            $candidate = $apiResponse->getData(true);
+            if ($payload === null || ($candidate['status'] ?? false)) {
+                $payload = $candidate;
+            }
+
+            if ($candidate['status'] ?? false) {
+                break;
+            }
+        }
+
         $data = $payload['data'] ?? [];
         $valid = (bool) ($payload['status'] ?? false);
         $kind = $data['type'] ?? 'unknown';
@@ -75,16 +88,14 @@ class QrCheckController extends Controller
 
         $reason = $payload['message'] ?? ($valid ? 'Akses diberikan.' : 'Akses ditolak.');
         $reasons = $data['reasons'] ?? [];
-        $message = $valid ? 'BOLEH MASUK' : 'AKSES DITOLAK';
 
         return Inertia::render('admin/operations/QrCheck', [
             'devices' => $this->availableDevices(),
             'searchedCode' => $code,
-            'selectedDeviceId' => (int) $device->id,
             'result' => [
                 'kind' => $kind,
                 'valid' => $valid,
-                'status' => $message,
+                'status' => $valid ? 'BOLEH MASUK' : 'AKSES DITOLAK',
                 'name' => $name,
                 'identifier' => $code,
                 'detail' => $valid ? $detail : (count($reasons) ? implode(' ', $reasons) : $reason),
