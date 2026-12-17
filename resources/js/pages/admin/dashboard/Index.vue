@@ -117,13 +117,19 @@ function applyPreset(preset: 'today' | '7days' | '30days' | 'month' | 'year') {
     applyFilter();
 }
 function resetFilter() {
-    from.value = '';
-    to.value = '';
-    rangeStart.value = '';
-    rangeEnd.value = '';
+    const end = new Date();
+    const start = new Date(end);
+    start.setDate(end.getDate() - 6);
+    from.value = toISO(start);
+    to.value = toISO(end);
+    rangeStart.value = from.value;
+    rangeEnd.value = to.value;
+    viewMonth.value = monthStart(from.value);
     rangeOpen.value = false;
     groupBy.value = 'day';
-    router.get('/admin', { group_by: 'day' }, { preserveState: true, preserveScroll: true, replace: true });
+    router.get('/admin', { from: from.value, to: to.value, group_by: 'day' }, {
+        preserveState: true, preserveScroll: true, replace: true,
+    });
 }
 
 const formatBucket = (value: string) => groupBy.value === 'month'
