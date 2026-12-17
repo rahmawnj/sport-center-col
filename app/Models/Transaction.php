@@ -18,6 +18,7 @@ class Transaction extends Model
         'amount',
         'total_amount',
         'invoice_number',
+        'booking_id',
         'booking_code',
         'payment_method',
         'payment_status',
