@@ -170,6 +170,7 @@ class DeviceAccessController extends Controller
                 $sessionUpdates['status'] = 'active';
             }
 
+            $session->increment('scan_count');
             $session->forceFill($sessionUpdates)->save();
             $session->refresh();
 
@@ -193,6 +194,7 @@ class DeviceAccessController extends Controller
                     'start_time_display' => $session->start_time?->format('d-m-Y H:i').' WIB',
                     'end_time_display' => $session->end_time?->format('d-m-Y H:i').' WIB',
                     'session_status' => $session->status,
+                    'scan_count' => (int) $session->scan_count,
                     'last_accessed_at' => $session->last_accessed_at?->toISOString(),
                     'last_accessed_at_display' => $session->last_accessed_at?->format('d-m-Y H:i:s').' WIB',
                 ],
@@ -262,6 +264,9 @@ class DeviceAccessController extends Controller
                 );
             }
 
+            $participant->increment('scan_count');
+            $participant->refresh();
+
             return response()->json([
                 'status' => true,
                 'allowed' => true,
@@ -280,6 +285,7 @@ class DeviceAccessController extends Controller
                     'start_time' => $startAt->toISOString(),
                     'end_time' => $endAt->toISOString(),
                     'participant_status' => $participant->status,
+                    'scan_count' => (int) $participant->scan_count,
                 ],
             ]);
         }
