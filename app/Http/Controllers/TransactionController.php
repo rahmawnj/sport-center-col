@@ -35,6 +35,8 @@ class TransactionController extends Controller
 {
     public function index(Request $request): Response
     {
+        $defaultFrom = now()->subDays(29)->toDateString();
+        $defaultTo = today()->toDateString();
         $search = trim((string) $request->input('search', ''));
         $status = $request->input('status', 'all');
         $type = $request->input('type', 'all');
@@ -44,8 +46,8 @@ class TransactionController extends Controller
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
-        $from = $filters['from'] ?? null;
-        $to = $filters['to'] ?? null;
+        $from = $filters['from'] ?? $defaultFrom;
+        $to = $filters['to'] ?? $defaultTo;
 
         $statusMap = ['paid' => 'fully_paid', 'pending' => 'unpaid', 'partial' => 'dp_paid'];
         $dbStatus = $statusMap[$status] ?? null;
@@ -107,6 +109,8 @@ class TransactionController extends Controller
 
     public function export(Request $request)
     {
+        $defaultFrom = now()->subDays(29)->toDateString();
+        $defaultTo = today()->toDateString();
         $search = trim((string) $request->input('search', ''));
         $status = $request->input('status', 'all');
         $type = $request->input('type', 'all');
@@ -119,19 +123,20 @@ class TransactionController extends Controller
         $statusMap = ['paid' => 'fully_paid', 'pending' => 'unpaid', 'partial' => 'dp_paid'];
         $dbStatus = $statusMap[$status] ?? null;
 
+        $from = $filters['from'] ?? $defaultFrom;
+        $to = $filters['to'] ?? $defaultTo;
+
         $transactions = Transaction::query()
             ->with(['inputBy:id,name', 'handledBy:id,name'])
             ->when($search !== '', fn ($query) => $query->where('guest_name', 'like', "%{$search}%"))
             ->when($dbStatus, fn ($query) => $query->where('payment_status', $dbStatus))
             ->when($type !== 'all', fn ($query) => $query->where('transactionable_type', $type))
-            ->when($filters['from'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
-            ->when($filters['to'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
+            ->whereDate('created_at', '>=', $from)
+            ->whereDate('created_at', '<=', $to)
             ->latest()
             ->limit(10000)
             ->get();
 
-        $from = $filters['from'] ?? null;
-        $to = $filters['to'] ?? null;
         $period = $from && $to
             ? Carbon::parse($from)->format('d/m/Y').' - '.Carbon::parse($to)->format('d/m/Y')
             : ($from
