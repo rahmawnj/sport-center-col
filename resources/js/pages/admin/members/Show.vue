@@ -23,7 +23,6 @@ type Props = {
         name: string;
         email: string;
         member_code: string | null;
-        qr_code: string | null;
         phone: string | null;
         date_of_birth: string | null;
         gender: 'male' | 'female' | 'other' | null;
@@ -260,11 +259,11 @@ function formatDate(value: string | null) {
                     </div>
                     <h3 class="mt-3 font-semibold">QR Code Member</h3>
                     <p class="mt-1 text-xs text-muted-foreground">Gunakan QR ini untuk identifikasi anggota.</p>
-                    <div v-if="member.qr_code" class="mx-auto mt-5 inline-block rounded-2xl bg-white p-4 shadow-inner">
-                        <QrcodeVue :value="member.qr_code" :size="190" level="M" render-as="svg" />
+                    <div v-if="member.member_code" class="mx-auto mt-5 inline-block rounded-2xl bg-white p-4 shadow-inner">
+                        <QrcodeVue :value="member.member_code" :size="190" level="M" render-as="svg" />
                     </div>
-                    <div v-else class="mt-5 rounded-xl bg-muted p-8 text-sm text-muted-foreground">QR Code belum tersedia.</div>
-                    <p class="mt-3 break-all font-mono text-xs text-muted-foreground">{{ member.qr_code || '—' }}</p>
+                    <div v-else class="mt-5 rounded-xl bg-muted p-8 text-sm text-muted-foreground">Kode member belum tersedia.</div>
+                    <p class="mt-3 break-all font-mono text-xs text-muted-foreground">{{ member.member_code || '—' }}</p>
                 </section>
 
                 <section class="rounded-2xl border bg-card p-6 shadow-sm">
