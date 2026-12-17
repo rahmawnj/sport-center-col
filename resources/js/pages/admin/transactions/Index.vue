@@ -265,10 +265,13 @@ function reset() {
     search.value = '';
     status.value = 'all';
     type.value = 'all';
-    from.value = '';
-    to.value = '';
-    rangeStart.value = '';
-    rangeEnd.value = '';
+    const end = new Date();
+    const start = new Date(end);
+    start.setDate(end.getDate() - 29);
+    from.value = toISO(start);
+    to.value = toISO(end);
+    rangeStart.value = from.value;
+    rangeEnd.value = to.value;
     rangeOpen.value = false;
     filter();
 }
