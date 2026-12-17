@@ -128,7 +128,7 @@ function submit() {
                         </div>
                         <div>
                             <dt class="text-xs text-muted-foreground">Jenis</dt>
-                            <dd class="mt-1 font-medium">{{ result.kind === 'member' ? 'Member' : result.kind }}</dd>
+                            <dd class="mt-1 font-medium">{{ result.kind === 'member' ? 'Member' : result.kind === 'walkin' ? 'Walk-in' : result.kind === 'class' ? 'Kelas' : result.kind === 'qrcode' ? 'Booking' : 'QR Code' }}</dd>
                         </div>
                         <div>
                             <dt class="text-xs text-muted-foreground">Periode</dt>
