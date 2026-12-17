@@ -536,7 +536,9 @@ watch(() => form.new_member_name, (value) => {
 watch(memberId, (value) => {
     const member = props.members.find((item) => String(item.id) === value);
 
-    if (member) {
+    if (isMembership.value && membershipMemberType.value === 'existing') {
+        form.customer_name = member?.name ?? '';
+    } else if (member) {
         form.customer_name = member.name;
     }
 });
@@ -1740,7 +1742,9 @@ function formatDate(value: Date) {
                         <Input
                             id="pos-customer"
                             v-model="form.customer_name"
-                            placeholder="Umum / walk-in"
+                            :readonly="isMembership && membershipMemberType === 'existing'"
+                            :class="isMembership && membershipMemberType === 'existing' ? 'cursor-not-allowed bg-muted text-muted-foreground' : ''"
+                            :placeholder="isMembership && membershipMemberType === 'existing' ? 'Pilih member terlebih dahulu' : 'Umum / walk-in'"
                         />
                     </div>
                     <div class="grid gap-2">
