@@ -328,14 +328,14 @@ function formatDateTime(value: string | null) {
 
             </aside>
 
-        <section v-if="['booking', 'walk_in', 'membership', 'trainer_package', 'class'].includes(meta.transactionable_type ?? '')" class="rounded-2xl border bg-card p-5 shadow-sm">
+        <section v-if="['booking', 'walk_in', 'membership', 'trainer_package', 'class'].includes(meta.transactionable_type ?? '')" class="rounded-2xl border bg-card p-5 shadow-sm xl:col-span-2">
             <div class="flex items-center justify-between gap-3">
-                <h3 class="font-semibold">Device yang terkait</h3>
+                <h3 class="font-semibold">Perangkat Terkait</h3>
                 <span class="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600">
                     {{ meta.access_devices.length }} tersedia
                 </span>
             </div>
-            <p class="mt-1 text-xs text-muted-foreground">Device transaksi ini. Jika tidak ditentukan secara spesifik, daftar diambil dari seluruh device aktif pada olahraga terkait.</p>
+            <p class="mt-1 text-xs text-muted-foreground">Perangkat akses yang terhubung dengan unit atau fasilitas pada transaksi ini.</p>
             <div v-if="meta.access_devices.length" class="mt-4 divide-y">
                 <div v-for="device in meta.access_devices" :key="device.id" class="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <div class="min-w-0">
@@ -352,7 +352,7 @@ function formatDateTime(value: string | null) {
                 </div>
             </div>
             <p v-else class="mt-4 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
-                Belum ada device aktif yang terhubung dengan olahraga pada transaksi ini.
+                Belum ada perangkat aktif yang terhubung dengan unit atau fasilitas transaksi ini.
             </p>
         </section>
         </div>
