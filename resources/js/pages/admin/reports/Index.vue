@@ -10,6 +10,7 @@ import {
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SummaryCards from '@/components/SummaryCards.vue';
+import TableFilterCard from '@/components/TableFilterCard.vue';
 import { Button } from '@/components/ui/button';
 
 type PaymentStatus = 'pending' | 'paid' | 'partial' | 'failed' | 'refunded';
@@ -221,12 +222,18 @@ function stateClass(value?: string) {
 
         <SummaryCards :items="statCards" />
 
-        <div class="rounded-2xl border bg-card p-4 shadow-sm">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <TableFilterCard
+            :show-search="false"
+            :show-export="false"
+            @filter="applyFilter"
+            @reset="reset"
+        >
+            <template #filters>
                 <div class="relative">
                     <button
                         type="button"
-                        class="flex h-10 min-w-[260px] items-center justify-between gap-3 rounded-lg border bg-background px-3 text-sm shadow-sm transition-colors hover:bg-muted/50"
+                        class="flex h-9 min-w-[260px] items-center justify-between gap-3 rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        aria-label="Filter rentang tanggal"
                         :aria-expanded="rangeOpen"
                         @click="rangeOpen = !rangeOpen"
                     >
@@ -258,7 +265,7 @@ function stateClass(value?: string) {
                                         v-for="day in month.days"
                                         :key="day.value"
                                         type="button"
-                                        class="mx-auto flex size-8 items-center justify-center rounded-full text-xs transition-colors disabled:opacity-20"
+                                        class="mx-auto flex size-8 items-center justify-center rounded-full text-xs transition-colors"
                                         :class="[
                                             !day.inMonth ? 'text-muted-foreground/40' : 'hover:bg-muted',
                                             isInRange(day.value) ? 'rounded-none bg-primary/10 text-primary' : '',
@@ -277,11 +284,8 @@ function stateClass(value?: string) {
                         </div>
                     </div>
                 </div>
-                <div class="flex gap-2">
-                    <Button variant="ghost" @click="reset">Reset</Button>
-                </div>
-            </div>
-        </div>
+            </template>
+        </TableFilterCard>
 
         <div class="overflow-hidden rounded-2xl border bg-card shadow-sm">
             <div class="overflow-x-auto">
