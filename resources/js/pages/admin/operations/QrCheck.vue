@@ -1,0 +1,112 @@
+<script setup lang="ts">
+import { Head, useForm } from '@inertiajs/vue3';
+import { CheckCircle2, QrCode, Search, XCircle } from '@lucide/vue';
+import PageHeader from '@/components/PageHeader.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
+type CheckResult = {
+    kind: string;
+    valid: boolean;
+    status: string;
+    name: string | null;
+    identifier: string;
+    detail: string;
+    period: string | null;
+};
+
+const props = withDefaults(defineProps<{
+    searchedCode?: string | null;
+    result?: CheckResult | null;
+}>(), {
+    searchedCode: null,
+    result: null,
+});
+
+const form = useForm({ code: props.searchedCode ?? '' });
+function submit() {
+    form.post('/admin/operasional/cek-qr', {
+        preserveScroll: true,
+    });
+}
+</script>
+
+<template>
+    <Head title="Cek QR Code" />
+    <div class="space-y-6 p-4 md:p-6">
+        <PageHeader
+            eyebrow="Operasional"
+            title="Cek QR Code"
+            description="Periksa kode member atau tiket transaksi sebelum digunakan untuk akses."
+        />
+
+        <div class="mx-auto w-full max-w-2xl space-y-5">
+            <form class="space-y-4 rounded-xl border bg-card p-5" @submit.prevent="submit">
+                <div class="flex items-center gap-3">
+                    <div class="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <QrCode class="size-5" />
+                    </div>
+                    <div>
+                        <h2 class="font-semibold">Masukkan kode QR</h2>
+                        <p class="text-sm text-muted-foreground">Scan QR menggunakan scanner atau tempelkan kode secara manual.</p>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <Label for="qr-code-input">Kode QR / Member Code / Invoice</Label>
+                    <Input
+                        id="qr-code-input"
+                        v-model="form.code"
+                        autofocus
+                        autocomplete="off"
+                        placeholder="Masukkan atau scan kode di sini"
+                        :disabled="form.processing"
+                        @keydown.enter.prevent="submit"
+                    />
+                    <p v-if="form.errors.code" class="text-sm text-destructive">{{ form.errors.code }}</p>
+                </div>
+                <Button type="submit" class="w-full" :disabled="form.processing || !form.code.trim()">
+                    <Search class="mr-2 size-4" />
+                    Periksa QR Code
+                </Button>
+            </form>
+
+            <div v-if="result" class="rounded-xl border bg-card p-5">
+                <div class="flex items-start gap-3">
+                    <div
+                        class="flex size-11 shrink-0 items-center justify-center rounded-full"
+                        :class="result.valid ? 'bg-emerald-500/10 text-emerald-600' : 'bg-destructive/10 text-destructive'"
+                    >
+                        <CheckCircle2 v-if="result.valid" class="size-6" />
+                        <XCircle v-else class="size-6" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="font-semibold" :class="result.valid ? 'text-emerald-600' : 'text-destructive'">
+                            {{ result.status }}
+                        </p>
+                        <p class="mt-1 text-sm text-muted-foreground">{{ result.detail }}</p>
+                    </div>
+                </div>
+
+                <dl class="mt-5 grid gap-4 border-t pt-5 sm:grid-cols-2">
+                    <div>
+                        <dt class="text-xs text-muted-foreground">Nama</dt>
+                        <dd class="mt-1 font-medium">{{ result.name || '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-muted-foreground">Kode</dt>
+                        <dd class="mt-1 break-all font-medium">{{ result.identifier }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-muted-foreground">Jenis</dt>
+                        <dd class="mt-1 font-medium">{{ result.kind === 'member' ? 'Member' : result.detail }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-muted-foreground">{{ result.kind === 'member' ? 'Masa aktif' : 'Waktu transaksi' }}</dt>
+                        <dd class="mt-1 font-medium">{{ result.period || '—' }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </div>
+</template>
