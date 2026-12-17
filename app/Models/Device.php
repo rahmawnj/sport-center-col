@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Device extends Model
 {
+    protected $casts = [
+        'last_seen_at' => 'datetime',
+    ];
     protected $fillable = [
         'sport_id',
         'unit_id',
@@ -15,6 +18,7 @@ class Device extends Model
         'device_code',
         'connection_type',
         'status',
+        'last_seen_at',
     ];
 
     public function sport(): BelongsTo
