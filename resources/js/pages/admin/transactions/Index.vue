@@ -376,18 +376,17 @@ function formatDateTime(value: string | null) {
                                     <option v-for="option in typeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
                                 </select>
                             <div class="relative">
-                                <Button
+                                <button
                                     type="button"
-                                    variant="outline"
-                                    size="icon"
-                                    class="size-10 shrink-0"
+                                    class="flex h-10 min-w-[190px] items-center gap-2 rounded-md border border-input bg-background px-3 text-left text-sm shadow-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
                                     title="Filter rentang tanggal"
                                     aria-label="Filter rentang tanggal"
                                     :aria-expanded="rangeOpen"
                                     @click="rangeOpen = !rangeOpen"
                                 >
-                                    <CalendarRange class="size-4" />
-                                </Button>
+                                    <CalendarRange class="size-4 shrink-0 text-muted-foreground" />
+                                    <span class="truncate">{{ rangeLabel }}</span>
+                                </button>
                                 <div v-if="rangeOpen" class="absolute left-0 z-30 mt-2 w-[min(680px,calc(100vw-2.5rem))] rounded-xl border bg-popover p-4 text-popover-foreground shadow-xl">
                                     <div class="mb-3 flex items-center justify-between gap-3">
                                         <p class="text-sm font-medium">{{ rangeLabel }}</p>
