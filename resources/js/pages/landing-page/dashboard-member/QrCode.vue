@@ -8,7 +8,7 @@ import MemberDashboardLayout from '@/layouts/member/MemberDashboardLayout.vue';
 defineOptions({ layout: MemberDashboardLayout });
 
 const props = defineProps<{
-    member: { name: string; member_code: string | null; qr_value: string | null };
+    member: { name: string; member_code: string | null };
     membership: {
         package: string;
         sport: string | null;
@@ -18,7 +18,7 @@ const props = defineProps<{
 }>();
 
 const copied = ref(false);
-const qrValue = computed(() => props.member.qr_value || '');
+const qrValue = computed(() => props.member.member_code || '');
 const active = computed(() => Boolean(props.membership && qrValue.value));
 
 function dateLabel(value: string | null) {
