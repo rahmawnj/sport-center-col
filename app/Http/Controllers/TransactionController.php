@@ -37,6 +37,9 @@ class TransactionController extends Controller
     {
         $search = trim((string) $request->input('search', ''));
         $status = $request->input('status', 'all');
+        $type = $request->input('type', 'all');
+        $typeOptions = ['booking', 'walk_in', 'class', 'membership', 'trainer_package'];
+        $type = in_array($type, $typeOptions, true) ? $type : 'all';
         $filters = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
@@ -50,6 +53,7 @@ class TransactionController extends Controller
         $filteredTransactions = Transaction::query()
             ->when($search !== '', fn ($query) => $query->where('guest_name', 'like', "%{$search}%"))
             ->when($dbStatus, fn ($query) => $query->where('payment_status', $dbStatus))
+            ->when($type !== 'all', fn ($query) => $query->where('transactionable_type', $type))
             ->when($from, fn ($query) => $query->whereDate('created_at', '>=', $from))
             ->when($to, fn ($query) => $query->whereDate('created_at', '<=', $to));
 
@@ -91,7 +95,7 @@ class TransactionController extends Controller
 
         return Inertia::render('admin/transactions/Index', [
             'transactions' => $transactions,
-            'filters' => ['search' => $search, 'status' => $status, 'from' => $from, 'to' => $to],
+            'filters' => ['search' => $search, 'status' => $status, 'type' => $type, 'from' => $from, 'to' => $to],
             'stats' => [
                 'income' => (float) (clone $statsQuery)->where('payment_status', 'fully_paid')->sum('total_amount'),
                 'total' => (clone $statsQuery)->count(),
@@ -105,6 +109,9 @@ class TransactionController extends Controller
     {
         $search = trim((string) $request->input('search', ''));
         $status = $request->input('status', 'all');
+        $type = $request->input('type', 'all');
+        $typeOptions = ['booking', 'walk_in', 'class', 'membership', 'trainer_package'];
+        $type = in_array($type, $typeOptions, true) ? $type : 'all';
         $filters = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
@@ -116,6 +123,7 @@ class TransactionController extends Controller
             ->with(['inputBy:id,name', 'handledBy:id,name'])
             ->when($search !== '', fn ($query) => $query->where('guest_name', 'like', "%{$search}%"))
             ->when($dbStatus, fn ($query) => $query->where('payment_status', $dbStatus))
+            ->when($type !== 'all', fn ($query) => $query->where('transactionable_type', $type))
             ->when($filters['from'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
             ->when($filters['to'] ?? null, fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
             ->latest()
