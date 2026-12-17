@@ -75,7 +75,7 @@ class DeviceAccessController extends Controller
 
         $expectedDeviceType = $type === 'member' ? 'faceid' : 'qrcode';
 
-        if ($device->connection_type !== 'api' || $device->type !== $expectedDeviceType) {
+        if ((! $preview && $device->connection_type !== 'api') || $device->type !== $expectedDeviceType) {
             return $this->deny(
                 $device,
                 $type,
@@ -337,7 +337,7 @@ class DeviceAccessController extends Controller
         $bookingId = preg_match('/^BK-(\\d{6,})$/i', $identifier, $matches)
             ? (int) $matches[1]
             : null;
-        $booking = $bookingId ? Booking::query()->with('user')->find($bookingId) : null;
+        $booking = $bookingId ? Booking::query()->with(['user', 'court.sport'])->find($bookingId) : null;
 
         $actualServerReceivedAt = now();
         $hasDeviceTimestamp = $request->filled('test_date') || $request->filled('test_time');
@@ -377,8 +377,17 @@ class DeviceAccessController extends Controller
             // QR Booking mengikuti status operasional transaksi. Pembayaran lunas
             // tidak otomatis berarti tiket sudah disetujui untuk masuk.
             $transactionBookingApproved = $transaction?->booking_status === 'approved';
-            $bookingDeviceMatches = ! $booking?->device_id
-                || (int) $booking->device_id === (int) $device->id;
+            $bookingDeviceMatches = false;
+            if ($booking) {
+                if ($booking->device_id) {
+                    $bookingDeviceMatches = (int) $booking->device_id === (int) $device->id;
+                } elseif ($booking->unit_id) {
+                    $bookingDeviceMatches = (int) $booking->unit_id === (int) $device->unit_id;
+                } else {
+                    $bookingDeviceMatches = ! $device->unit_id
+                        && (int) $booking->court?->sport_id === (int) $device->sport_id;
+                }
+            }
             // Device ownership is stored on the booking, not on transactions.
             $bookingIsInSchedule = $booking
                 && $dateMatches
@@ -500,6 +509,12 @@ class DeviceAccessController extends Controller
             'data' => [
                 'type' => 'qrcode',
                 'device_code' => $device->device_code,
+                'device' => [
+                    'name' => $device->name,
+                    'device_code' => $device->device_code,
+                    'sport' => $device->sport?->name ?? $device->unit?->sport?->name,
+                    'unit' => $device->unit?->name,
+                ],
                 'booking_code' => $transaction->invoice_number,
                 'customer_name' => $customerName,
                 'transaction_id' => $transaction->id,
@@ -522,7 +537,7 @@ class DeviceAccessController extends Controller
     private function findDevice(string $identifier): ?Device
     {
         return Device::query()
-            ->with('unit:id,sport_id')
+            ->with(['unit:id,name,sport_id', 'sport:id,name'])
             ->where('device_code', $identifier)
             ->first();
     }
@@ -567,6 +582,12 @@ class DeviceAccessController extends Controller
             'data' => [
                 'type' => $type,
                 'device_code' => $device?->device_code,
+                'device' => $device ? [
+                    'name' => $device->name,
+                    'device_code' => $device->device_code,
+                    'sport' => $device->sport?->name ?? $device->unit?->sport?->name,
+                    'unit' => $device->unit?->name,
+                ] : null,
                 ...$extraData,
             ],
         ]);
