@@ -10,7 +10,7 @@ return new class extends Migration
     {
         if (Schema::hasTable('transaction_walk_ins') && ! Schema::hasColumn('transaction_walk_ins', 'scan_count')) {
             Schema::table('transaction_walk_ins', function (Blueprint $table) {
-                $table->unsignedInteger('scan_count')->default(0)->after('last_accessed_at');
+                $table->unsignedInteger('scan_count')->default(0);
             });
         }
 
