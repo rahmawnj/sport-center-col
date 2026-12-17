@@ -254,12 +254,6 @@ function initials(value: string) {
                                 <span v-else class="text-muted-foreground"
                                     >—</span
                                 >
-                                <div
-                                    v-if="row.member_code"
-                                    class="mt-1 font-mono text-[10px] text-muted-foreground"
-                                >
-                                    QR: {{ row.member_code }}
-                                </div>
                             </td>
                             <td class="px-4 py-3">
                                 <span v-if="row.face_photo_path" class="inline-flex items-center rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700">Terdaftar</span>
