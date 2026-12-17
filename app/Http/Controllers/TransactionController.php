@@ -435,6 +435,7 @@ class TransactionController extends Controller
                     'amenities' => $unit->amenities ?? [],
                     'capacity' => $unit->capacity !== null ? (int) $unit->capacity : null,
                     'price_adjustment' => (float) $unit->price_adjustment,
+                    'booking_mode' => $unit->booking_mode ?? 'exclusive',
                 ])->values(),
                 'walk_in_pricing_rules' => $sport->walkInPricingRules->map(fn ($rule) => [
                     'id' => $rule->id,
