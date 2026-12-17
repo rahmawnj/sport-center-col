@@ -5,7 +5,7 @@ import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
 
 type Court = {
     id: number; name: string; capacity: number | null; sport: string | null; sport_icon: string | null; sport_unit_type: string | null; sport_id: number | null; status: string;
-    in_use: boolean; current: { type: string; state: string; customer: string; start_time: string; end_time: string } | null;
+    in_use: boolean; devices: { id: number; name: string; connection_type: string | null }[]; current: { type: string; state: string; customer: string; start_time: string; end_time: string } | null;
     upcoming: { type: string; customer: string; start_time: string; end_time: string; status: string }[];
 };
 type Booking = { id: number; court: string | null; customer: string; start_time: string; end_time: string; status: string };
@@ -19,7 +19,6 @@ type TrainerScheduleItem = { id: number; member: string; sport: string; package:
 type TrainerToday = { id: number; trainer_name: string; image_profile_url: string | null; session_count: number; schedules: TrainerScheduleItem[] };
 const props = defineProps<{
     generatedAt: string;
-    devices: DeviceItem[];
     courtMonitor: Court[];
     bookings: Booking[];
     todaysClasses: ClassItem[];
@@ -30,7 +29,6 @@ const props = defineProps<{
 
 const state = reactive({
     generatedAt: props.generatedAt,
-    devices: props.devices,
     courtMonitor: props.courtMonitor,
     bookings: props.bookings,
     todaysClasses: props.todaysClasses,
@@ -205,54 +203,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             </div>
         </div>
 
-        <section class="overflow-hidden rounded-2xl border bg-card shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 md:px-6">
-                <div>
-                    <h2 class="font-semibold tracking-tight">Komunikasi perangkat</h2>
-                    <p class="mt-1 text-xs text-muted-foreground">Waktu terakhir server menerima request dari masing-masing device.</p>
-                </div>
-                <span class="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">{{ state.devices.length }} perangkat</span>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[760px] text-sm">
-                    <thead class="border-b bg-muted/30 text-left text-xs text-muted-foreground">
-                        <tr>
-                            <th class="px-5 py-3 font-medium">Perangkat</th>
-                            <th class="px-5 py-3 font-medium">Fasilitas</th>
-                            <th class="px-5 py-3 font-medium">Metode komunikasi</th>
-                            <th class="px-5 py-3 font-medium">Status</th>
-                            <th class="px-5 py-3 font-medium">Terakhir mengirim data</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y">
-                        <tr v-for="device in state.devices" :key="device.id">
-                            <td class="px-5 py-3">
-                                <p class="font-medium">{{ device.name }}</p>
-                                <p class="mt-0.5 font-mono text-xs text-muted-foreground">{{ device.device_code || '—' }}</p>
-                            </td>
-                            <td class="px-5 py-3">
-                                <p>{{ device.unit || device.sport || '—' }}</p>
-                                <p v-if="device.unit && device.sport" class="mt-0.5 text-xs text-muted-foreground">{{ device.sport }}</p>
-                            </td>
-                            <td class="px-5 py-3"><span v-if="device.connection_type" class="inline-flex rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide" :class="device.connection_type.toLowerCase() === 'mqtt' ? 'bg-sky-500/10 text-sky-700 dark:text-sky-400' : device.connection_type.toLowerCase() === 'api' ? 'bg-violet-500/10 text-violet-700 dark:text-violet-400' : 'bg-muted text-muted-foreground'">{{ device.connection_type }}</span><span v-else class="text-xs text-muted-foreground">—</span></td>
-                            <td class="px-5 py-3">
-                                <span class="rounded-full px-2 py-1 text-xs font-medium"
-                                    :class="device.status === 'active' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : device.status === 'maintenance' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400' : 'bg-muted text-muted-foreground'">
-                                    {{ device.status === 'active' ? 'Aktif' : device.status === 'maintenance' ? 'Maintenance' : 'Nonaktif' }}
-                                </span>
-                            </td>
-                            <td class="px-5 py-3">
-                                <span v-if="device.last_seen_at" class="font-mono text-xs tabular-nums">{{ device.last_seen_at }}</span>
-                                <span v-else class="text-xs text-muted-foreground">Belum pernah mengirim data</span>
-                            </td>
-                        </tr>
-                        <tr v-if="!state.devices.length">
-                            <td colspan="5" class="px-5 py-8 text-center text-muted-foreground">Belum ada perangkat terdaftar.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+        
 
         <section class="rounded-2xl border bg-card p-5 shadow-sm md:p-6">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -322,7 +273,10 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                                     <div class="min-w-0">
                                         <p class="font-semibold leading-snug">{{ unit.name }}</p>
                                         <p class="mt-1 text-xs font-medium text-muted-foreground">Kapasitas maksimal: {{ unit.capacity !== null ? `${unit.capacity} orang` : 'Belum ditentukan' }}</p>
-                                        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                                        <div v-if="unit.devices.length" class="mt-2 flex flex-wrap items-center gap-1.5">
+                                            <span v-for="device in unit.devices" :key="device.id" class="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                                {{ device.name }} · {{ device.connection_type || 'Belum diatur' }}
+                                            </span>
                                         </div>
                                     </div>
                                     <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm"
