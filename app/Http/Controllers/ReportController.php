@@ -154,11 +154,10 @@ class ReportController extends Controller
             ->when($to, fn (Builder $query) => $query->whereDate('transaction_bookings.created_at', '<=', $to));
 
         $bookingIds = (clone $base)->pluck('transaction_bookings.id');
-        $invoiceNumbers = $bookingIds->map(fn ($id) => 'BK-'.str_pad((string) $id, 6, '0', STR_PAD_LEFT));
         $transactions = Transaction::query()
-            ->whereIn('invoice_number', $invoiceNumbers)
+            ->whereIn('booking_id', $bookingIds)
             ->get()
-            ->keyBy('invoice_number');
+            ->keyBy('booking_id');
 
         $summary = [
             'count' => (clone $base)->count(),
@@ -170,13 +169,13 @@ class ReportController extends Controller
             ->paginate(10)
             ->withQueryString()
             ->through(function (Booking $booking) use ($transactions) {
-                $invoice = 'BK-'.str_pad((string) $booking->id, 6, '0', STR_PAD_LEFT);
-                $transaction = $transactions->get($invoice);
+                $transaction = $transactions->get($booking->id);
+                $invoice = $transaction?->invoice_number;
 
                 return [
                     'id' => $booking->id,
                     'transaction_id' => $transaction?->id,
-                    'invoice_number' => $transaction?->invoice_number ?? $invoice,
+                    'invoice_number' => $invoice,
                     'customer_name' => $booking->user?->name ?? $booking->guest_name ?? 'Umum',
                     'member_code' => $booking->user?->memberProfile?->member_code,
                     'sport_name' => $booking->court?->sport?->name ?? '—',
