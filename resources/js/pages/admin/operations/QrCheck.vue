@@ -35,6 +35,8 @@ const props = withDefaults(defineProps<{
     selectedDeviceId: null,
 });
 
+const devices = props.devices;
+
 const form = useForm({
     code: props.searchedCode ?? '',
     device_id: props.selectedDeviceId ? String(props.selectedDeviceId) : '',
