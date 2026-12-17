@@ -43,11 +43,11 @@ class MembershipPackageController extends Controller
                 ->get(['id', 'name']),
             'stats' => [
                 'packages' => Package::where('type', 'membership')->whereHas('sport', fn ($query) => $query->where('has_membership', true)->where('status', 'active'))->count(),
-                'members' => DB::table('transaction_memberships')
-                    ->join('packages', 'packages.id', '=', 'transaction_memberships.package_id')
+                'members' => DB::table('user_memberships')
+                    ->join('packages', 'packages.id', '=', 'user_memberships.package_id')
                     ->where('packages.type', 'membership')
-                    ->distinct('transaction_memberships.user_id')
-                    ->count('transaction_memberships.user_id'),
+                    ->distinct('user_memberships.user_id')
+                    ->count('user_memberships.user_id'),
             ],
         ]);
     }
