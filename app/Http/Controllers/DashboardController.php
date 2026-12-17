@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\Device;
 use App\Models\FacilityUsageSession;
 use App\Models\Unit;
 use App\Models\Transaction;
@@ -351,8 +352,26 @@ class DashboardController extends Controller
                 'created_at' => $transaction->created_at?->format('H:i:s'),
             ]);
 
+        $devices = Device::query()
+            ->with(['sport:id,name', 'unit:id,name'])
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Device $device) => [
+                'id' => $device->id,
+                'name' => $device->name,
+                'device_code' => $device->device_code,
+                'type' => $device->type,
+                'connection_type' => $device->connection_type,
+                'status' => $device->status,
+                'sport' => $device->sport?->name ?? $device->unit?->sport?->name,
+                'unit' => $device->unit?->name,
+                'last_seen_at' => $device->last_seen_at?->format('Y-m-d H:i:s'),
+            ])
+            ->values();
+
         return [
             'generatedAt' => now()->format('H:i:s'),
+            'devices' => $devices,
             'courtMonitor' => $unitMonitor,
             'bookings' => $bookings,
             'todaysClasses' => $selectedClasses,
