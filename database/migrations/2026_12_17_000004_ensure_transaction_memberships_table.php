@@ -1,10 +1,9 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Support\\Facades\\Schema;
 
-return new class extends Migration
+return new class extends \\Illuminate\\Database\\Migrations\\Migration
 {
     public function up(): void
     {
@@ -33,18 +32,17 @@ return new class extends Migration
         }
 
         if (Schema::hasColumn($tableName, 'last_device_id') && ! Schema::hasColumn($tableName, 'last_access_device_id')) {
-            Schema::table($tableName, function (Blueprint $table) {
-                $table->dropForeign('user_memberships_last_device_id_foreign');
-                $table->renameColumn('last_device_id', 'last_access_device_id');
-            });
-        }
+            $foreignKey = collect(Schema::getForeignKeys($tableName))
+                ->first(fn (array $key) => in_array('last_device_id', $key['columns'] ?? [], true));
 
-        if (
-            Schema::hasColumn($tableName, 'last_access_device_id')
-            && ! Schema::hasColumn($tableName, 'last_accessed_at')
-        ) {
+            if ($foreignKey) {
+                Schema::table($tableName, function (Blueprint $table) use ($foreignKey) {
+                    $table->dropForeign($foreignKey['name']);
+                });
+            }
+
             Schema::table($tableName, function (Blueprint $table) {
-                $table->timestamp('last_accessed_at')->nullable();
+                $table->renameColumn('last_device_id', 'last_access_device_id');
             });
         }
 
