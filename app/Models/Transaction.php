@@ -110,6 +110,11 @@ class Transaction extends Model
         return $this->attributes['invoice_number'] ?? null;
     }
 
+    public function midtransOrderId(): string
+    {
+        return app(\App\Services\MidtransOrderIdService::class)->fromInvoice((string) $this->invoice_number);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
