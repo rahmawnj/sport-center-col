@@ -90,12 +90,20 @@ function downloadQr() {
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                     <h3 class="font-bold text-slate-900">Informasi kartu</h3>
                     <p class="mt-1 text-sm text-slate-500">Gunakan QR ini saat melakukan scan di perangkat pintu masuk.</p>
-                    <div class="mt-5 rounded-xl bg-slate-50 p-4">
-                        <p class="text-xs font-medium text-slate-500">Kode member</p>
-                        <p class="mt-2 break-all font-mono text-base font-bold tracking-wide text-slate-900">{{ member.member_code || 'Belum tersedia' }}</p>
+                    <div class="mt-5 flex items-center gap-3">
+                        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-lime-50 text-lime-700">
+                            <ShieldCheck class="size-5" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-medium text-slate-500">Kode member</p>
+                            <p class="mt-1 break-all font-mono text-sm font-bold tracking-wide text-slate-900">{{ member.member_code || 'Belum tersedia' }}</p>
+                        </div>
+                        <button type="button" :disabled="!member.member_code" :aria-label="copied ? 'Kode tersalin' : 'Salin kode member'" class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40" @click="copyCode">
+                            <CheckCircle2 v-if="copied" class="size-4 text-green-600" />
+                            <Copy v-else class="size-4" />
+                        </button>
                     </div>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <button type="button" :disabled="!member.member_code" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" @click="copyCode"><Copy class="size-4" /> {{ copied ? 'Tersalin' : 'Salin kode' }}</button>
+                    <div class="mt-4">
                         <button type="button" :disabled="!active" class="inline-flex items-center gap-2 rounded-xl bg-[#a4da01] px-4 py-2.5 text-sm font-bold text-[#001428] hover:bg-[#b8ec24] disabled:cursor-not-allowed disabled:opacity-40" @click="downloadQr"><Download class="size-4" /> Unduh QR</button>
                     </div>
                 </div>
