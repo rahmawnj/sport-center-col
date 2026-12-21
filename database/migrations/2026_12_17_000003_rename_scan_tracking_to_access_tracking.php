@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Support\\Facades\\Schema;
 
 return new class extends Migration
 {
@@ -33,17 +33,24 @@ return new class extends Migration
             }
 
             if (Schema::hasColumn($tableName, 'last_device_id') && ! Schema::hasColumn($tableName, 'last_access_device_id')) {
-                $legacyForeignKeyName = $tableName === 'transaction_memberships'
-                    ? 'user_memberships_last_device_id_foreign'
-                    : $tableName.'_last_device_id_foreign';
+                $foreignKey = collect(Schema::getForeignKeys($tableName))
+                    ->first(fn (array $key) => in_array('last_device_id', $key['columns'] ?? [], true));
 
-                Schema::table($tableName, function (Blueprint $table) use ($legacyForeignKeyName) {
-                    $table->dropForeign($legacyForeignKeyName);
+                Schema::table($tableName, function (Blueprint $table) use ($foreignKey) {
+                    if ($foreignKey) {
+                        $table->dropForeign($foreignKey['name']);
+                    }
+
                     $table->renameColumn('last_device_id', 'last_access_device_id');
                 });
             }
 
-            if (Schema::hasColumn($tableName, 'last_access_device_id')) {
+            if (
+                Schema::hasColumn($tableName, 'last_access_device_id')
+                && ! collect(Schema::getForeignKeys($tableName))->contains(
+                    fn (array $key) => in_array('last_access_device_id', $key['columns'] ?? [], true)
+                )
+            ) {
                 $foreignKeyName = $tableName.'_access_device_fk';
 
                 Schema::table($tableName, function (Blueprint $table) use ($foreignKeyName) {
@@ -64,14 +71,24 @@ return new class extends Migration
             }
 
             if (Schema::hasColumn($tableName, 'last_access_device_id')) {
-                $foreignKeyName = $tableName.'_access_device_fk';
-                $legacyForeignKeyName = $tableName === 'transaction_memberships'
-                    ? 'user_memberships_last_device_id_foreign'
-                    : $tableName.'_last_device_id_foreign';
+                $foreignKey = collect(Schema::getForeignKeys($tableName))
+                    ->first(fn (array $key) => in_array('last_access_device_id', $key['columns'] ?? [], true));
 
-                Schema::table($tableName, function (Blueprint $table) use ($foreignKeyName, $legacyForeignKeyName) {
-                    $table->dropForeign($foreignKeyName);
+                Schema::table($tableName, function (Blueprint $table) use ($foreignKey) {
+                    if ($foreignKey) {
+                        $table->dropForeign($foreignKey['name']);
+                    }
+                });
+
+                Schema::table($tableName, function (Blueprint $table) {
                     $table->renameColumn('last_access_device_id', 'last_device_id');
+                });
+
+                Schema::table($tableName, function (Blueprint $table) use ($tableName) {
+                    $legacyForeignKeyName = $tableName === 'transaction_memberships'
+                        ? 'user_memberships_last_device_id_foreign'
+                        : $tableName.'_last_device_id_foreign';
+
                     $table->foreign('last_device_id', $legacyForeignKeyName)
                         ->references('id')
                         ->on('devices')
