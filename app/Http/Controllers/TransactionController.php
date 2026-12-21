@@ -1406,7 +1406,7 @@ class TransactionController extends Controller
             $response = Http::acceptJson()
                 ->withBasicAuth($serverKey, '')
                 ->timeout(20)
-                ->get($baseUrl.'/v2/'.$transaction->invoice_number.'/status');
+                ->get($baseUrl.'/v2/'.$transaction->midtransOrderId().'/status');
 
             if (! $response->successful()) {
                 report(new \RuntimeException('Midtrans status check failed: '.$response->body()));
@@ -1418,7 +1418,7 @@ class TransactionController extends Controller
             $grossAmount = (string) ($midtrans['gross_amount'] ?? '');
             $orderId = (string) ($midtrans['order_id'] ?? '');
 
-            if ($orderId !== $transaction->invoice_number || $statusCode === '' || $grossAmount === ''
+            if ($orderId !== $transaction->midtransOrderId() || $statusCode === '' || $grossAmount === ''
                 || ! isset($midtrans['transaction_status'])) {
                 return back()->with('error', 'Respons status dari Midtrans tidak cocok dengan invoice transaksi ini.');
             }
