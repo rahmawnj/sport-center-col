@@ -154,9 +154,12 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
 <template>
     <Head title="Monitoring" />
     <div class="space-y-8 p-4 md:p-6">
-        <div class="relative overflow-hidden rounded-2xl border border-emerald-900/10 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 px-5 py-6 text-white shadow-sm md:px-7 md:py-7">\n            <div class="pointer-events-none absolute -right-12 -top-20 size-72 rounded-full border-[36px] border-white/[0.04]"></div>\n            <div class="pointer-events-none absolute -bottom-28 right-36 size-64 rounded-full bg-emerald-400/10 blur-3xl"></div>\n            <div class="relative flex flex-wrap items-start justify-between gap-4">
+        <div class="relative overflow-hidden rounded-2xl border border-emerald-900/10 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 px-5 py-6 text-white shadow-sm md:px-7 md:py-7">
+            <div class="pointer-events-none absolute -right-12 -top-20 size-72 rounded-full border-[36px] border-white/[0.04]"></div>
+            <div class="pointer-events-none absolute -bottom-28 right-36 size-64 rounded-full bg-emerald-400/10 blur-3xl"></div>
+            <div class="relative flex flex-wrap items-start justify-between gap-4">
             <div>
-                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-600">
+                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-200">
                     <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-50"></span><span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span></span>
                     MONITORING OPERASIONAL
                 </div>
@@ -178,6 +181,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                     </button>
                 </div>
             </div>
+            </div>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -186,19 +190,19 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <p class="mt-4 text-3xl font-semibold tracking-tight tabular-nums">{{ usedCourts }}<span class="text-base font-normal text-muted-foreground"> / {{ state.courtMonitor.length }}</span></p>
                 <p class="mt-1 text-xs text-muted-foreground">{{ availableCourts }} tipe unit tersedia saat ini</p>
             </div>
-            <div class="rounded-2xl border bg-card p-4">
+            <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Booking hari ini</span><Clock3 class="size-4" /></div>
-                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ state.bookings.length }}</p>
+                <p class="mt-4 text-3xl font-semibold tracking-tight tabular-nums">{{ state.bookings.length }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Jadwal pemesanan aktif hari ini</p>
             </div>
-            <div class="rounded-2xl border bg-card p-4">
+            <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Peserta kelas hari ini</span><CalendarDays class="size-4" /></div>
-                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ state.todaysClasses.length }}</p>
+                <p class="mt-4 text-3xl font-semibold tracking-tight tabular-nums">{{ state.todaysClasses.length }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Peserta terdaftar pada seluruh sesi</p>
             </div>
-            <div class="rounded-2xl border bg-card p-4">
+            <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Member scan hari ini</span><Activity class="size-4 text-emerald-600" /></div>
-                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ new Set(state.todayMembershipAccesses.map(item => item.user_id)).size }}</p>
+                <p class="mt-4 text-3xl font-semibold tracking-tight tabular-nums">{{ new Set(state.todayMembershipAccesses.map(item => item.user_id)).size }}</p>
                 <p class="mt-1 text-xs text-muted-foreground">Member unik dengan akses membership berhasil</p>
             </div>
         </div>
@@ -208,8 +212,8 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
         <section class="rounded-2xl border bg-card p-5 shadow-sm md:p-6">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                    <div class="flex items-center gap-2">
-                        <Activity class="size-5 text-emerald-600" />
+                    <div class="flex items-center gap-3">
+                        <span class="flex size-9 items-center justify-center rounded-xl bg-emerald-500/10"><Activity class="size-5 text-emerald-600" /></span>
                         <div><h2 class="text-lg font-semibold tracking-tight">Status tipe unit saat ini</h2><p class="mt-1 text-xs text-muted-foreground">Kondisi ketersediaan seluruh unit berdasarkan aktivitas berjalan.</p></div>
                     </div>
                 </div>
