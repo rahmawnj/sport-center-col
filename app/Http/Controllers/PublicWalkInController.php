@@ -583,7 +583,7 @@ class PublicWalkInController extends Controller
             $payload = [
                 'payment_type' => 'qris',
                 'transaction_details' => [
-                    'order_id' => $transaction->invoice_number,
+                    'order_id' => $transaction->midtransOrderId(),
                     'gross_amount' => (int) round((float) $transaction->total_amount),
                 ],
                 'qris' => ['acquirer' => 'gopay'],
@@ -648,7 +648,7 @@ class PublicWalkInController extends Controller
             'transaction_status' => ['required', 'in:settlement,pending,cancel,expire,deny'],
         ]);
 
-        $transaction = Transaction::query()->where('invoice_number', $data['order_id'])->first();
+        $transaction = Transaction::query()->where('invoice_number', app(\App\Services\MidtransOrderIdService::class)->toInvoice($data['order_id']))->first();
         if (! $transaction) {
             return response()->json(['message' => 'Transaction not found.'], 404);
         }
@@ -668,10 +668,10 @@ class PublicWalkInController extends Controller
         };
         $grossAmount = (string) (int) round((float) $transaction->total_amount);
         $payload = [
-            'order_id' => $transaction->invoice_number,
+            'order_id' => $transaction->midtransOrderId(),
             'status_code' => $statusCode,
             'gross_amount' => $grossAmount,
-            'signature_key' => hash('sha512', $transaction->invoice_number.$statusCode.$grossAmount.$serverKey),
+            'signature_key' => hash('sha512', $transaction->midtransOrderId().$statusCode.$grossAmount.$serverKey),
             'transaction_id' => $transaction->midtrans_transaction_id ?? 'LOCAL-SIM-'.strtoupper(\Illuminate\Support\Str::random(10)),
             'transaction_status' => $data['transaction_status'],
         ];
@@ -708,7 +708,7 @@ class PublicWalkInController extends Controller
             'transaction_status' => ['required', 'string'],
         ]);
 
-        $transaction = Transaction::query()->where('invoice_number', $data['order_id'])->first();
+        $transaction = Transaction::query()->where('invoice_number', app(\App\Services\MidtransOrderIdService::class)->toInvoice($data['order_id']))->first();
         if (! $transaction || ! in_array($transaction->transactionable_type, ['walk_in', 'booking', 'class', 'membership', 'trainer_package'], true)) {
             return response()->json(['message' => 'Transaction not found.'], 404);
         }
