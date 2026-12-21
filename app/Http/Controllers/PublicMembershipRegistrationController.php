@@ -293,6 +293,13 @@ class PublicMembershipRegistrationController extends Controller
         $production = (bool) config('services.midtrans.is_production');
         $serverKey = config('services.midtrans.server_keys.'.($production ? '1' : '2'));
         if (! is_string($serverKey) || trim($serverKey) === '') {
+            Log::error('Midtrans QRIS membership charge skipped: server key is not configured.', [
+                'transaction_id' => $transaction->id,
+                'invoice_number' => $transaction->invoice_number,
+                'amount' => (float) $transaction->total_amount,
+                'environment' => $production ? 'production' : 'sandbox',
+            ]);
+
             return redirect()->route('member.payments.show', $transaction->id)
                 ->with('payment_error', 'QRIS belum dapat dibuat. Server Key Midtrans belum dikonfigurasi.');
         }
@@ -316,7 +323,15 @@ class PublicMembershipRegistrationController extends Controller
             $response = Http::acceptJson()->withBasicAuth($serverKey, '')->timeout(25)
                 ->post($baseUrl.'/v2/charge', $payload);
             if (! $response->successful()) {
-                Log::error('Midtrans QRIS membership charge failed.', ['transaction_id' => $transaction->id, 'response' => $response->body()]);
+                Log::error('Midtrans QRIS membership charge failed.', [
+                    'transaction_id' => $transaction->id,
+                    'invoice_number' => $transaction->invoice_number,
+                    'amount' => (float) $transaction->total_amount,
+                    'environment' => $production ? 'production' : 'sandbox',
+                    'http_status' => $response->status(),
+                    'response_body' => $response->body(),
+                ]);
+
                 return redirect()->route('member.payments.show', $transaction->id)
                     ->with('payment_error', 'Midtrans gagal membuat QRIS. Silakan coba lagi atau hubungi pengelola.');
             }
@@ -324,7 +339,12 @@ class PublicMembershipRegistrationController extends Controller
             $midtrans = $response->json();
             $qrUrl = collect($midtrans['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
             if (! $qrUrl) {
-                Log::error('Midtrans QRIS response missing QR URL.', ['transaction_id' => $transaction->id, 'response' => $midtrans]);
+                Log::error('Midtrans QRIS response missing QR URL.', [
+                    'transaction_id' => $transaction->id,
+                    'invoice_number' => $transaction->invoice_number,
+                    'http_status' => $response->status(),
+                    'response_body' => $midtrans,
+                ]);
                 return redirect()->route('member.payments.show', $transaction->id)
                     ->with('payment_error', 'Midtrans tidak mengembalikan tautan QRIS.');
             }
@@ -337,7 +357,16 @@ class PublicMembershipRegistrationController extends Controller
                 'midtrans_environment' => $production ? 'production' : 'sandbox',
             ])->save();
         } catch (Throwable $exception) {
-            Log::error('Midtrans QRIS membership connection failed.', ['transaction_id' => $transaction->id, 'message' => $exception->getMessage()]);
+            Log::error('Midtrans QRIS membership connection failed.', [
+                'transaction_id' => $transaction->id,
+                'invoice_number' => $transaction->invoice_number,
+                'amount' => (float) $transaction->total_amount,
+                'environment' => $production ? 'production' : 'sandbox',
+                'exception' => get_class($exception),
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
             return redirect()->route('member.payments.show', $transaction->id)
                 ->with('payment_error', 'Tidak dapat terhubung ke Midtrans untuk membuat QRIS.');
         }
