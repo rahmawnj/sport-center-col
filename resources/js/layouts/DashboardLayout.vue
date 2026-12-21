@@ -13,6 +13,8 @@ import {
     Trophy,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import type { BreadcrumbItem } from '@/types';
 
 type DashboardRole = 'member' | 'trainer';
 const props = withDefaults(defineProps<{ role?: DashboardRole }>(), { role: 'member' });
@@ -30,6 +32,40 @@ const currentPath = computed(() => page.url.split('?')[0]);
 const currentYear = new Date().getFullYear();
 const pendingPaymentsCount = computed(() => Number(page.props.pendingPaymentsCount || 0));
 const isNavigationActive = (href: string) => currentPath.value === href || currentPath.value.startsWith(href + '/');
+
+const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
+    const path = currentPath.value;
+    const sections: { href: string; title: string; detail: string }[] = [
+        { href: '/member/bookings', title: 'Aktivitas Saya', detail: 'Detail Aktivitas' },
+        { href: '/member/activities', title: 'Aktivitas Saya', detail: 'Detail Aktivitas' },
+        { href: '/member/membership', title: 'Membership Saya', detail: 'Detail Membership' },
+        { href: '/member/qr-code', title: 'QR Access', detail: 'QR Access' },
+        { href: '/member/payments', title: 'Pembayaran', detail: 'Detail Pembayaran' },
+        { href: '/member/profile', title: 'Profil Saya', detail: 'Profil Saya' },
+        { href: '/member/classes', title: 'Kelas Saya', detail: 'Detail Kelas' },
+        { href: '/member/trainer-schedules', title: 'Jadwal Personal Trainer', detail: 'Detail Jadwal' },
+    ];
+
+    if (path === '/member/dashboard') {
+        return [{ title: 'Dashboard Member', href: '/member/dashboard' }];
+    }
+
+    const section = sections.find((item) => path === item.href || path.startsWith(item.href + '/'));
+    if (!section) {
+        return [{ title: 'Dashboard Member', href: '/member/dashboard' }];
+    }
+
+    const items: BreadcrumbItem[] = [
+        { title: 'Dashboard Member', href: '/member/dashboard' },
+        { title: section.title, href: section.href },
+    ];
+
+    if (path !== section.href) {
+        items.push({ title: section.detail, href: path });
+    }
+
+    return items;
+});
 
 const navigation = computed(() => isTrainer.value ? [
     { label: 'Dashboard', href: '/trainer/dashboard', icon: LayoutDashboard },
@@ -203,6 +239,9 @@ const roleLabel = computed(() => isTrainer.value ? 'Trainer' : 'Member');
             </header>
 
             <main class="mx-auto w-full max-w-[1600px] px-4 pb-28 pt-4 sm:p-6 sm:pb-28 lg:p-8">
+                <div class="mb-5">
+                    <Breadcrumbs :breadcrumbs="breadcrumbItems" />
+                </div>
                 <slot />
             </main>
         </div>
