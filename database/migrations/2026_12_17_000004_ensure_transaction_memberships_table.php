@@ -63,7 +63,22 @@ return new class extends \Illuminate\Database\Migrations\Migration
 
     public function down(): void
     {
-        if (Schema::hasTable('transaction_memberships') && ! Schema::hasTable('user_memberships')) {
+        if (! Schema::hasTable('transaction_memberships')) {
+            return;
+        }
+
+        // Remove the device foreign key before restoring the legacy table name.
+        // Otherwise the later rollback of create_devices_table cannot drop devices.
+        $foreignKey = collect(Schema::getForeignKeys('transaction_memberships'))
+            ->first(fn (array $key) => in_array('last_access_device_id', $key['columns'] ?? [], true));
+
+        if ($foreignKey) {
+            Schema::table('transaction_memberships', function (Blueprint $table) use ($foreignKey) {
+                $table->dropForeign($foreignKey['name']);
+            });
+        }
+
+        if (! Schema::hasTable('user_memberships')) {
             Schema::rename('transaction_memberships', 'user_memberships');
         }
     }
