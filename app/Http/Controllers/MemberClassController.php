@@ -249,7 +249,7 @@ class MemberClassController extends Controller
         $baseUrl = $production ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
         $payload = [
             'payment_type' => 'qris',
-            'transaction_details' => ['order_id' => $transaction->invoice_number, 'gross_amount' => (int) round((float) $transaction->total_amount)],
+            'transaction_details' => ['order_id' => $transaction->midtransOrderId(), 'gross_amount' => (int) round((float) $transaction->total_amount)],
             'qris' => ['acquirer' => 'gopay'],
             'customer_details' => array_filter([
                 'first_name' => $transaction->guest_name,
