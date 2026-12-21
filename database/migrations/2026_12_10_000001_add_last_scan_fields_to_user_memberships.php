@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Support\\Facades\\Schema;
 
 return new class extends Migration
 {
@@ -17,9 +17,27 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('user_memberships', function (Blueprint $table) {
-            $table->dropForeign(['last_device_id']);
-            $table->dropColumn(['last_device_id', 'last_scanned_at']);
-        });
+        if (! Schema::hasTable('user_memberships')) {
+            return;
+        }
+
+        if (Schema::hasColumn('user_memberships', 'last_device_id')) {
+            $foreignKey = collect(Schema::getForeignKeys('user_memberships'))
+                ->first(fn (array $key) => in_array('last_device_id', $key['columns'] ?? [], true));
+
+            Schema::table('user_memberships', function (Blueprint $table) use ($foreignKey) {
+                if ($foreignKey) {
+                    $table->dropForeign($foreignKey['name']);
+                }
+
+                $table->dropColumn('last_device_id');
+            });
+        }
+
+        if (Schema::hasColumn('user_memberships', 'last_scanned_at')) {
+            Schema::table('user_memberships', function (Blueprint $table) {
+                $table->dropColumn('last_scanned_at');
+            });
+        }
     }
 };
