@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { ArrowLeft, CheckCircle2, Copy, Download, ShieldCheck } from '@lucide/vue';
+import { Head } from '@inertiajs/vue3';
+import { CheckCircle2, Copy, Download, ShieldCheck } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import QrcodeVue from 'qrcode.vue';
 import MemberDashboardLayout from '@/layouts/member/MemberDashboardLayout.vue';
@@ -54,15 +54,10 @@ function downloadQr() {
 <template>
     <Head title="QR Access Member" />
     <div class="w-full space-y-6">
-        <header class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[.18em] text-lime-700">Akses masuk</p>
-                <h1 class="mt-2 text-2xl font-bold text-slate-900">QR Access</h1>
-                <p class="mt-1 text-sm text-slate-500">Tunjukkan kode ini ke kamera tripod untuk check-in.</p>
-            </div>
-            <Link href="/member/dashboard" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                <ArrowLeft class="size-4" /> Dashboard
-            </Link>
+        <header>
+            <p class="text-xs font-bold uppercase tracking-[.18em] text-lime-700">Akses masuk</p>
+            <h1 class="mt-2 text-2xl font-bold text-slate-900">QR Access</h1>
+            <p class="mt-1 text-sm text-slate-500">Tunjukkan kode ini ke kamera tripod untuk check-in.</p>
         </header>
 
         <section class="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
