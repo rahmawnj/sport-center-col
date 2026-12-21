@@ -60,7 +60,7 @@ const roleLabel = computed(() => isTrainer.value ? 'Trainer' : 'Member');
         >
             <div
                 v-if="isNavigating"
-                class="fixed inset-0 z-[100] flex cursor-wait items-center justify-center bg-white/75 backdrop-blur-[2px]"
+                class="fixed inset-0 z-[35] flex cursor-wait items-center justify-center bg-white/75 backdrop-blur-[2px]"
                 role="status"
                 aria-live="polite"
                 aria-label="Memuat halaman"
@@ -118,13 +118,15 @@ const roleLabel = computed(() => isTrainer.value ? 'Trainer' : 'Member');
                 </Transition>
             </div>
 
-            <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-4 py-5">
+            <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-4 py-5" :class="{ 'pointer-events-none': isNavigating }" :aria-disabled="isNavigating">
                 <p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Menu utama</p>
                 <Link
                     v-for="item in navigation"
                     :key="item.href"
                     :href="item.href"
                     class="group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors"
+                    :aria-disabled="isNavigating"
+                    :tabindex="isNavigating ? -1 : 0"
                     :class="isNavigationActive(item.href) ? 'bg-[#a4da01]/20 text-[#203000]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'"
                 >
                     <component :is="item.icon" class="size-[18px]" />
@@ -208,6 +210,8 @@ const roleLabel = computed(() => isTrainer.value ? 'Trainer' : 'Member');
         <nav
             :aria-label="'Navigasi ' + roleLabel.toLowerCase()"
             class="member-mobile-nav fixed inset-x-0 z-50 mx-auto flex w-[calc(100%-1.5rem)] max-w-[440px] items-center justify-around rounded-2xl border border-slate-200/80 bg-white/95 px-1.5 py-2 shadow-[0_12px_40px_rgba(15,23,42,.18)] backdrop-blur-xl lg:hidden"
+            :class="{ 'pointer-events-none': isNavigating }"
+            :aria-disabled="isNavigating"
         >
             <Link
                 v-for="item in navigation"
@@ -216,6 +220,8 @@ const roleLabel = computed(() => isTrainer.value ? 'Trainer' : 'Member');
                 :aria-label="item.label"
                 :title="item.label"
                 class="relative grid size-10 shrink-0 place-items-center rounded-xl transition-colors"
+                :aria-disabled="isNavigating"
+                :tabindex="isNavigating ? -1 : 0"
                 :class="isNavigationActive(item.href) ? 'bg-[#a4da01] text-[#001428] shadow-sm' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
             >
                 <component :is="item.icon" class="size-5" />
