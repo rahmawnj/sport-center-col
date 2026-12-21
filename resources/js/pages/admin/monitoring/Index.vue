@@ -153,37 +153,37 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
 
 <template>
     <Head title="Monitoring" />
-    <div class="space-y-6 p-4 md:p-6">
-        <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="space-y-8 p-4 md:p-6">
+        <div class="relative overflow-hidden rounded-2xl border border-emerald-900/10 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 px-5 py-6 text-white shadow-sm md:px-7 md:py-7">\n            <div class="pointer-events-none absolute -right-12 -top-20 size-72 rounded-full border-[36px] border-white/[0.04]"></div>\n            <div class="pointer-events-none absolute -bottom-28 right-36 size-64 rounded-full bg-emerald-400/10 blur-3xl"></div>\n            <div class="relative flex flex-wrap items-start justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-600">
                     <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-50"></span><span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span></span>
                     MONITORING OPERASIONAL
                 </div>
-                <h1 class="mt-2 text-2xl font-semibold tracking-tight">Monitoring</h1>
-                <p class="mt-1 text-sm text-muted-foreground">Pantau kondisi tipe unit dan aktivitas operasional hari ini secara langsung.</p>
+                <h1 class="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">Monitoring Operasional</h1>
+                <p class="mt-2 max-w-xl text-sm leading-relaxed text-emerald-100/80">Pantau kondisi unit, aktivitas pelanggan, dan jadwal operasional dalam satu tampilan.</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-                <div class="rounded-xl border bg-card px-4 py-2.5">
-                    <p class="text-[11px] text-muted-foreground">Hari operasional</p>
-                    <p class="text-sm font-semibold capitalize">{{ currentDateLabel }}</p>
+                <div class="rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2.5 backdrop-blur-sm">
+                    <p class="text-[11px] text-emerald-100/70">Hari operasional</p>
+                    <p class="text-sm font-semibold capitalize text-white">{{ currentDateLabel }}</p>
                 </div>
-                <div class="flex items-center gap-3 rounded-xl border bg-card px-3 py-2.5">
+                <div class="flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.08] px-3 py-2.5 backdrop-blur-sm">
                     <div class="text-right">
-                        <p class="text-[11px] text-muted-foreground">Update terakhir</p>
-                        <p class="font-mono text-sm font-semibold">{{ state.generatedAt }}</p>
+                        <p class="text-[11px] text-emerald-100/70">Update terakhir</p>
+                        <p class="font-mono text-sm font-semibold text-white">{{ state.generatedAt }}</p>
                     </div>
-                    <button type="button" @click="refresh" class="inline-flex size-9 items-center justify-center rounded-lg border hover:bg-muted" :disabled="refreshing" title="Perbarui sekarang">
+                    <button type="button" @click="refresh" class="inline-flex size-9 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition hover:bg-white/20" :disabled="refreshing" title="Perbarui sekarang">
                         <RefreshCw class="size-4" :class="{ 'animate-spin': refreshing }" />
                     </button>
                 </div>
             </div>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="rounded-2xl border bg-card p-4">
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="group relative overflow-hidden rounded-2xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
                 <div class="flex items-center justify-between text-sm text-muted-foreground"><span>Tipe unit sedang digunakan</span><Activity class="size-4 text-emerald-600" /></div>
-                <p class="mt-3 text-3xl font-semibold tabular-nums">{{ usedCourts }}<span class="text-base font-normal text-muted-foreground"> / {{ state.courtMonitor.length }}</span></p>
+                <p class="mt-4 text-3xl font-semibold tracking-tight tabular-nums">{{ usedCourts }}<span class="text-base font-normal text-muted-foreground"> / {{ state.courtMonitor.length }}</span></p>
                 <p class="mt-1 text-xs text-muted-foreground">{{ availableCourts }} tipe unit tersedia saat ini</p>
             </div>
             <div class="rounded-2xl border bg-card p-4">
@@ -210,7 +210,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
                 <div>
                     <div class="flex items-center gap-2">
                         <Activity class="size-5 text-emerald-600" />
-                        <h2 class="text-lg font-semibold tracking-tight">Status tipe unit saat ini</h2>
+                        <div><h2 class="text-lg font-semibold tracking-tight">Status tipe unit saat ini</h2><p class="mt-1 text-xs text-muted-foreground">Kondisi ketersediaan seluruh unit berdasarkan aktivitas berjalan.</p></div>
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-2 sm:min-w-[360px]">
@@ -407,7 +407,7 @@ onUnmounted(() => { if (poller) clearInterval(poller); });
             </section>
 
             <section class="rounded-2xl border bg-card p-5 shadow-sm">
-                <div class="mb-4"><h2 class="font-semibold">Jadwal kelas hari ini</h2><p class="text-xs text-muted-foreground">Peserta dan sesi kelas yang berlangsung hari ini.</p></div>
+                <div class="mb-4"><h2 class="font-semibold tracking-tight">Jadwal kelas hari ini</h2><p class="text-xs text-muted-foreground">Peserta dan sesi kelas yang berlangsung hari ini.</p></div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead class="border-b text-left text-muted-foreground"><tr><th class="pb-3 pr-3 font-medium">Waktu</th><th class="pb-3 pr-3 font-medium">Kelas / peserta</th><th class="pb-3 font-medium">Status</th></tr></thead>
