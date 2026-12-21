@@ -3,8 +3,6 @@ import { Head, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { CalendarDays, CreditCard, Dumbbell, FileText, UserRound, XCircle } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
-import Breadcrumbs from '@/components/Breadcrumbs.vue';
-import type { BreadcrumbItem } from '@/types';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import MemberDashboardLayout from '@/layouts/member/MemberDashboardLayout.vue';
 
@@ -43,12 +41,6 @@ type Payment = {
 };
 
 const props = defineProps<{ payment: Payment }>();
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Dashboard Member', href: '/member/dashboard' },
-    { title: 'Pembayaran', href: '/member/payments' },
-    { title: 'Detail Pembayaran', href: `/member/payments/${props.payment.id}` },
-];
-
 const cancelDialogOpen = ref(false);
 const cancelling = ref(false);
 
@@ -127,7 +119,6 @@ const typeLabel = (value: string | null) =>
     <Head title="Detail Pembayaran" />
     <div class="w-full space-y-5">
         <header class="space-y-3">
-            <Breadcrumbs :breadcrumbs="breadcrumbs" />
             <p class="text-xs font-bold uppercase tracking-[.18em] text-emerald-700">Riwayat transaksi</p>
             <h1 class="mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"><CreditCard class="size-6 text-emerald-700" />Detail Pembayaran</h1>
         </header>
