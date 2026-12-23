@@ -17,6 +17,7 @@ class TrainerSeeder extends Seeder
 
         $sports = Sport::query()
             ->where('status', 'active')
+            ->where('has_membership', true)
             ->orderBy('id')
             ->pluck('id')
             ->all();
@@ -37,6 +38,8 @@ class TrainerSeeder extends Seeder
             ['name' => 'Farhan Ramadhan', 'email' => 'farhan.ramadhan@trainer.test'],
             ['name' => 'Gita Anggraini', 'email' => 'gita.anggraini@trainer.test'],
             ['name' => 'Hendra Kurniawan', 'email' => 'hendra.kurniawan@trainer.test'],
+            ['name' => 'Intan Permata', 'email' => 'intan.permata@trainer.test'],
+            ['name' => 'Joko Firmansyah', 'email' => 'joko.firmansyah@trainer.test'],
         ];
 
         foreach ($trainers as $index => $data) {
