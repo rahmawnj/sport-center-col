@@ -361,7 +361,7 @@ const sportImage = (sport: SportItem) =>
                 <div class="hero-glow"></div>
                 <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 md:py-20 lg:grid-cols-[1.02fr_.98fr] lg:px-8 lg:py-24">
                     <div class="relative z-10">
-                        <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium uppercase tracking-[.18em] text-[#b6e52b]">
+                        <div class="hero-tagline mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium uppercase tracking-[.18em]">
                             <span class="h-2 w-2 rounded-full bg-[#a4da01]"></span>
                             {{ siteSettings.app_tagline || 'Waktunya bergerak' }}
                         </div>
@@ -611,6 +611,7 @@ const sportImage = (sport: SportItem) =>
 .nav-link::after { position: absolute; right: 0; bottom: 2px; left: 0; height: 2px; background: var(--lime); content: ''; transform: scaleX(0); transform-origin: left; transition: transform .2s ease; }
 .nav-link:hover::after { transform: scaleX(1); }
 .hero-section { background: var(--navy); }
+.hero-tagline { color: var(--lime); }
 .hero-glow { position: absolute; top: -240px; right: -130px; width: 660px; height: 660px; border: 1px solid rgba(164,218,1,.16); border-radius: 50%; box-shadow: 0 0 0 65px rgba(164,218,1,.035), 0 0 0 130px rgba(164,218,1,.025); }
 .hero-visual { min-height: 440px; }
 .hero-image-main { position: absolute; top: 0; right: 2%; width: 78%; height: 390px; border: 8px solid rgba(255,255,255,.08); border-radius: 180px 180px 28px 28px; background: linear-gradient(180deg, rgba(0,20,40,.05), rgba(0,20,40,.25)), url('https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1100&q=85') center/cover; box-shadow: 0 28px 60px rgba(0,0,0,.22); }
