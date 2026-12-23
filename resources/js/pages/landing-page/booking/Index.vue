@@ -343,13 +343,13 @@ function formatIDR(value: number) {
             <main :inert="!canPurchase" :class="!canPurchase ? 'opacity-60' : ''" class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <section v-if="props.success" class="flex min-h-[75vh] items-center justify-center py-10">
                     <div class="w-full max-w-3xl rounded-3xl bg-white p-8 text-center shadow-xl sm:p-12">
-                        <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-[#f1f9d8] text-[#587600]"><Check class="size-10" /></div>
-                        <p class="mt-6 text-sm font-semibold uppercase tracking-widest text-[#587600]">Konfirmasi berhasil</p>
+                        <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--sport-primary)_10%,white)] text-[var(--sport-primary)]"><Check class="size-10" /></div>
+                        <p class="mt-6 text-sm font-semibold uppercase tracking-widest text-[var(--sport-primary)]">Konfirmasi berhasil</p>
                         <h1 class="mt-2 text-3xl font-bold">Booking berhasil!</h1>
                         <p class="mt-3 text-slate-600">{{ props.success }}</p>
                         <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                             <a href="/" class="rounded-xl border px-6 py-3 text-sm font-semibold">Kembali ke beranda</a>
-                            <a href="/book" class="rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428]">Booking olahraga lain</a>
+                            <a href="/book" class="rounded-xl bg-[var(--sport-primary)] px-6 py-3 text-sm font-bold text-[#001428]">Booking olahraga lain</a>
                         </div>
                     </div>
                 </section>
@@ -358,7 +358,7 @@ function formatIDR(value: number) {
                     <div class="flex flex-wrap items-center gap-2">
                         <template v-for="(item, index) in steps" :key="item.id">
                             <div class="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold"
-                                :class="step === item.id ? 'bg-[#a4da01] text-[#001428]' : step > item.id ? 'bg-slate-200 text-slate-700' : 'bg-white text-slate-400'">
+                                :class="step === item.id ? 'bg-[var(--sport-primary)] text-[#001428]' : step > item.id ? 'bg-slate-200 text-slate-700' : 'bg-white text-slate-400'">
                                 <span class="flex size-5 items-center justify-center rounded-full text-xs"
                                     :class="step >= item.id ? 'bg-white/70' : 'bg-slate-100'">
                                     <Check v-if="step > item.id" class="size-3" />
@@ -374,7 +374,7 @@ function formatIDR(value: number) {
                         <section v-if="step === 1" class="space-y-6">
                             <div class="flex flex-wrap items-end justify-between gap-3">
                                 <div>
-                                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#587600]">Mulai booking</p>
+                                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-[var(--sport-primary)]">Mulai booking</p>
                                     <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Pilih olahraga</h2>
                                     <p class="mt-2 text-sm text-slate-500"></p>
                                 </div>
@@ -382,17 +382,17 @@ function formatIDR(value: number) {
                             </div>
                             <div v-if="props.sports.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                 <button v-for="item in props.sports" :key="item.id" type="button"
-                                    class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[#f5f7f0] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
-                                    :class="sport?.id === item.id ? 'bg-[#e8f3c9]' : ''"
+                                    class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[#f5f7f0] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)]"
+                                    :class="sport?.id === item.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''"
                                     @click="chooseSport(item)">
                                     <img v-if="item.image" :src="item.image" :alt="item.name" class="h-40 w-full object-cover sm:h-44" />
-                                    <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[#e7f2c8] via-[#f1f7e4] to-[#dce9b9] p-5 text-[#587600] sm:h-44"><Building2 class="size-9" /></span>
-                                    <span class="flex min-h-28 flex-1 items-center justify-between gap-4 p-4" :class="sport?.id === item.id ? 'bg-[#e8f3c9]' : ''">
+                                    <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[#e7f2c8] via-[#f1f7e4] to-[#dce9b9] p-5 text-[var(--sport-primary)] sm:h-44"><Building2 class="size-9" /></span>
+                                    <span class="flex min-h-28 flex-1 items-center justify-between gap-4 p-4" :class="sport?.id === item.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''">
                                         <span class="min-w-0">
-                                            <span class="block text-xs font-bold uppercase tracking-wider text-[#587600]">Olahraga</span>
+                                            <span class="block text-xs font-bold uppercase tracking-wider text-[var(--sport-primary)]">Olahraga</span>
                                             <span class="mt-1 block text-lg font-bold text-slate-900">{{ item.name }}</span>
                                         </span>
-                                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]">
+                                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--sport-primary)_10%,white)] text-[var(--sport-primary)] transition-colors group-hover:bg-[var(--sport-primary)] group-hover:text-[#001428]">
                                             <Check v-if="sport?.id === item.id" class="size-5" />
                                             <ArrowRight v-else class="size-4" />
                                         </span>
@@ -412,7 +412,7 @@ function formatIDR(value: number) {
                                     <img v-if="sport?.image" :src="sport.image" :alt="sport.name" class="absolute inset-0 -z-20 h-full w-full object-cover" />
                                     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#001428]/95 via-[#001428]/75 to-[#001428]/20"></div>
                                     <div>
-                                        <span class="inline-flex rounded-full bg-[#a4da01] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#001428]">Booking olahraga</span>
+                                        <span class="inline-flex rounded-full bg-[var(--sport-primary)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#001428]">Booking olahraga</span>
                                         <h2 class="mt-3 text-2xl font-bold sm:text-3xl">{{ sport?.name }}</h2>
                                         <p class="mt-1 text-sm text-white/80">Pilih tanggal, waktu, dan {{ unitLabel }} untuk booking.</p>
                                     </div>
@@ -422,13 +422,13 @@ function formatIDR(value: number) {
                                         <div class="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
                                             <button v-for="item in weekDates" :key="item.value" type="button"
                                                 class="min-w-[72px] rounded-[15px] px-3 py-3 text-center transition-colors"
-                                                :class="date === item.value ? 'bg-[#a4da01] font-semibold text-[#001428] shadow-sm' : 'text-slate-600 hover:bg-[#f7fbe9]'"
+                                                :class="date === item.value ? 'bg-[var(--sport-primary)] font-semibold text-[#001428] shadow-sm' : 'text-slate-600 hover:bg-[color-mix(in_srgb,var(--sport-primary)_7%,white)]'"
                                                 @click="chooseDate(item.value)">
                                                 <span class="block text-xs" :class="date === item.value ? 'text-white/80' : 'text-slate-400'">{{ item.day }}</span>
                                                 <span class="mt-1 block text-sm font-bold">{{ item.number }} {{ new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(new Date(item.value + 'T00:00:00')) }}</span>
                                             </button>
                                         </div>
-                                        <button type="button" class="flex size-12 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-[#001428] hover:bg-[#f7fbe9]"
+                                        <button type="button" class="flex size-12 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-[#001428] hover:bg-[color-mix(in_srgb,var(--sport-primary)_7%,white)]"
                                             aria-label="Buka kalender" @click="calendarOpen = !calendarOpen">
                                             <CalendarDays class="size-5" />
                                         </button>
@@ -449,7 +449,7 @@ function formatIDR(value: number) {
                                                     <span v-for="(cell, index) in month.cells" :key="index" class="flex min-h-11 items-center justify-center">
                                                         <button v-if="cell" type="button" :disabled="isDateDisabled(cell.value)"
                                                             class="flex size-10 items-center justify-center rounded-full text-sm transition-colors"
-                                                            :class="date === cell.value ? 'bg-[#a4da01] font-bold text-[#001428]' : isDateDisabled(cell.value) ? 'cursor-not-allowed text-slate-300' : 'text-slate-700 hover:bg-[#f7fbe9]'"
+                                                            :class="date === cell.value ? 'bg-[var(--sport-primary)] font-bold text-[#001428]' : isDateDisabled(cell.value) ? 'cursor-not-allowed text-slate-300' : 'text-slate-700 hover:bg-[color-mix(in_srgb,var(--sport-primary)_7%,white)]'"
                                                             @click="chooseDate(cell.value)">{{ cell.number }}</button>
                                                     </span>
                                                 </div>
@@ -478,18 +478,18 @@ function formatIDR(value: number) {
                                         
                                         <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                                             <label v-for="item in slots" :key="item.start_time"
-                                                class="group flex cursor-pointer items-start gap-3 rounded-2xl border-0 p-4 shadow-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-[#a4da01]"
+                                                class="group flex cursor-pointer items-start gap-3 rounded-2xl border-0 p-4 shadow-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-[var(--sport-primary)]"
                                                 :class="isSlotAvailable(item)
-                                                    ? selectedSlots.includes(item.start_time) ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0] hover:bg-[#eff5e2]'
+                                                    ? selectedSlots.includes(item.start_time) ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : 'bg-[#f5f7f0] hover:bg-[#eff5e2]'
                                                     : 'cursor-not-allowed bg-slate-100 opacity-60'">
                                                 <input type="checkbox" :checked="selectedSlots.includes(item.start_time)" :disabled="!isSlotAvailable(item)"
-                                                    class="mt-1 size-4 accent-[#a4da01] disabled:cursor-not-allowed" @change="chooseSlot(item)" />
+                                                    class="mt-1 size-4 accent-[var(--sport-primary)] disabled:cursor-not-allowed" @change="chooseSlot(item)" />
                                                 <span class="min-w-0 flex-1">
                                                     <span class="block font-semibold text-slate-800">{{ item.start_time }}–{{ item.end_time }}</span>
                                                     <span class="block text-sm font-medium text-slate-700">{{ formatIDR(item.price) }}</span>
                                                     <span class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold"
-                                                        :class="isSlotPast(item) ? 'bg-slate-200 text-slate-600' : isSlotAvailable(item) ? 'bg-[#f1f9d8] text-[#587600]' : 'bg-rose-100 text-rose-700'">
-                                                        <span class="size-1.5 rounded-full" :class="isSlotPast(item) ? 'bg-slate-400' : isSlotAvailable(item) ? 'bg-[#a4da01]' : 'bg-rose-500'"></span>
+                                                        :class="isSlotPast(item) ? 'bg-slate-200 text-slate-600' : isSlotAvailable(item) ? 'bg-[color-mix(in_srgb,var(--sport-primary)_10%,white)] text-[var(--sport-primary)]' : 'bg-rose-100 text-rose-700'">
+                                                        <span class="size-1.5 rounded-full" :class="isSlotPast(item) ? 'bg-slate-400' : isSlotAvailable(item) ? 'bg-[var(--sport-primary)]' : 'bg-rose-500'"></span>
                                                         {{ isSlotPast(item) ? 'Waktu terlewat' : isSlotAvailable(item) ? `${item.units.filter((unit) => unit.is_available).length} ${unitLabel} tersedia` : 'Penuh' }}
                                                     </span>
                                                 </span>
@@ -502,19 +502,19 @@ function formatIDR(value: number) {
                                     <div><h3 class="font-semibold">Pilih {{ unitLabel }}</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
                                     <div v-if="displayUnits.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                         <button v-for="item in displayUnits" :key="item.id" type="button" :disabled="!item.is_available"
-                                            class="group flex min-h-24 items-center justify-between gap-3 rounded-2xl border-0 p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01] disabled:cursor-not-allowed"
-                                            :class="unitId === item.id ? 'bg-[#e8f3c9]' : item.is_available ? 'bg-[#f5f7f0]' : 'cursor-not-allowed bg-slate-100 opacity-60'"
+                                            class="group flex min-h-24 items-center justify-between gap-3 rounded-2xl border-0 p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)] disabled:cursor-not-allowed"
+                                            :class="unitId === item.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : item.is_available ? 'bg-[#f5f7f0]' : 'cursor-not-allowed bg-slate-100 opacity-60'"
                                             @click="chooseUnit(item.id)">
                                             <span class="flex min-w-0 flex-col">
-                                                <span class="text-xs font-bold tracking-wider text-[#587600] uppercase">{{ unitLabel }}</span>
+                                                <span class="text-xs font-bold tracking-wider text-[var(--sport-primary)] uppercase">{{ unitLabel }}</span>
                                                 <span class="mt-1 font-bold" :class="item.is_available ? 'text-slate-900' : 'text-slate-500'">{{ item.name }}</span>
                                                 <span class="mt-1 block text-xs text-slate-600">Kapasitas: {{ item.capacity ? `${item.capacity} orang` : 'Tidak dibatasi' }}</span>
                                                 <span v-if="item.amenities?.length" class="mt-0.5 block text-xs text-slate-500">{{ item.amenities.join(' · ') }}</span>
-                                                <span v-if="item.price_adjustment" class="mt-0.5 block text-xs font-medium text-[#587600]">+{{ formatIDR(item.price_adjustment) }}</span>
+                                                <span v-if="item.price_adjustment" class="mt-0.5 block text-xs font-medium text-[var(--sport-primary)]">+{{ formatIDR(item.price_adjustment) }}</span>
                                                 <span v-if="slot && !item.is_available" class="mt-1 block text-xs font-semibold text-rose-600">Sudah dibooking pada jam ini</span>
-                                                <span v-else-if="slot && item.is_available" class="mt-1 block text-xs font-semibold text-[#587600]">Tersedia</span>
+                                                <span v-else-if="slot && item.is_available" class="mt-1 block text-xs font-semibold text-[var(--sport-primary)]">Tersedia</span>
                                             </span>
-                                            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]">
+                                            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--sport-primary)_10%,white)] text-[var(--sport-primary)] transition-colors group-hover:bg-[var(--sport-primary)] group-hover:text-[#001428]">
                                                 <Check v-if="unitId === item.id" class="size-5" />
                                                 <ArrowRight v-else class="size-4" />
                                             </span>
@@ -545,8 +545,8 @@ function formatIDR(value: number) {
                                 <div class="mt-1 flex justify-between gap-2"><span class="text-muted-foreground">{{ unitLabel.charAt(0).toUpperCase() + unitLabel.slice(1) }}</span><span class="font-medium">{{ selectedUnit?.name }}</span></div>
                                 <div class="mt-2 flex justify-between gap-2 border-t pt-2"><span class="text-muted-foreground">Total</span><span class="font-semibold text-primary">{{ displayPrice !== null ? formatIDR(displayPrice) : '—' }}</span></div>
                             </div>
-                            <div v-if="props.currentUser" class="rounded-2xl border border-[#e2efb8] bg-[#f7fbe9] p-5">
-                                <div class="mb-4 flex items-center gap-3"><div class="flex size-11 items-center justify-center rounded-xl bg-[#a4da01] text-[#001428]"><Check class="size-5" /></div><div><p class="font-semibold text-slate-900">Data member terisi otomatis</p></div></div>
+                            <div v-if="props.currentUser" class="rounded-2xl border border-[color-mix(in_srgb,var(--sport-primary)_30%,white)] bg-[color-mix(in_srgb,var(--sport-primary)_7%,white)] p-5">
+                                <div class="mb-4 flex items-center gap-3"><div class="flex size-11 items-center justify-center rounded-xl bg-[var(--sport-primary)] text-[#001428]"><Check class="size-5" /></div><div><p class="font-semibold text-slate-900">Data member terisi otomatis</p></div></div>
                                 <div class="grid gap-4 sm:grid-cols-2">
                                     <div class="grid gap-2"><Label for="guest-name">Nama</Label><Input id="guest-name" v-model="form.guest_name" readonly class="h-14 rounded-2xl border-0 bg-white px-4 text-base shadow-none" /></div>
                                     <div class="grid gap-2"><Label for="guest-email">Email</Label><Input id="guest-email" v-model="form.guest_email" type="email" readonly class="h-14 rounded-2xl border-0 bg-white px-4 text-base shadow-none" /></div>
@@ -575,13 +575,13 @@ function formatIDR(value: number) {
                             </div>
                             <div class="rounded-2xl bg-[#001428] p-5 text-white">
                                 <div class="flex items-center gap-3">
-                                    <div class="flex size-11 items-center justify-center rounded-full bg-[#a4da01] text-[#001428]"><Check class="size-5" :stroke-width="3" /></div>
+                                    <div class="flex size-11 items-center justify-center rounded-full bg-[var(--sport-primary)] text-[#001428]"><Check class="size-5" :stroke-width="3" /></div>
                                     <div><p class="font-bold">Pembayaran melalui QRIS</p><p class="mt-1 text-sm text-slate-300">Kode QR akan ditampilkan setelah konfirmasi.</p></div>
                                 </div>
                                 <p class="mt-3 text-sm leading-6 text-slate-300">Booking berstatus menunggu pembayaran dan baru dikonfirmasi setelah pembayaran berhasil.</p>
                             </div>
-                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border-0 bg-[#f5f7f0] p-4 transition hover:bg-[#eff5e2]" :class="termsAccepted ? 'bg-[#e8f3c9]' : ''">
-                                <input v-model="termsAccepted" type="checkbox" class="mt-1 size-4 accent-[#a4da01]" />
+                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border-0 bg-[#f5f7f0] p-4 transition hover:bg-[#eff5e2]" :class="termsAccepted ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''">
+                                <input v-model="termsAccepted" type="checkbox" class="mt-1 size-4 accent-[var(--sport-primary)]" />
                                 <span class="text-sm leading-6 text-slate-700">Saya telah memeriksa detail pesanan dan menyetujui syarat serta ketentuan booking olahraga.</span>
                             </label>
                             <p v-if="form.errors.start_time || form.errors.unit_id || form.errors.sport_id" class="text-sm text-destructive">{{ form.errors.start_time || form.errors.unit_id || form.errors.sport_id }}</p>
@@ -594,7 +594,7 @@ function formatIDR(value: number) {
                                 :disabled="step === 1"
                                 aria-label="Kembali"
                                 title="Kembali"
-                                class="size-11 rounded-xl !bg-[#a4da01] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
+                                class="size-11 rounded-xl !bg-[var(--sport-primary)] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
                                 @click="back"
                             >
                                 <ArrowLeft class="size-5" />
@@ -605,7 +605,7 @@ function formatIDR(value: number) {
                                 :disabled="!canNext"
                                 aria-label="Lanjut"
                                 title="Lanjut"
-                                class="size-11 rounded-xl !bg-[#a4da01] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
+                                class="size-11 rounded-xl !bg-[var(--sport-primary)] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
                                 @click="next"
                             >
                                 <ArrowRight class="size-5" />
@@ -616,7 +616,7 @@ function formatIDR(value: number) {
                                 :disabled="!canNext || form.processing"
                                 aria-label="Konfirmasi booking dan lanjut ke pembayaran"
                                 :title="form.processing ? 'Memproses booking' : 'Konfirmasi dan lanjut ke pembayaran'"
-                                class="size-11 rounded-xl !bg-[#a4da01] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
+                                class="size-11 rounded-xl !bg-[var(--sport-primary)] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
                                 @click="submit"
                             >
                                 <Loader2 v-if="form.processing" class="size-5 animate-spin" />
