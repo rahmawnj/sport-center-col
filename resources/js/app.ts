@@ -7,6 +7,11 @@ import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const primaryColor = import.meta.env.VITE_PRIMARY_COLOR?.trim();
+
+if (primaryColor) {
+    document.documentElement.style.setProperty('--app-primary', primaryColor);
+}
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
