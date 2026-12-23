@@ -551,8 +551,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .btn-lime:hover { background: #b8ec24; transform: translateY(-2px); }
 .sport-cta-primary { border-color: var(--lime); background: var(--lime); color: var(--navy); transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
 .sport-cta-primary:hover { background: #b8ec24; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(164,218,1,.24); }
-.sport-cta-secondary { border-color: #dce8b5; background: white; color: var(--navy); transition: border-color .2s ease, background .2s ease, transform .2s ease; }
-.sport-cta-secondary:hover { border-color: var(--lime); background: #f7fbe9; transform: translateY(-2px); }
+.sport-cta-secondary { border-color: #000; background: #000; color: #fff; transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
+.sport-cta-secondary:hover { border-color: #262626; background: #262626; color: #fff; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.18); }
 .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: var(--lime); color: var(--navy); font-size: 18px; }
 .nav-link { position: relative; padding: 10px 0; transition: color .2s ease; }
 .nav-link:hover { color: #729700; }
