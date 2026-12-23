@@ -10,14 +10,15 @@ defineOptions({ layout: null });
 const page = usePage();
 const settings = computed(() => (page.props as any).settings ?? {});
 const contact = computed(() => {
-    const latitude = settings.value.latitude;
-    const longitude = settings.value.longitude;
-    const coordinates = latitude && longitude ? latitude + ',' + longitude : '';
+    const latlong = String(settings.value.latlong || '').trim();
+    const coordinates = latlong.replace(/\s+/g, '');
     const address = settings.value.address || 'Alamat 7zone belum diatur';
+    const phone = String(settings.value.phone_number || '').trim();
+    const whatsapp = phone.replace(/\D/g, '').replace(/^0/, '62');
 
     return {
-        phone: settings.value.phone_number || '',
-        whatsapp: settings.value.whatsapp_number || '',
+        phone,
+        whatsapp,
         address,
         instagram: settings.value.instagram || '',
         instagramUrl: settings.value.instagram_url || 'https://www.instagram.com/',
@@ -42,7 +43,7 @@ const contact = computed(() => {
                 <div class="grid items-stretch gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
                     <section class="flex flex-col">
                         <div class="mb-7">
-                            <p class="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-[#587600]">Kami siap membantu</p>
+                            <p class="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-[var(--sport-primary)]">Kami siap membantu</p>
                             <h2 class="text-2xl font-extrabold tracking-tight text-[#001428] sm:text-3xl">Terhubung dengan {{ settings.app_name || "7zone" }}</h2>
                             <p class="mt-3 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
                                 Ada pertanyaan atau butuh bantuan? Hubungi tim {{ settings.app_name || "7zone" }} melalui kanal berikut. Kami siap membantu kebutuhan olahraga Anda.
@@ -51,8 +52,8 @@ const contact = computed(() => {
 
                         <div class="flex flex-1 flex-col gap-3">
                             <a v-if="contact.whatsapp" :href="'https://wa.me/' + contact.whatsapp.replace(/[^0-9]/g, '')" target="_blank" rel="noopener noreferrer"
-                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#dce8b9] hover:shadow-lg sm:p-5">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#eef5df] text-[#587600]"><MessageCircle class="size-6" /></span>
+                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--sport-primary)_30%,white)] hover:shadow-lg sm:p-5">
+                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--sport-primary)_10%,white)] text-[var(--sport-primary)]"><MessageCircle class="size-6" /></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-xs font-semibold text-slate-500">WhatsApp</span>
                                     <span class="mt-1 block break-words text-base font-bold text-[#001428] sm:text-lg">{{ contact.phone }}</span>
@@ -60,8 +61,8 @@ const contact = computed(() => {
                             </a>
 
                             <a v-if="contact.phone" :href="'tel:' + contact.phone"
-                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#dce8b9] hover:shadow-lg sm:p-5">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#eef5df] text-[#587600]"><Phone class="size-6" /></span>
+                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--sport-primary)_30%,white)] hover:shadow-lg sm:p-5">
+                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--sport-primary)_10%,white)] text-[var(--sport-primary)]"><Phone class="size-6" /></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-xs font-semibold text-slate-500">Telepon</span>
                                     <span class="mt-1 block break-words text-base font-bold text-[#001428] sm:text-lg">{{ contact.phone }}</span>
@@ -69,8 +70,8 @@ const contact = computed(() => {
                             </a>
 
                             <a v-if="contact.instagramUrl && contact.instagram" :href="contact.instagramUrl" target="_blank" rel="noopener noreferrer"
-                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#dce8b9] hover:shadow-lg sm:p-5">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#eef5df] text-[#587600]"><AtSign class="size-6" /></span>
+                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--sport-primary)_30%,white)] hover:shadow-lg sm:p-5">
+                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--sport-primary)_10%,white)] text-[var(--sport-primary)]"><AtSign class="size-6" /></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-xs font-semibold text-slate-500">Instagram</span>
                                     <span class="mt-1 block break-words text-base font-bold text-[#001428] sm:text-lg">{{ contact.instagram }}</span>
@@ -78,8 +79,8 @@ const contact = computed(() => {
                             </a>
 
                             <a :href="contact.mapsUrl" target="_blank" rel="noopener noreferrer"
-                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#dce8b9] hover:shadow-lg sm:p-5">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#eef5df] text-[#587600]"><MapPin class="size-6" /></span>
+                                class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--sport-primary)_30%,white)] hover:shadow-lg sm:p-5">
+                                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--sport-primary)_10%,white)] text-[var(--sport-primary)]"><MapPin class="size-6" /></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-xs font-semibold text-slate-500">Alamat</span>
                                     <span class="mt-1 block break-words text-base font-bold text-[#001428] sm:text-lg">{{ contact.address }}</span>
