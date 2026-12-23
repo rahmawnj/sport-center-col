@@ -99,58 +99,56 @@ const props = defineProps<{
 const featuredSports = computed(() => props.sports);
 
 const trainerCarousel = ref<HTMLElement | null>(null);
-let trainerHoverFrame = 0;
+const centeredTrainerIndex = ref(0);
 let trainerHoverDirection = 0;
-let trainerPreviousFrameTime = 0;
-let trainerHoverMaxScroll = 0;
-const trainerHoverSpeed = 280;
+let trainerHoverTimer: ReturnType<typeof setInterval> | null = null;
 
 const stopTrainerHoverScroll = () => {
     trainerHoverDirection = 0;
-    trainerPreviousFrameTime = 0;
-    if (trainerHoverFrame) {
-        cancelAnimationFrame(trainerHoverFrame);
-        trainerHoverFrame = 0;
+    if (trainerHoverTimer) {
+        clearInterval(trainerHoverTimer);
+        trainerHoverTimer = null;
     }
 };
 
-const runTrainerHoverScroll = (timestamp: number) => {
+const moveTrainerOneStep = (direction: number) => {
     const carousel = trainerCarousel.value;
-    if (!carousel || trainerHoverDirection === 0) {
-        trainerHoverFrame = 0;
-        trainerPreviousFrameTime = 0;
-        return;
+    if (!carousel) return;
+
+    const card = carousel.querySelector<HTMLElement>('.trainer-card');
+    if (!card) return;
+
+    const gap = Number.parseFloat(getComputedStyle(carousel).columnGap) || 20;
+    const distance = card.getBoundingClientRect().width + gap;
+    const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+    const target = Math.max(0, Math.min(maxScroll, carousel.scrollLeft + direction * distance));
+
+    if (Math.abs(target - carousel.scrollLeft) > 2) {
+        carousel.scrollTo({ left: target, behavior: 'smooth' });
+    } else {
+        stopTrainerHoverScroll();
     }
+};
 
-    const maxScroll = trainerHoverMaxScroll;
-    if (maxScroll <= 1) {
-        trainerHoverFrame = 0;
-        return;
-    }
+const updateCenteredTrainer = () => {
+    const carousel = trainerCarousel.value;
+    if (!carousel) return;
 
-    const elapsed = trainerPreviousFrameTime
-        ? Math.min((timestamp - trainerPreviousFrameTime) / 1000, 0.032)
-        : 0;
-    trainerPreviousFrameTime = timestamp;
+    const center = carousel.getBoundingClientRect().left + carousel.clientWidth / 2;
+    const cards = Array.from(carousel.querySelectorAll<HTMLElement>('.trainer-card'));
+    let nearestIndex = 0;
+    let nearestDistance = Number.POSITIVE_INFINITY;
 
-    const distance = trainerHoverSpeed * elapsed;
-    const nextScroll = carousel.scrollLeft + trainerHoverDirection * distance;
-    const boundedScroll = Math.max(0, Math.min(maxScroll, nextScroll));
+    cards.forEach((card, index) => {
+        const cardCenter = card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2;
+        const distance = Math.abs(center - cardCenter);
+        if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = index;
+        }
+    });
 
-    carousel.scrollLeft = boundedScroll;
-
-    // Stop at the edge instead of jumping to the opposite end.
-    if (
-        (trainerHoverDirection < 0 && boundedScroll <= 0) ||
-        (trainerHoverDirection > 0 && boundedScroll >= maxScroll)
-    ) {
-        trainerHoverDirection = 0;
-        trainerHoverFrame = 0;
-        trainerPreviousFrameTime = 0;
-        return;
-    }
-
-    trainerHoverFrame = requestAnimationFrame(runTrainerHoverScroll);
+    centeredTrainerIndex.value = nearestIndex;
 };
 
 const handleTrainerMouseMove = (event: MouseEvent) => {
@@ -171,40 +169,17 @@ const handleTrainerMouseMove = (event: MouseEvent) => {
     if (nextDirection !== trainerHoverDirection) {
         stopTrainerHoverScroll();
         trainerHoverDirection = nextDirection;
-        trainerHoverMaxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
-    }
 
-    if (trainerHoverDirection !== 0 && !trainerHoverFrame) {
-        trainerHoverFrame = requestAnimationFrame(runTrainerHoverScroll);
+        if (nextDirection !== 0) {
+            moveTrainerOneStep(nextDirection);
+            trainerHoverTimer = setInterval(() => moveTrainerOneStep(nextDirection), 720);
+        }
     }
 };
 
 const scrollTrainers = (direction: number) => {
-    const carousel = trainerCarousel.value;
-    if (!carousel || props.trainers.length < 2) return;
-
     stopTrainerHoverScroll();
-
-    const card = carousel.querySelector<HTMLElement>('.trainer-card');
-    const gap = Number.parseFloat(getComputedStyle(carousel).columnGap) || 20;
-    const distance = card ? card.getBoundingClientRect().width + gap : carousel.clientWidth;
-    const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
-    const currentScroll = carousel.scrollLeft;
-
-    if (maxScroll <= 1) return;
-
-    if (direction > 0 && currentScroll >= maxScroll - 4) {
-        carousel.scrollTo({ left: 0, behavior: 'smooth' });
-        return;
-    }
-
-    if (direction < 0 && currentScroll <= 4) {
-        carousel.scrollTo({ left: maxScroll, behavior: 'smooth' });
-        return;
-    }
-
-    const targetScroll = Math.max(0, Math.min(maxScroll, currentScroll + direction * distance));
-    carousel.scrollTo({ left: targetScroll, behavior: 'smooth' });
+    moveTrainerOneStep(direction);
 };
 
 let trainerAutoplayTimer: ReturnType<typeof setInterval> | null = null;
@@ -222,7 +197,7 @@ const startTrainerAutoplay = () => {
         (trainerCarousel.value && trainerCarousel.value.scrollWidth <= trainerCarousel.value.clientWidth + 1)
     ) return;
 
-    trainerAutoplayTimer = setInterval(() => scrollTrainers(1), 4000);
+    trainerAutoplayTimer = setInterval(() => moveTrainerOneStep(1), 4000);
 };
 
 const statsPanel = ref<HTMLElement | null>(null);
@@ -507,8 +482,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             </button>
                         </div>
                     </div>
-                    <div ref="trainerCarousel" class="trainer-carousel" @mousemove="handleTrainerMouseMove" @mouseenter="stopTrainerAutoplay" @mouseleave="stopTrainerHoverScroll(); startTrainerAutoplay()" @focusin="stopTrainerAutoplay" @focusout="startTrainerAutoplay">
-                        <article v-for="(trainer, index) in trainers" :key="trainer.id" class="trainer-card group block w-full shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-[0_10px_28px_rgba(0,20,40,0.08)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
+                    <div ref="trainerCarousel" class="trainer-carousel" @mousemove="handleTrainerMouseMove" @scroll.passive="updateCenteredTrainer" @mouseenter="stopTrainerAutoplay" @mouseleave="stopTrainerHoverScroll(); startTrainerAutoplay()" @focusin="stopTrainerAutoplay" @focusout="startTrainerAutoplay()">
+                        <article v-for="(trainer, index) in trainers" :key="trainer.id" :class="{ 'is-centered': index === centeredTrainerIndex }" class="trainer-card group block w-full shrink-0 overflow-hidden rounded-3xl bg-white shadow-[0_10px_28px_rgba(0,20,40,0.08)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
                                 <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
                                 <div class="absolute inset-0">
@@ -697,7 +672,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     transition: background .2s ease, color .2s ease, transform .2s ease;
 }
 .trainer-carousel-control:hover { transform: translateY(-2px); background: var(--lime); color: var(--navy); }
-.trainer-card { min-width: 0; height: 100%; transition: box-shadow .25s ease; }
+.trainer-card { position: relative; min-width: 0; height: 100%; transform: scale(.94); opacity: .82; transition: transform .35s ease, opacity .35s ease, box-shadow .35s ease; }
+.trainer-card.is-centered { z-index: 2; transform: scale(1.04); opacity: 1; box-shadow: 0 20px 44px rgba(0,20,40,.2); }
 .trainer-card:hover { box-shadow: 0 18px 38px rgba(0,20,40,.14); }
 .trainer-card > div:last-child { display: flex; min-height: 132px; flex-direction: column; }
 .trainer-card > div:last-child > div:nth-of-type(1) { margin-top: auto; }
