@@ -134,14 +134,19 @@ const runTrainerHoverScroll = (timestamp: number) => {
 
     const distance = trainerHoverSpeed * elapsed;
     const nextScroll = carousel.scrollLeft + trainerHoverDirection * distance;
+    const boundedScroll = Math.max(0, Math.min(maxScroll, nextScroll));
 
-    // Wrap around at either edge so hover navigation remains continuous.
-    if (nextScroll < 0) {
-        carousel.scrollLeft = maxScroll;
-    } else if (nextScroll > maxScroll) {
-        carousel.scrollLeft = 0;
-    } else {
-        carousel.scrollLeft = nextScroll;
+    carousel.scrollLeft = boundedScroll;
+
+    // Stop at the edge instead of jumping to the opposite end.
+    if (
+        (trainerHoverDirection < 0 && boundedScroll <= 0) ||
+        (trainerHoverDirection > 0 && boundedScroll >= maxScroll)
+    ) {
+        trainerHoverDirection = 0;
+        trainerHoverFrame = 0;
+        trainerPreviousFrameTime = 0;
+        return;
     }
 
     trainerHoverFrame = requestAnimationFrame(runTrainerHoverScroll);
@@ -672,7 +677,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     overflow-x: auto;
     padding: 12px 10px 24px;
     scroll-behavior: auto;
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: none;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -690,8 +695,8 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     transition: background .2s ease, color .2s ease, transform .2s ease;
 }
 .trainer-carousel-control:hover { transform: translateY(-2px); background: var(--lime); color: var(--navy); }
-.trainer-card { min-width: 0; height: 100%; transform: scale(1); transition: transform .25s ease, box-shadow .25s ease; }
-.trainer-card:hover { transform: scale(1.035); box-shadow: 0 18px 38px rgba(0,20,40,.14); }
+.trainer-card { min-width: 0; height: 100%; transition: box-shadow .25s ease; }
+.trainer-card:hover { box-shadow: 0 18px 38px rgba(0,20,40,.14); }
 .trainer-card > div:last-child { display: flex; min-height: 132px; flex-direction: column; }
 .trainer-card > div:last-child > div:nth-of-type(1) { margin-top: auto; }
 .trainer-avatar { width: 100%; height: 160px; overflow: hidden; border-radius: 0; color: var(--navy); isolation: isolate; }
