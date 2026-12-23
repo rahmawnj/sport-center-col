@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
@@ -97,6 +97,8 @@ const props = defineProps<{
 }>();
 
 const featuredSports = computed(() => props.sports);
+const page = usePage();
+const siteSettings = computed(() => (page.props as any).settings ?? {});
 
 const trainerCarousel = ref<HTMLElement | null>(null);
 const centeredTrainerIndex = ref(0);
@@ -345,7 +347,7 @@ const sportImage = (sport: SportItem) =>
 </script>
 
 <template>
-    <Head title="Sport Center — Olahraga, Lebih Mudah">
+    <Head :title="(siteSettings.app_name || '7zone') + ' — Olahraga, Lebih Mudah'">
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -361,15 +363,13 @@ const sportImage = (sport: SportItem) =>
                     <div class="relative z-10">
                         <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium uppercase tracking-[.18em] text-[#b6e52b]">
                             <span class="h-2 w-2 rounded-full bg-[#a4da01]"></span>
-                            Waktunya bergerak
+                            {{ siteSettings.app_tagline || 'Waktunya bergerak' }}
                         </div>
                         <h1 class="max-w-2xl text-4xl font-medium leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-7xl">
-                            Olahraga favoritmu.<br />
-                            <span class="text-[#a4da01]">Jadwalmu.</span><br />
-                            Semudah itu.
+                            {{ siteSettings.hero_title || 'Olahraga favoritmu. Jadwalmu. Semudah itu.' }}
                         </h1>
                         <p class="mt-6 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
-                            Temukan lapangan, pilih jadwal, dan mulai bermain. Semua kebutuhan olahragamu dalam satu tempat.
+                            {{ siteSettings.hero_subtitle || 'Temukan lapangan, pilih jadwal, dan mulai bermain. Semua kebutuhan olahragamu dalam satu tempat.' }}
                         </p>
                         <div class="mt-8 flex flex-wrap gap-3">
                             <a href="#olahraga" class="public-action-button inline-flex items-center gap-2 rounded-[15px] border border-white/20 px-7 py-4 font-medium text-white transition hover:bg-white/10">
@@ -379,7 +379,7 @@ const sportImage = (sport: SportItem) =>
                     </div>
 
                     <div class="hero-visual relative mx-auto w-full max-w-xl">
-                        <div class="hero-image-main"></div>
+                        <div class="hero-image-main" :style="{ backgroundImage: siteSettings.hero_image ? 'url(' + siteSettings.hero_image + ')' : undefined }"></div>
                         <div class="hero-image-small"></div>
                         <div class="hero-floating-card">
                             <span class="mb-1 block text-xs font-medium text-slate-500">Pilihan aktivitas</span>
