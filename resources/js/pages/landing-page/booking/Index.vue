@@ -382,11 +382,11 @@ function formatIDR(value: number) {
                             </div>
                             <div v-if="props.sports.length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                 <button v-for="item in props.sports" :key="item.id" type="button"
-                                    class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[#f5f7f0] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)]"
+                                    class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[color-mix(in_srgb,var(--sport-primary)_4%,white)] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--sport-primary)_8%,white)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)]"
                                     :class="sport?.id === item.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''"
                                     @click="chooseSport(item)">
                                     <img v-if="item.image" :src="item.image" :alt="item.name" class="h-40 w-full object-cover sm:h-44" />
-                                    <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[#e7f2c8] via-[#f1f7e4] to-[#dce9b9] p-5 text-[var(--sport-primary)] sm:h-44"><Building2 class="size-9" /></span>
+                                    <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[color-mix(in_srgb,var(--sport-primary)_18%,white)] via-[color-mix(in_srgb,var(--sport-primary)_9%,white)] to-[color-mix(in_srgb,var(--sport-primary)_24%,white)] p-5 text-[var(--sport-primary)] sm:h-44"><Building2 class="size-9" /></span>
                                     <span class="flex min-h-28 flex-1 items-center justify-between gap-4 p-4" :class="sport?.id === item.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''">
                                         <span class="min-w-0">
                                             <span class="block text-xs font-bold uppercase tracking-wider text-[var(--sport-primary)]">Olahraga</span>
@@ -480,7 +480,7 @@ function formatIDR(value: number) {
                                             <label v-for="item in slots" :key="item.start_time"
                                                 class="group flex cursor-pointer items-start gap-3 rounded-2xl border-0 p-4 shadow-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-[var(--sport-primary)]"
                                                 :class="isSlotAvailable(item)
-                                                    ? selectedSlots.includes(item.start_time) ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : 'bg-[#f5f7f0] hover:bg-[#eff5e2]'
+                                                    ? selectedSlots.includes(item.start_time) ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : 'bg-[color-mix(in_srgb,var(--sport-primary)_4%,white)] hover:bg-[color-mix(in_srgb,var(--sport-primary)_8%,white)]'
                                                     : 'cursor-not-allowed bg-slate-100 opacity-60'">
                                                 <input type="checkbox" :checked="selectedSlots.includes(item.start_time)" :disabled="!isSlotAvailable(item)"
                                                     class="mt-1 size-4 accent-[var(--sport-primary)] disabled:cursor-not-allowed" @change="chooseSlot(item)" />
@@ -502,8 +502,8 @@ function formatIDR(value: number) {
                                     <div><h3 class="font-semibold">Pilih {{ unitLabel }}</h3><p v-if="slot" class="mt-1 text-sm text-slate-500">{{ slot.start_time }}–{{ slot.end_time }}</p></div>
                                     <div v-if="displayUnits.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                         <button v-for="item in displayUnits" :key="item.id" type="button" :disabled="!item.is_available"
-                                            class="group flex min-h-24 items-center justify-between gap-3 rounded-2xl border-0 p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)] disabled:cursor-not-allowed"
-                                            :class="unitId === item.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : item.is_available ? 'bg-[#f5f7f0]' : 'cursor-not-allowed bg-slate-100 opacity-60'"
+                                            class="group flex min-h-24 items-center justify-between gap-3 rounded-2xl border-0 p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--sport-primary)_8%,white)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)] disabled:cursor-not-allowed"
+                                            :class="unitId === item.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : item.is_available ? 'bg-[color-mix(in_srgb,var(--sport-primary)_4%,white)]' : 'cursor-not-allowed bg-slate-100 opacity-60'"
                                             @click="chooseUnit(item.id)">
                                             <span class="flex min-w-0 flex-col">
                                                 <span class="text-xs font-bold tracking-wider text-[var(--sport-primary)] uppercase">{{ unitLabel }}</span>
@@ -580,7 +580,7 @@ function formatIDR(value: number) {
                                 </div>
                                 <p class="mt-3 text-sm leading-6 text-slate-300">Booking berstatus menunggu pembayaran dan baru dikonfirmasi setelah pembayaran berhasil.</p>
                             </div>
-                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border-0 bg-[#f5f7f0] p-4 transition hover:bg-[#eff5e2]" :class="termsAccepted ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''">
+                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border-0 bg-[color-mix(in_srgb,var(--sport-primary)_4%,white)] p-4 transition hover:bg-[color-mix(in_srgb,var(--sport-primary)_8%,white)]" :class="termsAccepted ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''">
                                 <input v-model="termsAccepted" type="checkbox" class="mt-1 size-4 accent-[var(--sport-primary)]" />
                                 <span class="text-sm leading-6 text-slate-700">Saya telah memeriksa detail pesanan dan menyetujui syarat serta ketentuan booking olahraga.</span>
                             </label>
@@ -594,7 +594,7 @@ function formatIDR(value: number) {
                                 :disabled="step === 1"
                                 aria-label="Kembali"
                                 title="Kembali"
-                                class="size-11 rounded-xl !bg-[var(--sport-primary)] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
+                                class="size-11 rounded-xl !bg-[var(--sport-primary)] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
                                 @click="back"
                             >
                                 <ArrowLeft class="size-5" />
@@ -605,7 +605,7 @@ function formatIDR(value: number) {
                                 :disabled="!canNext"
                                 aria-label="Lanjut"
                                 title="Lanjut"
-                                class="size-11 rounded-xl !bg-[var(--sport-primary)] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
+                                class="size-11 rounded-xl !bg-[var(--sport-primary)] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
                                 @click="next"
                             >
                                 <ArrowRight class="size-5" />
@@ -616,7 +616,7 @@ function formatIDR(value: number) {
                                 :disabled="!canNext || form.processing"
                                 aria-label="Konfirmasi booking dan lanjut ke pembayaran"
                                 :title="form.processing ? 'Memproses booking' : 'Konfirmasi dan lanjut ke pembayaran'"
-                                class="size-11 rounded-xl !bg-[var(--sport-primary)] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[#c9f36a] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
+                                class="size-11 rounded-xl !bg-[var(--sport-primary)] !p-0 !text-[#001428] shadow-sm transition-colors hover:!bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)] disabled:!bg-slate-200 disabled:!text-slate-400 disabled:opacity-100"
                                 @click="submit"
                             >
                                 <Loader2 v-if="form.processing" class="size-5 animate-spin" />
