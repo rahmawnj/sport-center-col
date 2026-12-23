@@ -5,6 +5,12 @@ import { login } from '@/routes';
 
 const page = usePage();
 const settings = computed(() => (page.props as any).settings ?? {});
+const logoImageUrl = computed(() => {
+    const image = String(settings.value.logo_image ?? '').trim();
+    if (!image) return null;
+    if (image.startsWith('http://') || image.startsWith('https://') || image.startsWith('/')) return image;
+    return '/storage/' + image.replace('storage/', '');
+});
 const authUser = computed(() => (page.props as any).auth?.user ?? null);
 const dashboardUrl = computed(() => {
     const role = authUser.value?.role?.name;
@@ -29,7 +35,8 @@ const initials = computed(() => {
     <header class="public-header sticky top-0 z-50 border-b border-slate-100/80 bg-white/90 backdrop-blur-xl">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 lg:px-8">
             <Link href="/" class="flex shrink-0 items-center gap-2.5" aria-label="7zone beranda" @click="closeMenu">
-                <span class="brand-mark" aria-hidden="true">7Z</span>
+                <img v-if="logoImageUrl" :src="logoImageUrl" :alt="settings.app_name || '7zone'" class="h-10 max-w-28 object-contain" />
+                <span v-else class="brand-mark" aria-hidden="true">7Z</span>
                 <span class="text-lg font-black tracking-tight sm:text-xl">{{ settings.app_name || "7zone" }}</span>
             </Link>
 
