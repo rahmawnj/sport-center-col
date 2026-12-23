@@ -9,7 +9,7 @@ import { initializeFlashToast } from '@/lib/flashToast';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 const primaryColor = import.meta.env.VITE_PRIMARY_COLOR?.trim();
 
-if (primaryColor) {
+if (primaryColor && typeof document !== 'undefined') {
     document.documentElement.style.setProperty('--app-primary', primaryColor);
 }
 
