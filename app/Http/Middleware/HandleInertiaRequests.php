@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Transaction;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -65,7 +66,9 @@ class HandleInertiaRequests extends Middleware
                 ->count();
         }
 
-        $siteSettings = Setting::query()->pluck('value', 'key')->all();
+        $siteSettings = Schema::hasTable('setting')
+            ? Setting::query()->pluck('value', 'key')->all()
+            : [];
 
         return [
             ...parent::share($request),
