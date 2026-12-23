@@ -102,7 +102,8 @@ const trainerCarousel = ref<HTMLElement | null>(null);
 let trainerHoverFrame = 0;
 let trainerHoverDirection = 0;
 let trainerPreviousFrameTime = 0;
-const trainerHoverSpeed = 220;
+let trainerHoverMaxScroll = 0;
+const trainerHoverSpeed = 280;
 
 const stopTrainerHoverScroll = () => {
     trainerHoverDirection = 0;
@@ -121,14 +122,14 @@ const runTrainerHoverScroll = (timestamp: number) => {
         return;
     }
 
-    const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+    const maxScroll = trainerHoverMaxScroll;
     if (maxScroll <= 1) {
         trainerHoverFrame = 0;
         return;
     }
 
     const elapsed = trainerPreviousFrameTime
-        ? Math.min((timestamp - trainerPreviousFrameTime) / 1000, 0.05)
+        ? Math.min((timestamp - trainerPreviousFrameTime) / 1000, 0.032)
         : 0;
     trainerPreviousFrameTime = timestamp;
 
@@ -170,6 +171,7 @@ const handleTrainerMouseMove = (event: MouseEvent) => {
     if (nextDirection !== trainerHoverDirection) {
         stopTrainerHoverScroll();
         trainerHoverDirection = nextDirection;
+        trainerHoverMaxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
     }
 
     if (trainerHoverDirection !== 0 && !trainerHoverFrame) {
