@@ -1,11 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import LandingFooter from '@/components/LandingFooter.vue';
 import LandingHeader from '@/components/LandingHeader.vue';
 import PublicPageLoader from '@/components/PublicPageLoader.vue';
+const page = usePage();
+const settings = computed(() => (page.props as any).settings ?? {});
+const whatsappNumber = computed(() => String(settings.value.whatsapp_number ?? '').replace(/[^0-9]/g, ''));
+
 </script>
 
 <template>
-    <div class="public-site min-h-screen bg-white text-[#001428]">
+    <div class="public-site min-h-screen bg-white text-[#001428]" :style="{ '--sport-primary': settings.primary_color || '#2596be' }">
         <PublicPageLoader />
         <LandingHeader />
 
@@ -14,7 +20,8 @@ import PublicPageLoader from '@/components/PublicPageLoader.vue';
         <LandingFooter />
 
         <a
-            href="https://wa.me/6289637761500?text=Halo%20Sport%20Center%2C%20saya%20ingin%20bertanya."
+            v-if="whatsappNumber"
+            :href="'https://wa.me/' + whatsappNumber"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Hubungi Sport Center melalui WhatsApp"
@@ -38,7 +45,7 @@ import PublicPageLoader from '@/components/PublicPageLoader.vue';
 
 <style>
 .public-site {
-    --sport-lime: #a4da01;
+    --sport-lime: var(--sport-primary);
     --sport-navy: #001428;
     font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 }
@@ -55,7 +62,7 @@ import PublicPageLoader from '@/components/PublicPageLoader.vue';
     font-weight: 950;
     letter-spacing: -.06em;
 }
-.public-site .brand-accent { color: #8dbb00; }
+.public-site .brand-accent { color: color-mix(in srgb, var(--sport-primary) 78%, #001428); }
 .public-site .public-primary-button {
     background: var(--sport-lime);
     color: var(--sport-navy);
@@ -63,7 +70,7 @@ import PublicPageLoader from '@/components/PublicPageLoader.vue';
 }
 .public-site .public-primary-button:hover {
     transform: translateY(-1px);
-    background: #b8ec24;
+    background: color-mix(in srgb, var(--sport-primary) 82%, white);
 }
 .public-site .public-book-link { color: var(--sport-navy); }
 .public-site .public-book-link:hover { background: #f1f5f9; }
@@ -72,7 +79,7 @@ import PublicPageLoader from '@/components/PublicPageLoader.vue';
     padding: 10px 0;
     transition: color .2s ease;
 }
-.public-site .public-nav-link:hover { color: #729700; }
+.public-site .public-nav-link:hover { color: var(--sport-primary); }
 .public-site .public-nav-link::after {
     position: absolute;
     right: 0;
