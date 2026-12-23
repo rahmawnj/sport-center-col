@@ -101,32 +101,49 @@ const featuredSports = computed(() => props.sports);
 const trainerCarousel = ref<HTMLElement | null>(null);
 let trainerHoverFrame = 0;
 let trainerHoverDirection = 0;
+let trainerPreviousFrameTime = 0;
+const trainerHoverSpeed = 220;
 
 const stopTrainerHoverScroll = () => {
     trainerHoverDirection = 0;
+    trainerPreviousFrameTime = 0;
     if (trainerHoverFrame) {
         cancelAnimationFrame(trainerHoverFrame);
         trainerHoverFrame = 0;
     }
 };
 
-const runTrainerHoverScroll = () => {
+const runTrainerHoverScroll = (timestamp: number) => {
     const carousel = trainerCarousel.value;
     if (!carousel || trainerHoverDirection === 0) {
         trainerHoverFrame = 0;
+        trainerPreviousFrameTime = 0;
         return;
     }
 
-    const maxScroll = carousel.scrollWidth - carousel.clientWidth;
-    const nextScroll = carousel.scrollLeft + trainerHoverDirection * 4;
-
-    if (nextScroll <= 0 || nextScroll >= maxScroll) {
-        carousel.scrollLeft = Math.max(0, Math.min(maxScroll, nextScroll));
+    const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+    if (maxScroll <= 1) {
         trainerHoverFrame = 0;
         return;
     }
 
-    carousel.scrollLeft = nextScroll;
+    const elapsed = trainerPreviousFrameTime
+        ? Math.min((timestamp - trainerPreviousFrameTime) / 1000, 0.05)
+        : 0;
+    trainerPreviousFrameTime = timestamp;
+
+    const distance = trainerHoverSpeed * elapsed;
+    const nextScroll = carousel.scrollLeft + trainerHoverDirection * distance;
+
+    // Wrap around at either edge so hover navigation remains continuous.
+    if (nextScroll < 0) {
+        carousel.scrollLeft = maxScroll;
+    } else if (nextScroll > maxScroll) {
+        carousel.scrollLeft = 0;
+    } else {
+        carousel.scrollLeft = nextScroll;
+    }
+
     trainerHoverFrame = requestAnimationFrame(runTrainerHoverScroll);
 };
 
@@ -139,25 +156,25 @@ const handleTrainerMouseMove = (event: MouseEvent) => {
 
     const bounds = carousel.getBoundingClientRect();
     const edgeZone = Math.min(180, bounds.width * 0.3);
-    trainerHoverDirection = event.clientX < bounds.left + edgeZone
+    const nextDirection = event.clientX <= bounds.left + edgeZone
         ? -1
-        : event.clientX > bounds.right - edgeZone
+        : event.clientX >= bounds.right - edgeZone
             ? 1
             : 0;
 
-    if (trainerHoverDirection === 0) {
+    if (nextDirection !== trainerHoverDirection) {
         stopTrainerHoverScroll();
-        return;
+        trainerHoverDirection = nextDirection;
     }
 
-    if (!trainerHoverFrame) {
+    if (trainerHoverDirection !== 0 && !trainerHoverFrame) {
         trainerHoverFrame = requestAnimationFrame(runTrainerHoverScroll);
     }
 };
 
 const scrollTrainers = (direction: number) => {
     const carousel = trainerCarousel.value;
-    if (!carousel) return;
+    if (!carousel || props.trainers.length < 2) return;
 
     stopTrainerHoverScroll();
 
@@ -167,7 +184,8 @@ const scrollTrainers = (direction: number) => {
     const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
     const currentScroll = carousel.scrollLeft;
 
-    // Wrap to the opposite end only when the carousel has reached its boundary.
+    if (maxScroll <= 1) return;
+
     if (direction > 0 && currentScroll >= maxScroll - 4) {
         carousel.scrollTo({ left: 0, behavior: 'smooth' });
         return;
@@ -191,9 +209,13 @@ const stopTrainerAutoplay = () => {
 };
 const startTrainerAutoplay = () => {
     stopTrainerAutoplay();
-    if (props.trainers.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (
+        props.trainers.length < 2 ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        (trainerCarousel.value && trainerCarousel.value.scrollWidth <= trainerCarousel.value.clientWidth + 1)
+    ) return;
 
-    trainerAutoplayTimer = setInterval(() => scrollTrainers(1), 3500);
+    trainerAutoplayTimer = setInterval(() => scrollTrainers(1), 4000);
 };
 
 const statsPanel = ref<HTMLElement | null>(null);
@@ -649,7 +671,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     gap: 20px;
     overflow-x: auto;
     padding: 12px 10px 24px;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     -ms-overflow-style: none;
