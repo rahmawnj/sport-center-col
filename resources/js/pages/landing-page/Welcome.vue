@@ -595,8 +595,8 @@ const sportImage = (sport: SportItem) =>
 <style scoped>
 .dream-home { --lime: var(--sport-primary, #2596be); --navy: #001428; font-family: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, sans-serif; }
 .btn-lime { border-radius: 15px; background: var(--lime); color: var(--navy); transition: transform .2s ease, background .2s ease; }
-.dream-home .bg-\\[\\#a4da01\\] { background-color: var(--lime) !important; }
-.dream-home .text-\\[\\#a4da01\\] { color: var(--lime) !important; }
+.dream-home .bg-\[\#a4da01\] { background-color: var(--lime) !important; }
+.dream-home .text-\[\#a4da01\] { color: var(--lime) !important; }
 .dream-home .bg-lime-50 { background-color: color-mix(in srgb, var(--lime) 10%, white) !important; }
 .dream-home .text-lime-900 { color: color-mix(in srgb, var(--lime) 75%, #001428) !important; }
 .dream-home button, .dream-home .public-action-button, .dream-home a[class*="px-"][class*="py-"] { border-radius: 15px !important; }
