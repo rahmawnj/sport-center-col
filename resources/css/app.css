@@ -92,21 +92,22 @@
     --popover: #ffffff;
     --popover-foreground: #334155;
 
-    /* Emerald Green Primary */
-    --primary: #059669;
+    /* Brand color is configured through VITE_PRIMARY_COLOR. */
+    --app-primary: #059669;
+    --primary: var(--app-primary);
     --primary-foreground: #ffffff;
 
-    /* Mint Green Secondary */
-    --secondary: #d1fae5;
-    --secondary-foreground: #064e3b;
+    /* Secondary and accent colors are derived from the brand color. */
+    --secondary: color-mix(in srgb, var(--app-primary) 14%, white);
+    --secondary-foreground: color-mix(in srgb, var(--app-primary) 72%, #111827);
 
     /* Soft Gray for muted elements */
     --muted: #f1f5f9;
     --muted-foreground: #64748b;
 
-    /* Emerald accents for hover states */
-    --accent: #ecfdf5;
-    --accent-foreground: #059669;
+    /* Brand-tinted hover states */
+    --accent: color-mix(in srgb, var(--app-primary) 9%, white);
+    --accent-foreground: var(--app-primary);
 
     /* Destructive/Error states */
     --destructive: #ef4444;
@@ -115,10 +116,10 @@
     /* Slate Borders & Inputs */
     --border: #e2e8f0;
     --input: #e2e8f0;
-    --ring: #059669;
+    --ring: var(--app-primary);
 
     /* Sporty Chart Colors (Green, Teal, Cyan, Slate) */
-    --chart-1: #059669;
+    --chart-1: var(--app-primary);
     --chart-2: #0d9488;
     --chart-3: #0891b2;
     --chart-4: #2563eb;
@@ -129,12 +130,12 @@
     /* Sidebar matching the theme */
     --sidebar-background: #f8fafc;
     --sidebar-foreground: #334155;
-    --sidebar-primary: #059669;
+    --sidebar-primary: var(--app-primary);
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #ecfdf5;
-    --sidebar-accent-foreground: #059669;
+    --sidebar-accent: color-mix(in srgb, var(--app-primary) 9%, white);
+    --sidebar-accent-foreground: var(--app-primary);
     --sidebar-border: #e2e8f0;
-    --sidebar-ring: #059669;
+    --sidebar-ring: var(--app-primary);
     --sidebar: #f8fafc;
 }
 
@@ -149,20 +150,20 @@
     --popover: #0f172a;
     --popover-foreground: #e2e8f0;
 
-    /* Brighter Emerald for Dark Mode contrast */
-    --primary: #10b981;
-    --primary-foreground: #022c22;
+    /* Keep the configured brand color in dark mode. */
+    --primary: color-mix(in srgb, var(--app-primary) 82%, white);
+    --primary-foreground: #ffffff;
 
-    /* Slate secondary with mint text */
-    --secondary: #1e293b;
-    --secondary-foreground: #a7f3d0;
+    /* Dark secondary tinted by the configured brand color */
+    --secondary: color-mix(in srgb, var(--app-primary) 20%, #1e293b);
+    --secondary-foreground: color-mix(in srgb, var(--app-primary) 55%, white);
 
     --muted: #1e293b;
     --muted-foreground: #94a3b8;
 
-    /* Deep Emerald accents */
-    --accent: #064e3b;
-    --accent-foreground: #6ee7b7;
+    /* Dark brand accents */
+    --accent: color-mix(in srgb, var(--app-primary) 28%, #020617);
+    --accent-foreground: color-mix(in srgb, var(--app-primary) 55%, white);
 
     --destructive: #f87171;
     --destructive-foreground: #450a0a;
@@ -170,9 +171,9 @@
     /* Subtle Slate Borders */
     --border: #1e293b;
     --input: #1e293b;
-    --ring: #34d399;
+    --ring: color-mix(in srgb, var(--app-primary) 82%, white);
 
-    --chart-1: #34d399;
+    --chart-1: color-mix(in srgb, var(--app-primary) 82%, white);
     --chart-2: #2dd4bf;
     --chart-3: #22d3ee;
     --chart-4: #60a5fa;
@@ -180,12 +181,12 @@
 
     --sidebar-background: #020617;
     --sidebar-foreground: #e2e8f0;
-    --sidebar-primary: #10b981;
+    --sidebar-primary: color-mix(in srgb, var(--app-primary) 82%, white);
     --sidebar-primary-foreground: #022c22;
-    --sidebar-accent: #064e3b;
-    --sidebar-accent-foreground: #6ee7b7;
+    --sidebar-accent: color-mix(in srgb, var(--app-primary) 28%, #020617);
+    --sidebar-accent-foreground: color-mix(in srgb, var(--app-primary) 55%, white);
     --sidebar-border: #1e293b;
-    --sidebar-ring: #34d399;
+    --sidebar-ring: color-mix(in srgb, var(--app-primary) 82%, white);
     --sidebar: #020617;
 }
 
