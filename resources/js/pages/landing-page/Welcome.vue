@@ -432,9 +432,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
             <section id="olahraga" class="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
                 <div class="section-heading mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p class="section-kicker">Pilih permainanmu</p>
                         <h2 class="section-title">Temukan <span>olahraga favoritmu</span></h2>
-                        <p class="mt-3 max-w-xl text-slate-500">Pilih olahraga yang kamu suka, cek tarifnya, lalu pesan waktu bermainmu.</p>
                     </div>
                 </div>
 
