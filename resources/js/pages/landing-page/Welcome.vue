@@ -159,21 +159,27 @@ const scrollTrainers = (direction: number) => {
     const carousel = trainerCarousel.value;
     if (!carousel) return;
 
-    const card = carousel.querySelector<HTMLElement>('.trainer-card');
-    const gap = Number.parseFloat(getComputedStyle(carousel).columnGap) || 24;
-    const distance = card ? card.offsetWidth + gap : carousel.clientWidth;
+    stopTrainerHoverScroll();
 
-    if (direction > 0 && carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 4) {
+    const card = carousel.querySelector<HTMLElement>('.trainer-card');
+    const gap = Number.parseFloat(getComputedStyle(carousel).columnGap) || 20;
+    const distance = card ? card.getBoundingClientRect().width + gap : carousel.clientWidth;
+    const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+    const currentScroll = carousel.scrollLeft;
+
+    // Wrap to the opposite end only when the carousel has reached its boundary.
+    if (direction > 0 && currentScroll >= maxScroll - 4) {
         carousel.scrollTo({ left: 0, behavior: 'smooth' });
         return;
     }
 
-    if (direction < 0 && carousel.scrollLeft <= 4) {
-        carousel.scrollTo({ left: carousel.scrollWidth, behavior: 'smooth' });
+    if (direction < 0 && currentScroll <= 4) {
+        carousel.scrollTo({ left: maxScroll, behavior: 'smooth' });
         return;
     }
 
-    carousel.scrollBy({ left: direction * distance, behavior: 'smooth' });
+    const targetScroll = Math.max(0, Math.min(maxScroll, currentScroll + direction * distance));
+    carousel.scrollTo({ left: targetScroll, behavior: 'smooth' });
 };
 
 let trainerAutoplayTimer: ReturnType<typeof setInterval> | null = null;
