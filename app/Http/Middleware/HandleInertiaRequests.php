@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use App\Models\Transaction;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -64,8 +65,11 @@ class HandleInertiaRequests extends Middleware
                 ->count();
         }
 
+        $siteSettings = Setting::query()->pluck('value', 'key')->all();
+
         return [
             ...parent::share($request),
+            'settings' => $siteSettings,
             'name' => config('app.name'),
             'memberCode' => $memberCode,
             'pendingPaymentsCount' => $pendingPaymentsCount,
