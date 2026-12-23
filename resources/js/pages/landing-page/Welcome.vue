@@ -99,6 +99,15 @@ const props = defineProps<{
 const featuredSports = computed(() => props.sports);
 
 const trainerCarousel = ref<HTMLElement | null>(null);
+const handleTrainerMouseMove = (event: MouseEvent) => {
+    const carousel = trainerCarousel.value;
+    if (!carousel || window.matchMedia('(max-width: 640px)').matches) return;
+
+    const bounds = carousel.getBoundingClientRect();
+    const pointerOnLeft = event.clientX < bounds.left + bounds.width / 2;
+    carousel.scrollLeft += pointerOnLeft ? -5 : 5;
+};
+
 const scrollTrainers = (direction: number) => {
     const carousel = trainerCarousel.value;
     if (!carousel) return;
@@ -415,7 +424,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             </button>
                         </div>
                     </div>
-                    <div ref="trainerCarousel" class="trainer-carousel" @mouseenter="stopTrainerAutoplay" @mouseleave="startTrainerAutoplay" @focusin="stopTrainerAutoplay" @focusout="startTrainerAutoplay">
+                    <div ref="trainerCarousel" class="trainer-carousel" @mousemove="handleTrainerMouseMove" @mouseenter="stopTrainerAutoplay" @mouseleave="startTrainerAutoplay" @focusin="stopTrainerAutoplay" @focusout="startTrainerAutoplay">
                         <article v-for="(trainer, index) in trainers" :key="trainer.id" class="trainer-card group block w-full shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-[0_10px_28px_rgba(0,20,40,0.08)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
                                 <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
@@ -592,7 +601,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     -ms-overflow-style: none;
 }
 .trainer-carousel::-webkit-scrollbar { display: none; }
-.trainer-carousel > .trainer-card { flex: 0 0 calc((100% - 60px) / 4); }
+.trainer-carousel > .trainer-card { flex: 0 0 calc((100% - 80px) / 5); }
 .trainer-carousel-control {
     display: grid;
     width: 44px;
@@ -607,9 +616,9 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 .trainer-carousel-control:hover { transform: translateY(-2px); background: var(--lime); color: var(--navy); }
 .trainer-card { min-width: 0; height: 100%; transform: scale(1); transition: transform .25s ease, box-shadow .25s ease; }
 .trainer-card:hover { transform: scale(1.035); box-shadow: 0 18px 38px rgba(0,20,40,.14); }
-.trainer-card > div:last-child { display: flex; min-height: 150px; flex-direction: column; }
+.trainer-card > div:last-child { display: flex; min-height: 132px; flex-direction: column; }
 .trainer-card > div:last-child > div:nth-of-type(1) { margin-top: auto; }
-.trainer-avatar { width: 100%; height: 185px; overflow: hidden; border-radius: 0; color: var(--navy); isolation: isolate; }
+.trainer-avatar { width: 100%; height: 160px; overflow: hidden; border-radius: 0; color: var(--navy); isolation: isolate; }
 .trainer-avatar::before { position: absolute; inset: 0; background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(0,20,40,.04)); content: ''; }
 .trainer-avatar-icon { z-index: 0; backdrop-filter: blur(2px); }
 .trainer-avatar-0 { background: linear-gradient(135deg, #dceca5, #f4f7e8); }
@@ -654,13 +663,13 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
     .trainer-card { flex-basis: calc(50% - 10px); }
 }
 @media (min-width: 641px) and (max-width: 1023px) {
-    .trainer-carousel > .trainer-card { flex-basis: calc((100% - 20px) / 2); }
+    .trainer-carousel > .trainer-card { flex-basis: calc((100% - 40px) / 3); }
 }
 @media (max-width: 640px) {
     .trainer-carousel { gap: 16px; }
-    .trainer-carousel > .trainer-card { flex-basis: 82%; }
+    .trainer-carousel > .trainer-card { flex-basis: 76%; }
     .trainer-carousel-control { width: 40px; height: 40px; }
-    .trainer-avatar { height: 170px; }
+    .trainer-avatar { height: 145px; }
     .hero-visual { min-height: 350px; }    .hero-image-main { height: 305px; width: 82%; }
     .hero-image-small { height: 140px; width: 43%; }
     .hero-floating-card { right: 0; bottom: 16px; min-width: 185px; padding: 13px 15px; }
