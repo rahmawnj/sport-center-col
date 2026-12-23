@@ -499,26 +499,26 @@ const sportImage = (sport: SportItem) =>
                         <div class="membership-buy-card-top relative overflow-hidden bg-[#001428] px-6 pb-7 pt-6 text-white">
                             <div class="membership-card-orbit"></div>
                             <div class="relative z-10 flex items-center justify-between gap-3">
-                                <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[.14em] text-[#c5ef55]"><i class="fa-solid fa-crown"></i> Membership</span>
+                                <span class="membership-label inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[.14em]"><i class="fa-solid fa-crown"></i> Membership</span>
                                 <span class="text-xs font-semibold tracking-[.16em] text-white/45">{{ String(index + 1).padStart(2, '0') }}</span>
                             </div>
-                            <p class="relative z-10 mt-7 text-xs font-semibold uppercase tracking-[.2em] text-white/55">Akses olahraga</p>
-                            <h3 class="relative z-10 mt-1 break-words text-3xl font-bold leading-none tracking-tight text-[#b8ec24] sm:text-4xl">{{ item.sport || 'Sport Center' }}</h3>
+                            <p class="membership-sport-label relative z-10 mt-7 text-xs font-semibold uppercase tracking-[.2em] text-white/55">Akses olahraga</p>
+                            <h3 class="membership-sport-name relative z-10 mt-1 break-words text-3xl font-bold leading-none tracking-tight sm:text-4xl">{{ item.sport || 'Sport Center' }}</h3>
                             <p class="relative z-10 mt-3 text-base font-medium text-white">{{ item.name }}</p>
                         </div>
                         <div class="flex flex-1 flex-col p-6">
-                            <div class="mt-5 flex items-end justify-between gap-3 rounded-2xl bg-[#f5f8eb] p-4">
+                            <div class="membership-price-panel mt-5 flex items-end justify-between gap-3 rounded-2xl p-4">
                                 <div>
                                     <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Harga membership</p>
                                     <p class="mt-1 text-2xl font-bold tracking-tight text-[#001428]">{{ formatCurrency(item.price ?? 0) }}</p>
                                 </div>
                                 <div class="shrink-0 text-right">
                                     <p class="text-xs text-slate-500">Masa aktif</p>
-                                    <p class="mt-1 text-lg font-bold text-[#668500]">{{ item.duration_days }} hari</p>
+                                    <p class="membership-duration mt-1 text-lg font-bold">{{ item.duration_days }} hari</p>
                                 </div>
                             </div>
                             <div class="mt-auto pt-6">
-                                <Link :href="`/membership/${item.id}`" class="membership-buy-cta inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#a4da01] px-5 py-4 text-sm font-bold text-[#001428] transition hover:bg-[#b8ec24] focus:outline-none focus:ring-2 focus:ring-[#789900] focus:ring-offset-2">
+                                <Link :href="`/membership/${item.id}`" class="membership-buy-cta inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-offset-2">
                                     Beli Membership
                                 </Link>
                             </div>
@@ -528,7 +528,7 @@ const sportImage = (sport: SportItem) =>
             </section>
 
 
-            <section v-if="classes.length" id="kelas" class="bg-[#f6f8f2]">
+            <section v-if="classes.length" id="kelas" class="class-section">
                 <div class="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
                     <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                         <div>
@@ -543,21 +543,21 @@ const sportImage = (sport: SportItem) =>
                         <article v-for="(item, index) in classes" :key="item.id" class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                             <div class="flex items-start justify-between gap-4 bg-[#001428] p-6 text-white">
                                 <div>
-                                    <span class="inline-flex rounded-full bg-sky-300/15 px-3 py-1.5 text-xs font-medium text-sky-200"><i class="fa-solid fa-calendar-days mr-1"></i> Kelas · {{ item.sport || 'Sport Center' }}</span>
+                                    <span class="class-category-badge inline-flex rounded-full px-3 py-1.5 text-xs font-medium"><i class="fa-solid fa-calendar-days mr-1"></i> Kelas · {{ item.sport || 'Sport Center' }}</span>
                                     <h3 class="mt-4 text-xl font-medium">{{ item.name }}</h3>
                                     <p class="mt-2 text-sm leading-6 text-slate-300">{{ item.description || 'Kelas olahraga bersama instruktur.' }}</p>
                                 </div>
-                                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-[#b8ec24]">
+                                <span class="class-icon grid size-10 shrink-0 place-items-center rounded-xl bg-white/10">
                                     <i :class="index % 2 === 0 ? 'fa-solid fa-dumbbell' : 'fa-solid fa-heart-pulse'"></i>
                                 </span>
                             </div>
                             <div class="p-6">
                                 <div class="mb-4 flex items-center justify-between gap-3">
                                     <p class="text-sm font-medium text-[#001428]">Jadwal kelas</p>
-                                    <span class="rounded-full bg-sky-50 px-3 py-1 text-xs font-medium text-sky-800">{{ item.schedules.length }} jadwal</span>
+                                    <span class="class-schedule-count rounded-full px-3 py-1 text-xs font-medium">{{ item.schedules.length }} jadwal</span>
                                 </div>
                                 <div class="space-y-2">
-                                    <div v-for="schedule in item.schedules.slice(0, 2)" :key="schedule.id" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-slate-50 px-3 py-2.5 text-sm">
+                                    <div v-for="schedule in item.schedules.slice(0, 2)" :key="schedule.id" class="class-schedule-row flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl px-3 py-2.5 text-sm">
                                         <span class="font-medium text-slate-700">{{ dayLabel(schedule.day) }} · {{ schedule.start_time }}–{{ schedule.end_time }}</span>
                                         <span class="font-medium text-[#001428]">{{ formatCurrency(schedule.price) }}</span>
                                     </div>
@@ -565,7 +565,7 @@ const sportImage = (sport: SportItem) =>
                                 </div>
                                 <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                                     <p class="text-xs text-slate-500">Durasi <span class="font-medium text-[#001428]">{{ formatDuration(item.duration_minutes) }}</span></p>
-                                    <Link href="/kelas" class="inline-flex items-center gap-2 rounded-full bg-sky-100 px-5 py-3 text-sm font-medium text-sky-900 transition hover:bg-sky-200">
+                                    <Link href="/kelas" class="class-choose-cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition">
                                         Pilih kelas <i class="fa-solid fa-arrow-right"></i>
                                     </Link>
                                 </div>
@@ -671,9 +671,21 @@ const sportImage = (sport: SportItem) =>
 .trainer-avatar-3 { background: linear-gradient(135deg, #ded8f3, #f5f2fc); }
 .membership-buy-card { min-height: 100%; }
 .membership-buy-card-top { min-height: 220px; }
-.membership-card-orbit { position: absolute; top: -115px; right: -85px; width: 290px; height: 290px; border: 1px solid rgba(164,218,1,.22); border-radius: 50%; box-shadow: 0 0 0 28px rgba(164,218,1,.045), 0 0 0 58px rgba(164,218,1,.03); }
-.membership-buy-cta { box-shadow: 0 8px 18px rgba(164,218,1,.2); }
-.membership-buy-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(164,218,1,.28); }
+.membership-card-orbit { position: absolute; top: -115px; right: -85px; width: 290px; height: 290px; border: 1px solid color-mix(in srgb, var(--lime) 28%, transparent); border-radius: 50%; box-shadow: 0 0 0 28px color-mix(in srgb, var(--lime) 6%, transparent), 0 0 0 58px color-mix(in srgb, var(--lime) 4%, transparent); }
+.membership-label { color: color-mix(in srgb, var(--lime) 78%, white); }
+.membership-sport-name { color: var(--lime); }
+.membership-price-panel { background: color-mix(in srgb, var(--lime) 9%, white); }
+.membership-duration { color: color-mix(in srgb, var(--lime) 72%, #001428); }
+.membership-buy-cta { background: var(--lime); color: var(--navy); box-shadow: 0 8px 18px color-mix(in srgb, var(--lime) 24%, transparent); }
+.membership-buy-cta:hover { background: color-mix(in srgb, var(--lime) 84%, white); transform: translateY(-2px); box-shadow: 0 12px 24px color-mix(in srgb, var(--lime) 30%, transparent); }
+.membership-buy-cta:focus { --tw-ring-color: var(--lime); }
+.class-section { background: color-mix(in srgb, var(--lime) 6%, white); }
+.class-category-badge { background: color-mix(in srgb, var(--lime) 16%, transparent); color: color-mix(in srgb, var(--lime) 65%, #001428); }
+.class-icon { color: var(--lime); }
+.class-schedule-count { background: color-mix(in srgb, var(--lime) 12%, white); color: color-mix(in srgb, var(--lime) 70%, #001428); }
+.class-schedule-row { background: color-mix(in srgb, var(--lime) 5%, #f8fafc); }
+.class-choose-cta { background: var(--lime); color: var(--navy); }
+.class-choose-cta:hover { background: color-mix(in srgb, var(--lime) 84%, white); }
 .membership-banner { background: var(--navy); }
 .membership-decoration { position: absolute; top: -170px; right: -110px; width: 500px; height: 500px; border: 1px solid rgba(164,218,1,.16); border-radius: 50%; box-shadow: 0 0 0 50px rgba(164,218,1,.035), 0 0 0 100px rgba(164,218,1,.025); }
 .membership-card { border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: white; backdrop-filter: blur(8px); }
