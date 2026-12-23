@@ -27,9 +27,9 @@ const initials = computed(() => {
 <template>
     <header class="public-header sticky top-0 z-50 border-b border-slate-100/80 bg-white/90 backdrop-blur-xl">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 lg:px-8">
-            <Link href="/" class="flex shrink-0 items-center gap-2.5" aria-label="Sport Center beranda" @click="closeMenu">
-                <span class="brand-mark" aria-hidden="true">SC</span>
-                <span class="text-lg font-black tracking-tight sm:text-xl">SPORT<span class="brand-accent">CENTER</span></span>
+            <Link href="/" class="flex shrink-0 items-center gap-2.5" aria-label="7zone beranda" @click="closeMenu">
+                <span class="brand-mark" aria-hidden="true">7Z</span>
+                <span class="text-lg font-black tracking-tight sm:text-xl">7<span class="brand-accent">ZONE</span></span>
             </Link>
 
             <nav class="hidden flex-1 items-center justify-center gap-6 text-sm font-semibold lg:flex xl:gap-8" aria-label="Navigasi utama">
