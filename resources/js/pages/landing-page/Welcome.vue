@@ -289,7 +289,7 @@ return 'Nikmati waktu santai dengan permainan yang kompetitif.';
 return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
 }
 
-    return 'Temukan olahraga yang sesuai dengan aktivitasmu.';
+    return '';
 };
 </script>
 
