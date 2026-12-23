@@ -14,17 +14,36 @@ const logoImageUrl = computed(() => {
 </script>
 
 <template>
-    <footer class="public-footer bg-[#001428] text-white">
+    <footer class="public-footer text-[#001428]">
         <div class="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between lg:px-8">
             <Link href="/" class="flex items-center gap-2.5">
                 <img v-if="logoImageUrl" :src="logoImageUrl" :alt="settings.app_name || '7zone'" class="h-10 max-w-28 object-contain" />
-                <span v-else class="brand-mark" aria-hidden="true">7Z</span>
+                <span v-else class="footer-brand-mark" aria-hidden="true">7Z</span>
                 <span class="text-lg font-black">{{ settings.app_name || "7zone" }}</span>
             </Link>
             <div class="flex items-center gap-4">
-                <p class="text-sm text-slate-400">{{ settings.app_tagline || 'Temukan permainanmu. Bergerak lebih aktif.' }}</p>
+                <p class="text-sm text-[#001428]/75">{{ settings.app_tagline || 'Temukan permainanmu. Bergerak lebih aktif.' }}</p>
             </div>
-            <p class="text-xs text-slate-500">© {{ currentYear }} {{ settings.app_name || '7zone' }}. {{ settings.footer_text || 'Hak cipta dilindungi.' }}</p>
+            <p class="text-xs text-[#001428]/65">© {{ currentYear }} {{ settings.app_name || '7zone' }}. {{ settings.footer_text || 'Hak cipta dilindungi.' }}</p>
         </div>
     </footer>
 </template>
+
+<style scoped>
+.public-footer {
+    background: var(--sport-primary, #2596be);
+}
+.footer-brand-mark {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 12px;
+    background: #001428;
+    color: white;
+    font-size: 13px;
+    font-weight: 950;
+    letter-spacing: -.06em;
+}
+</style>
