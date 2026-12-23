@@ -99,13 +99,60 @@ const props = defineProps<{
 const featuredSports = computed(() => props.sports);
 
 const trainerCarousel = ref<HTMLElement | null>(null);
+let trainerHoverFrame = 0;
+let trainerHoverDirection = 0;
+
+const stopTrainerHoverScroll = () => {
+    trainerHoverDirection = 0;
+    if (trainerHoverFrame) {
+        cancelAnimationFrame(trainerHoverFrame);
+        trainerHoverFrame = 0;
+    }
+};
+
+const runTrainerHoverScroll = () => {
+    const carousel = trainerCarousel.value;
+    if (!carousel || trainerHoverDirection === 0) {
+        trainerHoverFrame = 0;
+        return;
+    }
+
+    const maxScroll = carousel.scrollWidth - carousel.clientWidth;
+    const nextScroll = carousel.scrollLeft + trainerHoverDirection * 4;
+
+    if (nextScroll <= 0 || nextScroll >= maxScroll) {
+        carousel.scrollLeft = Math.max(0, Math.min(maxScroll, nextScroll));
+        trainerHoverFrame = 0;
+        return;
+    }
+
+    carousel.scrollLeft = nextScroll;
+    trainerHoverFrame = requestAnimationFrame(runTrainerHoverScroll);
+};
+
 const handleTrainerMouseMove = (event: MouseEvent) => {
     const carousel = trainerCarousel.value;
-    if (!carousel || window.matchMedia('(max-width: 640px)').matches) return;
+    if (!carousel || window.matchMedia('(max-width: 640px)').matches) {
+        stopTrainerHoverScroll();
+        return;
+    }
 
     const bounds = carousel.getBoundingClientRect();
-    const pointerOnLeft = event.clientX < bounds.left + bounds.width / 2;
-    carousel.scrollLeft += pointerOnLeft ? -5 : 5;
+    const edgeZone = Math.min(180, bounds.width * 0.3);
+    trainerHoverDirection = event.clientX < bounds.left + edgeZone
+        ? -1
+        : event.clientX > bounds.right - edgeZone
+            ? 1
+            : 0;
+
+    if (trainerHoverDirection === 0) {
+        stopTrainerHoverScroll();
+        return;
+    }
+
+    if (!trainerHoverFrame) {
+        trainerHoverFrame = requestAnimationFrame(runTrainerHoverScroll);
+    }
 };
 
 const scrollTrainers = (direction: number) => {
@@ -213,6 +260,7 @@ onBeforeUnmount(() => {
     statsObserver?.disconnect();
     cancelAnimationFrame(animationFrame);
     stopTrainerAutoplay();
+    stopTrainerHoverScroll();
 });
 
 const dayLabel = (day: string) => ({
@@ -424,7 +472,7 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             </button>
                         </div>
                     </div>
-                    <div ref="trainerCarousel" class="trainer-carousel" @mousemove="handleTrainerMouseMove" @mouseenter="stopTrainerAutoplay" @mouseleave="startTrainerAutoplay" @focusin="stopTrainerAutoplay" @focusout="startTrainerAutoplay">
+                    <div ref="trainerCarousel" class="trainer-carousel" @mousemove="handleTrainerMouseMove" @mouseenter="stopTrainerAutoplay" @mouseleave="stopTrainerHoverScroll(); startTrainerAutoplay()" @focusin="stopTrainerAutoplay" @focusout="startTrainerAutoplay">
                         <article v-for="(trainer, index) in trainers" :key="trainer.id" class="trainer-card group block w-full shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-[0_10px_28px_rgba(0,20,40,0.08)] focus:outline-none focus:ring-2 focus:ring-[#a4da01]">
                             <div class="trainer-avatar relative flex flex-col items-start justify-end p-5" :class="'trainer-avatar-' + (index % 4)">
                                 <span class="absolute left-4 top-4 z-10 rounded-full border border-white/70 bg-white px-3 py-1.5 text-[10px] font-medium uppercase tracking-[.16em] text-[#001428] shadow-sm">Personal trainer</span>
