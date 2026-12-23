@@ -231,13 +231,13 @@ onMounted(() => {
                         <div class="mx-auto flex size-24 items-center justify-center rounded-full bg-[var(--sport-primary)] text-[#001428]">
                             <Check class="size-12" :stroke-width="3" />
                         </div>
-                        <p class="mt-7 text-sm font-semibold tracking-[0.22em] text-[#c9f36a] uppercase">Konfirmasi berhasil</p>
+                        <p class="mt-7 text-sm font-semibold tracking-[0.22em] text-[var(--sport-primary)] uppercase">Konfirmasi berhasil</p>
                         <h2 class="mt-3 text-3xl font-bold sm:text-4xl">Pendaftaran kelas berhasil!</h2>
                         <p class="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-200">{{ props.success }}</p>
                     </div>
                     <div class="flex flex-col gap-3 px-6 py-8 sm:flex-row sm:justify-center">
                         <a href="/" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Kembali ke beranda</a>
-                        <a href="/kelas" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--sport-primary)] px-6 py-3 text-sm font-bold text-[#001428] hover:bg-lime-300">Daftar kelas lainnya <ArrowRight class="ml-2 size-4" /></a>
+                        <a href="/kelas" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--sport-primary)] px-6 py-3 text-sm font-bold text-[#001428] hover:bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)]">Daftar kelas lainnya <ArrowRight class="ml-2 size-4" /></a>
                     </div>
                 </section>
 
@@ -265,11 +265,11 @@ onMounted(() => {
                         </div>
                         <div v-if="sports.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             <button v-for="sport in sports" :key="sport.id" type="button"
-                                class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[#f5f7f0] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)]"
+                                class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[color-mix(in_srgb,var(--sport-primary)_4%,white)] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[color-mix(in_srgb,var(--sport-primary)_8%,white)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)]"
                                 :class="selectedSport?.id === sport.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''"
                                 @click="chooseSport(sport)">
                                 <img v-if="sport.image" :src="sport.image" :alt="sport.name" class="h-40 w-full object-cover sm:h-44" />
-                                <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[#e7f2c8] via-[#f1f7e4] to-[#dce9b9] p-5 text-sm font-bold tracking-widest text-[var(--sport-primary)] sm:h-44"><span class="rounded-full bg-white/70 px-3 py-1">SPORT</span></span>
+                                <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[color-mix(in_srgb,var(--sport-primary)_18%,white)] via-[color-mix(in_srgb,var(--sport-primary)_9%,white)] to-[color-mix(in_srgb,var(--sport-primary)_24%,white)] p-5 text-sm font-bold tracking-widest text-[var(--sport-primary)] sm:h-44"><span class="rounded-full bg-white/70 px-3 py-1">SPORT</span></span>
                                 <span class="flex min-h-28 flex-1 items-center justify-between gap-4 p-4" :class="selectedSport?.id === sport.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''">
                                     <span class="min-w-0">
                                         <span class="block text-xs font-bold tracking-wider text-[var(--sport-primary)] uppercase">Olahraga</span>
@@ -300,7 +300,7 @@ onMounted(() => {
                         <div v-if="selectedSport?.classes.length" class="grid gap-3 sm:grid-cols-2">
                             <button v-for="sportClass in selectedSport.classes" :key="sportClass.id" type="button" :aria-pressed="selectedClass?.id === sportClass.id"
                                 class="group flex h-full cursor-pointer flex-col rounded-2xl border-0 p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)]"
-                                :class="selectedClass?.id === sportClass.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : 'bg-[#f5f7f0]'"
+                                :class="selectedClass?.id === sportClass.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : 'bg-[color-mix(in_srgb,var(--sport-primary)_4%,white)]'"
                                 @click="chooseClass(sportClass)">
                                 <p class="text-xs font-bold tracking-wider text-[var(--sport-primary)] uppercase">{{ selectedSport.name }}</p>
                                 <h3 class="mt-2 text-xl font-bold">{{ sportClass.name }}</h3>
@@ -338,7 +338,7 @@ onMounted(() => {
                         <div class="grid grid-cols-4 gap-2 sm:grid-cols-7">
                             <button v-for="date in weekDates" :key="date.value" type="button"
                                 class="flex min-h-20 flex-col items-center justify-center rounded-xl px-2 py-3 transition"
-                                :class="selectedDate === date.value ? 'bg-[var(--sport-primary)] text-[#001428] shadow-sm' : 'bg-[#f5f7f0] text-slate-700 hover:bg-[#eff5e2]'"
+                                :class="selectedDate === date.value ? 'bg-[var(--sport-primary)] text-[#001428] shadow-sm' : 'bg-[color-mix(in_srgb,var(--sport-primary)_4%,white)] text-slate-700 hover:bg-[color-mix(in_srgb,var(--sport-primary)_8%,white)]'"
                                 @click="chooseDate(date.value)">
                                 <span class="text-xs font-semibold">{{ date.day }}</span>
                                 <span class="mt-1 text-xl font-extrabold">{{ date.number }}</span>
@@ -355,7 +355,7 @@ onMounted(() => {
                                 <button v-for="schedule in schedulesForSelectedDate" :key="schedule.id" type="button"
                                     :disabled="schedule.available_count < 1 || schedule.is_past"
                                     class="group flex min-h-52 flex-col rounded-2xl p-4 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 disabled:hover:shadow-sm"
-                                    :class="selectedSchedule?.id === schedule.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)] ring-2 ring-[#a4da01]' : 'bg-[#f5f7f0] hover:bg-[#eff5e2]'"
+                                    :class="selectedSchedule?.id === schedule.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)] ring-2 ring-[var(--sport-primary)]' : 'bg-[color-mix(in_srgb,var(--sport-primary)_4%,white)] hover:bg-[color-mix(in_srgb,var(--sport-primary)_8%,white)]'"
                                     @click="chooseSchedule(schedule)">
                                     <div class="flex w-full items-start justify-between gap-2">
                                         <span class="text-[11px] font-bold tracking-wider text-[var(--sport-primary)] uppercase">Jadwal kelas</span>
@@ -426,7 +426,7 @@ onMounted(() => {
 
                             <form v-else-if="step === 6" class="space-y-6" @submit.prevent="submit">
                                 <div><h2 class="font-semibold">Pembayaran</h2><p class="mt-1 text-sm text-slate-500">Bayar pendaftaran kelas dengan QRIS.</p></div>
-                                <div class="flex items-center gap-4 rounded-2xl bg-[#f5f7f0] p-5"><div class="grid size-12 shrink-0 place-items-center rounded-xl bg-white text-xl font-bold text-slate-800 shadow-sm">QR</div><div><p class="font-bold text-slate-900">QRIS</p><p class="mt-1 text-sm leading-5 text-slate-500">Kode QR akan ditampilkan setelah kamu menekan tombol Bayar sekarang.</p></div></div>
+                                <div class="flex items-center gap-4 rounded-2xl bg-[color-mix(in_srgb,var(--sport-primary)_4%,white)] p-5"><div class="grid size-12 shrink-0 place-items-center rounded-xl bg-white text-xl font-bold text-slate-800 shadow-sm">QR</div><div><p class="font-bold text-slate-900">QRIS</p><p class="mt-1 text-sm leading-5 text-slate-500">Kode QR akan ditampilkan setelah kamu menekan tombol Bayar sekarang.</p></div></div>
                                 
                                 <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm leading-6 text-slate-700"><input v-model="paymentConfirmed" type="checkbox" class="mt-1 size-4 shrink-0 rounded border-slate-300 accent-[var(--sport-primary)]" /><span>Saya menyetujui pendaftaran kelas ini.</span></label>
                                 <p v-if="form.errors.payment_method" role="alert" class="text-sm text-red-600">{{ form.errors.payment_method }}</p>
