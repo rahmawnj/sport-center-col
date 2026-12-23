@@ -341,23 +341,7 @@ const sportImage = (sport: SportItem) =>
     heroImages[sport.slug.toLowerCase()] ||
     'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=80';
 
-const sportDescription = (slug: string) => {
-    const key = slug.toLowerCase();
 
-    if (key.includes('padel')) {
-return 'Rasakan permainan yang seru bersama teman dan tim.';
-}
-
-    if (key.includes('billiard')) {
-return 'Nikmati waktu santai dengan permainan yang kompetitif.';
-}
-
-    if (key.includes('gym')) {
-return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
-}
-
-    return '';
-};
 </script>
 
 <template>
@@ -447,7 +431,6 @@ return 'Bangun rutinitas latihan dan capai target kebugaranmu.';
                             <div class="flex items-start justify-between gap-4">
                                 <div>
                                     <h3 class="text-xl font-medium">{{ sport.name }}</h3>
-                                    <p class="mt-2 text-sm leading-6 text-slate-500">{{ sportDescription(sport.slug) }}</p>
                                 </div>
                             </div>
                             <div class="mt-6 flex items-end justify-between border-t border-slate-100 pt-5">
