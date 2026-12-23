@@ -228,7 +228,7 @@ onMounted(() => {
             <main :inert="!canPurchase" :class="!canPurchase ? 'opacity-60' : ''" class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <section v-if="props.success" class="overflow-hidden rounded-3xl bg-white shadow-[0_20px_80px_rgba(15,23,42,0.12)]">
                     <div class="bg-[#001428] px-6 py-12 text-center text-white sm:px-12 sm:py-16">
-                        <div class="mx-auto flex size-24 items-center justify-center rounded-full bg-[#a4da01] text-[#001428]">
+                        <div class="mx-auto flex size-24 items-center justify-center rounded-full bg-[var(--sport-primary)] text-[#001428]">
                             <Check class="size-12" :stroke-width="3" />
                         </div>
                         <p class="mt-7 text-sm font-semibold tracking-[0.22em] text-[#c9f36a] uppercase">Konfirmasi berhasil</p>
@@ -237,7 +237,7 @@ onMounted(() => {
                     </div>
                     <div class="flex flex-col gap-3 px-6 py-8 sm:flex-row sm:justify-center">
                         <a href="/" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Kembali ke beranda</a>
-                        <a href="/kelas" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] hover:bg-lime-300">Daftar kelas lainnya <ArrowRight class="ml-2 size-4" /></a>
+                        <a href="/kelas" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--sport-primary)] px-6 py-3 text-sm font-bold text-[#001428] hover:bg-lime-300">Daftar kelas lainnya <ArrowRight class="ml-2 size-4" /></a>
                     </div>
                 </section>
 
@@ -245,7 +245,7 @@ onMounted(() => {
                     <nav aria-label="Langkah pendaftaran" class="flex flex-wrap items-center gap-2">
                         <template v-for="(item, index) in steps" :key="item.id">
                             <div class="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
-                                :class="step === item.id ? 'bg-[#a4da01] text-[#001428]' : step > item.id ? 'bg-slate-200 text-slate-700' : 'bg-white text-slate-400'"
+                                :class="step === item.id ? 'bg-[var(--sport-primary)] text-[#001428]' : step > item.id ? 'bg-slate-200 text-slate-700' : 'bg-white text-slate-400'"
                                 :aria-current="step === item.id ? 'step' : undefined">
                                 <span class="flex size-5 items-center justify-center rounded-full text-xs"
                                     :class="step > item.id ? 'bg-[#001428] text-white' : step === item.id ? 'bg-white/70' : 'bg-slate-100'">
@@ -265,18 +265,18 @@ onMounted(() => {
                         </div>
                         <div v-if="sports.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             <button v-for="sport in sports" :key="sport.id" type="button"
-                                class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[#f5f7f0] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
-                                :class="selectedSport?.id === sport.id ? 'bg-[#e8f3c9]' : ''"
+                                class="group flex h-full flex-col overflow-hidden rounded-2xl border-0 bg-[#f5f7f0] p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eff5e2] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)]"
+                                :class="selectedSport?.id === sport.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''"
                                 @click="chooseSport(sport)">
                                 <img v-if="sport.image" :src="sport.image" :alt="sport.name" class="h-40 w-full object-cover sm:h-44" />
-                                <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[#e7f2c8] via-[#f1f7e4] to-[#dce9b9] p-5 text-sm font-bold tracking-widest text-[#587600] sm:h-44"><span class="rounded-full bg-white/70 px-3 py-1">SPORT</span></span>
-                                <span class="flex min-h-28 flex-1 items-center justify-between gap-4 p-4" :class="selectedSport?.id === sport.id ? 'bg-[#e8f3c9]' : ''">
+                                <span v-else class="flex h-40 w-full items-end bg-gradient-to-br from-[#e7f2c8] via-[#f1f7e4] to-[#dce9b9] p-5 text-sm font-bold tracking-widest text-[var(--sport-primary)] sm:h-44"><span class="rounded-full bg-white/70 px-3 py-1">SPORT</span></span>
+                                <span class="flex min-h-28 flex-1 items-center justify-between gap-4 p-4" :class="selectedSport?.id === sport.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : ''">
                                     <span class="min-w-0">
-                                        <span class="block text-xs font-bold tracking-wider text-[#587600] uppercase">Olahraga</span>
+                                        <span class="block text-xs font-bold tracking-wider text-[var(--sport-primary)] uppercase">Olahraga</span>
                                         <span class="mt-1 block text-lg font-bold text-slate-900">{{ sport.name }}</span>
                                         <span class="mt-1 block text-sm text-slate-500">{{ sport.classes.length }} kelas tersedia</span>
                                     </span>
-                                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#f1f9d8] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]"><Check v-if="selectedSport?.id === sport.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
+                                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--sport-primary)_10%,white)] text-[var(--sport-primary)] transition-colors group-hover:bg-[var(--sport-primary)] group-hover:text-[#001428]"><Check v-if="selectedSport?.id === sport.id" class="size-5" /><ArrowRight v-else class="size-4" /></span>
                                 </span>
                             </button>
                         </div>
@@ -285,7 +285,7 @@ onMounted(() => {
                             <p class="mt-1 text-sm text-slate-500">Kelas online akan muncul di sini setelah jadwal tersedia.</p>
                         </div>
                         <div class="mt-6 flex justify-end border-t border-slate-100 pt-5">
-                            <button type="button" :disabled="!canContinue" aria-label="Lanjut" title="Lanjut" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext"><ArrowRight class="mx-auto size-5" /></button>
+                            <button type="button" :disabled="!canContinue" aria-label="Lanjut" title="Lanjut" class="size-11 rounded-xl bg-[var(--sport-primary)] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext"><ArrowRight class="mx-auto size-5" /></button>
                         </div>
                     </section>
 
@@ -295,22 +295,22 @@ onMounted(() => {
                                 <h2 class="font-semibold">Pilih kelas</h2>
                                 <p class="mt-1 text-xs text-slate-500">Kelas yang tersedia untuk {{ selectedSport?.name }}.</p>
                             </div>
-                            <button type="button" class="text-sm font-semibold text-lime-800 hover:text-lime-950" @click="step = 1">Ganti olahraga</button>
+                            <button type="button" class="text-sm font-semibold text-[var(--sport-primary)] hover:text-[color-mix(in_srgb,var(--sport-primary)_75%,black)]" @click="step = 1">Ganti olahraga</button>
                         </div>
                         <div v-if="selectedSport?.classes.length" class="grid gap-3 sm:grid-cols-2">
                             <button v-for="sportClass in selectedSport.classes" :key="sportClass.id" type="button" :aria-pressed="selectedClass?.id === sportClass.id"
-                                class="group flex h-full cursor-pointer flex-col rounded-2xl border-0 p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4da01]"
-                                :class="selectedClass?.id === sportClass.id ? 'bg-[#e8f3c9]' : 'bg-[#f5f7f0]'"
+                                class="group flex h-full cursor-pointer flex-col rounded-2xl border-0 p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sport-primary)]"
+                                :class="selectedClass?.id === sportClass.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)]' : 'bg-[#f5f7f0]'"
                                 @click="chooseClass(sportClass)">
-                                <p class="text-xs font-bold tracking-wider text-[#587600] uppercase">{{ selectedSport.name }}</p>
+                                <p class="text-xs font-bold tracking-wider text-[var(--sport-primary)] uppercase">{{ selectedSport.name }}</p>
                                 <h3 class="mt-2 text-xl font-bold">{{ sportClass.name }}</h3>
                                 <p v-if="sportClass.description" class="mt-2 line-clamp-2 text-sm leading-5 text-slate-500">{{ sportClass.description }}</p>
                                 <span class="mt-4 flex items-center justify-between gap-3">
                                     <span>
                                         <span class="block text-xs text-slate-500">{{ new Set(sportClass.schedules.map((schedule) => schedule.id)).size }} jadwal mingguan tersedia</span>
-                                        <span class="mt-2 inline-flex rounded-full bg-white/75 px-3 py-1 text-xs font-bold text-[#587600]">{{ selectedClass?.id === sportClass.id ? 'Kelas dipilih' : 'Pilih kelas' }}</span>
+                                        <span class="mt-2 inline-flex rounded-full bg-white/75 px-3 py-1 text-xs font-bold text-[var(--sport-primary)]">{{ selectedClass?.id === sportClass.id ? 'Kelas dipilih' : 'Pilih kelas' }}</span>
                                     </span>
-                                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#e8f3c9] text-[#587600] transition-colors group-hover:bg-[#a4da01] group-hover:text-[#001428]">
+                                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)] text-[var(--sport-primary)] transition-colors group-hover:bg-[var(--sport-primary)] group-hover:text-[#001428]">
                                         <Check v-if="selectedClass?.id === sportClass.id" class="size-5" />
                                         <ArrowRight v-else class="size-4" />
                                     </span>
@@ -318,27 +318,27 @@ onMounted(() => {
                             </button>
                         </div>
                         <div class="mt-6 flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
-                            <button type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="goBack"><ArrowLeft class="mx-auto size-5" /></button>
-                            <button type="button" :disabled="!canContinue" aria-label="Lanjut" title="Lanjut" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext"><ArrowRight class="mx-auto size-5" /></button>
+                            <button type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[var(--sport-primary)] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)]" @click="goBack"><ArrowLeft class="mx-auto size-5" /></button>
+                            <button type="button" :disabled="!canContinue" aria-label="Lanjut" title="Lanjut" class="size-11 rounded-xl bg-[var(--sport-primary)] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext"><ArrowRight class="mx-auto size-5" /></button>
                         </div>
                     </section>
 
                     <section v-else-if="step === 3" class="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] md:p-6">
                         <div class="mb-5">
                             <h2 class="font-semibold">Pilih jadwal & tanggal</h2>
-                            <div v-if="selectedClass" class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f0f6df] px-4 py-3">
+                            <div v-if="selectedClass" class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--sport-primary)_12%,white)] px-4 py-3">
                                 <div class="min-w-0">
-                                    <p class="text-[11px] font-bold tracking-wider text-[#587600] uppercase">{{ selectedSport?.name }}</p>
+                                    <p class="text-[11px] font-bold tracking-wider text-[var(--sport-primary)] uppercase">{{ selectedSport?.name }}</p>
                                     <p class="mt-1 truncate text-base font-bold text-slate-900">{{ selectedClass.name }}</p>
                                 </div>
-                                <span class="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#587600]">{{ selectedClass.duration_minutes }} menit</span>
+                                <span class="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[var(--sport-primary)]">{{ selectedClass.duration_minutes }} menit</span>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-4 gap-2 sm:grid-cols-7">
                             <button v-for="date in weekDates" :key="date.value" type="button"
                                 class="flex min-h-20 flex-col items-center justify-center rounded-xl px-2 py-3 transition"
-                                :class="selectedDate === date.value ? 'bg-[#a4da01] text-[#001428] shadow-sm' : 'bg-[#f5f7f0] text-slate-700 hover:bg-[#eff5e2]'"
+                                :class="selectedDate === date.value ? 'bg-[var(--sport-primary)] text-[#001428] shadow-sm' : 'bg-[#f5f7f0] text-slate-700 hover:bg-[#eff5e2]'"
                                 @click="chooseDate(date.value)">
                                 <span class="text-xs font-semibold">{{ date.day }}</span>
                                 <span class="mt-1 text-xl font-extrabold">{{ date.number }}</span>
@@ -355,14 +355,14 @@ onMounted(() => {
                                 <button v-for="schedule in schedulesForSelectedDate" :key="schedule.id" type="button"
                                     :disabled="schedule.available_count < 1 || schedule.is_past"
                                     class="group flex min-h-52 flex-col rounded-2xl p-4 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 disabled:hover:shadow-sm"
-                                    :class="selectedSchedule?.id === schedule.id ? 'bg-[#e8f3c9] ring-2 ring-[#a4da01]' : 'bg-[#f5f7f0] hover:bg-[#eff5e2]'"
+                                    :class="selectedSchedule?.id === schedule.id ? 'bg-[color-mix(in_srgb,var(--sport-primary)_18%,white)] ring-2 ring-[#a4da01]' : 'bg-[#f5f7f0] hover:bg-[#eff5e2]'"
                                     @click="chooseSchedule(schedule)">
                                     <div class="flex w-full items-start justify-between gap-2">
-                                        <span class="text-[11px] font-bold tracking-wider text-[#587600] uppercase">Jadwal kelas</span>
+                                        <span class="text-[11px] font-bold tracking-wider text-[var(--sport-primary)] uppercase">Jadwal kelas</span>
                                         <span v-if="schedule.is_past" class="rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-bold text-slate-600">Selesai</span>
                                         <span v-else-if="schedule.available_count < 1" class="rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-bold text-rose-700">Penuh</span>
-                                        <span v-else-if="selectedSchedule?.id === schedule.id" class="rounded-full bg-[#a4da01] px-2.5 py-1 text-[10px] font-bold text-[#001428]">Dipilih</span>
-                                        <span v-else class="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-[#587600]">Tersedia</span>
+                                        <span v-else-if="selectedSchedule?.id === schedule.id" class="rounded-full bg-[var(--sport-primary)] px-2.5 py-1 text-[10px] font-bold text-[#001428]">Dipilih</span>
+                                        <span v-else class="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-[var(--sport-primary)]">Tersedia</span>
                                     </div>
                                     <p class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">{{ schedule.start_time }} <span class="text-base font-semibold text-slate-400">- {{ schedule.end_time }}</span></p>
                                     <p class="mt-1 text-sm font-semibold text-slate-700">{{ selectedClass?.name }}</p>
@@ -380,7 +380,7 @@ onMounted(() => {
                                             <span>{{ schedule.capacity > 0 ? Math.round((schedule.registered_count / schedule.capacity) * 100) : 0 }}%</span>
                                         </div>
                                         <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200">
-                                            <div class="h-full rounded-full bg-[#a4da01] transition-all" :class="schedule.available_count < 1 ? 'bg-rose-500' : ''" :style="{ width: Math.min(100, schedule.capacity > 0 ? (schedule.registered_count / schedule.capacity) * 100 : 0) + '%' }"></div>
+                                            <div class="h-full rounded-full bg-[var(--sport-primary)] transition-all" :class="schedule.available_count < 1 ? 'bg-rose-500' : ''" :style="{ width: Math.min(100, schedule.capacity > 0 ? (schedule.registered_count / schedule.capacity) * 100 : 0) + '%' }"></div>
                                         </div>
                                     </div>
                                 </button>
@@ -392,7 +392,7 @@ onMounted(() => {
                         </div>
 
                         <div class="mt-6 flex border-t border-slate-100 pt-5">
-                            <button type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="goBack"><ArrowLeft class="mx-auto size-5" /></button>
+                            <button type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[var(--sport-primary)] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)]" @click="goBack"><ArrowLeft class="mx-auto size-5" /></button>
                         </div>
                     </section>
 
@@ -404,21 +404,21 @@ onMounted(() => {
                                     <p class="mt-1 text-sm text-slate-500">Masukkan data peserta untuk pendaftaran kelas.</p>
                                 </div>
                                 
-                                <div v-if="!isGuest" class="rounded-xl border border-lime-200 bg-lime-50/70 p-4 text-sm leading-6 text-lime-950">Pendaftaran akan ditautkan ke akun {{ props.currentUser?.email }}.</div>
+                                <div v-if="!isGuest" class="rounded-xl border border-[color-mix(in_srgb,var(--sport-primary)_25%,white)] bg-[color-mix(in_srgb,var(--sport-primary)_8%,white)] p-4 text-sm leading-6 text-[color-mix(in_srgb,var(--sport-primary)_65%,black)]">Pendaftaran akan ditautkan ke akun {{ props.currentUser?.email }}.</div>
                                 <div class="space-y-4">
                                     <div>
                                         <label for="guest-name" class="mb-1.5 block text-sm font-semibold text-slate-700">Nama lengkap</label>
-                                        <input id="guest-name" v-model="form.guest_name" type="text" maxlength="255" required :readonly="!isGuest" autocomplete="name" class="w-full rounded-xl border border-slate-200 px-3 py-3 outline-none read-only:bg-slate-50 focus:border-lime-500 focus:ring-2 focus:ring-lime-100" placeholder="Nama peserta" />
+                                        <input id="guest-name" v-model="form.guest_name" type="text" maxlength="255" required :readonly="!isGuest" autocomplete="name" class="w-full rounded-xl border border-slate-200 px-3 py-3 outline-none read-only:bg-slate-50 focus:border-[var(--sport-primary)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--sport-primary)_15%,white)]" placeholder="Nama peserta" />
                                         <p v-if="form.errors.guest_name" class="mt-1 text-xs text-red-600">{{ form.errors.guest_name }}</p>
                                     </div>
                                     <div>
                                         <label for="guest-email" class="mb-1.5 block text-sm font-semibold text-slate-700">Email</label>
-                                        <input id="guest-email" v-model="form.guest_email" type="email" maxlength="255" required :readonly="!isGuest" autocomplete="email" class="w-full rounded-xl border border-slate-200 px-3 py-3 outline-none read-only:bg-slate-50 focus:border-lime-500 focus:ring-2 focus:ring-lime-100" placeholder="nama@email.com" />
+                                        <input id="guest-email" v-model="form.guest_email" type="email" maxlength="255" required :readonly="!isGuest" autocomplete="email" class="w-full rounded-xl border border-slate-200 px-3 py-3 outline-none read-only:bg-slate-50 focus:border-[var(--sport-primary)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--sport-primary)_15%,white)]" placeholder="nama@email.com" />
                                         <p v-if="form.errors.guest_email" class="mt-1 text-xs text-red-600">{{ form.errors.guest_email }}</p>
                                     </div>
                                     <div>
                                         <label for="guest-phone" class="mb-1.5 block text-sm font-semibold text-slate-700">Nomor HP</label>
-                                        <input id="guest-phone" v-model="form.guest_phone" type="tel" maxlength="50" :required="isGuest" autocomplete="tel" class="w-full rounded-xl border border-slate-200 px-3 py-3 outline-none focus:border-lime-500 focus:ring-2 focus:ring-lime-100" placeholder="08xxxxxxxxxx" />
+                                        <input id="guest-phone" v-model="form.guest_phone" type="tel" maxlength="50" :required="isGuest" autocomplete="tel" class="w-full rounded-xl border border-slate-200 px-3 py-3 outline-none focus:border-[var(--sport-primary)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--sport-primary)_15%,white)]" placeholder="08xxxxxxxxxx" />
                                         <p v-if="form.errors.guest_phone" class="mt-1 text-xs text-red-600">{{ form.errors.guest_phone }}</p>
                                     </div>
                                 </div>
@@ -428,14 +428,14 @@ onMounted(() => {
                                 <div><h2 class="font-semibold">Pembayaran</h2><p class="mt-1 text-sm text-slate-500">Bayar pendaftaran kelas dengan QRIS.</p></div>
                                 <div class="flex items-center gap-4 rounded-2xl bg-[#f5f7f0] p-5"><div class="grid size-12 shrink-0 place-items-center rounded-xl bg-white text-xl font-bold text-slate-800 shadow-sm">QR</div><div><p class="font-bold text-slate-900">QRIS</p><p class="mt-1 text-sm leading-5 text-slate-500">Kode QR akan ditampilkan setelah kamu menekan tombol Bayar sekarang.</p></div></div>
                                 
-                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm leading-6 text-slate-700"><input v-model="paymentConfirmed" type="checkbox" class="mt-1 size-4 shrink-0 rounded border-slate-300 accent-lime-600" /><span>Saya menyetujui pendaftaran kelas ini.</span></label>
+                                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm leading-6 text-slate-700"><input v-model="paymentConfirmed" type="checkbox" class="mt-1 size-4 shrink-0 rounded border-slate-300 accent-[var(--sport-primary)]" /><span>Saya menyetujui pendaftaran kelas ini.</span></label>
                                 <p v-if="form.errors.payment_method" role="alert" class="text-sm text-red-600">{{ form.errors.payment_method }}</p>
                             </form>
 
                             <div class="mt-6 flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
-                                <button type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[#a4da01] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a]" @click="goBack"><ArrowLeft class="mx-auto size-5" /></button>
-                                <button v-if="step === 5" type="button" :disabled="!canContinue" aria-label="Lanjut ke pembayaran" title="Lanjut ke pembayaran" class="rounded-xl bg-[#a4da01] px-5 py-3 text-sm font-bold text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext">Lanjut ke pembayaran <ArrowRight class="ml-2 inline size-4" /></button>
-                                <button v-else type="button" :disabled="form.processing || !paymentConfirmed" aria-label="Bayar sekarang" title="Bayar sekarang" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#a4da01] px-6 py-3 text-sm font-bold text-[#001428] shadow-sm transition-colors hover:bg-[#c9f36a] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" @click="submit">
+                                <button type="button" aria-label="Kembali" title="Kembali" class="size-11 rounded-xl bg-[var(--sport-primary)] p-0 text-[#001428] shadow-sm transition-colors hover:bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)]" @click="goBack"><ArrowLeft class="mx-auto size-5" /></button>
+                                <button v-if="step === 5" type="button" :disabled="!canContinue" aria-label="Lanjut ke pembayaran" title="Lanjut ke pembayaran" class="rounded-xl bg-[var(--sport-primary)] px-5 py-3 text-sm font-bold text-[#001428] shadow-sm transition-colors hover:bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)] disabled:bg-slate-200 disabled:text-slate-400" @click="goNext">Lanjut ke pembayaran <ArrowRight class="ml-2 inline size-4" /></button>
+                                <button v-else type="button" :disabled="form.processing || !paymentConfirmed" aria-label="Bayar sekarang" title="Bayar sekarang" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--sport-primary)] px-6 py-3 text-sm font-bold text-[#001428] shadow-sm transition-colors hover:bg-[color-mix(in_srgb,var(--sport-primary)_82%,white)] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" @click="submit">
                                     <Loader2 v-if="form.processing" class="size-5 animate-spin" />
                                     <span>{{ form.processing ? 'Memproses pembayaran' : 'Bayar sekarang' }}</span>
                                     <ArrowRight v-if="!form.processing" class="size-4" />
