@@ -46,6 +46,12 @@ const whatsappNumber = computed(() => String(settings.value.whatsapp_number ?? '
 <style>
 .public-site {
     --sport-lime: var(--sport-primary);
+    --primary: var(--sport-primary);
+    --ring: var(--sport-primary);
+    --accent: color-mix(in srgb, var(--sport-primary) 9%, white);
+    --accent-foreground: var(--sport-primary);
+    --secondary: color-mix(in srgb, var(--sport-primary) 14%, white);
+    --secondary-foreground: color-mix(in srgb, var(--sport-primary) 72%, #111827);
     --sport-navy: #001428;
     font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 }
