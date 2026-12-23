@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { login } from '@/routes';
 
 const page = usePage();
+const settings = computed(() => (page.props as any).settings ?? {});
 const authUser = computed(() => (page.props as any).auth?.user ?? null);
 const dashboardUrl = computed(() => {
     const role = authUser.value?.role?.name;
@@ -29,7 +30,7 @@ const initials = computed(() => {
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 lg:px-8">
             <Link href="/" class="flex shrink-0 items-center gap-2.5" aria-label="7zone beranda" @click="closeMenu">
                 <span class="brand-mark" aria-hidden="true">7Z</span>
-                <span class="text-lg font-black tracking-tight sm:text-xl">7<span class="brand-accent">ZONE</span></span>
+                <span class="text-lg font-black tracking-tight sm:text-xl">{{ settings.app_name || "7zone" }}</span>
             </Link>
 
             <nav class="hidden flex-1 items-center justify-center gap-6 text-sm font-semibold lg:flex xl:gap-8" aria-label="Navigasi utama">
