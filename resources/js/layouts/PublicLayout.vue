@@ -6,7 +6,15 @@ import LandingHeader from '@/components/LandingHeader.vue';
 import PublicPageLoader from '@/components/PublicPageLoader.vue';
 const page = usePage();
 const settings = computed(() => (page.props as any).settings ?? {});
-const whatsappNumber = computed(() => String(settings.value.whatsapp_number ?? '').replace(/[^0-9]/g, ''));
+const whatsappNumber = computed(() => {
+    const number = String(settings.value.phone_number ?? '').replace(/\D/g, '');
+
+    if (!number) return '';
+    if (number.startsWith('0')) return `62${number.slice(1)}`;
+    if (number.startsWith('8')) return `62${number}`;
+
+    return number;
+});
 
 </script>
 
@@ -24,7 +32,7 @@ const whatsappNumber = computed(() => String(settings.value.whatsapp_number ?? '
             :href="'https://wa.me/' + whatsappNumber"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Hubungi Sport Center melalui WhatsApp"
+            aria-label="Hubungi 7zone melalui WhatsApp"
             class="group fixed bottom-5 right-5 z-[60] inline-flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-green-900/25 transition-transform duration-200 hover:scale-110 hover:bg-[#20bd5a] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/30 sm:bottom-7 sm:right-7 sm:size-16"
         >
             <span
