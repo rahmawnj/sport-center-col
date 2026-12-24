@@ -122,11 +122,15 @@ const whatsappNumber = computed(() => {
     border-color: #1e293b !important;
     color: #f8fafc !important;
 }
-.dark .public-header a,
+.dark .public-header a:not(.public-primary-button):not(.mobile-nav-link[class*="bg-"]),
 .dark .public-header button,
 .dark .public-header summary,
-.dark .public-header .text-\\[\\#001428\\] {
+.dark .public-header [class*="text-[#001428]"] {
     color: #f8fafc !important;
+}
+.dark .public-header .public-primary-button,
+.dark .public-header .mobile-nav-link[class*="bg-"] {
+    color: #001428 !important;
 }
 .dark .public-header .text-slate-500,
 .dark .public-header .text-slate-700 {
@@ -153,7 +157,7 @@ const whatsappNumber = computed(() => {
     color: #e2e8f0 !important;
 }
 .dark .public-footer p,
-.dark .public-footer .text-\\[\\#001428\\] {
+.dark .public-footer [class*="text-[#001428]"] {
     color: #cbd5e1 !important;
 }
 
