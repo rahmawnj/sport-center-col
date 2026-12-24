@@ -111,4 +111,50 @@ const whatsappNumber = computed(() => {
     .public-site .brand-mark { width: 32px; height: 32px; border-radius: 10px; }
     .public-site .public-book-link { padding-right: .65rem; padding-left: .65rem; }
 }
+
+/* Public navigation and footer follow the same light/dark appearance as the app. */
+.dark .public-site {
+    background: #020617 !important;
+    color: #e2e8f0 !important;
+}
+.dark .public-header {
+    background: rgba(2, 6, 23, .92) !important;
+    border-color: #1e293b !important;
+    color: #f8fafc !important;
+}
+.dark .public-header a,
+.dark .public-header button,
+.dark .public-header summary,
+.dark .public-header .text-\\[\\#001428\\] {
+    color: #f8fafc !important;
+}
+.dark .public-header .text-slate-500,
+.dark .public-header .text-slate-700 {
+    color: #cbd5e1 !important;
+}
+.dark .public-header .profile-dropdown > div {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+.dark .public-header .profile-dropdown > div > div {
+    border-color: #334155 !important;
+}
+.dark .public-header .mobile-nav-link,
+.dark .public-header #mobile-public-navigation {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+.dark .public-header .mobile-nav-link:hover {
+    color: var(--sport-primary) !important;
+}
+.dark .public-footer {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+.dark .public-footer p,
+.dark .public-footer .text-\\[\\#001428\\] {
+    color: #cbd5e1 !important;
+}
+
 </style>
