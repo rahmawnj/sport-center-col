@@ -14,7 +14,7 @@ const logoImageUrl = computed(() => {
 </script>
 
 <template>
-    <footer class="public-footer text-[#001428]">
+    <footer class="public-footer text-white">
         <div class="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between lg:px-8">
             <Link href="/" class="flex items-center gap-2.5">
                 <img v-if="logoImageUrl" :src="logoImageUrl" :alt="settings.app_name || '7zone'" class="h-10 max-w-28 object-contain" />
@@ -22,9 +22,9 @@ const logoImageUrl = computed(() => {
                 <span class="text-lg font-black">{{ settings.app_name || "7zone" }}</span>
             </Link>
             <div class="flex items-center gap-4">
-                <p class="text-sm text-[#001428]/75">{{ settings.app_tagline || 'Temukan permainanmu. Bergerak lebih aktif.' }}</p>
+                <p class="footer-tagline text-sm">{{ settings.app_tagline || 'Temukan permainanmu. Bergerak lebih aktif.' }}</p>
             </div>
-            <p class="text-xs text-[#001428]/65">© {{ currentYear }} {{ settings.app_name || '7zone' }}. {{ settings.footer_text || 'Hak cipta dilindungi.' }}</p>
+            <p class="footer-copyright text-xs">© {{ currentYear }} {{ settings.app_name || '7zone' }}. {{ settings.footer_text || 'Hak cipta dilindungi.' }}</p>
         </div>
     </footer>
 </template>
@@ -32,6 +32,16 @@ const logoImageUrl = computed(() => {
 <style scoped>
 .public-footer {
     background: var(--sport-primary, #2596be);
+}
+.public-footer,
+.public-footer :deep(a),
+.public-footer :deep(span),
+.public-footer :deep(p) {
+    color: #ffffff !important;
+}
+.footer-tagline,
+.footer-copyright {
+    color: rgba(255, 255, 255, .9) !important;
 }
 .footer-brand-mark {
     display: grid;
