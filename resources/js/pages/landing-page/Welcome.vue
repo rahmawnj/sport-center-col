@@ -707,6 +707,15 @@ const sportImage = (sport: SportItem) =>
     background-size: cover;
     background-attachment: fixed;
 }
+.dream-home .class-section article > div:first-child h3,
+.dream-home .class-section article > div:first-child p,
+.dream-home .class-section article > div:first-child .class-category-badge {
+    color: #ffffff !important;
+}
+.dream-home .class-section article > div:first-child p {
+    color: rgba(255,255,255,.88) !important;
+}
+
 .dream-home .trainer-section .section-kicker,
 .dream-home .trainer-section .section-title,
 .dream-home .trainer-section .section-title span {
