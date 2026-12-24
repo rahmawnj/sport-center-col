@@ -707,10 +707,14 @@ const sportImage = (sport: SportItem) =>
     background-size: cover;
     background-attachment: fixed;
 }
-.dream-home .trainer-section .section-kicker { color: var(--lime); }
-.dream-home .trainer-section .section-title { color: white; }
-.dream-home .trainer-section .section-title span { color: var(--lime); }
-.dream-home .trainer-section > div > div:first-child p:last-child { color: rgba(255,255,255,.78); }
+.dream-home .trainer-section .section-kicker,
+.dream-home .trainer-section .section-title,
+.dream-home .trainer-section .section-title span {
+    color: #ffffff !important;
+}
+.dream-home .trainer-section > div > div:first-child p:last-child {
+    color: rgba(255,255,255,.9) !important;
+}
 @media (max-width: 768px) {
     .dream-home .trainer-section { background-attachment: scroll; }
 }
