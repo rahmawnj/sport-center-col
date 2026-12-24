@@ -889,3 +889,104 @@ const sportImage = (sport: SportItem) =>
 }
 
 </style>
+
+<style>
+/* Global dark-theme overrides: this block is intentionally unscoped so the
+   html.dark class set by the app appearance controller always reaches the page. */
+html.dark .dream-home {
+    background-color: #020617 !important;
+    color: #f8fafc !important;
+}
+html.dark .dream-home .hero-section h1,
+html.dark .dream-home .hero-section p,
+html.dark .dream-home .hero-section .hero-tagline {
+    color: #f8fafc !important;
+}
+html.dark .dream-home .stats-panel {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+html.dark .dream-home .stats-panel .stat-number,
+html.dark .dream-home .stats-panel .stat-label {
+    color: #f8fafc !important;
+}
+html.dark .dream-home .stats-panel .stat-icon {
+    background: #1e293b !important;
+    color: var(--lime) !important;
+}
+html.dark .dream-home .stats-panel .stat-item:not(:last-child)::after,
+html.dark .dream-home .stats-panel .stat-item:nth-child(-n+2) {
+    border-color: #334155 !important;
+}
+html.dark .dream-home #olahraga,
+html.dark .dream-home #membership,
+html.dark .dream-home #kelas,
+html.dark .dream-home .class-section {
+    background-color: #020617 !important;
+    color: #f8fafc !important;
+}
+html.dark .dream-home #olahraga .section-title,
+html.dark .dream-home #membership .section-title,
+html.dark .dream-home #kelas .section-title,
+html.dark .dream-home #olahraga h3,
+html.dark .dream-home #membership h3,
+html.dark .dream-home #kelas h3,
+html.dark .dream-home #olahraga p,
+html.dark .dream-home #membership p,
+html.dark .dream-home #kelas p,
+html.dark .dream-home #kelas a:not(.class-choose-cta) {
+    color: #f8fafc !important;
+}
+html.dark .dream-home #olahraga .sport-card,
+html.dark .dream-home #membership .membership-buy-card,
+html.dark .dream-home #kelas article {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+html.dark .dream-home #membership .membership-buy-card-top,
+html.dark .dream-home #kelas article > div:first-child {
+    background-color: #001428 !important;
+}
+html.dark .dream-home #membership .membership-label,
+html.dark .dream-home #membership .membership-sport-name,
+html.dark .dream-home #membership .membership-sport-label,
+html.dark .dream-home #membership .membership-buy-card-top p,
+html.dark .dream-home #membership .membership-buy-card-top span {
+    color: #f8fafc !important;
+}
+html.dark .dream-home #membership .membership-price-panel,
+html.dark .dream-home #kelas .class-schedule-row {
+    background-color: #1e293b !important;
+}
+html.dark .dream-home #membership .membership-price-panel *,
+html.dark .dream-home #kelas .class-schedule-row *,
+html.dark .dream-home #kelas .class-category-badge,
+html.dark .dream-home #kelas .class-schedule-count {
+    color: #f8fafc !important;
+}
+html.dark .dream-home #olahraga .sport-cta-primary,
+html.dark .dream-home #membership .membership-buy-cta,
+html.dark .dream-home #kelas .class-choose-cta {
+    background-color: var(--lime) !important;
+    border-color: var(--lime) !important;
+    color: #001428 !important;
+}
+html.dark .dream-home #olahraga .sport-cta-secondary {
+    color: #fff !important;
+}
+html.dark .dream-home #olahraga .border-t,
+html.dark .dream-home #membership .border-t,
+html.dark .dream-home #kelas .border-t {
+    border-color: #334155 !important;
+}
+html.dark .dream-home #olahraga .text-slate-400,
+html.dark .dream-home #olahraga .text-slate-500,
+html.dark .dream-home #membership .text-slate-400,
+html.dark .dream-home #membership .text-slate-500,
+html.dark .dream-home #kelas .text-slate-400,
+html.dark .dream-home #kelas .text-slate-500,
+html.dark .dream-home #kelas .text-slate-700 {
+    color: #cbd5e1 !important;
+}
+</style>
