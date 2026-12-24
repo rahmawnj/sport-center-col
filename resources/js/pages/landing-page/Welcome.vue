@@ -831,4 +831,61 @@ const sportImage = (sport: SportItem) =>
     color: #94a3b8 !important;
 }
 
+
+/* Explicit dark-mode text tokens for every light-content homepage section. */
+.dark .dream-home #olahraga,
+.dark .dream-home #membership,
+.dark .dream-home .class-section {
+    color: #f8fafc !important;
+}
+.dark .dream-home #olahraga [class*="text-"],
+.dark .dream-home #membership [class*="text-"],
+.dark .dream-home .class-section [class*="text-"] {
+    color: #e2e8f0 !important;
+}
+.dark .dream-home #olahraga [class*="text-slate-500"],
+.dark .dream-home #olahraga [class*="text-slate-400"],
+.dark .dream-home #membership [class*="text-slate-500"],
+.dark .dream-home #membership [class*="text-slate-400"],
+.dark .dream-home .class-section [class*="text-slate-500"],
+.dark .dream-home .class-section [class*="text-slate-400"] {
+    color: #a8b4c5 !important;
+}
+.dark .dream-home #olahraga .section-title span,
+.dark .dream-home #membership .section-title span,
+.dark .dream-home .class-section .section-title span,
+.dark .dream-home #membership .membership-sport-name,
+.dark .dream-home #membership .membership-label {
+    color: var(--lime) !important;
+}
+.dark .dream-home #olahraga .sport-card,
+.dark .dark .dream-home #membership .membership-buy-card:not(.membership-card-featured),
+.dark .dream-home .class-section article {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+}
+.dark .dream-home #membership .membership-price-panel {
+    background-color: #1e293b !important;
+}
+.dark .dream-home #membership .membership-price-panel [class*="text-"] {
+    color: #f8fafc !important;
+}
+.dark .dream-home #olahraga .sport-cta-primary,
+.dark .dream-home #membership .membership-buy-cta,
+.dark .dream-home .class-section .class-choose-cta {
+    color: #001428 !important;
+}
+.dark .dream-home #olahraga .sport-cta-secondary {
+    color: #fff !important;
+}
+.dark .dream-home .class-section .class-category-badge,
+.dark .dream-home .class-section .class-schedule-count {
+    color: var(--lime) !important;
+}
+.dark .dream-home #olahraga .border-t,
+.dark .dream-home #membership .border-t,
+.dark .dream-home .class-section .border-t {
+    border-color: #334155 !important;
+}
+
 </style>
