@@ -775,4 +775,60 @@ const sportImage = (sport: SportItem) =>
     .dream-home .section-title { font-size: 30px; }
 }
 
+
+/* Respect the active application appearance while preserving intentionally dark photo sections. */
+.dark .dream-home {
+    background: #020617 !important;
+    color: #e2e8f0;
+}
+.dark .dream-home > main > section:not(.hero-section):not(.trainer-section):not(.cta-section):not(.membership-banner) {
+    color: #e2e8f0;
+}
+.dark .dream-home #olahraga,
+.dark .dream-home .class-section {
+    background-color: #020617 !important;
+}
+.dark .dream-home .section-title,
+.dark .dream-home .sport-card h3,
+.dark .dream-home .sport-card .text-\[\#001428\],
+.dark .dream-home .class-section .text-\[\#001428\],
+.dark .dream-home .membership-buy-card:not(.membership-card-featured) {
+    color: #f8fafc !important;
+}
+.dark .dream-home .sport-card,
+.dark .dream-home .membership-buy-card:not(.membership-card-featured),
+.dark .dream-home .class-section article,
+.dark .dream-home .class-schedule-row {
+    background-color: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+.dark .dream-home .sport-card .border-t,
+.dark .dream-home .class-section .border-t {
+    border-color: #334155 !important;
+}
+.dark .dream-home .sport-card .text-slate-500,
+.dark .dream-home .sport-card .text-slate-400,
+.dark .dream-home .class-section .text-slate-500 {
+    color: #94a3b8 !important;
+}
+.dark .dream-home .membership-price-panel,
+.dark .dream-home .class-schedule-row {
+    background-color: #1e293b !important;
+}
+.dark .dream-home .membership-duration,
+.dark .dream-home .class-category-badge,
+.dark .dream-home .class-schedule-count {
+    color: color-mix(in srgb, var(--lime) 70%, white) !important;
+}
+.dark .dream-home .class-section {
+    background-color: #0b1220 !important;
+}
+.dark .dream-home .sport-card-image {
+    background-color: #1e293b;
+}
+.dark .dream-home .membership-buy-card:not(.membership-card-featured) .text-slate-500,
+.dark .dream-home .membership-buy-card:not(.membership-card-featured) .text-slate-600 {
+    color: #94a3b8 !important;
+}
+
 </style>
