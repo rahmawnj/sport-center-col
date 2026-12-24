@@ -1016,3 +1016,75 @@ html.dark .dream-home #kelas .text-slate-700 {
     border-color: rgba(255, 255, 255, .22) !important;
 }
 </style>
+
+
+<style>
+/* Complete dark-mode contrast for membership and class cards. */
+html.dark .dream-home #membership,
+html.dark .dream-home #kelas,
+html.dark .dream-home .class-section {
+    background-color: #020617 !important;
+    color: #f8fafc !important;
+}
+html.dark .dream-home #membership .section-title,
+html.dark .dream-home #kelas .section-title,
+html.dark .dream-home #membership .section-title *,
+html.dark .dream-home #kelas .section-title * {
+    color: #f8fafc !important;
+}
+html.dark .dream-home #membership .membership-buy-card,
+html.dark .dream-home #kelas article {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+html.dark .dream-home #membership .membership-buy-card > div:not(.membership-buy-card-top),
+html.dark .dream-home #kelas article > div:not(:first-child) {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+}
+html.dark .dream-home #membership .membership-buy-card-top,
+html.dark .dream-home #kelas article > div:first-child {
+    background-color: #001428 !important;
+}
+html.dark .dream-home #membership .membership-buy-card :is(h3, p, span, i),
+html.dark .dream-home #kelas article :is(h3, p, span, a:not(.class-choose-cta)) {
+    color: #f8fafc !important;
+}
+html.dark .dream-home #membership .membership-price-panel,
+html.dark .dream-home #kelas .class-schedule-row {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+}
+html.dark .dream-home #membership .membership-price-panel :is(p, span, strong),
+html.dark .dream-home #kelas .class-schedule-row :is(span, strong) {
+    color: #f8fafc !important;
+}
+html.dark .dream-home #membership .membership-price-panel .text-slate-500,
+html.dark .dream-home #kelas .text-slate-500,
+html.dark .dream-home #kelas .text-slate-700,
+html.dark .dream-home #kelas .text-slate-400 {
+    color: #cbd5e1 !important;
+}
+html.dark .dream-home #membership .membership-label,
+html.dark .dream-home #membership .membership-sport-name,
+html.dark .dream-home #membership .membership-sport-label,
+html.dark .dream-home #kelas .class-category-badge,
+html.dark .dream-home #kelas .class-schedule-count {
+    color: var(--lime) !important;
+}
+html.dark .dream-home #membership .membership-buy-cta,
+html.dark .dream-home #kelas .class-choose-cta {
+    background-color: var(--lime) !important;
+    border-color: var(--lime) !important;
+    color: #001428 !important;
+}
+html.dark .dream-home #membership .membership-buy-cta *,
+html.dark .dream-home #kelas .class-choose-cta * {
+    color: #001428 !important;
+}
+html.dark .dream-home #membership .border-t,
+html.dark .dream-home #kelas .border-t {
+    border-color: #334155 !important;
+}
+</style>
