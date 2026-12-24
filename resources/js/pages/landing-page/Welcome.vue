@@ -1089,3 +1089,22 @@ html.dark .dream-home #kelas .border-t {
     border-color: #334155 !important;
 }
 </style>
+
+
+<style>
+/* Keep action labels readable on the dark/colored action surfaces. */
+.dream-home .cta-section .btn-lime,
+.dream-home .class-section .class-choose-cta,
+.dream-home #membership .membership-buy-cta {
+    color: #ffffff !important;
+}
+.dream-home .cta-section .btn-lime *,
+.dream-home .class-section .class-choose-cta *,
+.dream-home #membership .membership-buy-cta * {
+    color: #ffffff !important;
+}
+.dream-home #membership .membership-buy-card-top,
+.dream-home #membership .membership-buy-card-top :is(p, span, h3, i) {
+    color: #ffffff !important;
+}
+</style>
