@@ -990,3 +990,29 @@ html.dark .dream-home #kelas .text-slate-700 {
     color: #cbd5e1 !important;
 }
 </style>
+
+
+<style>
+/* Text must follow the actual contrast of the rendered surface, not only the
+   app-wide light/dark setting. The hero and stats panel use dark surfaces. */
+.dream-home .hero-tagline {
+    color: #ffffff !important;
+}
+.dream-home .stats-panel {
+    color: #ffffff !important;
+}
+.dream-home .stats-panel .stat-number,
+.dream-home .stats-panel .stat-label {
+    color: #ffffff !important;
+}
+.dream-home .stats-panel .stat-icon {
+    background: rgba(255, 255, 255, .14) !important;
+    color: #ffffff !important;
+}
+.dream-home .stats-panel .stat-item:not(:last-child)::after {
+    background: rgba(255, 255, 255, .28) !important;
+}
+.dream-home .stats-panel .stat-item:nth-child(-n+2) {
+    border-color: rgba(255, 255, 255, .22) !important;
+}
+</style>
