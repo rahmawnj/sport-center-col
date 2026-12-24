@@ -628,6 +628,7 @@ const sportImage = (sport: SportItem) =>
 .stat-number { color: var(--navy); font-size: 27px; font-weight: 700; line-height: 1; letter-spacing: -.035em; }
 .stat-label { color: var(--navy); font-size: 16px; font-weight: 600; line-height: 1.25; }
 .section-kicker { color: #789900; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.cta-section .section-kicker { color: #ffffff !important; }
 .section-title { margin-top: 10px; color: var(--navy); font-size: clamp(28px, 3vw, 40px); font-weight: 700; line-height: 1.16; letter-spacing: -.04em; }
 .section-title span { color: var(--lime); }
 .sport-card { box-shadow: 0 12px 35px rgba(0,20,40,.035); transition: transform .25s ease, box-shadow .25s ease; }
