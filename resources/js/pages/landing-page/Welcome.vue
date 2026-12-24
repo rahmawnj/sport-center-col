@@ -708,21 +708,18 @@ const sportImage = (sport: SportItem) =>
     background-attachment: fixed;
 }
 .dream-home .class-section article > div:first-child {
-    background: #f2f7df !important;
+    background: color-mix(in srgb, var(--lime) 12%, white) !important;
 }
 .dream-home .class-section article > div:first-child h3 {
-    color: #001428 !important;
+    color: var(--navy) !important;
 }
 .dream-home .class-section article > div:first-child p {
-    color: #526174 !important;
+    color: color-mix(in srgb, var(--navy) 68%, white) !important;
 }
-.dream-home .class-section article > div:first-child .class-category-badge {
-    background: #e2efb8 !important;
-    color: #526f00 !important;
-}
+.dream-home .class-section article > div:first-child .class-category-badge,
 .dream-home .class-section article > div:first-child .class-icon {
-    background: #e2efb8 !important;
-    color: #6e9000 !important;
+    background: color-mix(in srgb, var(--lime) 22%, white) !important;
+    color: color-mix(in srgb, var(--lime) 78%, var(--navy)) !important;
 }
 
 .dream-home .trainer-section .section-kicker,
